@@ -1,0 +1,415 @@
+/* ARC Raiders-inspired radial 3-wing skill tree styling. */
+.overlay:has(> .career-modal) {
+  padding:clamp(10px,1.8vw,22px);
+  overflow:hidden;
+}
+.modal.career-modal {
+  --career-muted:#9eb0c4;
+  --career-rule:#2f3c4c;
+  width:min(1220px,100%);
+  max-width:none;
+  max-height:calc(100dvh - 52px);
+  padding:0;
+  overflow:auto;
+  scrollbar-width:thin;
+  border:1px solid #48586c;
+  border-radius:8px;
+  background:#0d121a;
+  color:#eef4fa;
+  box-shadow:0 28px 90px #000c;
+}
+.modal.career-modal::before {
+  width:100%;
+  height:2px;
+  border-radius:0;
+  background:linear-gradient(90deg,#5ee0a0,#f2c45a 50%,#f26a6a);
+  opacity:.9;
+}
+.career-screen {
+  padding:clamp(14px,1.8vw,24px);
+  background:radial-gradient(ellipse at 50% 0%,#1c273866,transparent 62%);
+}
+.career-screen svg {
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.65;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.career-close.modal-close {
+  top:14px;
+  right:14px;
+  width:34px;
+  height:34px;
+  font-size:1.3rem;
+}
+.arc-eyebrow {
+  font:700 10px var(--mono);
+  letter-spacing:2.2px;
+  color:#8da3bc;
+  margin-bottom:4px;
+}
+.career-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:0 42px 14px 0;
+}
+.career-heading h2 {margin:0;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.04em}
+.career-progress {display:flex;align-items:stretch;gap:8px}
+.career-level,.career-balance {
+  display:grid;
+  align-content:center;
+  gap:5px;
+  padding:7px 12px;
+  min-height:50px;
+  border:1px solid var(--career-rule);
+  border-radius:5px;
+  background:#141c27;
+  font-variant-numeric:tabular-nums;
+}
+.career-level {min-width:168px}
+.career-level>div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.career-level strong {color:#eaf1f7;font:700 .95rem var(--mono)}
+.career-level span,.career-balance span {font-size:.73rem;color:var(--career-muted)}
+.career-xp-track {display:block;height:4px;overflow:hidden;border-radius:4px;background:#263242}
+.career-xp-track i {display:block;height:100%;background:linear-gradient(90deg,#5ee0a0,#f2c45a)}
+.career-balance {justify-items:center;min-width:86px;gap:2px;border-color:#8a6f3a;background:#231e15}
+.career-balance strong {color:#ffd985;font:800 1.25rem/1 var(--mono)}
+.career-balance small {font-size:.78rem}
+
+.career-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(260px,295px);
+  gap:14px;
+  align-items:stretch;
+}
+
+/* ARC Raiders Constellation Board */
+.arc-board {
+  position:relative;
+  min-width:0;
+  border:1px solid #2b3747;
+  border-radius:6px;
+  background:
+    radial-gradient(circle at 50% 92%,#24314655,transparent 56%),
+    linear-gradient(180deg,#0f151f,#0b1018);
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+}
+.arc-stage {
+  position:relative;
+  width:100%;
+  aspect-ratio:900 / 540;
+  max-height:560px;
+}
+.arc-svg {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.arc-rings circle,.arc-rings line {
+  stroke:#647b961e;
+  stroke-width:1;
+}
+.arc-rings circle {stroke-dasharray:4 6}
+.arc-edge {
+  stroke:#334256;
+  stroke-width:2.8;
+  stroke-dasharray:5 5;
+  transition:stroke .16s ease,stroke-width .16s ease,filter .16s ease;
+}
+.arc-edge.is-open {
+  stroke:color-mix(in srgb,var(--branch) 52%,#324154);
+  stroke-dasharray:none;
+  stroke-width:3;
+}
+.arc-edge.is-active {
+  stroke:var(--branch);
+  stroke-dasharray:none;
+  stroke-width:4;
+  filter:drop-shadow(0 0 6px color-mix(in srgb,var(--branch) 70%,transparent));
+}
+.arc-edge.is-focus {stroke-width:4.4}
+
+.arc-wing-label {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  pointer-events:none;
+  z-index:2;
+}
+.arc-wing-label small {
+  display:block;
+  font:700 9px var(--mono);
+  letter-spacing:1.8px;
+  color:color-mix(in srgb,var(--branch) 78%,#c8d6e4);
+}
+.arc-wing-label strong {
+  display:inline-flex;
+  align-items:baseline;
+  gap:6px;
+  font-size:14px;
+  font-weight:800;
+  color:#eef4fa;
+  letter-spacing:-.02em;
+  text-shadow:0 2px 10px #000a;
+}
+.arc-wing-label b {
+  font:700 11px var(--mono);
+  color:var(--branch);
+  padding:1px 5px;
+  border-radius:3px;
+  background:#111824cc;
+  border:1px solid color-mix(in srgb,var(--branch) 48%,transparent);
+}
+
+.arc-core {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  z-index:2;
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  display:grid;
+  place-content:center;
+  text-align:center;
+  background:radial-gradient(circle,#1e2a3b,#101722);
+  border:2px solid #7f94ad;
+  box-shadow:0 0 0 5px #18233288,0 0 24px #6484aa44;
+  pointer-events:none;
+}
+.arc-core strong {font:800 10px var(--mono);letter-spacing:1.5px;color:#e5eef8}
+.arc-core small {font:700 11px var(--mono);color:#ffd985;margin-top:2px}
+
+.arc-node {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  z-index:3;
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  padding:0;
+  color:#c4d2e0;
+  transition:transform .12s ease;
+}
+.arc-node:hover {transform:translate(-50%,-50%) scale(1.06)}
+.arc-node:active:not(:disabled) {transform:translate(-50%,-50%) scale(.98)}
+.arc-node-ring {
+  position:relative;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 35% 30%,#1e2938,#111722);
+  border:2px solid #415165;
+  color:#8da2b8;
+  box-shadow:0 4px 14px #0009;
+  transition:border-color .15s,box-shadow .15s,color .15s,background .15s;
+}
+.arc-node.is-major .arc-node-ring {
+  width:60px;
+  height:60px;
+  border-width:2.5px;
+}
+.arc-node.is-major .arc-node-ring::before {
+  content:"";
+  position:absolute;
+  inset:-6px;
+  border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--branch) 40%,#334152);
+  pointer-events:none;
+}
+.arc-node-ring > svg {width:22px;height:22px}
+.arc-node.is-major .arc-node-ring > svg {width:27px;height:27px}
+
+.arc-node[data-status="ready"] .arc-node-ring {
+  border-color:color-mix(in srgb,var(--branch) 78%,#fff);
+  color:var(--branch);
+  box-shadow:0 0 14px color-mix(in srgb,var(--branch) 32%,transparent),0 4px 14px #0009;
+}
+.arc-node[data-owned="true"] .arc-node-ring {
+  border-color:var(--branch);
+  color:#fff;
+  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--branch) 42%,#1b2634),color-mix(in srgb,var(--branch) 16%,#101722));
+  box-shadow:0 0 18px color-mix(in srgb,var(--branch) 45%,transparent),0 4px 14px #0009;
+}
+.arc-node:is([data-status="parent"],[data-status="investment"]) .arc-node-ring {
+  border-style:dashed;
+  border-color:#354355;
+  color:#617387;
+  background:#111722e0;
+}
+.arc-node[aria-pressed="true"] .arc-node-ring {
+  border-style:solid;
+  border-color:#fff;
+  box-shadow:0 0 0 3px var(--branch),0 0 22px color-mix(in srgb,var(--branch) 60%,transparent);
+}
+
+.arc-node-lock,.arc-node-max {
+  position:absolute;
+  right:-3px;
+  top:-3px;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#0e141d;
+  border:1px solid #4d5f74;
+  color:#8da0b4;
+}
+.arc-node-max {border-color:var(--branch);color:var(--branch)}
+.arc-node-lock svg,.arc-node-max svg {width:10px;height:10px}
+
+.arc-node-rank {
+  padding:1px 6px;
+  border-radius:9px;
+  font:700 10px/1.25 var(--mono);
+  background:#0d131de8;
+  border:1px solid #354558;
+  color:#b6c6d6;
+  margin-top:-7px;
+  position:relative;
+  z-index:2;
+}
+.arc-node[data-owned="true"] .arc-node-rank {
+  border-color:var(--branch);
+  color:var(--branch);
+}
+.arc-node-title {
+  font-size:11px;
+  font-weight:700;
+  color:#dce6f0;
+  white-space:nowrap;
+  text-shadow:0 1px 6px #000,0 0 8px #000c;
+  letter-spacing:-.03em;
+}
+.arc-node:is([data-status="parent"],[data-status="investment"]) .arc-node-title {color:#8093a8}
+
+/* Right Inspector Detail Panel */
+.career-detail {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+  padding:16px;
+  border:1px solid var(--career-rule);
+  border-top:2px solid var(--branch);
+  border-radius:6px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--branch) 10%,#151e2a),#111822 45%);
+}
+.career-detail-header {display:flex;align-items:center;gap:10px}
+.career-detail-icon {
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  flex:none;
+  background:color-mix(in srgb,var(--branch) 16%,#131b26);
+  border:1.5px solid var(--branch);
+  color:var(--branch);
+}
+.career-detail-icon svg {width:21px;height:21px}
+.career-detail-tier {color:var(--branch);font:700 10px var(--mono);letter-spacing:.6px}
+.career-detail h3 {margin:3px 0 0;font-size:1.15rem;letter-spacing:-.03em;line-height:1.2}
+.career-detail-rank {margin-left:auto;font:700 13px var(--mono);color:var(--branch)}
+.career-detail-copy {display:grid;gap:10px}
+.career-effect {
+  padding:10px 11px;
+  border:1px solid #303f50;
+  border-radius:5px;
+  background:#121a24;
+}
+.career-effect small {color:#9eb2c6;font-size:.74rem;font-weight:700}
+.career-effect p {margin:4px 0 0;color:#e6eef6;font-size:.9rem;line-height:1.55;word-break:keep-all}
+.career-effect-next {border-left:2.5px solid var(--branch)}
+.career-effect-next small {color:var(--branch)}
+.career-requirements {display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.career-requirements li {display:flex;gap:7px;color:#b2c2d2;font-size:.8rem;line-height:1.4}
+.career-requirements li::before {content:"";flex:0 0 5px;height:5px;margin-top:.45em;border-radius:50%;background:var(--branch)}
+.career-lock-copy {margin:0;color:#e0d0a8;font-size:.8rem;line-height:1.5;word-break:keep-all}
+.career-learn,.career-reset-confirm button {
+  min-height:42px;
+  padding:9px 12px;
+  border:1px solid var(--branch);
+  border-radius:5px;
+  background:var(--branch);
+  color:#0c171b;
+  font-size:.9rem;
+  font-weight:800;
+}
+.career-learn {margin-top:auto}
+.career-learn:disabled {
+  opacity:1;
+  border-color:#3a495a;
+  background:#1b2532;
+  color:#8ea3b8;
+}
+.career-reset-confirm {
+  margin-top:auto;
+  padding:11px;
+  border:1px solid #8a6d48;
+  border-radius:5px;
+  background:#262019;
+}
+.career-reset-confirm p {margin:0 0 9px;font-size:.86rem;color:#f5debf;line-height:1.4}
+.career-reset-confirm>div {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.career-reset-confirm .career-reset-cancel {background:#1a222c;color:#e5ecf3;border-color:#536478}
+.career-reset-confirm .career-reset-apply {background:#f2c45a;color:#22190f;border-color:#f2c45a}
+
+.career-footer {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px 16px;
+  margin-top:12px;
+  color:var(--career-muted);
+  font-size:.8rem;
+}
+.career-legend {display:flex;align-items:center;gap:14px}
+.career-legend span {display:flex;align-items:center;gap:6px}
+.career-legend i {width:10px;height:10px;border:1.5px solid #94a9be;border-radius:50%}
+.career-legend .career-legend-owned {background:#5ee0a0;border-color:#5ee0a0}
+.career-legend .career-legend-open {border-color:#f2c45a}
+.career-legend .career-legend-locked {border-style:dashed;border-color:#4b5b6e}
+.career-message {margin:0;color:#f6cf7e;font-size:.86rem;font-weight:600}
+.career-message:empty {display:none}
+.career-reset {
+  display:flex;
+  min-height:35px;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:6px 11px;
+  border:1px solid #415163;
+  border-radius:5px;
+  background:#151e29;
+  color:#dce6f0;
+  font-size:.82rem;
+}
+.career-reset svg {width:15px;height:15px}
+
+@media(max-width:960px) {
+  .career-layout {grid-template-columns:1fr}
+  .arc-stage {max-height:430px}
+}
+@media(max-width:620px) {
+  .career-heading {flex-direction:column;align-items:stretch;margin-right:34px}
+  .arc-node-ring {width:38px;height:38px}
+  .arc-node.is-major .arc-node-ring {width:46px;height:46px}
+  .arc-node-ring > svg {width:18px;height:18px}
+  .arc-node-title {font-size:9px}
+  .arc-core {width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .arc-node,.arc-edge {transition:none}
+}

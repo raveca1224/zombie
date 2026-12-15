@@ -1,0 +1,91 @@
+/* Sephiria-style Keystone Evolution Modal & Live Keystone HUD Badge. */
+.modal.keystone-modal{max-width:860px;width:100%;max-height:calc(100dvh - 64px);overflow:auto;padding:28px 30px;border-color:#7c6d4e;background:linear-gradient(175deg,#1d222e,#141822)}
+.ks-modal-head .modal-title{margin:10px 0 8px}
+.ks-modal-head .modal-copy{margin:0 0 14px}
+.ks-breadcrumb{
+  display:inline-flex;align-items:center;gap:9px;padding:6px 12px;margin-bottom:16px;
+  background:#141a24;border:1px solid color-mix(in srgb,var(--ks,#f3b553) 65%,transparent);border-radius:4px;font-size:12px;color:#e7eef6;
+}
+.ks-emblem{width:22px;height:22px;display:grid;place-items:center;color:var(--ks,#f3b553)}
+.ks-emblem svg{width:22px;height:22px}
+.ks-breadcrumb em{font-style:normal;font:700 11px var(--mono);color:var(--ks,#f3b553);margin-left:4px}
+
+.ks-grid{display:grid;gap:13px;margin:14px 0 12px}
+.ks-grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ks-grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ks-card{
+  display:flex;flex-direction:column;gap:12px;padding:18px 16px;text-align:left;
+  background:linear-gradient(160deg,#232b3a,#181f2b);
+  border:1px solid color-mix(in srgb,var(--ks,#f3b553) 45%,#3c4b60);border-radius:6px;
+  transition:transform .12s ease,border-color .12s ease,box-shadow .12s ease;
+}
+.ks-card:hover,.ks-card:focus-visible{
+  transform:translateY(-2px);border-color:var(--ks,#f3b553);
+  box-shadow:0 10px 26px #0008,0 0 0 1px color-mix(in srgb,var(--ks,#f3b553) 55%,transparent);
+}
+.ks-card-head{display:flex;align-items:center;gap:10px}
+.ks-card-icon{
+  width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:8px;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--ks,#f3b553) 22%,#131924),#0e131c 74%);
+  border:1.5px solid color-mix(in srgb,var(--ks,#f3b553) 78%,#ffffff22);
+  box-shadow:0 0 14px color-mix(in srgb,var(--ks,#f3b553) 34%,transparent);
+}
+.ks-card[data-tier="2"] .ks-card-icon{box-shadow:0 0 20px color-mix(in srgb,var(--ks,#f3b553) 48%,transparent)}
+.ks-card[data-tier="3"] .ks-card-icon{box-shadow:0 0 26px color-mix(in srgb,var(--ks,#f3b553) 68%,transparent);border-color:#fff0b5}
+.ks-card-icon svg{width:46px;height:46px}
+.ks-card-head>div{display:grid;gap:2px;margin-right:auto}
+.ks-card-head small{font:700 10px var(--mono);letter-spacing:1.2px;color:var(--ks,#f3b553)}
+.ks-card-head strong{font-size:16px;color:#f4f7fb;line-height:1.25}
+.ks-card-summary{margin:0;font-size:13px;line-height:1.65;color:#d6e0ec}
+.ks-tradeoff{margin:0;font-size:11px;color:#eba88c;padding:5px 8px;background:#2a1d1f;border-left:2px solid #e67d6a;border-radius:2px}
+.ks-preview{margin-top:auto;padding-top:10px;border-top:1px solid #2e3b4e;display:grid;gap:6px}
+.ks-preview small{font:700 10px var(--mono);letter-spacing:.7px;color:#93a8bf}
+.ks-preview>div{display:flex;flex-wrap:wrap;gap:5px}
+.ks-preview span{padding:3px 7px;border-radius:3px;font-size:11px;background:#141b26;border:1px solid #3c4d63;color:#c9d8e7}
+.ks-preview.final span{border-color:var(--ks,#f3b553);color:var(--ks,#f3b553)}
+.ks-footer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.ks-footer-note{margin:0;font-size:11px;color:#93a6bb}
+.ks-reroll-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;font-size:12px;border-color:#9e8248;color:#f7d78a;background:#262016}
+.ks-reroll-btn:hover:not(:disabled){background:#342b1c;border-color:#f2c45a}
+
+/* Live Keystone HUD Badge on Battlefield */
+.keystone-hud{position:absolute;left:26px;top:152px;z-index:3;pointer-events:none}
+.ks-badge{
+  display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:4px;
+  background:#111722e0;border:1px solid color-mix(in srgb,var(--ks,#f3b553) 65%,transparent);
+  box-shadow:0 4px 16px #0007;color:#eef3f8;max-width:240px;
+}
+.ks-badge-icon{width:30px;height:30px;display:grid;place-items:center;color:var(--ks,#f3b553);flex:none}
+.ks-badge-icon svg{width:30px;height:30px}
+.ks-badge-body{min-width:0;display:grid;gap:3px;flex:1}
+.ks-badge-top{display:flex;align-items:center;gap:6px}
+.ks-badge-top strong{font-size:12px;color:#f5f8fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ks-badge-top b{font:800 10px var(--mono);padding:1px 4px;border-radius:2px;background:#1d2736;color:var(--ks,#f3b553)}
+.ks-badge small{font-size:10px;color:#a7b9cc}
+.ks-meter{height:3px;background:#222d3d;border-radius:2px;overflow:hidden}
+.ks-meter i{display:block;height:100%;transition:width .1s linear}
+.base-open .keystone-hud{display:none!important}
+.hof-ks-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:4px;
+  background:#1a2230;border:1px solid color-mix(in srgb,var(--ks,#f3b553) 70%,transparent);
+  font-size:12px;color:#f2f6fa;
+}
+.hof-ks-pill span{color:var(--ks,#f3b553)}
+
+/* Position Keystone HUD & Sandbox bar cleanly below top HUD bar so they never overlap SCORE */
+.keystone-hud{left:50%;top:90px;transform:translateX(-50%)}
+.sandbox-tools{
+  position:absolute;left:50%;top:144px;transform:translateX(-50%);z-index:3;
+  display:inline-flex;align-items:center;gap:6px;pointer-events:auto;
+}
+.sandbox-tools button{
+  padding:5px 10px;border-radius:4px;font-size:11px;font-weight:700;
+  background:#151d29e6;border:1px solid #6b7d94;color:#e6eef7;
+  box-shadow:0 3px 12px #0006;white-space:nowrap;
+}
+.sandbox-tools button:hover{background:#233144;border-color:#f3c87b;color:#ffe6ad}
+.base-open .sandbox-tools{display:none!important}
+@media(max-width:760px){
+  .ks-grid.cols-3,.ks-grid.cols-2{grid-template-columns:1fr}
+  .modal.keystone-modal{padding:20px 16px}
+}

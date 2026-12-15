@@ -1,0 +1,179 @@
+/* Real-time score HUD, collapsible DPS & damage breakdown widget, and Hall of Fame styles. */
+.battle-stats .stat-score strong{color:#f6cf7a}
+.battle-stats .speed-controls{
+  pointer-events:auto;display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:2px;padding:3px;
+  background:#131821dd;border:1px solid #425166;border-radius:4px;align-self:center;
+}
+.speed-controls button{
+  min-width:30px;height:27px;padding:0 6px;border-radius:3px;
+  font:700 11px/1 var(--mono);color:#9eb0c4;transition:background .12s,color .12s;
+}
+.speed-controls button:hover{background:#212c3c;color:#eef3f8}
+.speed-controls button[aria-pressed="true"]{background:#293748;color:#f4f7fb}
+.speed-controls button[data-game-speed="2"][aria-pressed="true"]{background:#1e3a38;color:#8ef0cc;box-shadow:inset 0 0 0 1px #67cba880}
+.speed-controls button[data-game-speed="3"][aria-pressed="true"]{background:#3f2d1b;color:#ffcb70;box-shadow:inset 0 0 0 1px #f3b55399}
+.battle-stats .ai-toggle-btn{
+  pointer-events:auto;height:35px;padding:0 10px;border-radius:4px;white-space:nowrap;
+  background:#131821dd;border:1px solid #425166;color:#9eb0c4;
+  font:700 11px/1 var(--mono);letter-spacing:.4px;transition:background .12s,color .12s,border-color .12s;
+}
+.battle-stats .ai-toggle-btn:hover{background:#212c3c;color:#eef3f8}
+.battle-stats .ai-toggle-btn[aria-pressed="true"]{background:#173545;border-color:#68d5f5;color:#8ce9ff;box-shadow:0 0 12px #58c9f040}
+@media(max-width:620px){.speed-controls button{min-width:25px;height:25px;padding:0 4px;font-size:10px}.battle-stats .ai-toggle-btn{height:31px;padding:0 7px;font-size:10px}}
+.header-hof{display:flex;align-items:center;gap:7px;border:1px solid #6e6348;background:#24211b;color:#f1d79a;padding:7px 12px;border-radius:4px;font-size:12px;font-weight:700;letter-spacing:.3px}
+.header-hof svg{width:15px;height:15px;flex:none}
+.header-hof:hover{background:#342d20;border-color:#d8b068}
+@media(max-width:720px){.header-hof{padding:7px;font-size:11px}.header-hof span{display:none}}
+
+/* Live DPS & Damage Analysis panel on combat battlefield */
+.dps-hud{
+  position:absolute;right:26px;top:104px;z-index:3;width:206px;
+  background:#111722e0;border:1px solid #415064;border-radius:4px;
+  color:#dbe5f0;pointer-events:auto;box-shadow:0 6px 20px #0007;
+  transition:top .18s ease;
+}
+.dps-hud.below-quests{top:188px}
+.dps-toggle{
+  width:100%;display:flex;align-items:center;gap:7px;padding:7px 10px;
+  text-align:left;color:#eef2f7;border-radius:4px;
+}
+.dps-toggle:hover{background:#1b2535}
+.dps-title{font:700 10px var(--mono);letter-spacing:1.3px;color:#9eb3c9;padding:2px 5px;border:1px solid #475a70;border-radius:2px}
+.dps-value{margin-left:auto;font:700 15px/1 var(--mono);color:#f6cf7a;font-variant-numeric:tabular-nums}
+.dps-value small{font-size:10px;color:#b2c0cf;margin-left:1px}
+.dps-caret{font-size:10px;color:#93a6ba;margin-left:2px}
+.dps-body{padding:0 10px 9px;border-top:1px solid #2b3748}
+.dps-sub{display:flex;justify-content:space-between;gap:8px;padding:6px 0 7px;font-size:11px;color:#9eb1c4}
+.dps-sub b{font:600 11px var(--mono);color:#dce6f0}
+.dps-bars{display:grid;gap:6px}
+.dps-bar-row{display:grid;gap:3px}
+.dps-bar-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#c9d6e3}
+.dps-bar-meta span{display:inline-flex;align-items:center;gap:5px}
+.dps-bar-meta i{width:7px;height:7px;border-radius:2px;display:inline-block;flex:none}
+.dps-bar-meta b{font:600 11px var(--mono);color:#e7eef5}
+.dps-bar-track{height:4px;background:#1d2736;border-radius:2px;overflow:hidden}
+.dps-bar-track span{display:block;height:100%;border-radius:2px;transition:width .16s linear}
+.base-open .dps-hud{display:none!important}
+@media(max-width:860px){.dps-hud{right:17px;top:92px;width:180px}.dps-hud.below-quests{top:164px}}
+@media(max-width:560px){.dps-hud{right:10px;top:84px;width:154px}.dps-hud.below-quests{top:150px}.dps-sub{font-size:10px}}
+
+/* Results modal score & damage analysis card */
+.modal.end-modal{max-width:680px;max-height:calc(100dvh - 70px);overflow:auto;scrollbar-width:thin}
+.end-score-card{margin:16px 0 14px;padding:15px 16px;background:#161d28;border:1px solid #4c5d73;border-radius:5px;display:grid;gap:12px}
+.end-score-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.end-grade{
+  width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:6px;
+  border:2px solid var(--grade,#f3c87b);background:#1f2836;color:var(--grade,#f3c87b);
+  font:900 22px/1 var(--mono);letter-spacing:-.5px;box-shadow:0 0 18px color-mix(in srgb,var(--grade,#f3c87b) 25%,transparent);
+}
+.end-score-main{display:grid;gap:3px;margin-right:auto}
+.end-score-main small{font:700 10px var(--mono);letter-spacing:1.6px;color:#9ab0c7}
+.end-score-main strong{font:800 30px/1.05 var(--mono);color:#f7f1dd;font-variant-numeric:tabular-nums}
+.end-score-main strong span{font-size:12px;color:#c9b485;margin-left:6px;font-weight:700}
+.score-new-best{font-size:12px;font-weight:700;color:#ffe084}
+.score-ranked{font-size:12px;font-weight:700;color:#93e3bd}
+.score-hof-note{font-size:11px;color:#95a8bc}
+.end-hof-btn{padding:9px 13px;font-size:12px;border-color:#8a784d;color:#f3d796;background:#27231a}
+
+.score-breakdown{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.score-breakdown>div{padding:8px 10px;background:#202937;border:1px solid #354457;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.score-breakdown dt{font-size:11px;color:#c6d4e2;display:grid;gap:2px}
+.score-breakdown dt small{font-size:10px;color:#8fa4ba}
+.score-breakdown dd{margin:0;font:700 13px var(--mono);color:#f5ce80;white-space:nowrap}
+.score-breakdown.compact{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+
+.end-dps-panel{padding-top:11px;border-top:1px solid #2d3a4b;display:grid;gap:9px}
+.end-dps-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.end-dps-head h3,.end-dps-head h4{margin:0;font-size:13px;color:#e3ebf3}
+.end-dps-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#9db2c7}
+.end-dps-stats b{font:700 12px var(--mono);color:#f2d28e;margin-left:3px}
+
+.dmg-bars-grid{display:grid;gap:7px}
+.dmg-row{display:grid;gap:4px}
+.dmg-row.is-zero{opacity:.45}
+.dmg-row-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.dmg-label{display:inline-flex;align-items:center;gap:6px;color:#d6e1ec}
+.dmg-label i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.dmg-metrics{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--mono)}
+.dmg-metrics b{font-size:12px;color:#f1f5f9}
+.dmg-metrics small{font-size:11px;color:#9bb0c4;min-width:46px;text-align:right}
+.dmg-track{height:6px;background:#222d3d;border-radius:3px;overflow:hidden}
+.dmg-track span{display:block;height:100%;border-radius:3px}
+
+.end-syn-list{display:flex;flex-wrap:wrap;gap:6px}
+.hof-syn-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:3px;
+  font-size:11px;color:#edf2f7;background:#202b38;border:1px solid color-mix(in srgb,var(--syn,#9bcada) 65%,transparent);
+}
+.hof-syn-chip b{font:700 11px var(--mono);color:var(--syn,#9bcada)}
+
+/* Hall of Fame modal */
+.modal.hof-modal{max-width:960px;width:100%;max-height:calc(100dvh - 64px);overflow:auto;padding:28px 30px;scrollbar-width:thin}
+.hof-header{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.hof-header .modal-title{margin:8px 0 4px}
+.hof-subtitle{margin:0;font-size:12px;color:#9db2c6}
+.hof-best-box{padding:10px 14px;background:#231f17;border:1px solid #8a7342;border-radius:5px;text-align:right}
+.hof-best-box small{display:block;font-size:10px;color:#cbb37b;letter-spacing:.8px}
+.hof-best-box strong{font:800 20px var(--mono);color:#ffe08d}
+.hof-empty{padding:36px 20px;text-align:center;background:#161d28;border:1px dashed #44566c;border-radius:6px;margin-top:14px}
+.hof-empty strong{display:block;font-size:16px;margin-bottom:8px;color:#e8eef5}
+.hof-empty p{margin:0 auto;max-width:430px;font-size:13px;line-height:1.65;color:#9fb2c5}
+
+.hof-layout{display:grid;grid-template-columns:minmax(250px,310px) minmax(0,1fr);gap:16px;align-items:start}
+.hof-list{display:grid;gap:7px;max-height:540px;overflow:auto;padding-right:4px;scrollbar-width:thin}
+.hof-row{
+  display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto;align-items:center;gap:8px;
+  padding:9px 10px;text-align:left;background:#18202c;border:1px solid #354558;border-radius:4px;
+}
+.hof-row:hover{background:#212c3b;border-color:#5b7390}
+.hof-row.selected{background:#28313e;border-color:#e8be6c;box-shadow:inset 3px 0 0 #e8be6c}
+.hof-rank{font:700 12px var(--mono);color:#9eb3c8}
+.hof-grade-pill{
+  display:grid;place-items:center;min-width:34px;height:26px;padding:0 4px;border-radius:4px;
+  border:1px solid var(--grade,#e8be6c);color:var(--grade,#e8be6c);background:#151c26;
+  font:800 12px var(--mono);
+}
+.hof-grade-pill.large{min-width:44px;height:32px;font-size:15px}
+.hof-row-copy{min-width:0;display:grid;gap:2px}
+.hof-row-copy strong{font-size:12px;color:#ecf1f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hof-row-copy small{font-size:10px;color:#93a8bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hof-row-score{font:700 13px var(--mono);color:#f4cf81;font-variant-numeric:tabular-nums}
+
+.hof-detail{padding:16px;background:#151c27;border:1px solid #3c4e64;border-radius:5px;display:grid;gap:14px}
+.hof-detail-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hof-detail-title h3{margin:0 auto 0 0;font-size:18px;color:#f3f6fa}
+.hof-mini-btn{padding:5px 9px;font-size:11px}
+.hof-danger{border-color:#7c474c;color:#f0a3a8}
+.hof-rename-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hof-rename-form input{flex:1;min-width:160px;padding:7px 10px;border:1px solid #677d97;border-radius:4px;background:#0f151e;color:#eef3f8;font:inherit}
+.hof-rename-form button{padding:7px 12px;font-size:12px}
+.hof-meta-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#a8bccf}
+.hof-detail-score{font:800 20px var(--mono);color:#f7d58b}
+.hof-section{display:grid;gap:8px;padding-top:10px;border-top:1px solid #283546}
+.hof-section h4{margin:0;font-size:12px;color:#b8cadd;letter-spacing:.3px}
+.hof-muted{margin:0;font-size:12px;color:#8297ac}
+.hof-parts-grid{display:flex;flex-wrap:wrap;gap:6px}
+.hof-part-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:3px;
+  background:#1f2937;border:1px solid #44566b;font-size:11px;color:#dde7f0;
+}
+.hof-part-chip[data-rarity="rare"]{border-color:#689cd4}
+.hof-part-chip[data-rarity="epic"]{border-color:#b382de}
+.hof-part-chip[data-rarity="legendary"]{border-color:#eab960}
+.hof-part-chip small{font-size:10px;color:#93a8bd}
+.hof-part-chip em{font-style:normal;font:700 10px var(--mono);color:#f0ce84}
+
+.hof-crew-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.hof-crew-chip{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;
+  background:#1c2533;border:1px solid color-mix(in srgb,var(--crew,#8ec5e8) 55%,transparent);
+}
+.hof-crew-chip img{width:32px;height:38px;object-fit:cover;object-position:center 20%;border-radius:3px;flex:none;background:#101720}
+.hof-crew-chip strong{display:block;font-size:12px;color:#eef3f7}
+.hof-crew-chip small{display:block;font-size:10px;color:#9eb3c7}
+
+@media(max-width:780px){
+  .modal.hof-modal{padding:20px 16px}
+  .hof-layout{grid-template-columns:1fr}
+  .hof-list{max-height:220px}
+}

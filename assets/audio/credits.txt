@@ -1,0 +1,31 @@
+Weapon sound credits
+
+Pistol shots: 1911 recordings A_42 and A_41 from The Free Firearm
+Sound Library, with a short reflection layer from A_34. Takes were
+pitched down one semitone and level-matched to the rifle reports.
+
+Pistol sound design reference: M1911A1 권총 발사소리 사격영상 by 시우시우.
+https://www.youtube.com/watch?v=iHG0GD_jsvo
+
+Rifle shots: D_31 from The Free Firearm Sound Library, with a short
+ambient tail from M4 Carbine Rifle Shot by qubodup, sourced from
+Sgt. Collin Mackall, 7th Army Training Command, via DVIDS.
+https://freesound.org/people/qubodup/sounds/854173/
+https://www.dvidshub.net/video/997170/smash-2000l-familiarization-shoot-b-roll
+
+Rifle sound design reference: K-2C 사격실습 영상 by 군사세계Bemil.
+https://www.youtube.com/watch?v=juwfjE-3Tp4
+Reference analyzed for tone and decay; the game audio uses the sources above.
+
+Reload source: The Free Firearm Sound Library by Ben Jaszczak, Brian Nelson,
+Kevin Heras and Matthew Nanney.
+https://opengameart.org/node/21826
+Pistol reload cues use X_3, X_4 and X_17. Rifle reload cues use
+D_4, D_5 and D_13.
+
+The recordings used in the game are licensed under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Shot takes were trimmed, equalized with Spotify Pedalboard, level-matched
+and exported as mono 32 kHz PCM audio sprites.
+

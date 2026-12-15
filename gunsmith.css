@@ -1,0 +1,47 @@
+.modal.base-modal.gunsmith-modal{width:min(940px,100%);max-width:940px;max-height:calc(100dvh - 128px)}
+.gunsmith-toolbar,.gunsmith-loadout,.gunsmith-actions{
+  display:flex;align-items:center;gap:8px
+}
+.gunsmith-toolbar{justify-content:space-between;margin:12px 0 9px}
+.gunsmith-tabs{display:flex;border:1px solid #5e716b;border-radius:4px;overflow:hidden}
+.gunsmith-tabs button{min-width:90px;padding:9px 16px;color:#c6d3d0}
+.gunsmith-tabs button[aria-pressed="true"]{color:#1f2f2e;background:#b2d2c2;font-weight:700}
+.gunsmith-wallet{color:#f6cf8b;font:700 15px var(--mono)}
+.gunsmith-loadout{
+  flex-wrap:wrap;gap:12px 28px;border:1px solid #5c7169;background:#192729;padding:10px 13px
+}
+.gunsmith-loadout>div{display:grid;gap:3px}
+.gunsmith-loadout small,.gunsmith-note{color:#b9cbc5;font-size:11px}
+.gunsmith-loadout strong{font-size:13px}
+.gunsmith-loadout .secondary-btn{padding:6px 9px;margin-left:auto}
+.gunsmith-note{margin:10px 0 12px}
+.gunsmith-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gunsmith-card{background:#27383a;border:1px solid #506661;min-width:0;padding:11px;display:grid;gap:8px}
+.gunsmith-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.gunsmith-card h3{font-size:14px;margin:0}
+.gunsmith-card-head span{color:#e7c78d;font-size:11px;white-space:nowrap}
+.gunsmith-preview{
+  display:grid;place-items:center;min-width:0;height:78px;
+  background:repeating-linear-gradient(0deg,transparent,transparent 15px,#77918b13 15px,#77918b13 16px),#172729
+}
+.gunsmith-preview svg{display:block;max-width:100%;width:100%;height:100%}
+.gunsmith-stats{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.gunsmith-stats div{display:flex;justify-content:space-between;align-items:baseline;gap:4px;padding:5px 6px;background:#1f2d2f}
+.gunsmith-stats dt{color:#bfcec8;font-size:10px;white-space:nowrap}
+.gunsmith-stats dd{margin:0;text-align:right;font-size:11px;font-weight:700;white-space:nowrap}
+.gunsmith-stats dd small{margin-left:4px;font-size:9px}
+.gunsmith-stats .is-better{color:#a8dfaf}
+.gunsmith-stats .is-lower{color:#f7b9a7}
+.gunsmith-actions>*{flex:1}
+.gunsmith-actions button,.gunsmith-buy{font-size:11px;min-height:32px;padding:6px 8px}
+.gunsmith-buy{justify-content:space-between}
+.gunsmith-modal button:disabled{opacity:.57;cursor:default}
+@media(min-width:1080px){
+  .gunsmith-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .gunsmith-stats{grid-template-columns:1fr}
+  .gunsmith-card{align-content:start}
+}
+@media(max-width:640px){
+  .modal.base-modal.gunsmith-modal{padding:18px 13px;max-height:calc(100dvh - 36px)}
+  .gunsmith-grid{grid-template-columns:1fr}
+}

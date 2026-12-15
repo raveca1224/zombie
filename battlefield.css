@@ -1,0 +1,695 @@
+/* Charcoal interfaces leave the blue steel rider and crimson enemies readable. */
+:root{--bg:#0e1015;--panel:#191d25;--line:#363d48;--text:#e6e9ed;--muted:#a0a9b7;--mint:#9bcada}
+header{background:#151820}.emblem{background:#272a30;border-color:#706450}.icon-btn{color:#c2cbd6}.status-chip{color:#a8b4c4}.header-garage{background:#283240;border-color:#526176}
+.combat{background:#090a0d}.combat:after{box-shadow:inset 0 0 120px #0006}.sidebar{scrollbar-color:#586373 transparent}
+.objective,.pause-btn{background:#131821cc}.mission-name,.battle-stats label,.health-title,.boost-row,.key-guide{color:#bbc4d1}.arena-coordinate{color:#939ead}.bar,.boost-bar,.xp-track{background:#111720}.toast{background:#1b232ef5;border-color:#6d7e94;color:#e5eaf1}
+.section-desc,.branch-label,.slot-note,.inventory-hint{color:#a1adbd}.sidebar-footer{color:#7f8b9d}.gun-card{background:linear-gradient(145deg,#303b48,#1d2631);border-color:#52667b}
+.compact-mount,.inventory-button{background:#202833;border-color:#465466}.compact-mount.filled,.inventory-button.equipped{background:#293747;border-color:#607b94}.compact-mount strong,.inventory-button small{color:#d3dce6}.compact-mount small{color:#a4b5c7}.inventory-button .module-icon{color:#b7ccdf}
+.overlay{background:#080b10c4}.modal,.modal.levelup-modal{background:#1b2029;border-color:#57687e;scrollbar-color:#677a91 #161c25}.hero-copy,.modal-copy,.briefing-line small,.controls{color:#b5c0cf}.briefing-line{border-color:#3c4b60}.best-line{color:#8b9fb8}.secondary-btn{border-color:#536279;color:#d4dce7}kbd{background:#283240;border-color:#586b80;color:#d6e0ed}
+.briefing-line .vehicle-mini{height:75px}.help-grid div,.results>div,.resume-info{background:#242e3c}.help-grid p,.resume-info,.results small{color:#b0bed0}.help-grid strong{color:#e0e6ed}
+.levelup-modal .reward-intro,.levelup-modal .reward-footnote{color:#adbfd1}.build-count{color:#d0dce8;background:#2a3c4e;border-color:#536c83}
+.illustrated-reward{background:linear-gradient(155deg,#2d3948,#202b38);border-color:#4c6279}.illustrated-reward:hover,.illustrated-reward:focus-visible{background:linear-gradient(155deg,#41424a,#293442);border-color:#dfc37d}.illustrated-reward>small,.illustrated-reward>p,.illustrated-reward>.reward-level{color:#bacbdb}.illustrated-reward>strong{color:#edf0f4}.illustrated-reward kbd{background:#283b50;border-color:#6a849e}
+.armory{--bench-bg:#151b24;--bench-line:#3c4b5e;--bench-muted:#a0b1c3;color:#dce4ed}.armory-top,.part-tree-panel,.stash-panel{background:#191f28;border-color:#3c4b5e}.bench-canvas-head{background:#202936}.bench-center{background:radial-gradient(ellipse at 50% 42%,#354351,#202a36 56%,#18212c)}.turret-stage{background-color:#202b37}.mount-point{background:#263443f2;border-color:#647990}.mount-point.unavailable{background:#1d2936ed}.mount-point small{color:#b4c7d9}.mount-point strong{color:#e2e8ee}.stash-part,.detail-body{background:#222e3b}.stash-part.inspected{background:#34404c}
+.modding-steps,.armory-bottom{background:#202a36;border-color:#46556a}.tree-root{background:#2e3b4a;border-color:#62748a}.tree-root small,.tree-text small,.bench-paused,.armory-eyebrow{color:#a6b7ca}.tree-node:hover{background:#2d3b4c}.part-detail{background:#19232f}.stash-search{background:#151f2b;border-color:#4a5c72}.bench-return{background:#303a47;border-color:#7c8999}.bench-return kbd{background:#202a36;border-color:#64758b}.assembly-lock{background:#2b394a;border-color:#60718a}.detail-effect b{background:#3b4654}
+.garage,.garage-top,.garage-overview{background:#1b222c}.garage-vehicle{background:radial-gradient(ellipse,#435c7366,#1b222c00 70%)}.upgrade-card{background:#242f3d;border-color:#4b5d74}.upgrade-symbol{background:#344459}.upgrade-track i{background:#3c5069}.upgrade-track .filled{background:#a5c3db}.upgrade-card>button:disabled{background:#2b3b4e}.garage-notice,.end-wallet{background:#2b3a4c;border-color:#5f7590}
+/* Ammunition count and reload controls. */
+.ammo-count{display:flex;align-items:baseline;justify-content:center;gap:4px;white-space:nowrap;text-shadow:0 1px 4px #000}.ammo-count>strong{font:600 1.35rem/1.15 var(--mono);color:#d6fff6}.ammo-count>span{font:.75rem var(--mono);color:#a4c1cd}.ammo-count b{font-weight:400}
+.ammo-reload{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:3px 5px;border:1px solid #79b8c477;background:#111d27cc;color:#c8e9e8;font-size:.6875rem;white-space:nowrap}.ammo-reload kbd{background:transparent;padding:1px 3px;border-color:#6b929d;color:inherit}.ammo-reload:disabled{opacity:.45}.ammo-reload:not(:disabled):hover{border-color:#b6f4ec;background:#233c48}
+.ammo-hud.low-ammo{color:#efc58c}.ammo-hud.low-ammo .ammo-count>strong{color:#f5d8ad}.ammo-hud.empty .ammo-count>strong{color:#f498a4}.ammo-hud.reloading .ammo-count>strong{color:#eeca90}
+.weapon-status{position:absolute;left:26px;bottom:112px;width:200px;padding:8px 10px;z-index:3;pointer-events:none;background:linear-gradient(90deg,#101923e6,#10192380);border-left:1px solid #546779}.spread-readout{display:flex;justify-content:space-between;gap:10px;font-size:.75rem;color:#a9c0d6;margin:0 0 5px}.spread-readout b{font-weight:400;color:#e6c698}.spread-track{height:3px;background:#334153;margin-bottom:8px}.spread-track>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#e2bf7e,#e67177)}
+.reload-track{height:3px;background:#344254;margin:0 0 6px;overflow:hidden}.reload-track>span{display:block;height:100%;background:var(--amber);width:0}.ammo-status{font-size:.75rem;line-height:1.5;min-height:18px;color:#b6c8dc}.weapon-status.empty .ammo-status{color:#f0959e}.weapon-status.reloading{border-color:#d9b970}.weapon-status.reloading .ammo-status{color:#edd198}.arena-coordinate{bottom:106px}
+.aim-reticle{position:absolute;width:23px;height:23px;border:1px solid #eed7a9b3;border-radius:50%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;box-shadow:0 0 5px #0008}.aim-reticle:before,.aim-reticle:after{content:"";position:absolute;left:50%;top:50%;background:#ffedc9;transform:translate(-50%,-50%);box-shadow:0 0 3px #000}.aim-reticle:before{width:31px;height:1px}.aim-reticle:after{height:31px;width:1px}.aim-reticle.empty{border-color:#ed7584}.aim-reticle.empty:before,.aim-reticle.empty:after{background:#ed7584}.aim-reticle.reloading{border-style:dashed;border-color:#e8b758}
+@media(pointer:fine){#field{cursor:none}}
+/* Magazine and trigger attachments expose the same values used by live reloads. */
+.weapon-logistics{display:grid;grid-template-columns:.8fr 1.2fr;gap:8px 12px;padding:13px 0 7px;border-bottom:1px solid #394d63}.weapon-logistics small{display:block;font-size:.75rem;line-height:1.5;color:#a8bdd1}.weapon-logistics strong{display:block;font:1.1rem var(--mono);color:#e8d6ae;margin-top:5px}.weapon-logistics strong span{font-size:.75rem;color:#bacbdb;margin-left:5px}.weapon-logistics p{grid-column:1/-1;margin:0;font-size:.75rem;line-height:1.6;color:#96acc2}
+.reload-spec{font-size:.6875rem;line-height:1.5;color:#a6bed4;margin:3px 0 4px}.magazine-comparison{margin-top:16px;padding:12px 14px;border:1px solid #526a84;background:#243142}.magazine-comparison h4{margin:0 0 12px;font-size:.875rem;color:#e0dfce;display:flex;justify-content:space-between;gap:10px}.magazine-comparison h4 small{font-size:.75rem;font-weight:400;color:#b1c4d8}.magazine-comparison dl{display:flex;gap:12px;justify-content:space-between;margin:0}.magazine-comparison dt{font-size:.75rem;line-height:1.6;color:#b3c7da}.magazine-comparison dd{margin:5px 0 0;font:.875rem var(--mono);color:#9bafc4}.magazine-comparison strong{color:#ead09b;font-weight:500}.magazine-comparison p{font-size:.75rem;line-height:1.6;margin:12px 0 0;color:#a7bfd6}.assembly-status{flex-wrap:wrap;gap:10px 18px}.bench-magazine{font-size:.8125rem;color:#cfdaea}
+@media(min-width:901px){.bench-center{grid-template-rows:auto minmax(420px,1fr) minmax(190px,.65fr);overflow:auto}.turret-stage{min-height:420px}.part-detail{min-height:190px}.stage-guide{left:auto;right:12px;font-size:.625rem}.stage-guide span{display:none}}
+@media(max-width:620px){.magazine-comparison dl{display:grid;grid-template-columns:1fr 1fr}.magazine-comparison dl>div:first-child{grid-column:1/-1}.bench-magazine{display:block;margin-top:5px}}
+.aim-reticle:before{width:calc(100% + 10px)}.aim-reticle:after{height:calc(100% + 10px)}.aim-reticle.unstable{border-color:#ef8c80}.aim-reticle.unstable:before,.aim-reticle.unstable:after{background:#efb38b}.levelup-only-tag{padding:10px 13px;display:block;font-size:.875rem;border:1px solid #768298;color:#ebd09e;background:#2a3748;line-height:1.5}.detail-actions{max-width:200px}
+@media(max-width:860px){.weapon-status{left:17px;bottom:135px;width:190px}.arena-coordinate{bottom:100px}}
+@media(max-width:540px){.ammo-heading{font-size:.6875rem}.ammo-count>strong{font-size:1.2rem}.ammo-count>span{font-size:.6875rem}.ammo-reload{min-height:36px;font-size:.625rem;padding:3px}.ammo-reload span{display:none}.weapon-status{left:74px;bottom:112px;width:168px;padding:7px 9px}.spread-readout,.ammo-status{font-size:.6875rem}.reload-spec{font-size:.625rem}.detail-actions{max-width:none}}
+@media(max-height:700px){.ammo-heading{display:none}.ammo-count>strong{font-size:1.15rem}.ammo-reload{min-height:30px}.ammo-reload span{display:none}.weapon-status{left:102px;bottom:104px;width:182px;padding:6px 8px}.reload-spec{display:none}}
+@media(max-height:500px){.weapon-status{bottom:100px;left:98px;width:156px}.ammo-status{font-size:.625rem}}
+/* The launcher has its own loaded round and automatic reload clock. */
+.launcher-hud{position:absolute;right:26px;bottom:142px;width:192px;padding:11px 12px;background:#101923dc;border:1px solid #4c596b;z-index:3;opacity:.7}.launcher-heading{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:#b8c8d5;gap:8px;margin-bottom:7px}.launcher-heading kbd{font-size:.6875rem}.launcher-hud button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;color:#dce8ef;min-height:40px}.launcher-hud button>span:first-child{font:1.65rem var(--mono);color:#d4c1a4}.launcher-hud button>span:last-child{font-size:.8125rem}.launcher-hud small{display:block;font-size:.6875rem;line-height:1.6;color:#a9bcca}.grenade-track{height:3px;background:#354050;margin:7px 0}.grenade-track>span{height:100%;display:block;background:#e5b774;width:0}.launcher-hud.installed{border-color:#a38a66;opacity:1}.launcher-hud.installed:not(.cooling) button:not(:disabled):hover{background:#31434f}.launcher-hud.cooling button>span:first-child{color:#8f9fac}.launcher-hud.cooling .grenade-track>span{background:#92c8d7}.slot-note .effect-summary:last-child{margin-top:6px}
+.bench-center{grid-template-rows:auto minmax(530px,1fr) minmax(190px,.65fr)}.turret-stage{min-height:530px}.mount-point{max-width:118px}.tree-node{min-height:43px}
+@media(max-width:860px){.launcher-hud{right:17px;bottom:174px;width:176px}.turret-stage{min-height:500px}.bench-center{grid-template-rows:auto minmax(500px,1fr) minmax(190px,.65fr)}}
+@media(max-width:540px){.launcher-hud{right:12px;bottom:228px;width:146px;padding:8px 9px}.launcher-heading{font-size:.6875rem}.launcher-hud button{min-height:36px;gap:8px}.launcher-hud button>span:last-child{font-size:.6875rem}.launcher-hud small{font-size:.625rem}.turret-stage{height:480px;min-height:480px}.mount-point{max-width:88px}.slot-note .effect-summary{font-size:.6875rem}}
+@media(max-height:700px){.launcher-hud{bottom:120px;width:166px;padding:7px 9px}.launcher-heading{margin-bottom:3px}.launcher-hud button{min-height:30px}.launcher-hud button>span:first-child{font-size:1.25rem}.grenade-track{margin:4px 0}.launcher-hud small{font-size:.625rem}}
+
+.cutaway-note{display:block;color:#b6d4db;font-weight:400;margin-top:5px}
+
+/* Enlarged cartridge components sit outside the magazine, below the rifle. */
+.ammo-breakdown{margin:8px 0 0 auto;padding:12px;background:#141d28;border:1px solid #51657a;color:#e1e9ef;max-width:620px;box-sizing:border-box}
+.ammo-breakdown>header{position:static;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 0 10px;min-height:0;background:transparent;border:0;box-shadow:none}
+.ammo-breakdown>header>strong{font-size:.875rem;font-weight:500}.ammo-breakdown>header>span{font-size:.75rem;color:#aebdcb;line-height:1.5}
+.ammo-components{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.ammo-component{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;padding:9px 5px 8px;background:#233141;border:1px solid #506278;text-align:center;color:#e1e8ef;box-sizing:border-box}
+.ammo-component>small{display:block;font-size:.875rem;color:#cfdbdf;white-space:nowrap}.ammo-component>svg{display:block;width:100%;height:85px;max-width:138px;flex:none}.ammo-component>strong{display:block;font-size:.875rem;font-weight:500;line-height:1.5;overflow-wrap:anywhere}.ammo-component>em{font-size:.75rem;font-style:normal;color:#9eb4c9;margin-top:3px;line-height:1.5}.ammo-component.selected{border-color:#e2c381;background:#3c4144;box-shadow:inset 0 0 0 1px #d6bb6b66}.ammo-component.proposed{border-style:dashed}.ammo-component:is(button):hover{background:#354756;border-color:#b1c8d9}.missing-component{height:85px;display:grid;place-items:center;font-size:28px;color:#afbdc8}
+#ammoBreakdown{flex:none;width:calc(100% - 28px);align-self:flex-end;margin:0 14px 14px}#ammoBreakdown .ammo-breakdown{max-width:none}#sidebarAmmo .ammo-breakdown{padding:9px;margin:10px 0}#sidebarAmmo header>span{display:none}#sidebarAmmo .ammo-components{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#sidebarAmmo .ammo-component>svg{height:70px}#sidebarAmmo .ammo-component>strong{font-size:.8125rem}
+#rewardAmmoArt{position:relative;width:min(100%,620px);margin:0 12px 6px auto;padding-right:12px;box-sizing:border-box}#rewardAmmoArt .ammo-breakdown{margin:0;padding:9px}#rewardAmmoArt .ammo-component>svg{height:72px}#rewardAmmoArt .ammo-component{padding:6px 4px}#rewardAmmoArt .ammo-component>strong{font-size:.8125rem}#rewardAmmoArt header{padding-bottom:7px}
+.bench-center{display:flex;flex-direction:column}.turret-stage{min-height:380px;flex:1 0 380px}.part-detail{flex:none}.stage-coordinate{top:19%}
+@media(max-width:1100px){.ammo-breakdown>header{flex-wrap:wrap;gap:3px}.ammo-component>svg{height:74px}.ammo-component>strong{font-size:.8125rem}.ammo-components{gap:5px}}
+@media(max-width:620px){#rewardAmmoArt{margin:2px 0 8px;width:100%;padding:0 9px}#rewardAmmoArt header>span{display:none}.ammo-component>small{font-size:.8125rem}.ammo-component>strong{font-size:.8125rem}.ammo-component>em{font-size:.75rem}.ammo-component>svg,#rewardAmmoArt .ammo-component>svg{height:65px}.ammo-breakdown{padding:8px}.turret-stage{min-height:370px;height:370px;flex:none}#ammoBreakdown{margin-top:8px}.ammo-breakdown>header>span{font-size:.75rem}}
+.ammo-breakdown>header{height:auto;line-height:1.5;flex:none}.reward-weapon-art{height:150px}#rewardAmmoArt .ammo-component>svg{height:52px}#rewardAmmoArt .ammo-component>em{font-size:.75rem}#rewardAmmoArt .ammo-breakdown>header>span{font-size:.75rem}
+@media(min-width:861px) and (max-height:780px){.reward-weapon-art{height:110px}#rewardAmmoArt .ammo-component>svg{height:40px}.illustrated-reward{min-height:205px}}
+@media(max-width:760px){.reward-weapon-art{height:130px}#rewardAmmoArt .ammo-component>svg{height:52px}}
+@media(min-width:761px){.modal.levelup-modal{max-height:calc(100dvh - 108px)}.illustrated-reward>.reward-part-art{height:62px}.illustrated-reward{min-height:220px}}
+
+/* Default ammunition view is a compact complete round, matching the weapon profile. */
+.ammo-profile{display:flex;align-items:center;gap:12px;background:#1a2734;border:1px solid #506176;padding:10px 14px;max-width:540px;margin:8px 0 8px auto;color:#dce5eb}.ammo-profile-art{width:145px;flex:none}.ammo-profile-art>svg{display:block;width:100%;height:68px}.ammo-profile-copy{min-width:0;display:flex;flex-direction:column;gap:5px}.ammo-profile-copy>small{font-size:.75rem;color:#adbdcc}.ammo-profile-copy>strong{font-size:.9375rem;font-weight:500}.ammo-profile-copy>span{font-size:.75rem;line-height:1.5;color:#aabccc}.ammo-profile.proposed{border-color:#e6c57d;box-shadow:inset 0 0 0 1px #cead7d66}#ammoBreakdown .ammo-profile{max-width:540px}#sidebarAmmo .ammo-profile{display:block;padding:9px 12px}#sidebarAmmo .ammo-profile-art{width:100%}#sidebarAmmo .ammo-profile-art>svg{height:60px}#sidebarAmmo .ammo-profile-copy>span{display:none}#rewardAmmoArt{width:min(100%,550px)}#rewardAmmoArt .ammo-profile{margin:0;padding:7px 12px}#rewardAmmoArt .ammo-profile-art>svg{height:55px}.reward-weapon-art{height:200px}
+@media(max-width:620px){.ammo-profile{gap:7px;padding:8px 10px}.ammo-profile-art{width:112px}.ammo-profile-copy>span{display:none}.reward-weapon-art{height:150px}#ammoBreakdown .ammo-profile{max-width:none}.mount-point strong{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+
+.armory .stage-guide{top:18%;bottom:auto;right:12px;font-size:.625rem}.armory .stage-coordinate{display:none}
+@media(max-width:620px){.armory .stage-guide{font-size:.625rem}.mount-point{min-width:70px;max-width:90px}.mount-point small{font-size:.6875rem}.mount-point strong{font-size:.75rem}}
+
+@media(max-width:620px){.armory .mount-point{width:22%;min-width:0;max-width:100px}.armory .stage-guide{display:none}}
+/* Rifle and launcher ammunition share the left-side cartridge display. */
+.launcher-hud.grenade-ammo-hud{left:100px;right:auto;top:175px;bottom:auto;width:64px;padding:0 4px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(#121c27cc,#121c2755);border:0;border-left:1px solid #a58b5a66;color:#e9c78a;filter:drop-shadow(0 1px 3px #000);opacity:.65}.launcher-hud.grenade-ammo-hud.installed{opacity:1}.grenade-ammo-hud .launcher-heading{margin:0;font-size:.75rem;color:#d1c6ac}.grenade-rounds{display:grid;gap:4px;width:46px;min-height:20px;justify-items:center}.grenade-round{display:block;width:46px;height:18px;filter:drop-shadow(0 0 3px #e7c78444)}.grenade-ammo-hud button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:35px;text-align:center}.grenade-ammo-hud button>span:first-child{font:1.35rem var(--mono);color:#edcf91}.grenade-ammo-hud button>span:last-child{font-size:.625rem;line-height:1.5;color:#bfcbd4;white-space:nowrap;letter-spacing:-.02em}.grenade-ammo-hud .grenade-track{width:100%;margin:0}.grenade-ammo-hud small{display:none}.companion-hud{position:absolute;right:26px;bottom:142px;z-index:3;display:flex;gap:7px;pointer-events:none}.companion-slot{min-width:103px;padding:9px 10px;background:#111e2bd9;border:1px solid #52687c;color:#9aafc1}.companion-slot.joined{border-color:#8bc6de}.companion-slot small,.companion-slot strong,.companion-slot span{display:block;line-height:1.5}.companion-slot small,.companion-slot span{font-size:.6875rem}.companion-slot strong{font-size:.8125rem;font-weight:500;color:#cce1ec;margin:3px 0}
+@media(max-width:860px){.launcher-hud.grenade-ammo-hud{left:87px;top:170px}.companion-hud{right:17px;bottom:174px}}
+@media(max-width:540px){.launcher-hud.grenade-ammo-hud{left:68px;top:145px;width:48px;padding:0 2px 7px}.grenade-rounds,.grenade-round{width:39px}.grenade-ammo-hud button>span:last-child{font-size:.625rem}.companion-hud{right:12px;bottom:208px;gap:4px}.companion-slot{min-width:80px;padding:6px}.companion-slot strong{font-size:.75rem}}
+@media(max-height:700px){.launcher-hud.grenade-ammo-hud{top:110px}.companion-hud{bottom:120px}.companion-slot{padding:6px}.companion-slot span{display:none}}
+@media(max-height:500px){.launcher-hud.grenade-ammo-hud{top:90px}.companion-hud{bottom:104px}.companion-slot small{font-size:.625rem}}
+/* The wreck remains visible before the results panel drops into the combat area. */
+.overlay.results-enter{animation:results-backdrop .68s ease-out both}.modal.end-modal{animation:results-drop .68s cubic-bezier(.18,.82,.25,1) both;will-change:transform,opacity}
+@keyframes results-drop{0%{transform:translateY(-100dvh);opacity:0}35%{opacity:1}100%{transform:translateY(0);opacity:1}}
+@keyframes results-backdrop{from{background:#080b1000;backdrop-filter:blur(0)}to{background:#080b10c4;backdrop-filter:blur(5px)}}
+@media(prefers-reduced-motion:reduce){.modal.end-modal{animation:results-soft .18s ease-out both}.overlay.results-enter{animation:results-backdrop .18s ease-out both}@keyframes results-soft{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}}
+
+/* Reload follows the cursor; the ring is driven by simulation progress, never a CSS timer. */
+.cursor-reload{position:absolute;z-index:5;pointer-events:none;width:64px;height:64px;transform:translate(-50%,-50%);color:#fff;filter:drop-shadow(0 1px 3px #000)}
+.cursor-reload svg{width:64px;height:64px;overflow:visible}.cursor-reload-track{fill:none;stroke:#ffffff40;stroke-width:1.5}.cursor-reload-arc{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;transform:rotate(-90deg);transform-origin:32px 32px}.cursor-reload-orb{fill:#12171d;stroke:#fff;stroke-width:2}.cursor-reload-center{fill:#fff}.cursor-reload span{display:block;text-align:center;position:absolute;top:62px;left:-8px;width:80px;font:12px var(--mono);letter-spacing:.04em;color:#fff}
+
+.foregrip-hud{position:absolute;top:175px;left:100px;z-index:3;width:106px;display:grid;gap:6px;padding:8px 9px;background:#151d28dc;border-left:1px solid var(--grip-color,#aeb9c4);pointer-events:none}
+.foregrip-hud small{font-size:.6875rem;color:#abc1d0}.foregrip-hud strong{font-size:.875rem;line-height:1.2;color:var(--grip-color,#e5eef6)}.foregrip-hud>span{font-size:.75rem;color:#c4d4df}.foregrip-track{height:2px;background:#344450}.foregrip-track i{display:block;height:100%;background:var(--grip-color,#aeb9c4)}
+.weapon-procs{margin-top:6px;padding-top:5px;border-top:1px solid #414f63;color:#a5e0d8;font-size:.75rem;line-height:1.4}
+@media(max-width:860px){.foregrip-hud{top:170px;left:87px}}
+@media(max-width:540px){.foregrip-hud{top:145px;left:68px;width:100px}}
+@media(max-height:700px){.foregrip-hud{top:110px}}
+@media(max-height:500px){.foregrip-hud{top:90px}}
+/* The timing lane exists only while an eligible quick-reload attempt is open or approaching. */
+.active-reload-hud{
+  position:absolute;z-index:6;left:50%;bottom:max(110px,21%);transform:translateX(-50%);pointer-events:none;
+  width:min(330px,calc(100% - 118px));padding:10px 13px 13px;border:1px solid #d6b877;
+  background:#141d28f2;box-shadow:0 9px 26px #000b;color:#f5e3b7;
+}
+.active-reload-caption{display:flex;align-items:center;gap:8px;margin-bottom:10px;line-height:1.2}
+.active-reload-caption strong{font-size:1rem;margin-right:auto;white-space:nowrap}
+.active-reload-caption span{font-size:.875rem;text-align:right}
+.active-reload-caption kbd{color:#201a11;background:#f3cf80;border:1px solid #fff1bd;padding:4px 7px;font-weight:800}
+.active-reload-track{position:relative;height:13px;border:1px solid #74879d;background:#26364b}
+.active-reload-track i{position:absolute;inset-block:0;background:#e7ae4e;border-inline:2px solid #fff1b4}
+.active-reload-track b{position:absolute;top:-5px;bottom:-5px;width:4px;transform:translateX(-50%);background:#fff;box-shadow:0 0 5px #0b1019}
+.active-reload-hud.is-ready{border-color:#adffe1;box-shadow:0 0 15px #5ce2b256,0 9px 26px #000b;color:#b8ffe6}
+.active-reload-hud.is-ready .active-reload-track i,.active-reload-hud.is-ready kbd{background:#a9ffde;border-color:#effff8}
+.active-reload-hud.is-ready .active-reload-caption span{font-weight:800}
+@media(max-width:420px){.active-reload-hud{padding:7px 8px 10px;bottom:22%}.active-reload-caption{gap:4px}.active-reload-caption strong,.active-reload-caption span{font-size:.75rem}}
+
+.reward-rounds{margin:0 12px 7px}
+.reward-rounds #rewardAmmoArt{width:auto;margin:0;padding:0}
+.reward-rounds.has-grenade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.reward-rounds.has-grenade .ammo-profile{height:100%;max-width:none;margin:0;padding:7px 10px}
+.reward-rounds .grenade-profile .ammo-profile-art{width:122px}
+.reward-rounds .grenade-profile .ammo-profile-art svg{height:55px}
+.reward-rounds.has-grenade .ammo-profile-copy{overflow-wrap:anywhere}
+.reward-rounds.has-grenade .ammo-profile-copy>span{display:block}
+.reward-part-notes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px;font-size:.75rem;color:#b9c9d8}
+.reward-part-notes b,.element-detail{color:var(--element);font-weight:600}
+.reward-part-notes b{padding:1px 5px;border:1px solid var(--element);border-radius:2px}
+.extension-mounts{display:flex;flex-wrap:wrap;gap:5px;margin:8px 14px 0}
+.extension-mounts button{display:grid;gap:3px;text-align:left;border:1px solid #5b7086;background:#1d2c3b;padding:7px 9px}
+.extension-mounts button[aria-pressed=true]{border-color:#e2c681}
+.extension-mounts small{font-size:.75rem;color:#adc4d4}
+.extension-mounts strong{font-size:.8125rem;color:#dbe6ef}
+
+/* Full-height magazine readout. The capacity determines how many columns fit. */
+.combat{--ammo-inset:clamp(10px,2vw,26px);--ammo-width:98px;--ammo-top:clamp(84px,12%,104px);--ammo-bottom:clamp(86px,12%,112px)}
+.ammo-hud{position:absolute;left:var(--ammo-inset);top:var(--ammo-top);bottom:var(--ammo-bottom);width:var(--ammo-width);z-index:3;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;color:#ecc992;pointer-events:none;border:0;background:transparent;box-shadow:none}
+.ammo-definitions{position:absolute}
+.ammo-heading{font-size:.75rem;letter-spacing:.13em;color:#e6d8be;text-shadow:0 2px 6px #000d}
+.ammo-rounds{width:100%;flex:1;min-height:0;display:grid;grid-auto-flow:column;justify-items:center;align-items:center;gap:1px 3px}
+.combat[data-weapon=pistol] .ammo-hud{bottom:auto;max-height:calc(100% - var(--ammo-top) - var(--ammo-bottom))}
+.combat[data-weapon=pistol] .ammo-rounds{flex:0 1 auto;align-content:start}
+.ammo-round{display:block;width:100%;max-width:84px;height:100%;max-height:18px;min-height:0;filter:drop-shadow(0 1px 3px #000d)}
+.bullet-tip{fill:url(#hud-copper);stroke:#70462f;stroke-width:1}
+.bullet-case,.bullet-rim{fill:url(#hud-brass);stroke:#6c502f;stroke-width:1}
+.bullet-glint{stroke:#ffe8b2;stroke-width:.9;fill:none;opacity:.7}
+.bullet-groove{stroke:#503d2b;stroke-width:1}
+.ammo-hud .ammo-count{text-shadow:0 2px 8px #000e}
+.ammo-hud .ammo-count>strong{color:#ffedc6}
+.ammo-hud.low-ammo .ammo-round{filter:drop-shadow(0 0 2px #ff9c54)}
+.ammo-hud.empty .ammo-count>strong{color:#f498a4}
+.ammo-hud .ammo-reload{width:100%;min-height:30px;background:#15181e80;border-color:#c8b07a80;color:#f3e5c8;text-shadow:0 1px 4px #000c}
+.app{grid-template-columns:minmax(0,1fr)!important}
+.sidebar,#mobileBoard{display:none!important}
+.weapon-status,.launcher-hud,.objective,#timeGoal,#grenadeKeyGuide{display:none!important}
+@media(max-width:560px){
+  .combat{--ammo-width:64px;--ammo-top:clamp(126px,17%,138px)}
+  .ammo-hud{padding:5px;gap:4px}
+  .weapon-status{width:min(166px,calc(100% - var(--ammo-width) - 32px))}
+}
+@media(max-height:564px){
+  .combat{--ammo-top:144px;--ammo-bottom:70px}
+  .ammo-hud .ammo-reload{min-height:27px}
+}
+.extension-summary{padding:8px 10px;border-left:2px solid #8daec1;background:#172635;color:#b9d2e4;font-size:.8125rem;line-height:1.5}
+@media(max-width:760px){.reward-part-notes{grid-column:2}}
+@media(max-width:620px){
+  .reward-rounds{margin:0 8px 7px}
+  .reward-rounds.has-grenade .ammo-profile{flex-direction:column;align-items:stretch;gap:2px;padding:5px 7px}
+  .reward-rounds.has-grenade .ammo-profile-art{width:100%}
+  .reward-rounds.has-grenade .ammo-profile-art svg{height:36px!important}
+  .reward-rounds.has-grenade .ammo-profile-copy>span{font-size:.6875rem}
+  .reward-rounds.has-grenade .ammo-profile-copy>strong{font-size:.8125rem}
+}
+
+@property --reward-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 35deg;
+}
+
+/* Falling credits/bullets backdrop canvas behind level-up modal. */
+.overlay .reward-rain-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+.overlay>.modal,.overlay>.synergy-panel{
+  position:relative;
+  z-index:2;
+}
+.modal.levelup-modal{
+  background:#151a23f0;
+}
+
+/* Rarity is readable before the label, with escalated visual prestige on Rare / Epic / Legendary. */
+.illustrated-reward[data-rarity]{
+  --reward-edge:#6c8091;
+  --reward-glow:#8ba1b5;
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  border-color:var(--reward-edge);
+  box-shadow:inset 0 0 0 1px #bed5e30c;
+  transition:transform .18s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease;
+}
+.illustrated-reward[data-rarity]:hover:not(.is-sealed){
+  transform:translateY(-3px);
+}
+.illustrated-reward[data-rarity]:focus-visible{
+  outline:2px solid #f1ecd6;
+  outline-offset:2px;
+}
+
+/* Rare (희귀): Vivid sapphire-cyan aura & holographic sweep */
+.illustrated-reward[data-rarity="rare"]{
+  --reward-edge:#5eb6ff;
+  --reward-glow:#4daeff;
+  background:linear-gradient(155deg,#1f3550,#162436 58%,#131f2e);
+  box-shadow:0 0 18px #3ca3f740,inset 0 0 18px #4daeff2c;
+}
+.illustrated-reward[data-rarity="rare"]:hover:not(.is-sealed){
+  box-shadow:0 4px 26px #57bcff66,inset 0 0 22px #6cc7ff3d;
+  border-color:#98d9ff;
+}
+.illustrated-reward[data-rarity="rare"]::before{
+  content:"";
+  position:absolute;
+  inset:-1px 0 auto;
+  height:2.5px;
+  z-index:2;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent 4%,#6bc5ff 40%,#eafaff 50%,#6bc5ff 60%,transparent 96%) no-repeat 0 0/46% 100%;
+  animation:rare-edge-glint 2.8s ease-in-out infinite alternate;
+}
+.illustrated-reward[data-rarity="rare"] .reward-part-art{
+  background:radial-gradient(ellipse at center,#4daeff2e,#4daeff00 70%);
+}
+.illustrated-reward[data-rarity="rare"] .reward-part-art svg{
+  filter:drop-shadow(0 0 8px #5bc0ff66);
+}
+.illustrated-reward[data-rarity="rare"]>strong{
+  color:#dcf2ff;
+  text-shadow:0 0 10px #4eb6ff44;
+}
+
+/* Epic (영웅): Royal violet energy halo, prismatic shimmer & rising violet embers */
+.illustrated-reward[data-rarity="epic"]{
+  --reward-edge:#c382ff;
+  --reward-glow:#b15dff;
+  background:linear-gradient(155deg,#33214b,#201833 56%,#181427);
+  box-shadow:0 0 24px #a855f759,0 0 42px #9333ea28,inset 0 0 22px #b666ff33;
+}
+.illustrated-reward[data-rarity="epic"]:hover:not(.is-sealed){
+  box-shadow:0 6px 32px #c278ff82,0 0 48px #a855f742,inset 0 0 26px #ce8aff44;
+  border-color:#e4baff;
+}
+.illustrated-reward[data-rarity="epic"] .reward-part-art{
+  background:radial-gradient(ellipse at center,#b666ff3b,#b666ff00 72%);
+}
+.illustrated-reward[data-rarity="epic"] .reward-part-art svg{
+  filter:drop-shadow(0 0 11px #c37aff88);
+}
+.illustrated-reward[data-rarity="epic"]>strong{
+  color:#f2deff;
+  text-shadow:0 0 12px #be73ff66;
+}
+.illustrated-reward[data-rarity="epic"] .part-rarity{
+  box-shadow:0 0 10px #b96dff55;
+}
+
+/* Legendary (전설): Molten golden rotating corona, jackpot foil sweep, rising gold embers & shimmering title */
+.illustrated-reward[data-rarity="legendary"]{
+  --reward-edge:#f5bc54;
+  --reward-glow:#ffbe42;
+  background:radial-gradient(ellipse at 50% 22%,#593f1a,#2c2219 52%,#1c1816 100%);
+  box-shadow:0 0 28px #f5a62378,0 0 56px #ffba3d38,inset 0 0 26px #ffd16638;
+  animation:legendary-card-breathe 2.4s ease-in-out infinite alternate;
+}
+.illustrated-reward[data-rarity="legendary"]:hover:not(.is-sealed){
+  box-shadow:0 6px 38px #ffc44d9e,0 0 66px #ffae2b52,inset 0 0 32px #ffe08a4d;
+  border-color:#fff0a8;
+}
+.illustrated-reward[data-rarity="legendary"] .reward-part-art{
+  background:radial-gradient(ellipse at center,#ffca574f,#ff9d2e14 48%,#ff9d2e00 75%);
+}
+.illustrated-reward[data-rarity="legendary"] .reward-part-art svg{
+  filter:drop-shadow(0 0 14px #ffc957aa) drop-shadow(0 0 4px #fff5cc88);
+}
+.illustrated-reward[data-rarity="legendary"]>strong{
+  background:linear-gradient(90deg,#ffe6a0,#fff9dc 48%,#ffbe4f 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  filter:drop-shadow(0 0 10px #ffb93866);
+}
+.illustrated-reward[data-rarity="legendary"] .part-rarity{
+  background:linear-gradient(135deg,#5a3c11,#38250b);
+  border-color:#ffd778;
+  color:#fff2bd;
+  box-shadow:0 0 14px #ffbe4277;
+}
+
+.illustrated-reward:is([data-rarity="epic"],[data-rarity="legendary"])::after{
+  content:"";
+  position:absolute;
+  inset:3px;
+  z-index:2;
+  pointer-events:none;
+  background:
+    linear-gradient(var(--reward-corner),var(--reward-corner)) top left / 18px 1.5px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) top left / 1.5px 15px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) top right / 18px 1.5px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) top right / 1.5px 15px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) bottom left / 18px 1.5px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) bottom left / 1.5px 15px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) bottom right / 18px 1.5px,
+    linear-gradient(var(--reward-corner),var(--reward-corner)) bottom right / 1.5px 15px;
+  background-repeat:no-repeat;
+}
+.illustrated-reward[data-rarity="epic"]::after{
+  --reward-corner:#e7bfff;
+  animation:epic-edge-breath 2.2s ease-in-out infinite alternate;
+}
+.illustrated-reward[data-rarity="legendary"]::after{
+  --reward-corner:#fff3b5;
+  inset:4px;
+  border:1px solid #f7ca6e66;
+}
+.illustrated-reward[data-rarity="epic"]::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:inherit;
+  padding:2px;
+  z-index:2;
+  pointer-events:none;
+  background:conic-gradient(from var(--reward-sweep),transparent 0 18%,#b76bff 29%,#f0d5ff 35%,transparent 48% 68%,#9b4ef0 78%,#e2b8ff 84%,transparent 96%);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  animation:legendary-edge-sweep 5.2s linear infinite;
+}
+.illustrated-reward[data-rarity="legendary"]::before{
+  content:"";
+  position:absolute;
+  inset:-1.5px;
+  border-radius:inherit;
+  padding:2.5px;
+  z-index:2;
+  pointer-events:none;
+  background:conic-gradient(from var(--reward-sweep),#b86d1a44 0%,#f5ad38 14%,#fff7c8 22%,#f5ad38 30%,#b86d1a22 44%,#ffbe45 58%,#fff7c8 68%,#e59429 78%,#b86d1a44 100%);
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  animation:legendary-edge-sweep 3.1s linear infinite;
+}
+
+/* Holographic foil sheen & floating rarity sparkles inside Rare / Epic / Legendary cards */
+.reward-foil,.reward-sparks,.reward-burst,.reward-seal{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.reward-foil{
+  z-index:1;
+  opacity:0;
+}
+.illustrated-reward[data-rarity="rare"] .reward-foil{
+  opacity:.55;
+  background:linear-gradient(118deg,transparent 28%,#73cbff1e 45%,#e5f8ff44 50%,#73cbff1e 55%,transparent 72%);
+  background-size:240% 100%;
+  animation:reward-foil-sweep 3.8s ease-in-out infinite;
+}
+.illustrated-reward[data-rarity="epic"] .reward-foil{
+  opacity:.72;
+  background:linear-gradient(118deg,transparent 24%,#bf73ff29 43%,#f7e6ff55 50%,#bf73ff29 57%,transparent 76%);
+  background-size:240% 100%;
+  animation:reward-foil-sweep 3.1s ease-in-out infinite;
+}
+.illustrated-reward[data-rarity="legendary"] .reward-foil{
+  opacity:.9;
+  background:linear-gradient(115deg,transparent 20%,#ffb8382e 38%,#fff9d66b 48%,#ffd46640 55%,transparent 75%);
+  background-size:230% 100%;
+  animation:reward-foil-sweep 2.4s ease-in-out infinite;
+}
+.reward-sparks{
+  z-index:1;
+  display:none;
+}
+.illustrated-reward:is([data-rarity="epic"],[data-rarity="legendary"]) .reward-sparks{
+  display:block;
+  background-image:
+    radial-gradient(2px 2px at 18% 85%,var(--spark-col),transparent),
+    radial-gradient(2.5px 2.5px at 42% 92%,var(--spark-col),transparent),
+    radial-gradient(1.8px 1.8px at 74% 88%,var(--spark-col),transparent),
+    radial-gradient(2.2px 2.2px at 86% 70%,var(--spark-col),transparent),
+    radial-gradient(2px 2px at 28% 60%,var(--spark-col),transparent),
+    radial-gradient(2.5px 2.5px at 62% 76%,var(--spark-col),transparent);
+  animation:reward-sparks-rise 3.4s linear infinite;
+}
+.illustrated-reward[data-rarity="epic"] .reward-sparks{--spark-col:#e6bfff;opacity:.68}
+.illustrated-reward[data-rarity="legendary"] .reward-sparks{--spark-col:#fff0a6;opacity:.92;animation-duration:2.5s}
+
+/* Sequential one-by-one reveal seal, rarity-scaled charge anticipation & burst flash */
+.reward-seal{
+  z-index:5;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:linear-gradient(160deg,#1a222e,#111720);
+  border-radius:inherit;
+}
+.reward-seal-index{
+  font:700 1.45rem/1 var(--mono);
+  color:#8da1b8;
+  letter-spacing:.12em;
+}
+.reward-seal-bar{
+  width:52%;
+  height:3px;
+  border-radius:2px;
+  background:#2d3a4b;
+  overflow:hidden;
+  position:relative;
+}
+.reward-seal-bar::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  transform:scaleX(0);
+  transform-origin:left center;
+  background:var(--reward-glow);
+}
+.reward-seal-label{
+  font-size:.72rem;
+  letter-spacing:.14em;
+  color:#8094aa;
+  text-transform:uppercase;
+}
+.illustrated-reward.is-sealed{
+  cursor:pointer;
+  border-color:#3a495c;
+  box-shadow:inset 0 0 0 1px #ffffff08;
+  animation:none;
+}
+.illustrated-reward.is-sealed::before,
+.illustrated-reward.is-sealed::after,
+.illustrated-reward.is-sealed .reward-foil,
+.illustrated-reward.is-sealed .reward-sparks{
+  opacity:0;
+}
+.illustrated-reward.is-sealed>*:not(.reward-seal):not(.reward-burst){
+  opacity:0;
+}
+.illustrated-reward.is-sealed .reward-seal{
+  display:flex;
+}
+
+/* Charging buildup before flipping open — intensity & duration scale by rarity! */
+.illustrated-reward.is-sealed.is-charging{
+  border-color:var(--reward-edge);
+  box-shadow:0 0 22px color-mix(in srgb,var(--reward-glow) 55%,transparent);
+}
+.illustrated-reward.is-sealed.is-charging .reward-seal{
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--reward-glow) 28%,#18202c),#10151e 72%);
+}
+.illustrated-reward.is-sealed.is-charging .reward-seal-index{
+  color:#ffffff;
+  text-shadow:0 0 14px var(--reward-glow);
+}
+.illustrated-reward.is-sealed.is-charging .reward-seal-label{
+  color:#eef5ff;
+}
+.illustrated-reward.is-sealed.is-charging .reward-seal-bar::after{
+  animation:reward-charge-fill var(--charge-ms,280ms) ease-out forwards;
+}
+.illustrated-reward[data-rarity="rare"].is-sealed.is-charging{
+  animation:reward-charge-pulse .28s ease-in-out infinite alternate;
+}
+.illustrated-reward[data-rarity="epic"].is-sealed.is-charging{
+  box-shadow:0 0 32px #b666ff99,inset 0 0 24px #c785ff55;
+  animation:reward-tremor .11s linear infinite;
+}
+.illustrated-reward[data-rarity="legendary"].is-sealed.is-charging{
+  box-shadow:0 0 46px #ffbe3bcc,0 0 85px #ff9d1c77,inset 0 0 36px #ffe68a66;
+  animation:reward-tremor-legendary .085s linear infinite;
+}
+.illustrated-reward[data-rarity="legendary"].is-sealed.is-charging .reward-seal::before{
+  content:"";
+  position:absolute;
+  inset:-20% 24%;
+  background:linear-gradient(90deg,transparent,#ffe89e88,#ffffffcc,#ffe89e88,transparent);
+  filter:blur(8px);
+  animation:legendary-pillar-charge .85s ease-in forwards;
+}
+
+/* Burst open reveal pop! */
+.reward-burst{
+  z-index:6;
+  opacity:0;
+  border-radius:inherit;
+}
+.illustrated-reward.is-just-revealed{
+  animation:reward-pop-in .46s cubic-bezier(.18,1.25,.32,1) forwards;
+}
+.illustrated-reward[data-rarity="epic"].is-just-revealed{
+  animation:reward-pop-epic .58s cubic-bezier(.16,1.3,.3,1) forwards;
+}
+.illustrated-reward[data-rarity="legendary"].is-just-revealed{
+  animation:reward-pop-legendary .68s cubic-bezier(.14,1.35,.28,1) forwards;
+}
+.illustrated-reward.is-just-revealed .reward-burst{
+  background:radial-gradient(circle at 50% 42%,#ffffff,var(--reward-glow) 46%,transparent 78%);
+  animation:reward-burst-flash .62s ease-out forwards;
+}
+.illustrated-reward[data-rarity="common"].is-just-revealed .reward-burst{
+  opacity:.42;
+  animation-duration:.32s;
+}
+.illustrated-reward[data-rarity="legendary"].is-just-revealed .reward-burst{
+  background:radial-gradient(circle at 50% 40%,#ffffff,#fff1a8 32%,#ffb733 58%,transparent 82%);
+  animation:reward-burst-flash .72s ease-out forwards;
+}
+
+@keyframes rare-edge-glint{to{background-position:100% 0}}
+@keyframes epic-edge-breath{from{opacity:.57}to{opacity:1}}
+@keyframes legendary-edge-sweep{to{--reward-sweep:395deg}}
+@keyframes legendary-card-breathe{
+  from{box-shadow:0 0 24px #f5a62366,0 0 46px #ffba3d28,inset 0 0 22px #ffd1662c}
+  to{box-shadow:0 0 36px #ffc44d96,0 0 68px #ffae2b48,inset 0 0 32px #ffe38f48}
+}
+@keyframes reward-foil-sweep{
+  0%{background-position:130% 0}
+  55%{background-position:-30% 0}
+  100%{background-position:-30% 0}
+}
+@keyframes reward-sparks-rise{
+  0%{transform:translateY(14px);opacity:0}
+  20%{opacity:1}
+  85%{opacity:.85}
+  100%{transform:translateY(-44px);opacity:0}
+}
+@keyframes reward-charge-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes reward-charge-pulse{from{transform:scale(1)}to{transform:scale(1.022)}}
+@keyframes reward-tremor{
+  0%{transform:translate(0,0) scale(1.015)}
+  25%{transform:translate(-2px,1px) scale(1.02)}
+  50%{transform:translate(2px,-1px) scale(1.025)}
+  75%{transform:translate(-1px,-2px) scale(1.02)}
+  100%{transform:translate(1px,2px) scale(1.015)}
+}
+@keyframes reward-tremor-legendary{
+  0%{transform:translate(0,0) scale(1.025)}
+  25%{transform:translate(-3.5px,2px) scale(1.038)}
+  50%{transform:translate(3.5px,-2px) scale(1.045)}
+  75%{transform:translate(-2.5px,-3px) scale(1.04)}
+  100%{transform:translate(2.5px,2.5px) scale(1.03)}
+}
+@keyframes legendary-pillar-charge{
+  0%{opacity:.1;transform:scaleX(.35)}
+  75%{opacity:.9;transform:scaleX(1.1)}
+  100%{opacity:1;transform:scaleX(1.75)}
+}
+@keyframes reward-pop-in{
+  0%{transform:scale(.92)}
+  55%{transform:scale(1.035)}
+  100%{transform:scale(1)}
+}
+@keyframes reward-pop-epic{
+  0%{transform:scale(.88)}
+  48%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}
+@keyframes reward-pop-legendary{
+  0%{transform:scale(.84)}
+  42%{transform:scale(1.09)}
+  72%{transform:scale(.99)}
+  100%{transform:scale(1)}
+}
+@keyframes reward-burst-flash{
+  0%{opacity:1;transform:scale(.7)}
+  35%{opacity:.85;transform:scale(1.12)}
+  100%{opacity:0;transform:scale(1.35)}
+}
+@media(prefers-reduced-motion:reduce){
+  .illustrated-reward[data-rarity]::before,.illustrated-reward[data-rarity]::after,
+  .illustrated-reward[data-rarity] .reward-foil,.illustrated-reward[data-rarity] .reward-sparks,
+  .illustrated-reward[data-rarity="legendary"]{animation:none}
+}
+.ammo-round.is-spent{opacity:.2;filter:none}
+.ammo-round.is-spent .bullet-tip,.ammo-round.is-spent .bullet-tip-glint,.ammo-round:not(.is-spent) .case-mouth{display:none}
+.case-mouth{fill:#181515;stroke:#b09261;stroke-width:1.1}
+.ammo-debris{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.falling-case.ammo-round{position:absolute;margin:0;transform-origin:35% 50%;max-width:none;max-height:none;filter:drop-shadow(0 2px 2px #0009)}
+
+/* Rambo combat one-liner callout bar */
+.rambo-callout{
+  position:absolute;
+  top:154px;
+  left:50%;
+  transform:translate(-50%,-12px) scale(.92);
+  z-index:8;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  max-width:min(520px,calc(100% - 36px));
+  padding:8px 15px 8px 10px;
+  border:1.5px solid var(--rambo-col,#f3c87b);
+  border-left:5px solid var(--rambo-col,#f3c87b);
+  border-radius:4px;
+  background:linear-gradient(135deg,#1d1414f2,#121721f0);
+  box-shadow:0 10px 28px #000b,0 0 22px color-mix(in srgb,var(--rambo-col,#f3c87b) 40%,transparent);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .24s ease,transform .28s cubic-bezier(.16,1.28,.32,1);
+}
+.rambo-callout.is-show{
+  opacity:1;
+  transform:translate(-50%,0) scale(1);
+}
+.rambo-portrait{
+  width:38px;height:38px;border-radius:4px;object-fit:cover;object-position:top center;
+  border:1.5px solid var(--rambo-col,#f3c87b);flex:none;
+}
+.rambo-emblem{
+  width:36px;height:36px;border-radius:4px;display:grid;place-items:center;flex:none;
+  background:color-mix(in srgb,var(--rambo-col,#f3c87b) 20%,#141820);
+  border:1.5px solid var(--rambo-col,#f3c87b);color:var(--rambo-col,#f3c87b);font-size:18px;
+}
+.rambo-body{display:grid;gap:2px;min-width:0}
+.rambo-meta{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em}
+.rambo-meta b{
+  padding:1px 6px;border-radius:2px;background:var(--rambo-col,#f3c87b);color:#171312;
+  font:800 10px/1.3 var(--mono,monospace);
+}
+.rambo-meta span{color:#c9d3df;font-weight:700}
+.rambo-line{
+  margin:0;font-size:14px;font-weight:800;color:#fff7e8;line-height:1.35;
+  text-shadow:0 1px 6px #000;word-break:keep-all;
+}
+.reward-bmovie-quip{
+  margin:2px 0 0;font-size:.73rem;font-style:italic;color:#e5c58e;opacity:.85;line-height:1.35;word-break:keep-all;
+}
+
+
+/* Arcade Multi-Kill Combo HUD (DOUBLE KILL -> ULTRA KILL -> GODLIKE) */
+.combo-kill-hud{
+  position:absolute;
+  top:88px;
+  left:110px;
+  z-index:8;
+  min-width:196px;
+  padding:7px 12px 6px;
+  border:1.5px solid var(--combo-col,#ffe169);
+  border-left:5px solid var(--combo-col,#ffe169);
+  border-radius:4px;
+  background:linear-gradient(135deg,#18141ee8,#0f151fe6);
+  box-shadow:0 8px 22px #000a,0 0 18px color-mix(in srgb,var(--combo-col,#ffe169) 34%,transparent);
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(-6px) scale(.92);
+  transition:opacity .18s ease,transform .2s cubic-bezier(.16,1.3,.32,1);
+}
+.combo-kill-hud.is-show{opacity:1;transform:translateY(0) scale(1)}
+.combo-kill-hud.is-pop{animation:comboPop .22s cubic-bezier(.18,1.5,.38,1)}
+@keyframes comboPop{
+  0%{transform:scale(1.18)}
+  100%{transform:scale(1)}
+}
+.combo-kill-top{display:flex;align-items:center;gap:10px}
+.combo-kill-count{
+  font:900 24px/1 var(--mono,monospace);
+  color:var(--combo-col,#ffe169);
+  text-shadow:0 2px 10px color-mix(in srgb,var(--combo-col,#ffe169) 55%,#000);
+  letter-spacing:-.02em;
+}
+.combo-kill-titles{display:grid;gap:1px}
+.combo-kill-titles strong{
+  font:900 14px/1.1 var(--mono,monospace);
+  letter-spacing:.06em;
+  color:#fff8ea;
+  text-shadow:0 1px 6px #000;
+}
+.combo-kill-titles small{
+  font-size:11px;
+  font-weight:700;
+  color:var(--combo-col,#ffe169);
+}
+.combo-kill-track{
+  height:3px;
+  margin-top:6px;
+  border-radius:2px;
+  background:#ffffff1c;
+  overflow:hidden;
+}
+.combo-kill-bar{
+  display:block;
+  width:100%;
+  height:100%;
+  background:var(--combo-col,#ffe169);
+  transform-origin:left center;
+}
