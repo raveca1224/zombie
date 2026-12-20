@@ -17,9 +17,9 @@
   const burnBase=(rank=1)=>Math.min(20,10+5*Math.max(0,rank-1));
   function describe(type,seconds,power=0,damageLabel='피해',minimum=burnBase()){
     const {number,percent}=IronArmory;
-    if(type==='burn')return `화상 ${number(seconds)}초 (초당 ${percent(power)})`;
-    if(type==='chill')return `냉기 ${number(seconds)}초 (감속 ${percent(Math.min(.8,power))})`;
-    return `감전 ${SHOCK_DURATION}초 (경직 ${number(shockPause(seconds),2)}초)`;
+    if(type==='burn')return `화상 ${number(seconds)}초(${percent(power)})`;
+    if(type==='chill')return `냉기 ${number(seconds)}초(감속 ${percent(Math.min(.8,power))})`;
+    return `감전 ${SHOCK_DURATION}초(경직 ${number(shockPause(seconds),2)}s)`;
   }
   const has=(enemy,type)=>(type==='chill'?enemy.slow:type==='shock'?enemy.shock:enemy.burn)>0;
   const stopped=enemy=>enemy.stun>0;

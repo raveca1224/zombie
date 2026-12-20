@@ -49,13 +49,15 @@
       const area=this.debris.getBoundingClientRect();
       if(!area.width||!area.height)return;
       const rounds=Array.from(this.grid.children).slice(from,to);
-      const slots=rounds.map(round=>round.getBoundingClientRect());
-      for(const [i,round] of rounds.entries()){
+      const maxCases=8,step=Math.max(1,Math.ceil(rounds.length/maxCases));
+      const sampled=rounds.filter((_,idx)=>idx%step===0).slice(0,maxCases);
+      const slots=sampled.map(round=>round.getBoundingClientRect());
+      for(const [i,round] of sampled.entries()){
         if(!round.animate)break;
         const oldFeed=this.feeds.get(round);
         oldFeed?.cancel();
         const {left,top,width,height}=slots[i],x=left-area.left,y=top-area.top;
-        const delay=stagger(rounds.length-1-i,rounds.length),slide=Math.min(94,x+width);
+        const delay=stagger(sampled.length-1-i,sampled.length),slide=Math.min(94,x+width);
         const casing=round.cloneNode(true);
         casing.classList.add('falling-case');
         Object.assign(casing.style,{left:x+'px',top:y+'px',width:width+'px',height:height+'px'});

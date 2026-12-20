@@ -1,0 +1,140 @@
+/* Experimental Retro NPC Live2D Portrait Rig
+ * Lightweight MutationObserver + click reaction — ZERO per-frame JS loop!
+ * Enhances Codex NPC portraits, Parts Merchant Suhyeon, and Base Contact Dialog portraits
+ * with grounded breathing, click nod reaction, and character-themed retro pixel FX
+ * (no card tilt wobble, no white highlight sweep).
+ */
+(() => {
+  'use strict';
+
+  const STAGE_SELECTOR = '.codex-character-art, .merchant-portrait, .contact-portrait';
+
+  // Character-themed muted retro pixel particle presets
+  const THEMES = {
+    cryo:     { accent: '#82d8f2', colors: ['#e8f6fa', '#9cd2e4', '#4a98b8'], anim: 'npcMoteFall', cross: true  },
+    shock:    { accent: '#c89eff', colors: ['#f2ebff', '#d2b2f0', '#8c5ad6'], anim: 'npcMoteZap',  cross: false },
+    fire:     { accent: '#ff9642', colors: ['#fff3b8', '#f2a44c', '#dc4632'], anim: 'npcMoteRise', cross: false },
+    medic:    { accent: '#7cf0c6', colors: ['#e8fff6', '#84ebb8', '#3ba882'], anim: 'npcMoteRise', cross: true  },
+    workshop: { accent: '#f3b553', colors: ['#fff5b0', '#f3b553', '#d46a2c'], anim: 'npcMoteZap',  cross: false },
+    radar:    { accent: '#9ae6ff', colors: ['#e8f9ff', '#9ae6ff', '#62d98e'], anim: 'npcMoteBlip', cross: false },
+    dust:     { accent: '#d9c496', colors: ['#f2e4c4', '#c8b282', '#8f7d58'], anim: 'npcMoteRise', cross: false }
+  };
+
+  const NPC_THEME = {
+    sora: 'cryo',
+    kane: 'shock',
+    morgan: 'fire', dante: 'fire', iris: 'fire', boris: 'fire',
+    mira: 'medic', yuna: 'medic',
+    suhyeon: 'workshop', leon: 'workshop', rowan: 'workshop', mina: 'workshop',
+    hana: 'radar', yuri: 'radar', jin: 'radar', rin: 'radar', otto: 'radar',
+    luca: 'dust', jaemin: 'dust', nari: 'dust', sena: 'dust'
+  };
+
+  function npcIdFromImg(img) {
+    const src = img?.getAttribute('src') || '';
+    const m = src.match(/assets\/crew\/([a-z0-9_-]+)\.(?:png|webp|jpg)/i);
+    return m ? m[1].toLowerCase() : 'default';
+  }
+
+  function buildMotes(theme) {
+    const wrap = document.createElement('div');
+    wrap.className = 'npc-l2d-motes';
+    wrap.setAttribute('aria-hidden', 'true');
+    const spots = [
+      { x: 14, y: 24, s: 5, dur: 2.3, del: 0.0 },
+      { x: 82, y: 20, s: 6, dur: 2.7, del: 0.45 },
+      { x: 22, y: 66, s: 4, dur: 2.1, del: 0.9 },
+      { x: 78, y: 58, s: 5, dur: 2.5, del: 0.25 },
+      { x: 48, y: 16, s: 4, dur: 2.9, del: 1.2 },
+      { x: 86, y: 74, s: 4, dur: 2.2, del: 0.7 }
+    ];
+    for (let i = 0; i < spots.length; i++) {
+      const sp = spots[i];
+      const dot = document.createElement('span');
+      dot.className = 'npc-l2d-mote' + (theme.cross && i % 2 === 0 ? ' is-cross' : '');
+      dot.style.setProperty('--x', sp.x + '%');
+      dot.style.setProperty('--y', sp.y + '%');
+      dot.style.setProperty('--s', sp.s + 'px');
+      dot.style.setProperty('--c', theme.colors[i % theme.colors.length]);
+      dot.style.setProperty('--anim', theme.anim);
+      dot.style.setProperty('--dur', sp.dur + 's');
+      dot.style.setProperty('--del', sp.del + 's');
+      wrap.appendChild(dot);
+    }
+    return wrap;
+  }
+
+  function enhanceStage(stage) {
+    if (!stage || !(stage instanceof HTMLElement)) return;
+    const img = stage.querySelector('img');
+    if (!img) return;
+    const npcId = npcIdFromImg(img);
+    if (stage.dataset.l2dNpc === npcId && stage.classList.contains('npc-l2d-stage')) return;
+
+    const themeKey = NPC_THEME[npcId] || 'dust';
+    const theme = THEMES[themeKey] || THEMES.dust;
+
+    stage.classList.add('npc-l2d-stage');
+    stage.dataset.l2dNpc = npcId;
+    stage.dataset.l2dTheme = themeKey;
+    stage.style.setProperty('--l2d-accent', theme.accent);
+    stage.title = stage.title || 'LIVE 2D (시험) · 클릭 반응';
+    img.classList.add('npc-l2d-img');
+
+    stage.querySelector('.npc-l2d-motes')?.remove();
+    stage.querySelector('.npc-l2d-gleam')?.remove();
+    stage.appendChild(buildMotes(theme));
+
+    if (!stage.querySelector('.npc-l2d-badge')) {
+      const badge = document.createElement('span');
+      badge.className = 'npc-l2d-badge';
+      badge.setAttribute('aria-hidden', 'true');
+      badge.innerHTML = '<i></i>LIVE 2D';
+      stage.appendChild(badge);
+    }
+  }
+
+  function scanAll() {
+    document.querySelectorAll(STAGE_SELECTOR).forEach(enhanceStage);
+  }
+
+  // Click / tap vertical nod reaction (zero card tilt!)
+  document.addEventListener('pointerdown', e => {
+    const stage = e.target?.closest?.(STAGE_SELECTOR);
+    if (!stage) return;
+    if (!stage.classList.contains('npc-l2d-stage')) enhanceStage(stage);
+    stage.classList.remove('is-react');
+    void stage.offsetWidth;
+    stage.classList.add('is-react');
+    clearTimeout(stage._l2dReactTimer);
+    stage._l2dReactTimer = setTimeout(() => stage.classList.remove('is-react'), 440);
+  }, { capture: true });
+
+  // Observe ONLY #modal and #codex so combat has ZERO MutationObserver overhead!
+  let scheduled = false;
+  function scheduleScan() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      scanAll();
+    });
+  }
+
+  function init() {
+    scanAll();
+    const obs = new MutationObserver(scheduleScan);
+    const targets = [document.getElementById('modal'), document.getElementById('codex')].filter(Boolean);
+    for (const el of targets) {
+      obs.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  globalThis.IronLive2D = { scanAll, enhanceStage, THEMES, NPC_THEME };
+})();

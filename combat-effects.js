@@ -4,9 +4,9 @@
   const rand=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2;
   class Effects {
     constructor(){this.casings=[];this.gibs=[];this.blood=[];this.blasts=[];this.wreckage=[];}
-    casing(origin,angle,grenade=false){
+    casing(origin,angle,grenade=false,shotgun=false){
       const side=angle+Math.PI/2,a=side+rand(-.3,.3),speed=rand(55,100);
-      this.casings.push({x:origin.x-Math.cos(angle)*26,y:origin.y-Math.sin(angle)*26,z:origin.z||40,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,vz:rand(80,125),angle:rand(0,TAU),spin:rand(-12,12),life:6,bounces:0,grenade});if(this.casings.length>110)this.casings.shift();
+      this.casings.push({x:origin.x-Math.cos(angle)*26,y:origin.y-Math.sin(angle)*26,z:origin.z||40,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,vz:rand(80,125),angle:rand(0,TAU),spin:rand(-12,12),life:6,bounces:0,grenade,shotgun});if(this.casings.length>110)this.casings.shift();
     }
     stain(x,y,size=15){this.blood.push({x,y,r:size,angle:rand(0,TAU),seed:Math.random(),life:65,max:65});if(this.blood.length>150)this.blood.shift();}
     dismember(enemy,legsOnly=false){

@@ -19,6 +19,15 @@
         look:{metal:'#68818d',trim:'#b9d0d9',panel:'#38545f',shape:'ridge'}},
       {id:'m36',code:'M-36',name:'돌파 소총',price:1040,burst:1,damage:30,capacity:38,reload:1.54,rate:15.25,
         look:{metal:'#96806d',trim:'#e4c09b',panel:'#614944',shape:'bridge'}}
+    ],
+    shotgun:[
+      {id:'s12',code:'S-12',name:'펌프 샷건',price:0,burst:1,pellets:7,damage:34,capacity:1,reload:.62,rate:2.2,range:410},
+      {id:'s24',code:'S-24',name:'단축 샷건',price:220,burst:1,pellets:7,damage:38,capacity:1,reload:.54,rate:2.4,range:385,
+        look:{metal:'#6f6b58',trim:'#cfa97a',panel:'#4b4235',shape:'sawed'}},
+      {id:'s87',code:'S-87',name:'참호 샷건',price:520,burst:1,pellets:8,damage:41,capacity:1,reload:.58,rate:2.3,range:430,
+        look:{metal:'#647582',trim:'#d8c29a',panel:'#394752',shape:'trench'}},
+      {id:'s99',code:'S-99',name:'파쇄 샷건',price:960,burst:1,pellets:9,damage:48,capacity:1,reload:.52,rate:2.5,range:445,
+        look:{metal:'#8a6661',trim:'#f0be86',panel:'#593435',shape:'riot'}}
     ]
   };
   const byId=Object.fromEntries(Object.entries(models).flatMap(([family,list])=>list.map(model=>[model.id,{...model,family}])));
@@ -35,17 +44,18 @@
     return guns;
   }
   function spec(id){
-    const {family,code,name,burst,damage,capacity,reload,rate}=get(id);
+    const {family,code,name,burst,damage,capacity,reload,rate,pellets,range}=get(id);
     const base=IronFirearm.profile(family);
     return {...base,title:code+' '+name,code,modelId:id,burst,damage:damage??base.damage,
-      capacity:capacity??base.capacity,reload:reload??base.reload,rate:rate??base.rate};
+      capacity:capacity??base.capacity,reload:reload??base.reload,rate:rate??base.rate,
+      pellets:pellets??base.pellets??1,range:range??base.range};
   }
   function configure(family,guns){
     const selected=guns?.loadouts?.[family];
     const id=selected?.model??models[family]?.[0].id;
     return id?{...spec(id),skinId:selected?.skin??id}:IronFirearm.profile(family);
   }
-  const mode=spec=>spec.burst>1?spec.burst+'점사':'단발';
+  const mode=spec=>spec.pellets>1?spec.pellets+'발 산탄':spec.burst>1?spec.burst+'점사':'단발';
   const locked=(base,family)=>family==='rifle'&&!IronBaseCampaign.rifleUnlocked(base);
   function change(profile,action,id){
     const model=get(id);

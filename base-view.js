@@ -505,8 +505,9 @@
         const angle=Math.atan2(pR.y-pL.y,pR.x-pL.x),midX=(pL.x+pR.x)*.5,midY=(pL.y+pR.y)*.5;
         c.save();
         c.translate(midX,midY);c.rotate(angle);
-        c.shadowColor='#72f2c0';c.shadowBlur=10;
-        c.fillStyle='#ffe2a8';c.font='900 13px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.fillStyle='#143b2e';c.font='900 13px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';
+        c.fillText('★ WEAPON ★',1,2);
+        c.fillStyle='#ffe2a8';
         c.fillText('★ WEAPON ★',0,1);
         c.restore();
         this.glow(sx0+6,sy+1,sz1-2,'#ffba62',10);
@@ -677,10 +678,10 @@
       const pixelMode=globalThis.IronPixelShader?.getMode?.();
       const usePixel=!!(pixelMode&&pixelMode.pixelSize>1);
       if(usePixel){
-        const ps=pixelMode.pixelSize,pc=IronQuarter.project(this.camera.x,this.camera.y),step=ps/zoom;
+        const pass=IronPixelShader.pipeline().begin(width,height,pixelMode);
+        const ps=pass.pixelSize,pc=IronQuarter.project(this.camera.x,this.camera.y),step=ps/zoom;
         s.cx=Math.round((s.cx-pc.x)/step)*step+pc.x;
         s.cy=Math.round((s.cy-pc.y)/step)*step+pc.y;
-        const pass=IronPixelShader.pipeline().begin(width,height,pixelMode);
         pass.ctx.setTransform(zoom/ps,0,0,zoom/ps,0,0);
         this.ctx=pass.ctx;s.ctx=pass.ctx;
       }else{
@@ -715,14 +716,14 @@
       }
       s.line([[left+6,y,62],[right+6,y,62]],'#524c47',8);
       s.line([[left+6,y,65],[right+6,y,65]],'#d19f54',2.2);
-      // Midgar Under-Plate ambient shadow vignette (warm dark edge)
-      const tint=c.createRadialGradient(w*.49,h*.46,Math.min(w,h)*.26,w*.49,h*.51,Math.max(w,h)*.74);
-      tint.addColorStop(0,'#1a141200');tint.addColorStop(1,'#09070ac4');c.fillStyle=tint;c.fillRect(0,0,w,h);
       if(usePixel){
         IronPixelShader.pipeline().present(mainCtx,width,height,dpr,pixelMode);
         this.ctx=mainCtx;s.ctx=mainCtx;
         mainCtx.setTransform(dpr*zoom,0,0,dpr*zoom,0,0);
       }
+      // Midgar Under-Plate ambient shadow vignette (smooth post-shader radial gradient)
+      const tint=mainCtx.createRadialGradient(w*.49,h*.46,Math.min(w,h)*.26,w*.49,h*.51,Math.max(w,h)*.74);
+      tint.addColorStop(0,'#1a141200');tint.addColorStop(1,'#09070ac4');mainCtx.fillStyle=tint;mainCtx.fillRect(0,0,w,h);
       const plan=s.at(annex.x+annex.w*.48,annex.y+annex.d*.58,1);
       mainCtx.fillStyle='#c9ad7c';mainCtx.font='bold 12px Arial, "Malgun Gothic", sans-serif';mainCtx.textAlign='center';
       mainCtx.fillText('증설 부지',plan.x,plan.y);

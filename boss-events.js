@@ -56,7 +56,7 @@
     rate:{title:'작동 간격 조정',detail:'연사 속도 +8%',quip:'"연사 리미터 스프링을 잘라냈다. 손가락만 대도 탄막이다."',apply:vehicle=>{vehicle.rate*=1.08;}},
     velocity:{title:'탄도 교정',detail:'탄속 +12%',quip:'"화약을 규정치의 두 배로 채웠다. 반동은 팔 힘으로 버텨라."',apply:vehicle=>{vehicle.velocity*=1.12;}}
   };
-  const capacityBonus=vehicle=>vehicle.weapon.id==='pistol'?2:5;
+  const capacityBonus=vehicle=>vehicle.weapon.id==='shotgun'?1:vehicle.weapon.id==='pistol'?2:5;
   const fallback={
     exchange:['damage','velocity'],upgrade:['rate','reload'],synergy:['spread','damage'],
     ammo:['rate','velocity'],precision:['spread','damage'],crew:['reload','spread']
@@ -94,7 +94,7 @@
       .filter(({id,slot})=>armory.slots[slot]===id)
       .map(({id,slot})=>({id,slot,rank:armory.level(id,slot)+1}));
     const roll=pool=>IronRarity.draw(pool.filter(entry=>!usedParts.has(entry.id)),1,{luck:vehicle.career.luck,random})[0];
-    const forWeapon=key=>key==='spread'&&armory.weapon==='pistol'?'width':key;
+    const forWeapon=key=>key==='spread'&&armory.weapon==='pistol'?'width':armory.weapon==='shotgun'&&(key==='capacity'||key==='reload')?(key==='capacity'?'damage':'velocity'):key;
     const reserved=event.choices.filter(key=>TUNING[key]).map(forWeapon);
     const tuning=key=>{
       const {title,detail,quip,apply}=TUNING[key];

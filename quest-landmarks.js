@@ -28,8 +28,8 @@
     }
     function lamp(a,b,z,color){
       const {x,y}=scene.at(...point(a,b,z)),c=scene.ctx;
-      c.save();c.fillStyle=color;c.shadowColor=color;c.shadowBlur=9;
-      c.beginPath();c.arc(x,y,3.5,0,TAU);c.fill();c.restore();
+      c.save();c.fillStyle=color;c.globalAlpha=.28;c.beginPath();c.arc(x,y,7.5,0,TAU);c.fill();
+      c.globalAlpha=1;c.beginPath();c.arc(x,y,3.5,0,TAU);c.fill();c.restore();
     }
     return {block,drum,polygon,line,front,sign,lamp};
   }

@@ -103,16 +103,16 @@
       rect('#22252a',left,-LIMIT,right-left,LIMIT*2);
       rect('#191c21',left,-EDGE,right-left,EDGE*2);
       // Asphalt seams and chipped lane paint are tied to world coordinates.
-      for(let x=Math.floor(left/96)*96;x<right;x+=96){
+      for(let x=Math.floor(left/144)*144;x<right;x+=144){
         const n=noise(x,4);
-        for(let i=0;i<12*COAST_DEPTH_SCALE;i++){
+        for(let i=0;i<3;i++){
           const y=(noise(x,i+50)*2-1)*LIMIT;
-          rect(i%3?'#a7a9a414':'#05060866',x+noise(x,i+1)*95,y,1+noise(x,i+31)*12,1.5);
+          rect(i%2?'#292d34':'#0c0e12',x+noise(x,i+1)*140,y,4+noise(x,i+31)*12,2.5);
         }
         for(let lane=-3;lane<=3;lane++){
           const y=lane*LANE;
-          if(lane===0){rect('#ad8a4a',x,y-3,96.1,1.65);rect('#806535',x,y+2,96.1,1.65);}
-          else rect('#899092',x,y,45+n*5,1.75);
+          if(lane===0){rect('#ad8a4a',x,y-3,144.2,2);rect('#806535',x,y+2,144.2,2);}
+          else rect('#899092',x,y,52+n*5,2);
         }
         for(let i=0;i<4;i++){
           const waveY=-LIMIT-26-noise(x,i+77)*225;

@@ -3,7 +3,7 @@
   'use strict';
   const RPM=850,MIN_SPREAD=.012,MAX_SPREAD=.19,HEAT_PER_SHOT=.06,COOL_DELAY=.18,COOL_RATE=.8;
   // World speeds are tuned for the quarter view; range is independent of this scale.
-  const RIFLE_VELOCITY=2400,FRAGMENT_VELOCITY=1600,RIFLE_RANGE=918,FRAGMENT_RANGE=574;
+  const RIFLE_VELOCITY=1700,FRAGMENT_VELOCITY=1250,RIFLE_RANGE=918,FRAGMENT_RANGE=574;
   const PLAYER_ROUND_RADIUS=6.3,PLAYER_FRAGMENT_RADIUS=4.2;
   const CRIT_DAMAGE=2,CRIT_CAP=1,DASH_DURATION=.22;
   function resolveCrit(rawChance,baseCritDamage=CRIT_DAMAGE){
@@ -14,7 +14,9 @@
     rifle:{id:'rifle',name:'소총',title:'M-01 전술 소총',code:'M-01',ammoLabel:'20mm',capacity:30,reload:1.8,
       rate:RPM/60,damage:20,spread:1,heat:1,velocity:RIFLE_VELOCITY,range:RIFLE_RANGE},
     pistol:{id:'pistol',name:'권총',title:'P-08 정밀 권총',code:'P-08',ammoLabel:'권총',capacity:12,reload:1.35,
-      rate:4.5,damage:52,spread:0,heat:.68,velocity:RIFLE_VELOCITY,range:RIFLE_RANGE}
+      rate:4.5,damage:52,spread:0,heat:.68,velocity:RIFLE_VELOCITY,range:RIFLE_RANGE},
+    shotgun:{id:'shotgun',name:'샷건',title:'S-12 펌프 샷건',code:'S-12',ammoLabel:'12G',capacity:1,reload:.62,
+      rate:2.2,damage:34,pellets:7,pelletSpread:.28,knockback:1.35,spread:.55,heat:.42,velocity:1450,range:410}
   };
   const profile=id=>Object.hasOwn(weapons,id)?weapons[id]:weapons.rifle;
   const FEED_CAP=12;
@@ -25,7 +27,7 @@
   function cartridgeGrid(capacity,width,height,weapon='rifle'){
     const compact=width<560,base=compact?64:98;
     const usable=Math.max(138,height-(height<570?232:270));
-    const rowMax=weapon==='pistol'?(compact?12:16):null;
+    const rowMax=weapon==='pistol'||weapon==='shotgun'?(compact?12:18):null;
     const slotsPerLane=Math.max(rowMax?8:13,Math.floor(usable/(rowMax?rowMax+1:compact?10:13)));
     const columns=Math.max(1,Math.ceil(capacity/slotsPerLane)),rows=Math.max(1,Math.ceil(capacity/columns));
     return {rows,columns,rowMax,width:columns===1?base:Math.max(base,Math.min(width*.41,columns*(compact?34:43)+14))};

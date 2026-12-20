@@ -214,7 +214,7 @@
     }
   }
 
-  function callout(kind, { now = 0, speaker = '사수 · RAMBO', portrait = '', color = null, priority = false, customLine = '' } = {}) {
+  function callout(kind, { now = 0, speaker = '사수 · RAMBO', portrait = '', color = null, priority = false, customLine = '', customBadge = '' } = {}) {
     if (!container) setup();
     if (!container) return false;
     const pool = LINES[kind];
@@ -224,12 +224,13 @@
     lastCalloutAt = now;
 
     const meta = TAGS[kind] || { badge: 'ACTION', color: '#f3c87b' };
+    const badge = customBadge || meta.badge;
     const accent = color || meta.color;
     container.style.setProperty('--rambo-col', accent);
     const face = portrait
       ? `<img class="rambo-portrait" src="${portrait}" alt="">`
       : `<span class="rambo-emblem" aria-hidden="true">★</span>`;
-    container.innerHTML = `${face}<div class="rambo-body"><div class="rambo-meta"><b>${meta.badge}</b><span>${speaker}</span></div><p class="rambo-line">“${line}”</p></div>`;
+    container.innerHTML = `${face}<div class="rambo-body"><div class="rambo-meta"><b>${badge}</b><span>${speaker}</span></div><p class="rambo-line">“${line}”</p></div>`;
     container.hidden = false;
     container.classList.remove('is-show');
     void container.offsetWidth;

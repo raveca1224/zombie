@@ -3,16 +3,16 @@
   'use strict';
   const {PARTS,SLOTS,statText,percent}=IronArmory, MODULES={},COLORS={};
   const barrels=[
-    ['barrel_heavy','HB-28 대구경 중총열','대구경 중총열',{damage:.14,width:.52,rate:-.04},'대구경 총열로 탄환 크기와 피해를 대폭 높입니다.'],
-    ['barrel_short','CQB 돌격 단축 총열','돌격 총열',{rate:.16,crit:.08,spread:1.07},'연사와 치명타 확률이 크게 오릅니다.'],
-    ['barrel_long','LR 저격 장총열','저격 총열',{damage:.10,velocity:.24,crit:.08},'탄속, 피해, 치명타 확률이 함께 오릅니다.'],
-    ['barrel_match','MT 정밀 총열','정밀 총열',{spread:.86,crit:.16},'탄 퍼짐 감소 · 치명타 확률 대폭 증가'],
-    ['barrel_vented','VT 방열 총열','방열 총열',{recovery:.16,vent:true},'과열 후 식히면 다음 사격에 둔화 · 집탄 회복 +16%'],
-    ['barrel_fluted','FL 전도 엄호 총열','전도 엄호',{crewCover:true,demerit:{damage:-.10}},'감전 적 명중 시 뒷좌석 지원 강화'],
-    ['barrel_braked','CB 반동 제동 총열','반동 제동',{spread:.88,recoil:.14,crit:.07},'제동 포트로 반동·분산을 줄이고 치명타 확률을 높입니다.'],
-    ['barrel_ceramic','HT 세라믹 총열','세라믹 총열',{hotDamage:.12},'높은 열을 버텨 연사로 분산이 쌓일 때 피해가 오릅니다.'],
-    ['barrel_cold','CBR 냉간 관통 총열','냉간 관통',{coldPierce:1,crit:.15},'탄환 관통과 치명타 확률이 증가합니다.'],
-    ['barrel_lumen','LMN 전도 총열','전도 총열',{conduction:true,velocity:.08},'일정한 격발 간격마다 감전탄을 발사합니다.']
+    ['barrel_heavy','HB-28 대구경 중총열','대구경 중총열',{damage:.18,width:.58},'대구경 총열로 탄 크기와 피해를 대폭 높입니다.'],
+    ['barrel_short','CQB 돌격 단축 총열','돌격 총열',{rate:.20,crit:.12},'연사와 치확이 크게 오릅니다.'],
+    ['barrel_long','LR 저격 장총열','저격 총열',{damage:.16,velocity:.30},'피해와 탄속이 크게 오릅니다.'],
+    ['barrel_match','MT 정밀 총열','정밀 총열',{spread:.84,crit:.18},'탄 퍼짐 감소 · 치확 대폭 증가'],
+    ['barrel_vented','VT 방열 총열','방열 총열',{recovery:.20,vent:true},'저열 사격 시 냉기 · 집탄 +20%'],
+    ['barrel_fluted','FL 전도 엄호 총열','전도 엄호',{crewCover:true,demerit:{damage:-.10}},'감전 적 명중 시 뒷좌석 강화'],
+    ['barrel_braked','CB 반동 제동 총열','반동 제동',{spread:.84,crit:.12},'탄 퍼짐 감소 · 치확 증가'],
+    ['barrel_ceramic','HT 세라믹 총열','세라믹 총열',{hotDamage:.16},'과열 시 피해 크게 증가'],
+    ['barrel_cold','CBR 냉간 관통 총열','냉간 관통',{coldPierce:1,crit:.16},'관통과 치확이 증가합니다.'],
+    ['barrel_lumen','LMN 전도 총열','전도 총열',{conduction:true,velocity:.12},'일정 간격마다 감전탄 발사']
   ];
   const scopes=[
     ['scope_reflex','RX 근접 반사 조준경','근접 반사',{near:220,damage:.16,spread:.85},'근거리 피해 +16% · 탄 퍼짐 −15%'],
@@ -47,7 +47,7 @@
       const label=d.near&&d.far?'근·원거리 피해':d.near?'근거리 피해':d.far?'원거리 피해':'피해';
       values.push(statText(label,d.damage*r));
     }
-    for(const [key,label] of [['rate','연사'],['velocity','탄속'],['crit','치명타 확률'],['recovery','집탄 회복'],['width','탄환 크기']]){
+    for(const [key,label] of [['rate','연사'],['velocity','탄속'],['crit','치확'],['recovery','집탄'],['width','탄 크기']]){
       if(d[key])values.push(statText(label,key==='width'?IronArmory.bulletWidth(d[key],r):d[key]*r));
     }
     if(d.spread)values.push(statText('탄 퍼짐',d.spread**r-1));

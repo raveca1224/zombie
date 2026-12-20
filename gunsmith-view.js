@@ -31,6 +31,7 @@
       <div class="gunsmith-toolbar">
         <div class="gunsmith-tabs" role="group" aria-label="총기 종류">
           <button data-gun-family="pistol" aria-pressed="${family==='pistol'}">권총</button>
+          <button data-gun-family="shotgun" aria-pressed="${family==='shotgun'}">샷건</button>
           <button data-gun-family="rifle" aria-pressed="${family==='rifle'}">소총</button>
         </div>
         <span class="gunsmith-wallet" aria-label="보유 크레딧">${credits.toLocaleString()} C</span>

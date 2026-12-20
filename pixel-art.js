@@ -1611,11 +1611,11 @@
   }
 
   // Computes exact pixel-chained positions on the Metal Slug HD grid!
-  function buildChainedAssembly({ isPistol, slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, keystoneOverlay, prefix, frame }) {
+  function buildChainedAssembly({ isPistol, weapon, slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, keystoneOverlay, prefix, frame }) {
     if (globalThis.IronPixelHD?.buildHDAssembly) {
       const variantTint = id => VARIANT_TINTS[(hashStr(id) >>> 10) % VARIANT_TINTS.length];
       return IronPixelHD.buildHDAssembly({
-        isPistol, slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, prefix, pickSpriteKey, variantTint
+        isPistol, weapon: weapon || model?.weapon || (isPistol ? 'pistol' : 'rifle'), slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, prefix, pickSpriteKey, variantTint
       });
     }
     const px = 3;
@@ -1854,62 +1854,69 @@
     };
   }
 
-  // Classifies all 4 ammo slots so HUD cartridges, Level-Up ammo preview, and live fired bullets match 100%!
+  // Classifies all 4 ammo slots using exact pickSpriteKey so Cards, Ammo Preview, HUD Cartridges, and Fired Warheads are 100% identical!
   function classifyAmmo(slots = {}) {
     const PARTS = globalThis.IronArmory?.PARTS || {};
-    const txtOf = id => {
+    const detect = globalThis.IronWeaponArt?.detectAbility || (() => '');
+    const COLORS = globalThis.IronWeaponArt?.COLORS || {};
+    const keyOf = (id) => {
       if (!id || !PARTS[id]?.effect) return '';
       const p = PARTS[id];
-      const syns = (globalThis.IronSynergy?.of?.(id) || []).join(' ');
-      return `${id} ${p.name || ''} ${p.element || ''} ${p.forge?.action || ''} ${syns}`.toLowerCase();
+      return pickSpriteKey(id, detect(id, p), p) || '';
     };
-    const hTxt = txtOf(slots.ammoHead);
-    const cTxt = txtOf(slots.ammoCase);
-    const pTxt = txtOf(slots.ammoPowder);
-    const rTxt = txtOf(slots.ammoPrimer);
 
-    let head = 'standard';
-    if (hTxt) {
-      if (hTxt.includes('colossus') || hTxt.includes('초거대') || hTxt.includes('유성핵') || hTxt.includes('planetoid')) head = 'bat';
-      else if (hTxt.includes('blackhole') || hTxt.includes('특이점') || hTxt.includes('vortex')) head = 'void';
-      else if (hTxt.includes('explosive') || hTxt.includes('explosion') || hTxt.includes('폭발') || hTxt.includes('he')) head = 'tnt';
-      else if (hTxt.includes('cryo') || hTxt.includes('frost') || hTxt.includes('냉각') || hTxt.includes('서리') || hTxt.includes('얼음')) head = 'ice';
-      else if (hTxt.includes('burn') || hTxt.includes('residue') || hTxt.includes('ember') || hTxt.includes('소이') || hTxt.includes('화상') || hTxt.includes('불씨') || hTxt.includes('잿불')) head = 'fire';
-      else if (hTxt.includes('stun') || hTxt.includes('chain') || hTxt.includes('shock') || hTxt.includes('감전') || hTxt.includes('전격')) head = 'shock';
-      else if (hTxt.includes('pierce') || hTxt.includes('관통') || hTxt.includes('철갑')) head = 'drill';
-      else if (hTxt.includes('expanding') || hTxt.includes('knockback') || hTxt.includes('shatter') || hTxt.includes('팽창') || hTxt.includes('충격') || hTxt.includes('쇄빙')) head = 'anvil';
-      else head = 'custom';
+    const headId = slots.ammoHead && PARTS[slots.ammoHead]?.effect ? slots.ammoHead : '';
+    const headKey = keyOf(headId);
+    let headColor = '#f2c575', headTint = null, headSeed = 0;
+    if (headId && headKey) {
+      const p = PARTS[headId];
+      headColor = COLORS[headId] || p.color || '#f2c575';
+      headSeed = hashStr(headId);
+      headTint = VARIANT_TINTS[(headSeed >>> 10) % VARIANT_TINTS.length];
     }
+    const HEAD_MAP = {
+      warhead_bat: 'bat',
+      warhead_void: 'void',
+      warhead_tnt: 'tnt',
+      warhead_ice: 'ice',
+      warhead_fire: 'fire',
+      warhead_shock: 'shock',
+      warhead_drill: 'drill',
+      warhead_anvil: 'anvil'
+    };
+    const head = HEAD_MAP[headKey] || (headKey ? 'custom' : 'standard');
 
-    let casing = 'standard';
-    if (cTxt) {
-      if (cTxt.includes('서리') || cTxt.includes('냉각') || cTxt.includes('chill') || cTxt.includes('ice') || cTxt.includes('소라')) casing = 'ice';
-      else if (cTxt.includes('timersplit') || cTxt.includes('시한')) casing = 'clock';
-      else if (cTxt.includes('bounce') || cTxt.includes('도탄')) casing = 'spring';
-      else if (cTxt.includes('split') || cTxt.includes('분열') || cTxt.includes('격자') || cTxt.includes('shatter')) casing = 'saw';
-      else if (cTxt.includes('explosion') || cTxt.includes('성운') || cTxt.includes('폭발') || cTxt.includes('burn') || cTxt.includes('잔불') || cTxt.includes('축열')) casing = 'tnt';
-      else if (cTxt.includes('shock') || cTxt.includes('감전')) casing = 'shock';
-      else casing = 'saw';
-    }
+    const cKey = keyOf(slots.ammoCase);
+    const CASE_MAP = {
+      casing_ice: 'ice',
+      casing_clock: 'clock',
+      casing_spring: 'spring',
+      casing_saw: 'saw',
+      casing_tnt: 'tnt',
+      casing_shock: 'shock'
+    };
+    const casing = CASE_MAP[cKey] || 'standard';
 
-    let powder = 'standard';
-    if (pTxt) {
-      if (pTxt.includes('burn') || pTxt.includes('화재') || pTxt.includes('개화') || pTxt.includes('화상') || pTxt.includes('ramp')) powder = 'chili';
-      else if (pTxt.includes('shock') || pTxt.includes('중계') || pTxt.includes('power') || pTxt.includes('공명') || pTxt.includes('과부하')) powder = 'battery';
-      else if (pTxt.includes('titan') || pTxt.includes('타이탄') || pTxt.includes('chill') || pTxt.includes('냉')) powder = 'nitro';
-      else if (pTxt.includes('range') || pTxt.includes('가속') || pTxt.includes('explosion') || pTxt.includes('폭발')) powder = 'rocket';
-      else powder = 'keg';
-    }
+    const pKey = keyOf(slots.ammoPowder);
+    const POWDER_MAP = {
+      powder_chili: 'chili',
+      powder_battery: 'battery',
+      powder_nitro: 'nitro',
+      powder_rocket: 'rocket',
+      powder_keg: 'keg'
+    };
+    const powder = POWDER_MAP[pKey] || 'standard';
 
-    let primer = 'standard';
-    if (rTxt) {
-      if (rTxt.includes('chain') || rTxt.includes('shock') || rTxt.includes('전격') || rTxt.includes('케인') || rTxt.includes('탈출')) primer = 'spark';
-      else if (rTxt.includes('proximity') || rTxt.includes('근접') || rTxt.includes('백야')) primer = 'radar';
-      else if (rTxt.includes('deathnova') || rTxt.includes('explosion') || rTxt.includes('기폭') || rTxt.includes('초신성')) primer = 'button';
-      else primer = 'cap';
-    }
+    const rKey = keyOf(slots.ammoPrimer);
+    const PRIMER_MAP = {
+      primer_sparkplug: 'spark',
+      primer_radar: 'radar',
+      primer_button: 'button',
+      primer_cap: 'cap'
+    };
+    const primer = PRIMER_MAP[rKey] || 'standard';
 
-    return { head, casing, powder, primer };
+    return { head, headId, headKey, headColor, headTint, headSeed, casing, powder, primer };
   }
 
   // Builds a crisp 27x9 Huntdown 16-bit pixel-art cartridge composed live from all 4 ammo slots!

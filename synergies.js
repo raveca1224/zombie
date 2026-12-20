@@ -9,7 +9,7 @@
     elite:n=>`강한 적·보스 피해 +${percent(n)}`,
     opener:n=>`체력 70% 이상 적에게 첫 타격 강타 +${percent(n)}`,
     execute:n=>`체력 30% 미만 적 처형 피해 +${percent(n)}`,
-    heavySlam:p=>`⚡ 각성 [분쇄 충격]: ${p.hits}회 직격마다 반경 ${p.radius}에 ${percent(p.damage)} 중격파${p.shred?' · 방어 파쇄':''}`,
+    heavySlam:p=>`⚡ 각성 [분쇄 폭발]: ${p.hits}타마다 폭발 (반경 ${p.radius} · ${percent(p.damage)})${p.shred?' · 방어 파쇄':''}`,
     spread:n=>`탄 퍼짐 −${percent(n)}`,
     crit:n=>`치명타 확률 +${percent(n)}p`,
     critDmg:n=>`치명타 피해 배율 +${percent(n)}`,
@@ -32,11 +32,14 @@
     width:n=>`탄환 크기 +${percent(n)}`,
     longShot:n=>`원거리 명중 시 피해 +${percent(n)}`,
     wakePull:n=>`탄환 궤적 주변 적을 안쪽으로 흡인(반경 ${n})`,
-    sonicBoom:p=>`⚡ 각성 [초음속 붐]: ${p.every}발마다 탄착 지점 음속 충격파(반경 ${p.radius}, 피해 ${percent(p.damage)})`,
-    blast:n=>`파편·충격파 피해 +${percent(n)}`,
-    pulse:p=>`${p.hits}회 직격마다 반경 ${p.radius}에 ${percent(p.damage)} 충격파`,
-    shatterBurst:p=>`⚡ 각성 [파편 폭포]: 충격파 발동 시 사방으로 파편 탄환 ${p.count}발(피해 ${percent(p.damage)})`,
+    sonicBoom:p=>`⚡ 각성 [음속 폭발]: ${p.every}발마다 폭발 (반경 ${p.radius} · ${percent(p.damage)})`,
+    blast:n=>`파편·폭발 피해 +${percent(n)}`,
+    pulse:p=>`${p.hits}타마다 폭발 (반경 ${p.radius} · ${percent(p.damage)})`,
+    shatterBurst:p=>`⚡ 각성 [파편 폭포]: 폭발 시 사방 파편 ${p.count}발 (${percent(p.damage)})`,
     projectiles:IronArmory.projectileText,
+    fan:n=>`확산각 +${percent(n)}`,
+    range:n=>`사거리 +${percent(n)}`,
+    sweepWave:p=>`⚡ 각성 [${p.pierce?'초광역 소탕파':'광역 소탕파'}]: ${p.every}발마다 전방 부채꼴 충격탄 ${p.count}발 (사거리 +${percent(p.rangeBoost)} · 피해 ${percent(p.damage)})${p.pierce?' · 관통':''}`,
     multiBoost:n=>`동시 사격 추가 탄환 피해 +${percent(n)}`,
     homingVolley:p=>`⚡ 각성 [집속 탄막]: ${p.every}발마다 유도 추적탄 ${p.count}발(피해 ${percent(p.damage)})`,
     explosionDamage:n=>`폭발 피해 +${percent(n)}`,
@@ -105,6 +108,11 @@
       {projectiles:1,multiBoost:.12},
       {projectiles:2,multiBoost:.20,homingVolley:{every:3,count:2,damage:.90}},
       {projectiles:3,multiBoost:.30,homingVolley:{every:2,count:3,damage:1.15}}],
+    ['sweep','광역','#72e0d4','탄을 더 넓게 퍼뜨리고 멀리 날려 전방 광범위를 한 번에 제압합니다.',
+      {fan:.25,range:.24},
+      {fan:.48,range:.46,projectiles:2},
+      {fan:.74,range:.72,projectiles:3,sweepWave:{every:3,count:7,rangeBoost:.45,damage:1.20,pierce:false}},
+      {fan:1.05,range:1.05,projectiles:5,sweepWave:{every:2,count:11,rangeBoost:.75,damage:1.75,pierce:true}}],
     ['explosion','폭발','#f1a085','연쇄 집속 자탄으로 화면을 초토화합니다.',
       {explosionDamage:.25,explosionRadius:.18},
       {explosionDamage:.45,explosionRadius:.30,clusterBombs:{count:3,damage:.52,radius:58,cooldown:.8}},
@@ -140,7 +148,7 @@
       {reactionHit:.60,ailmentDuration:.50,relay:{radius:155,targets:3,cooldown:1.1},singularity:{radius:145,damage:1.85,cooldown:1.6,tri:false}},
       {reactionHit:.90,ailmentDuration:.65,relay:{radius:185,targets:4,cooldown:.85},singularity:{radius:185,damage:2.75,cooldown:1.1,tri:true}}]
   ];
-  const APEX_KEYS=['heavySlam','critSeeker','bulletStorm','reloadNova','railBeam','sonicBoom','shatterBurst','homingVolley','clusterBombs','crewBarrage','extraGrenades','infernoPillar','iceShatter','thunderDrop','singularity'];
+  const APEX_KEYS=['heavySlam','critSeeker','bulletStorm','reloadNova','railBeam','sonicBoom','shatterBurst','homingVolley','sweepWave','clusterBombs','crewBarrage','extraGrenades','infernoPillar','iceShatter','thunderDrop','singularity'];
   function compileSteps(upgrades,thresholds=THRESHOLDS){
     let bonus={};
     return upgrades.map((upgrade,index)=>{
@@ -169,21 +177,22 @@
         {rate:.55,reload:.34,tempoShot:3,fireMove:.24,bulletStorm:{every:3,count:5,damage:.80}}
       ])}
   };
-  const tagsForWeapon=weapon=>weapon==='pistol'?pistolTags:TAGS;
+  const shotgunTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>id!=='feed'&&id!=='ordnance'));
+  const tagsForWeapon=weapon=>weapon==='pistol'?pistolTags:weapon==='shotgun'?shotgunTags:TAGS;
   const activeStep=(tag,count)=>tag.steps.findLast(step=>count>=step.count);
   const nextStep=(tag,count)=>tag.steps.find(step=>count<step.count);
   const stats={
     damage:'impact',velocity:'ballistic',rate:'barrage',crit:'precision',spread:'precision',heat:'barrage',
     recovery:'precision',reload:'feed',width:'ballistic',clip:'feed',gdmg:'ordnance',gvelocity:'ballistic',
-    gspread:'precision',grange:'ballistic',cd:'feed',radius:'shatter',projectiles:'multishot'
+    gspread:'precision',grange:'ballistic',cd:'feed',radius:'shatter',projectiles:'multishot',range:'sweep',fan:'sweep'
   };
   const actions={
     force:'impact',pierce:'pierce',pierceHit:'pierce',burn:'burn',chill:'chill',shock:'shock',
-    echo:'shatter',splinters:'shatter',nova:'shatter',echoBlast:'shatter',arc:'shock',refill:'feed',
+    echo:'shatter',splinters:'shatter',nova:'explosion',echoBlast:'explosion',arc:'shock',refill:'feed',
     crew:'crew',mark:'crew',feedCrew:'crew',reloadNext:'feed',push:'impact',pull:'shatter',
-    spreadFire:'burn',spreadIce:'chill',spreadShock:'shock',rateShot:'barrage',heatShot:'barrage',
+    spreadFire:'explosion',spreadIce:'explosion',spreadShock:'explosion',rateShot:'barrage',heatShot:'barrage',
     critShot:'precision',spreadShot:'precision',velocityShot:'ballistic',widthShot:'ballistic',
-    meteor:'explosion',vortex:'shatter',fan:'multishot'
+    meteor:'explosion',vortex:'explosion',fan:'multishot'
   };
   const conditions={
     still:'precision',hot:'barrage',opening:'precision',
@@ -196,14 +205,14 @@
     burst:['barrage'],multi:['shatter','barrage'],split:['shatter'],pierce:['pierce'],bounce:['shatter'],
     explosive:['explosion','shatter'],cryo:['chill'],chain:['shock'],range:['ballistic','impact'],
     power:['explosion','shatter'],rapid:['barrage'],critical:['precision'],knockback:['impact'],
-    proximity:['explosion','shatter'],burn:['burn'],frostburst:['chill','shatter'],stun:['shock'],volley:['barrage','shatter'],
+    proximity:['explosion','shatter'],burn:['burn'],frostburst:['explosion','chill'],stun:['shock'],volley:['barrage','shatter'],
     shatter:['chill','impact'],echo:['shatter','barrage'],timerSplit:['shatter'],residue:['burn','shatter'],
     expanding:['ballistic','impact'],colossus:['ballistic'],ramp:['ballistic','impact'],deathNova:['explosion','shatter'],
     trigger_early:['feed'],trigger_active:['feed','barrage'],stock_precision:['crew','precision'],
     stock_balanced:['precision'],barrel_fluted:['crew','shock'],barrel_ceramic:['barrage','impact'],
     barrel_lumen:['shock','ballistic'],mag_light:['crew','feed'],mag_surge:['pierce','feed'],
     mag_dense:['pierce','feed'],mag_twin:['shatter','feed'],mag_ram:['shock','impact'],
-    mag_base_dash:['multishot'],mag_base_ram:['shock','shatter'],mag_base_pull:['feed','impact'],
+    mag_base_dash:['multishot'],mag_base_ram:['explosion','shock'],mag_base_pull:['feed','impact'],
     grip_guard:['chill','impact'],grip_lamp:['burn','shatter'],grip_salvage:['feed'],grip_dash:['shock','ballistic'],
     grip_smoke:['chill','feed'],fuse_frost:['explosion','chill']
   };
@@ -224,7 +233,7 @@
     const f=part.forge,d=part.combatData,s=part.stockData,g=part.launcherData,a=part.ailment;
     const grenade=part.kind==='launcher'||part.kind.startsWith('grenade');
     if(grenade)add('ordnance',12);
-    if(['nova','echoBlast','meteor'].includes(f?.action)||['launcher','grenadeAmmo','grenadeFuse'].includes(part.kind)||
+    if(['nova','echoBlast','meteor','vortex','spreadFire','spreadIce','spreadShock'].includes(f?.action)||['splash','burst'].includes(a?.mode)||['launcher','grenadeAmmo','grenadeFuse'].includes(part.kind)||
       g?.radius||g?.damage||g?.directBonus||f?.stats.some(([key,value])=>['gdmg','radius'].includes(key)&&value>0))add('explosion',13);
     if(part.combo||part.statusOffense||['any','random','cycle'].includes(a?.type))add('reaction',10);
     const element=elemental(part.theme)||elemental(IronStatus.partType(id,part))||elemental(a?.type);
@@ -273,6 +282,7 @@
       for(const tag of of(part))counts[tag]=(counts[tag]||0)+lv;
     }
     for(const [tag,count] of Object.entries(counts)){
+      if(!tags[tag])continue;
       const step=activeStep(tags[tag],count);
       if(!step)continue;
       active.push({tag:tags[tag],count,step});
@@ -304,7 +314,7 @@
   }
   const symbols={
     impact:'◆',precision:'⌖',barrage:'≋',feed:'▤',pierce:'↠',ballistic:'»',shatter:'✧',
-    multishot:'⋮',explosion:'✷',crew:'⋈',ordnance:'✹',burn:'♨',chill:'❄',shock:'ϟ',reaction:'⛓'
+    multishot:'⋮',sweep:'⪨',explosion:'✷',crew:'⋈',ordnance:'✹',burn:'♨',chill:'❄',shock:'ϟ',reaction:'⛓'
   };
   function traitRow(tag,count,detailsId){
     const tier=tag.steps.filter(step=>count>=step.count).length;

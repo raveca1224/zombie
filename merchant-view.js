@@ -108,12 +108,12 @@
     const id=unlocked.at(-1);
     return `${close}<div class="merchant-layout">
       <figure class="merchant-portrait">
-        <img src="assets/crew/suhyeon.png?v=3" width="864" height="1152" alt="올리브색 작업복을 입고 부품 상자를 든 수현">
+        <img src="assets/crew/suhyeon.png?v=6" width="864" height="1152" alt="야시장 고물상 수현">
       </figure>
       <div class="merchant-counter">
         <div class="merchant-intro"><div>
-          <h2 class="modal-title" id="modalTitle">부품 상인 수현</h2>
-          <p>“쓸 만한 부품은 다 점검해 뒀어. 뽑기권이 있으면 상자를 열어 봐.”</p>
+          <h2 class="modal-title" id="modalTitle">야시장 고물상 수현</h2>
+          <p>“어이 사장님~ 딱 하나 남은 특급 미개봉 부품이야! 뽑기권 있으면 지금 바로 까 봐, 밑지고 파는 거야~”</p>
         </div><div class="merchant-wallet"><span>공용 뽑기권</span><strong id="merchantWalletCount">${tickets.toLocaleString()}장</strong></div></div>
         ${note}
         ${ticketDispenser(base.merchant)}

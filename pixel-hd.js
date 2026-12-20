@@ -50,59 +50,54 @@
     };
   }
 
-  // Gritty Post-Apocalyptic Zombie-Survival 16-bit Military Palettes (weathered steel, faded paint, rusted iron, dirty workshop tape!)
+  // Strict 2-Bit (4-Color per Material) Retro Post-Apocalyptic Palettes (NES / GBC / Pico-8 bold 4-tone clusters!)
   const RAMPS = {
-    steel:     makeRamp(['#12161c', '#262d36', '#444e59', '#6b757e', '#949ca1']),
-    darkSteel: makeRamp(['#0a0d12', '#171c22', '#2b323b', '#47505a', '#6b737a']),
-    chrome:    makeRamp(['#1c2126', '#3a424a', '#646d73', '#8f979a', '#b8bdb9']),
-    rust:      makeRamp(['#261008', '#4d200e', '#753316', '#9c4b22', '#ba6934']),
-    olive:     makeRamp(['#141b12', '#2a3524', '#465339', '#6a7856', '#919e77']),
-    tan:       makeRamp(['#241c14', '#463829', '#705d46', '#9a8668', '#bfae8e']),
-    wood:      makeRamp(['#1f1008', '#3f2213', '#693d22', '#94613a', '#b58457']),
-    brass:     makeRamp(['#2e1b08', '#5e3c12', '#946822', '#bf943c', '#d9b968']),
-    copper:    makeRamp(['#2b1209', '#592614', '#8c4324', '#b56a40', '#cf9167']),
-    crimson:   makeRamp(['#2e0b0f', '#5e171e', '#942930', '#bd4a4a', '#d67c74']),
-    orange:    makeRamp(['#331408', '#692d10', '#a34e1d', '#c97c36', '#e0ab5e']),
-    cryo:      makeRamp(['#0c1c2e', '#1a3a5c', '#2c6b94', '#5c9fc2', '#9ecfe0']),
-    arc:       makeRamp(['#1d0f33', '#3e206e', '#6f3eb0', '#a16fd1', '#cfb0eb']),
-    toxic:     makeRamp(['#0f2213', '#1f4725', '#38753e', '#68a362', '#9cc991']),
-    rubber:    makeRamp(['#0a0c10', '#161920', '#252a33', '#3a414d', '#545c69']),
-    white:     makeRamp(['#2b2f34', '#52575c', '#808484', '#abaead', '#cbc8bc']),
-    tape:      makeRamp(['#303437', '#52575a', '#7a7f80', '#9da19e', '#babdb6'])
+    steel:     makeRamp(['#12161c', '#2d3640', '#586470', '#96a0a6']),
+    darkSteel: makeRamp(['#0a0d12', '#1c222a', '#38424d', '#68737d']),
+    chrome:    makeRamp(['#1a2026', '#465059', '#7d8890', '#bec4c0']),
+    rust:      makeRamp(['#261008', '#592410', '#8f3f1c', '#bd6832']),
+    olive:     makeRamp(['#141c12', '#303e28', '#566945', '#90a076']),
+    tan:       makeRamp(['#241c14', '#50402e', '#867054', '#c2b08e']),
+    wood:      makeRamp(['#1f1008', '#4a2816', '#7d4a2a', '#b88456']),
+    brass:     makeRamp(['#2e1b08', '#6b4514', '#a87a28', '#dec06a']),
+    copper:    makeRamp(['#2b1209', '#642c16', '#a0522c', '#d19266']),
+    crimson:   makeRamp(['#2e0b0f', '#6b1a22', '#ab3238', '#db7c74']),
+    orange:    makeRamp(['#331408', '#753412', '#bd5e22', '#e4ae5e']),
+    cryo:      makeRamp(['#0c1c2e', '#1e4670', '#3882ad', '#9cd2e4']),
+    arc:       makeRamp(['#1d0f33', '#48267d', '#844ec9', '#d2b2f0']),
+    toxic:     makeRamp(['#0f2213', '#24542c', '#488d4c', '#9ecc92']),
+    rubber:    makeRamp(['#0a0c10', '#1a1e26', '#303744', '#545e6c']),
+    white:     makeRamp(['#2a2e34', '#5c6266', '#949894', '#ccc8bc']),
+    tape:      makeRamp(['#303437', '#5e6466', '#8d9290', '#bec2ba'])
   };
 
   function customRamp(hex) {
     const base = hexToRgb(hex);
-    // Slightly desaturate & dirty custom accent colors so they fit the zombie-apocalypse palette
     const g = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11;
-    const m = mixRgb(base, [g * 0.94, g * 0.91, g * 0.85], 0.24);
-    const dk = [m[0] * 0.20, m[1] * 0.19, m[2] * 0.22];
-    const sh = [m[0] * 0.50, m[1] * 0.48, m[2] * 0.50];
-    const hi = mixRgb(m, [216, 208, 190], 0.30);
-    const sp = mixRgb(m, [224, 218, 204], 0.54);
-    return makeRamp([rgbToHex(...dk), rgbToHex(...sh), rgbToHex(...m), rgbToHex(...hi), rgbToHex(...sp)]);
+    const m = mixRgb(base, [g * 0.94, g * 0.91, g * 0.85], 0.22);
+    const dk = [m[0] * 0.22, m[1] * 0.21, m[2] * 0.24];
+    const sh = [m[0] * 0.56, m[1] * 0.54, m[2] * 0.56];
+    const hi = mixRgb(m, [224, 216, 200], 0.45);
+    return makeRamp([rgbToHex(...dk), rgbToHex(...sh), rgbToHex(...m), rgbToHex(...hi)]);
   }
 
   function skinRamp(skin) {
     const lk = skin?.look;
     if (!lk) return RAMPS.tan;
-    const key = 'skin_' + skin.id;
+    const key = 'skin4_' + skin.id;
     if (!RAMPS[key]) {
       const mute = rgb => {
         const g = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
-        return mixRgb(rgb, [g * 0.88, g * 0.84, g * 0.78], 0.34);
+        return mixRgb(rgb, [g * 0.88, g * 0.84, g * 0.78], 0.32);
       };
       const p = mute(hexToRgb(lk.panel || '#3b4859'));
       const m = mute(hexToRgb(lk.metal || '#7e8ea3'));
       const t = mute(hexToRgb(lk.trim || '#b8c4bc'));
       RAMPS[key] = makeRamp([
-        rgbToHex(p[0] * 0.32, p[1] * 0.30, p[2] * 0.34),
-        rgbToHex(p[0] * 0.66, p[1] * 0.64, p[2] * 0.66),
+        rgbToHex(p[0] * 0.34, p[1] * 0.32, p[2] * 0.36),
         rgbToHex(...p),
         rgbToHex(...m),
-        rgbToHex((m[0] + t[0]) * 0.48, (m[1] + t[1]) * 0.47, (m[2] + t[2]) * 0.45),
-        rgbToHex(t[0] * 0.88, t[1] * 0.86, t[2] * 0.82),
-        rgbToHex(Math.min(206, t[0] * 0.98 + 14), Math.min(202, t[1] * 0.96 + 12), Math.min(194, t[2] * 0.92 + 8))
+        rgbToHex(Math.min(204, t[0] * 0.96), Math.min(200, t[1] * 0.94), Math.min(192, t[2] * 0.90))
       ]);
     }
     return RAMPS[key];
@@ -501,9 +496,9 @@
       this.h = nh;
       this.data = nd;
 
-      // Post-Apocalyptic Zombie-Survival Weathering: creeping rust clusters, oil grime, chipped scratches & muzzle soot!
+      // Discrete 2-Bit (4-Color) Retro Weathering: crisp snapped rust pixels & stepped soot (zero blurry color bloat!)
       if (rustAmt > 0 || grimeAmt > 0 || scorchRight > 0) {
-        const rustTones = [[92, 38, 16], [124, 52, 22], [148, 68, 28], [68, 28, 13]];
+        const rustTones = RAMPS.rust.stops;
         for (let y = 0; y < nh; y++) {
           const fy = y / Math.max(1, nh - 1);
           for (let x = 0; x < nw; x++) {
@@ -513,47 +508,28 @@
             const lum = r * 0.3 + g * 0.59 + b * 0.11;
             const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
             const sat = maxC > 0 ? (maxC - minC) / maxC : 0;
-            // Skip tiny glowing LEDs, fire tips, and electric arcs so emissive accents still POP!
             const isEmissive = (lum > 215 && sat > 0.38) || (lum > 240);
             if (isEmissive) continue;
 
-            // Detect outer seams / crevices (rust & grime cling hardest near edges and undersides!)
             const edge = !this.has(x - 1, y) || !this.has(x + 1, y) || !this.has(x, y - 1) || !this.has(x, y + 1);
             const lowN = hash2((x >> 1) + seed * 3, (y >> 1) + seed * 5);
             const hiN  = hash2(x + seed * 7, y + seed * 11);
 
-            // 1) Overall warm battle-grime & underside oil darkening (kills brand-new shiny look!)
-            if (grimeAmt > 0) {
-              const dirty = grimeAmt * (0.38 + fy * 0.45 + (edge ? 0.25 : 0)) * (0.7 + lowN * 0.6);
-              const t = Math.min(0.46, dirty);
-              r = r * (1 - t) + 24 * t;
-              g = g * (1 - t) + 21 * t;
-              b = b * (1 - t) + 18 * t;
-            }
-
-            // 2) Organic rust clusters & flecks clinging to seams, undersides, and worn metal!
-            if (rustAmt > 0 && lum > 26 && lum < 210) {
-              const rustChance = rustAmt * (edge ? 1.55 : 0.72) * (0.65 + fy * 0.55);
-              if (lowN < rustChance && hiN < 0.62) {
-                const rt = rustTones[Math.floor(hiN * 16) & 3];
-                const blend = Math.min(0.82, 0.42 + (rustChance - lowN) * 1.4);
-                r = r * (1 - blend) + rt[0] * blend;
-                g = g * (1 - blend) + rt[1] * blend;
-                b = b * (1 - blend) + rt[2] * blend;
-              } else if (hiN > 0.945 && !edge && lum > 55) {
-                // Chipped paint / dark metal scratch exposing raw scratched iron underneath
-                r *= 0.58; g *= 0.58; b *= 0.60;
+            if (rustAmt > 0 && lum > 28 && lum < 205) {
+              const rustChance = rustAmt * (edge ? 1.45 : 0.65) * (0.65 + fy * 0.55);
+              if (lowN < rustChance && hiN < 0.55) {
+                // Hard-snap straight onto one of the 4 discrete rust stops (pure 2-bit retro!)
+                const rt = rustTones[lum > 120 ? 2 : 1];
+                r = rt[0]; g = rt[1]; b = rt[2];
+              } else if (hiN > 0.94 && !edge && lum > 60) {
+                r = 28; g = 34; b = 42;
               }
             }
 
-            // 3) Gunpowder soot / carbon scorching near muzzle tips & right-side vents
             if (scorchRight > 0) {
               const fx = x / Math.max(1, nw - 1);
-              if (fx > 0.72) {
-                const st = Math.min(0.62, ((fx - 0.72) / 0.28) * scorchRight * (0.75 + lowN * 0.5));
-                r = r * (1 - st) + 14 * st;
-                g = g * (1 - st) + 13 * st;
-                b = b * (1 - st) + 14 * st;
+              if (fx > 0.78 && lowN < scorchRight + 0.2) {
+                r = 20; g = 22; b = 26;
               }
             }
 
@@ -629,7 +605,7 @@
       canvas.height = this.h;
       const ctx = canvas.getContext('2d');
       ctx.putImageData(new ImageData(this.data, this.w, this.h), 0, 0);
-      return { url: canvas.toDataURL('image/png'), w: this.origW, h: this.origH, natW: this.w, natH: this.h, padL, padT, padR, padB, leftY, rightY };
+      return { url: canvas.toDataURL('image/png'), canvas, w: this.origW, h: this.origH, natW: this.w, natH: this.h, padL, padT, padR, padB, leftY, rightY };
     }
   }
 
@@ -843,6 +819,63 @@
     c.bolt(44, 24, 2, stl); // slide release
 
     return c.finishOutline(0.92, { rust: 0.32, grime: 0.28, scorchRight: 0.35, seed: 404 });
+  }
+
+  // Heavy Metal Slug Sawed-Off / Trench Pump-Action 12G Shotgun Core (174x66 native pixels!)
+  function drawShotgunCore(skin, ksRes = null) {
+    const c = new PixelCanvas(174, 66);
+    const body = weaponBodyRamp(skin, ksRes);
+    const stl = ksRes?.base?.id === 'overheat' ? RAMPS.darkSteel : ksRes?.base?.id === 'chrono' ? RAMPS.brass : RAMPS.steel;
+    const dk = RAMPS.darkSteel, rub = RAMPS.rubber, wood = RAMPS.wood, red = RAMPS.crimson;
+
+    // 1) Short Sawed-Off Curved Wooden Birdshead / Trench Grip (cols 4..44)
+    c.poly([[34, 24], [48, 24], [34, 48], [14, 54], [6, 46], [18, 32]], wood, { bevel: true, grain: true });
+    c.box3D(30, 22, 16, 12, dk, { chamfer: 1 });
+    c.bolt(24, 41, 2, stl);
+    c.bolt(14, 46, 2, RAMPS.brass);
+
+    // 2) Heavy Trigger Guard & Brass Trigger
+    c.box3D(44, 38, 28, 4, stl);
+    c.box3D(68, 28, 5, 14, stl);
+    c.poly([[55, 29], [60, 29], [56, 36], [52, 37], [51, 35]], RAMPS.brass);
+
+    // 3) Chunky Stamped-Steel 12-Gauge Receiver (cols 36..104, rows 11..32)
+    c.box3D(36, 11, 68, 21, body, { chamfer: 2, rivets: true, weather: 0 });
+    c.picatinny(46, 8, 46, 4, 6, dk);
+    // Large Recessed Ejection Port with Bright RED 12G Shotgun Shell peeking inside!
+    c.box3D(62, 13, 30, 10, dk, { bevel: false });
+    c.rect(64, 15, 26, 6, [10, 12, 18]);
+    c.cylH(66, 15, 16, 6, red);
+    c.cylH(82, 15, 6, 6, RAMPS.brass);
+    // Side Shell-Carrier / Loading Gate & Receiver Pins
+    c.box3D(46, 24, 18, 5, dk);
+    c.bolt(44, 18, 2, stl);
+    c.bolt(95, 18, 2, stl);
+    c.bolt(95, 27, 2, stl);
+
+    // 4) Stubby Heavy 12-Gauge Upper Barrel (cols 102..166, rows 10..19) + Heat Shield Vents!
+    c.cylH(102, 10, 64, 9, stl, { gloss: 0.34 });
+    c.box3D(104, 10, 46, 8, dk, { bevel: false });
+    for (let x = 108; x <= 144; x += 6) c.rect(x, 12, 3, 4, [12, 16, 22]);
+    // Front Brass Bead Sight & Heavy Muzzle Crown
+    c.box3D(158, 7, 5, 4, RAMPS.brass);
+    c.box3D(162, 9, 6, 11, dk, { chamfer: 1 });
+
+    // 5) Lower Tubular Magazine + Ribbed Walnut Pump-Action Forend (cols 102..156, rows 20..33)
+    c.cylH(102, 20, 56, 8, dk);
+    c.box3D(154, 19, 6, 10, stl, { chamfer: 1 }); // tube cap
+    // Barrel clamp bridging upper barrel and magazine tube
+    c.box3D(151, 10, 5, 19, rub);
+    // Iconic Ribbed Wooden Pump Forend (cols 110..149, rows 19..33)
+    c.box3D(110, 19, 39, 14, wood, { chamfer: 2, grain: true });
+    for (let x = 115; x <= 144; x += 5) {
+      c.rect(x, 21, 2, 10, dk.at(0.28));
+      c.rect(x + 2, 21, 1, 10, wood.at(0.84));
+    }
+    // Duct-tape reinforcement strap on pump forend
+    c.ductTape(126, 18, 7, 16);
+
+    return c.finishOutline(0.92, { rust: 0.34, grime: 0.30, scorchRight: 0.50, seed: 505 });
   }
 
   /* ============================================================================
@@ -1708,63 +1741,9 @@
 
     /* -------------------- WARHEADS (8) -------------------- */
     if (key.startsWith('warhead_')) {
-      const c = new PixelCanvas(82, 42);
-      // Standard 20mm brass shell rear + silver duct-tape splice + absurd junk object on the tip!
-      c.cylH(4, 12, 24, 18, RAMPS.brass);
-      if (key === 'warhead_anvil') {
-        // EXACT USER EXAMPLE: BRIGHT RED CRAB CLAW ("꽃게 집게탄"!!) duct-taped onto the front of the bullet!
-        c.ductTape(22, 10, 10, 22);
-        // Upper big curved red crab pincer claw!
-        c.poly([[30, 19], [42, 6], [62, 4], [78, 12], [68, 16], [52, 15], [38, 20]], red, { bevel: true });
-        // Lower hinged red crab pincer jaw!
-        c.poly([[30, 22], [44, 34], [64, 35], [76, 27], [62, 24], [48, 25], [38, 21]], RAMPS.orange, { bevel: true });
-        // Serrated white crab claw teeth inside the pincer!
-        for (const tx of [54, 62, 70]) { c.px(tx, 16, [255, 255, 255]); c.px(tx - 2, 24, [255, 255, 255]); }
-        c.ductTape(26, 11, 8, 20);
-      } else if (key === 'warhead_drill') {
-        // Power-drill chuck + spiral drill bit duct-taped onto bullet!
-        c.box3D(28, 12, 10, 18, rub);
-        c.poly([[38, 10], [78, 21], [38, 32]], ch, { bevel: true });
-        for (let x = 42; x <= 68; x += 7) c.line(x, 12 + (x - 42) * 0.25, x + 5, 30 - (x - 42) * 0.25, dk.at(0.18), 2);
-        c.ductTape(23, 10, 9, 22);
-      } else if (key === 'warhead_bat') {
-        // Spiked wooden baseball bat head duct-taped onto bullet!
-        c.poly([[28, 13], [70, 5], [78, 14], [78, 28], [70, 37], [28, 29]], RAMPS.wood, { bevel: true, grain: true });
-        for (const [nx, ny, d] of [[46, 10, -1], [62, 7, -1], [54, 32, 1], [68, 35, 1]]) {
-          c.poly([[nx - 2, ny], [nx + 2, ny], [nx, ny + d * 6]], ch);
-        }
-        c.ductTape(23, 10, 9, 22);
-      } else if (key === 'warhead_tnt') {
-        // Fat TNT stick duct-taped onto the front of the bullet + burning fuse!
-        c.cylH(28, 9, 38, 24, red, { chamfer: 2 });
-        c.ductTape(24, 9, 10, 24); c.ductTape(48, 8, 8, 26);
-        c.spark(73, 21, 7, RAMPS.orange);
-      } else if (key === 'warhead_ice') {
-        // Blue SODA POPSICLE (아이스바!) with wooden stick taped right into the bullet casing!
-        c.box3D(26, 17, 14, 8, RAMPS.wood); // wooden popsicle stick!
-        c.box3D(38, 8, 38, 26, RAMPS.cryo, { chamfer: 4 });
-        c.rect(46, 13, 22, 4, RAMPS.white.at(0.9));
-        c.rect(46, 25, 22, 4, RAMPS.cryo.at(0.3));
-        c.ductTape(24, 11, 10, 20);
-      } else if (key === 'warhead_fire') {
-        // Red plastic DISPOSABLE LIGHTER duct-taped onto bullet with roaring flame!
-        c.box3D(28, 11, 24, 20, red, { chamfer: 1 });
-        c.box3D(50, 12, 8, 18, ch); // chrome lighter hood!
-        c.ductTape(24, 10, 9, 22);
-        c.flame(58, 21, 22, 22, 1);
-      } else if (key === 'warhead_shock') {
-        // Red & Black ALLIGATOR CLAMPS + 9V battery taped onto bullet!
-        c.box3D(28, 11, 22, 20, RAMPS.brass);
-        c.poly([[50, 11], [76, 14], [70, 20], [50, 19]], red);
-        c.poly([[50, 23], [76, 28], [70, 31], [50, 30]], rub);
-        c.ductTape(24, 10, 9, 22);
-        c.spark(74, 21, 5, RAMPS.arc);
-      } else {
-        // Black BOWLING BALL strapped onto bullet tip!
-        c.disc(54, 21, 16, rub);
-        c.disc(59, 16, 2, dk); c.disc(63, 20, 2, dk); c.disc(58, 22, 2, dk); // finger holes!
-        c.ductTape(24, 11, 14, 20);
-      }
+      const head = key.slice(8);
+      const c = new PixelCanvas(64, 42);
+      paintDetailedWarhead(c, head, 5, 21, false);
       return c.finishOutline();
     }
 
@@ -2183,116 +2162,166 @@
    * 3. METAL SLUG HD DYNAMIC 4-PART CARTRIDGE (108x34 rifle / 88x34 pistol)
    * ============================================================================ */
 
-  function drawCartridgeHD(ammo, isPistol = false) {
-    const W = isPistol ? 88 : 108, H = 34;
+  // SINGLE SOURCE OF TRUTH: pixel-for-pixel identical detailed warhead artwork used across
+  // 1) Warhead Attachment Cards (drawPart), 2) Cartridge Preview & Left HUD, and 3) In-Game Fired Projectiles!
+  function paintDetailedWarhead(c, head, x0, cy = 21, isPistol = false) {
+    const ox = x0 - 24, oy = cy - 21;
+    const red = RAMPS.crimson, rub = RAMPS.rubber, ch = RAMPS.chrome, dk = RAMPS.darkSteel;
+    if (head === 'anvil') {
+      // Bright RED CRAB CLAW ("꽃게 집게탄")
+      c.poly([[30 + ox, 19 + oy], [42 + ox, 6 + oy], [62 + ox, 4 + oy], [78 + ox, 12 + oy], [68 + ox, 16 + oy], [52 + ox, 15 + oy], [38 + ox, 20 + oy]], red, { bevel: true });
+      c.poly([[30 + ox, 22 + oy], [44 + ox, 34 + oy], [64 + ox, 35 + oy], [76 + ox, 27 + oy], [62 + ox, 24 + oy], [48 + ox, 25 + oy], [38 + ox, 21 + oy]], RAMPS.orange, { bevel: true });
+      for (const tx of [54, 62, 70]) { c.px(tx + ox, 16 + oy, [255, 255, 255]); c.px(tx - 2 + ox, 24 + oy, [255, 255, 255]); }
+      c.ductTape(25 + ox, 11 + oy, 8, 20);
+    } else if (head === 'drill') {
+      // Power-drill chuck + beveled spiral drill bit ("전동 드릴 탄두")
+      c.box3D(28 + ox, 12 + oy, 10, 18, rub);
+      c.poly([[38 + ox, 10 + oy], [78 + ox, 21 + oy], [38 + ox, 32 + oy]], ch, { bevel: true });
+      for (let x = 42; x <= 68; x += 7) c.line(x + ox, 12 + oy + (x - 42) * 0.25, x + 5 + ox, 30 + oy - (x - 42) * 0.25, dk.at(0.18), 2);
+      c.ductTape(24 + ox, 11 + oy, 8, 20);
+    } else if (head === 'bat') {
+      // Spiked wooden baseball bat head ("못박이 빠따 탄두")
+      c.poly([[28 + ox, 13 + oy], [70 + ox, 5 + oy], [78 + ox, 14 + oy], [78 + ox, 28 + oy], [70 + ox, 37 + oy], [28 + ox, 29 + oy]], RAMPS.wood, { bevel: true, grain: true });
+      for (const [nx, ny, d] of [[46, 10, -1], [62, 7, -1], [54, 32, 1], [68, 35, 1]]) {
+        c.poly([[nx - 2 + ox, ny + oy], [nx + 2 + ox, ny + oy], [nx + ox, ny + d * 6 + oy]], ch);
+      }
+      c.ductTape(24 + ox, 11 + oy, 8, 20);
+    } else if (head === 'tnt') {
+      // Fat TNT stick + double duct tape + burning spark ("덕테이프 TNT 탄두")
+      c.cylH(28 + ox, 9 + oy, 38, 24, red, { chamfer: 2 });
+      c.ductTape(24 + ox, 9 + oy, 9, 24); c.ductTape(48 + ox, 8 + oy, 8, 26);
+      c.spark(73 + ox, 21 + oy, 7, RAMPS.orange);
+    } else if (head === 'ice') {
+      // Blue SODA POPSICLE with wooden stick ("소다 아이스바 탄두")
+      c.box3D(26 + ox, 17 + oy, 14, 8, RAMPS.wood);
+      c.box3D(38 + ox, 8 + oy, 38, 26, RAMPS.cryo, { chamfer: 4 });
+      c.rect(46 + ox, 13 + oy, 22, 4, RAMPS.white.at(0.9));
+      c.rect(46 + ox, 25 + oy, 22, 4, RAMPS.cryo.at(0.3));
+      c.ductTape(24 + ox, 11 + oy, 9, 20);
+    } else if (head === 'fire') {
+      // Red plastic disposable lighter + chrome hood + roaring flame ("라이터 화염 탄두")
+      c.box3D(28 + ox, 11 + oy, 24, 20, red, { chamfer: 1 });
+      c.box3D(50 + ox, 12 + oy, 8, 18, ch);
+      c.ductTape(24 + ox, 10 + oy, 8, 22);
+      c.flame(58 + ox, 21 + oy, 22, 22, 1);
+    } else if (head === 'shock') {
+      // Red & Black alligator clamps + 9V battery + electric spark ("악어집게 감전 탄두")
+      c.box3D(28 + ox, 11 + oy, 22, 20, RAMPS.brass);
+      c.poly([[50 + ox, 11 + oy], [76 + ox, 14 + oy], [70 + ox, 20 + oy], [50 + ox, 19 + oy]], red);
+      c.poly([[50 + ox, 23 + oy], [76 + ox, 28 + oy], [70 + ox, 31 + oy], [50 + ox, 30 + oy]], rub);
+      c.ductTape(24 + ox, 10 + oy, 8, 22);
+      c.spark(74 + ox, 21 + oy, 5, RAMPS.arc);
+    } else if (head === 'void') {
+      // Black bowling ball with 3 finger holes ("볼링공 중력 탄두")
+      c.disc(54 + ox, 21 + oy, 16, rub);
+      c.disc(59 + ox, 16 + oy, 2, dk); c.disc(63 + ox, 20 + oy, 2, dk); c.disc(58 + ox, 22 + oy, 2, dk);
+      c.ductTape(24 + ox, 11 + oy, 12, 20);
+    } else {
+      // Standard sleek FMJ copper-jacketed warhead (round nose for pistol, sharp spire-point for rifle)
+      const wr = head === 'custom' ? RAMPS.cryo : RAMPS.copper;
+      if (isPistol) {
+        c.poly([[26 + ox, 12 + oy], [40 + ox, 12 + oy], [54 + ox, 14 + oy], [60 + ox, 17 + oy], [62 + ox, 21 + oy], [60 + ox, 25 + oy], [54 + ox, 28 + oy], [40 + ox, 30 + oy], [26 + ox, 30 + oy]], wr, { bevel: true });
+        c.line(29 + ox, 15 + oy, 53 + ox, 16 + oy, [255, 242, 220]);
+      } else {
+        c.poly([[26 + ox, 13 + oy], [42 + ox, 13 + oy], [58 + ox, 16 + oy], [68 + ox, 21 + oy], [58 + ox, 26 + oy], [42 + ox, 29 + oy], [26 + ox, 29 + oy]], wr, { bevel: true });
+        c.line(29 + ox, 16 + oy, 56 + ox, 19 + oy, [255, 242, 220]);
+      }
+    }
+  }
+
+  function drawCartridgeCasingHD(ammo, weapon = 'rifle') {
+    const isPistol = weapon === 'pistol', isShotgun = weapon === 'shotgun';
+    const W = isPistol ? 114 : isShotgun ? 118 : 134, H = 44;
     const c = new PixelCanvas(W, H);
-    const bodyEnd = isPistol ? 52 : 64;
-    const neckEnd = isPistol ? 52 : 72;
+    const bodyEnd = isPistol ? 52 : isShotgun ? 58 : 64;
+    const neckEnd = isPistol ? 52 : isShotgun ? 58 : 72;
+    const oy = 5;
 
     // 1) Extractor rim & primer rear (cols 4..12)
-    c.cylV(4, 5, 6, 24, RAMPS.brass, { chamfer: 1 });
-    c.box3D(10, 8, 4, 18, RAMPS.darkSteel, { bevel: false });
-    if (ammo.primer === 'spark') { c.spark(4, 17, 5, RAMPS.arc); }
-    else if (ammo.primer === 'button') { c.glowLED(6, 17, RAMPS.crimson, 3); }
-    else if (ammo.primer === 'radar') { c.glowLED(6, 17, RAMPS.cryo, 3); }
-    else if (ammo.primer === 'cap') { c.disc(6, 17, 3, RAMPS.copper); }
+    c.cylV(4, 4 + oy, 6, 26, RAMPS.brass, { chamfer: 1 });
+    c.box3D(10, 7 + oy, 4, 20, RAMPS.darkSteel, { bevel: false });
+    if (ammo.primer === 'spark') { c.spark(4, 17 + oy, 5, RAMPS.arc); }
+    else if (ammo.primer === 'button') { c.glowLED(6, 17 + oy, RAMPS.crimson, 3); }
+    else if (ammo.primer === 'radar') { c.glowLED(6, 17 + oy, RAMPS.cryo, 3); }
+    else if (ammo.primer === 'cap') { c.disc(6, 17 + oy, 3, RAMPS.copper); }
 
-    // 2) Gleaming 3D Cylindrical Brass Casing Body & Bottleneck Shoulder
-    c.cylH(14, 7, bodyEnd - 14, 20, RAMPS.brass, { gloss: 0.34 });
-    if (!isPistol) {
-      c.poly([[bodyEnd, 7], [neckEnd, 10], [neckEnd, 24], [bodyEnd, 27]], RAMPS.brass);
+    // 2) Casing Body: Iconic RED plastic 12G hull + tall brass cup for Shotgun, gleaming 3D brass for Pistol/Rifle!
+    if (isShotgun) {
+      c.cylH(14, 5 + oy, 16, 24, RAMPS.brass, { gloss: 0.38 });
+      c.cylH(30, 5 + oy, bodyEnd - 30, 24, RAMPS.crimson, { gloss: 0.25 });
+      for (const ry of [9, 14, 19, 24]) c.rect(32, ry + oy, bodyEnd - 34, 1, RAMPS.crimson.at(0.32));
+    } else {
+      c.cylH(14, 7 + oy, bodyEnd - 14, 20, RAMPS.brass, { gloss: 0.34 });
+      if (!isPistol) {
+        c.poly([[bodyEnd, 7 + oy], [neckEnd, 10 + oy], [neckEnd, 24 + oy], [bodyEnd, 27 + oy]], RAMPS.brass);
+      }
     }
 
     // 3) Propellant Mid-Band (cols 18..40)
-    const pStart = 18, pW = isPistol ? 18 : 24;
+    const pStart = isShotgun ? 30 : 18, pW = isPistol ? 18 : isShotgun ? 14 : 24;
     if (ammo.powder === 'chili') {
-      c.cylH(pStart, 8, pW, 18, RAMPS.crimson);
-      c.flame(pStart + 4, 17, 14, 10, 1);
+      c.cylH(pStart, 8 + oy, pW, 18, RAMPS.crimson);
+      c.flame(pStart + 4, 17 + oy, 14, 10, 1);
     } else if (ammo.powder === 'battery') {
-      c.box3D(pStart, 8, pW, 18, RAMPS.darkSteel, { rivets: true });
-      c.cylH(pStart + 3, 14, pW - 6, 6, RAMPS.arc);
+      c.box3D(pStart, 8 + oy, pW, 18, RAMPS.darkSteel, { rivets: true });
+      c.cylH(pStart + 3, 14 + oy, pW - 6, 6, RAMPS.arc);
     } else if (ammo.powder === 'nitro') {
-      c.cylH(pStart, 7, pW, 20, RAMPS.cryo, { gloss: 0.35 });
+      c.cylH(pStart, 7 + oy, pW, 20, RAMPS.cryo, { gloss: 0.35 });
     } else if (ammo.powder === 'rocket') {
-      c.box3D(pStart, 7, pW, 20, RAMPS.crimson, { hazard: true });
+      c.box3D(pStart, 7 + oy, pW, 20, RAMPS.crimson, { hazard: true });
     } else if (ammo.powder === 'keg') {
-      c.box3D(pStart, 8, pW, 18, RAMPS.crimson);
-      c.rect(pStart, 10, pW, 2, RAMPS.darkSteel.at(0.2));
-      c.rect(pStart, 22, pW, 2, RAMPS.darkSteel.at(0.2));
+      c.box3D(pStart, 8 + oy, pW, 18, RAMPS.crimson);
+      c.rect(pStart, 10 + oy, pW, 2, RAMPS.darkSteel.at(0.2));
+      c.rect(pStart, 22 + oy, pW, 2, RAMPS.darkSteel.at(0.2));
     }
 
     // 4) Casing Modifier (cols pStart+pW+2 .. bodyEnd)
     const cStart = pStart + pW + 2, cW = Math.max(10, bodyEnd - cStart);
     if (ammo.casing === 'ice') {
-      c.cylH(cStart, 7, cW, 20, RAMPS.cryo);
-      c.poly([[cStart + 2, 7], [cStart + 6, 1], [cStart + 10, 7]], RAMPS.cryo);
-      c.poly([[cStart + 4, 27], [cStart + 8, 33], [cStart + 12, 27]], RAMPS.cryo);
+      c.cylH(cStart, 7 + oy, cW, 20, RAMPS.cryo);
+      c.poly([[cStart + 2, 7 + oy], [cStart + 6, 1 + oy], [cStart + 10, 7 + oy]], RAMPS.cryo);
+      c.poly([[cStart + 4, 27 + oy], [cStart + 8, 33 + oy], [cStart + 12, 27 + oy]], RAMPS.cryo);
     } else if (ammo.casing === 'saw') {
       for (let x = cStart; x < bodyEnd - 4; x += 6) {
-        c.poly([[x, 7], [x + 3, 2], [x + 5, 7]], RAMPS.chrome);
-        c.poly([[x, 27], [x + 3, 32], [x + 5, 27]], RAMPS.chrome);
+        c.poly([[x, 7 + oy], [x + 3, 2 + oy], [x + 5, 7 + oy]], RAMPS.chrome);
+        c.poly([[x, 27 + oy], [x + 3, 32 + oy], [x + 5, 27 + oy]], RAMPS.chrome);
       }
     } else if (ammo.casing === 'spring') {
-      c.coil(cStart, 5, cW, 24, 4, RAMPS.cryo);
+      c.coil(cStart, 5 + oy, cW, 24, 4, RAMPS.cryo);
     } else if (ammo.casing === 'clock') {
-      c.box3D(cStart, 3, Math.min(16, cW), 10, RAMPS.darkSteel);
-      c.rect(cStart + 3, 6, Math.min(10, cW - 6), 4, RAMPS.crimson.at(0.95));
+      c.box3D(cStart, 3 + oy, Math.min(16, cW), 10, RAMPS.darkSteel);
+      c.rect(cStart + 3, 6 + oy, Math.min(10, cW - 6), 4, RAMPS.crimson.at(0.95));
     } else if (ammo.casing === 'tnt') {
-      c.cylH(cStart, 7, cW, 20, RAMPS.crimson);
-      c.box3D(cStart + 4, 7, 4, 20, RAMPS.rubber);
-      c.spark(cStart + 10, 4, 4, RAMPS.orange);
+      c.cylH(cStart, 7 + oy, cW, 20, RAMPS.crimson);
+      c.box3D(cStart + 4, 7 + oy, 4, 20, RAMPS.rubber);
+      c.spark(cStart + 10, 4 + oy, 4, RAMPS.orange);
     } else if (ammo.casing === 'shock') {
-      c.coil(cStart, 6, cW, 22, 3, RAMPS.copper);
-      c.spark(cStart + Math.floor(cW / 2), 5, 3, RAMPS.arc);
+      c.coil(cStart, 6 + oy, cW, 22, 3, RAMPS.copper);
+      c.spark(cStart + Math.floor(cW / 2), 5 + oy, 3, RAMPS.arc);
     }
 
-    // 5) Warhead Tip (cols neckEnd .. W-3)
-    const tip = neckEnd;
-    if (ammo.head === 'bat') {
-      c.poly([[tip, 9], [W - 6, 4], [W - 2, 11], [W - 2, 23], [W - 6, 30], [tip, 25]], RAMPS.wood, { grain: true });
-      c.poly([[tip + 6, 6], [tip + 10, 6], [tip + 8, 1]], RAMPS.chrome);
-      c.poly([[tip + 18, 5], [tip + 22, 5], [tip + 20, 0]], RAMPS.chrome);
-      c.poly([[tip + 12, 28], [tip + 16, 28], [tip + 14, 33]], RAMPS.chrome);
-    } else if (ammo.head === 'drill') {
-      c.poly([[tip, 9], [W - 2, 17], [tip, 25]], RAMPS.chrome);
-      for (let x = tip + 3; x < W - 8; x += 6) c.line(x, 10, x + 4, 24, RAMPS.darkSteel.at(0.2), 2);
-    } else if (ammo.head === 'tnt') {
-      c.cylH(tip, 8, W - tip - 10, 18, RAMPS.crimson, { chamfer: 1 });
-      c.ductTape(tip - 2, 7, 7, 20);
-      c.spark(W - 7, 17, 6, RAMPS.orange);
-    } else if (ammo.head === 'ice') {
-      // Blue soda popsicle duct-taped onto the front of the cartridge!
-      c.box3D(tip, 14, 7, 6, RAMPS.wood);
-      c.box3D(tip + 6, 7, W - tip - 8, 20, RAMPS.cryo, { chamfer: 3 });
-      c.ductTape(tip - 2, 9, 7, 16);
-      c.rect(tip + 10, 11, 12, 3, RAMPS.white.at(0.9));
-    } else if (ammo.head === 'fire') {
-      c.box3D(tip, 9, 14, 16, RAMPS.crimson);
-      c.ductTape(tip - 2, 8, 6, 18);
-      c.flame(tip + 12, 17, W - tip - 14, 20, 1);
-    } else if (ammo.head === 'shock') {
-      c.box3D(tip, 10, 14, 14, RAMPS.brass);
-      c.poly([[tip + 14, 10], [W - 3, 13], [W - 7, 17], [tip + 14, 17]], RAMPS.crimson);
-      c.poly([[tip + 14, 18], [W - 3, 21], [W - 7, 24], [tip + 14, 24]], RAMPS.rubber);
-      c.spark(W - 6, 17, 5, RAMPS.arc);
-    } else if (ammo.head === 'void') {
-      // Black bowling ball strapped onto bullet tip!
-      c.disc(tip + 16, 17, 12, RAMPS.rubber);
-      c.ductTape(tip - 2, 9, 8, 16);
-      c.disc(tip + 20, 14, 1.5, RAMPS.darkSteel); c.disc(tip + 23, 17, 1.5, RAMPS.darkSteel);
-    } else if (ammo.head === 'anvil') {
-      // Bright RED CRAB CLAW ("꽃게 집게탄"!) duct-taped onto the cartridge tip!
-      c.poly([[tip + 2, 16], [tip + 10, 5], [tip + 24, 4], [W - 2, 11], [W - 8, 15], [tip + 14, 15]], RAMPS.crimson);
-      c.poly([[tip + 2, 19], [tip + 12, 29], [tip + 24, 29], [W - 3, 23], [W - 10, 21], [tip + 14, 20]], RAMPS.orange);
-      c.ductTape(tip - 2, 9, 8, 16);
-    } else {
-      // Standard sleek FMJ copper-jacketed spire-point bullet!
-      const wr = ammo.head === 'custom' ? RAMPS.cryo : RAMPS.copper;
-      c.poly([[tip, 10], [tip + 12, 10], [W - 9, 13], [W - 2, 17], [W - 9, 21], [tip + 12, 24], [tip, 24]], wr, { bevel: true });
-      c.line(tip + 2, 13, W - 10, 15, [255, 242, 220]);
-    }
-
+    // 5) Crisp recessed open case mouth at neckEnd (clearly visible as an empty shell once the warhead is fired!)
+    const mouthY = (isShotgun ? 7 : isPistol ? 9 : 11) + oy, mouthH = isShotgun ? 20 : isPistol ? 16 : 12;
+    c.rect(neckEnd - 2, mouthY, 3, mouthH, [18, 22, 28]);
+    c.rect(neckEnd - 1, mouthY + 2, 2, Math.max(4, mouthH - 4), [8, 10, 14]);
     return c.finishOutline();
+  }
+
+  function drawCartridgeWarheadHD(ammo, weapon = 'rifle') {
+    const isPistol = weapon === 'pistol', isShotgun = weapon === 'shotgun';
+    const W = isPistol ? 114 : isShotgun ? 118 : 134, H = 44;
+    const c = new PixelCanvas(W, H);
+    const neckEnd = isPistol ? 52 : isShotgun ? 58 : 72;
+    paintDetailedWarhead(c, ammo.head, neckEnd - 2, 22, isPistol || isShotgun);
+    return c.finishOutline();
+  }
+
+  // Standalone warhead-only sprite (ZERO brass casing!) — 100% identical to attachment card & cartridge warhead!
+  function drawWarheadOnlyHD(head = 'standard', isPistol = false) {
+    const W = head === 'standard' || head === 'custom' ? (isPistol ? 44 : 50) : 64, H = 42;
+    const c = new PixelCanvas(W, H);
+    paintDetailedWarhead(c, head, 4, 21, isPistol);
+    return c.finishOutline(0.95, { rust: 0.14, grime: 0.12, seed: 515 });
   }
 
   /* ============================================================================
@@ -2311,7 +2340,7 @@
     const hx = isPistol ? ox + 56 : ox + 126; // forward handguard / slide zone
     const rx = isPistol ? ox + 18 : ox + 22;  // rear receiver zone
 
-    if (id === 'overheat') {
+    if (id === 'overheat' || id === 'sg_dragonsbreath') {
       // Bolted furnace radiator ribs along handguard + glowing orange-hot magma core + copper exhaust stacks!
       const finEnd = isPistol ? ox + 120 : ox + 188;
       for (let x = hx + 4; x < finEnd; x += 9) {
@@ -2335,7 +2364,7 @@
         c.flame(rx + 42, oy + 10, 14, 10, 1);
         c.spark(hx + 28, oy + 4, 6, RAMPS.orange);
       }
-    } else if (id === 'grenade_gun') {
+    } else if (id === 'grenade_gun' || id === 'sg_flak') {
       // Heavy bolted olive/hazard artillery shroud + rotary 40mm drum breech + brass shell rack!
       const sw = isPistol ? 66 : 86;
       c.box3D(hx - 6, oy + 7, sw, 26, RAMPS.olive, { chamfer: 2, rivets: true });
@@ -2362,7 +2391,7 @@
         c.glowLED(hx + sw - 4, oy + 19, RAMPS.crimson, 4);
         c.spark(hx + sw + 2, oy + 12, 5, RAMPS.orange);
       }
-    } else if (id === 'rammer') {
+    } else if (id === 'rammer' || id === 'sg_recoil') {
       // Riveted Mad Max bulldozer ram-plow & front steel spikes welded onto the forward frame!
       const px0 = isPistol ? ox + 98 : ox + 152;
       c.box3D(px0 - 18, oy + 9, 26, 22, RAMPS.orange, { hazard: true, rivets: true });
@@ -2382,6 +2411,77 @@
         c.poly([[px0 + 34, oy + 16], [px0 + 58, oy + 20], [px0 + 34, oy + 26]], RAMPS.orange);
         c.flame(px0 - 18, oy + 20, 14, 12, -1);
         c.spark(px0 + 54, oy + 20, 6, RAMPS.orange);
+      }
+    } else if (id === 'sg_slug') {
+      // Heavy bolted anti-tank rail-cannon shroud + thick bronze-brass cannon bore collar + amber magnetic coils!
+      const sw = isPistol ? 66 : 82;
+      c.box3D(hx - 6, oy + 7, sw, 26, dk, { chamfer: 2, rivets: true });
+      c.cylH(hx - 2, oy + 12, sw + 4, 15, RAMPS.steel, { gloss: 0.25 });
+      c.box3D(hx + sw - 12, oy + 4, 14, 32, RAMPS.brass, { chamfer: 1, rivets: true }); // massive slug bore collar
+      c.coil(hx + 6, oy + 9, sw - 22, 22, 4, RAMPS.orange);
+      c.box3D(rx + 14, oy + 10, 34, 18, RAMPS.rust, { chamfer: 2, rivets: true });
+      c.glowLED(rx + 30, oy + 19, RAMPS.orange, 3);
+      if (tier >= 2) {
+        c.box3D(hx + 8, oy + 3, sw - 10, 6, RAMPS.brass, { chamfer: 1 });
+        c.box3D(hx + 8, oy + 31, sw - 10, 6, RAMPS.brass, { chamfer: 1 });
+        c.spark(hx + sw + 2, oy + 19, 5, RAMPS.orange);
+      }
+      if (tier >= 3) {
+        c.line(rx + 30, oy + 19, hx + sw + 10, oy + 19, RAMPS.orange.at(0.95), 3);
+        c.spark(hx + sw + 10, oy + 19, 7, RAMPS.cryo);
+      }
+    } else if (id === 'sg_blunderbuss') {
+      // Flared brass pirate blunderbuss funnel clamped with rusted chains & scrap nails!
+      const fx = hx + 2;
+      c.box3D(rx + 12, oy + 10, 36, 18, RAMPS.wood, { chamfer: 1, rivets: true });
+      c.ductTape(rx + 28, oy + 9, 10, 20);
+      c.poly([[fx, oy + 11], [fx + 48, oy + 2], [fx + 56, oy + 6], [fx + 56, oy + 34], [fx + 48, oy + 38], [fx, oy + 28]], RAMPS.brass, { bevel: true });
+      c.poly([[fx + 46, oy + 6], [fx + 55, oy + 9], [fx + 55, oy + 31], [fx + 46, oy + 34]], dk);
+      c.hoseClamp(fx + 6, oy + 10, 20);
+      if (tier >= 2) {
+        for (let y = oy + 8; y <= oy + 30; y += 7) c.line(fx + 52, y, fx + 64, y + (y < oy + 19 ? -3 : 3), ch.at(0.9), 2);
+        c.box3D(hx - 14, oy + 26, 26, 10, RAMPS.rust, { rivets: true });
+      }
+      if (tier >= 3) {
+        c.flame(fx + 56, oy + 19, 14, 16, 1);
+        c.spark(fx + 62, oy + 10, 6, RAMPS.orange);
+      }
+    } else if (id === 'sg_tesla') {
+      // Twin copper Tesla coils + salvaged car battery strapped to receiver + crackling violet arcs!
+      c.box3D(rx + 10, oy + 9, 32, 22, dk, { chamfer: 2, rivets: true });
+      c.rect(rx + 14, oy + 13, 10, 5, RAMPS.crimson.at(0.9));
+      c.rect(rx + 28, oy + 13, 10, 5, RAMPS.arc.at(0.95));
+      c.ductTape(rx + 20, oy + 8, 9, 24);
+      c.coil(hx - 2, oy + 8, 56, 24, 6, RAMPS.copper);
+      c.disc(hx + 54, oy + 19, 8, ch);
+      c.glowLED(hx + 54, oy + 19, RAMPS.arc, 4);
+      if (tier >= 2) {
+        c.cylV(hx + 16, oy - 4, 8, 16, RAMPS.copper);
+        c.cylV(hx + 38, oy - 4, 8, 16, RAMPS.copper);
+        c.line(hx + 20, oy - 3, hx + 42, oy - 3, [225, 205, 255], 2);
+      }
+      if (tier >= 3) {
+        c.line(hx + 20, oy - 3, hx + 58, oy + 19, [235, 225, 255], 2);
+        c.spark(hx + 58, oy + 19, 7, RAMPS.arc);
+        c.spark(hx + 30, oy - 4, 5, RAMPS.cryo);
+      }
+    } else if (id === 'sg_cryo') {
+      // Pressurized liquid-nitrogen cryo tank + frozen serrated icicle shroud along shotgun pump!
+      c.box3D(rx + 12, oy + 9, 34, 20, dk, { chamfer: 2 });
+      c.cylH(rx + 15, oy + 12, 28, 14, RAMPS.cryo, { gloss: 0.4 });
+      c.hoseClamp(rx + 26, oy + 10, 18);
+      c.box3D(hx - 4, oy + 9, 58, 22, RAMPS.cryo, { chamfer: 2 });
+      for (let x = hx + 2; x < hx + 50; x += 12) {
+        c.poly([[x, oy + 9], [x + 8, oy + 9], [x + 4, oy - 2]], ch);
+        c.poly([[x + 2, oy + 31], [x + 10, oy + 31], [x + 6, oy + 41]], RAMPS.cryo);
+      }
+      if (tier >= 2) {
+        c.wire(rx + 44, oy + 19, hx + 6, oy + 34, hx + 28, oy + 28, RAMPS.cryo);
+        c.spark(hx + 24, oy + 2, 5, RAMPS.cryo);
+      }
+      if (tier >= 3) {
+        c.poly([[hx + 48, oy + 8], [hx + 72, oy + 19], [hx + 48, oy + 30]], ch);
+        c.spark(hx + 68, oy + 19, 7, RAMPS.cryo);
       }
     } else if (id === 'elemental') {
       // Triple salvaged glowing glass vials (Fire + Cryo + Arc) plumbed along the receiver with copper pipes & duct tape!
@@ -2411,7 +2511,7 @@
         c.cylH(hx + 6, oy + 26, isPistol ? 52 : 62, 5, RAMPS.orange);
         c.spark(hx + (isPistol ? 54 : 64), oy + 19, 6, RAMPS.arc);
       }
-    } else if (id === 'commander') {
+    } else if (id === 'commander' || id === 'sg_squad') {
       // Field-radio command unit with glowing radar screen + tall rear whip antenna + brass command plate!
       c.box3D(rx + 2, oy + 9, 34, 20, RAMPS.olive, { chamfer: 2, rivets: true });
       c.rect(rx + 6, oy + 13, 18, 12, [12, 26, 20]); // glowing tactical radar CRT!
@@ -2432,7 +2532,7 @@
         c.glowLED(rx + 34, oy - 14, RAMPS.cryo, 3);
         c.spark(rx - 8, oy - 14, 5, RAMPS.brass);
       }
-    } else if (id === 'vampire') {
+    } else if (id === 'vampire' || id === 'sg_vampire') {
       // Blood-rusted crimson scrap-iron fangs along handguard + crimson IV blood tube from grip to chamber!
       const fx0 = hx;
       const fend = isPistol ? ox + 124 : ox + 190;
@@ -2564,9 +2664,23 @@
     });
   }
 
-  function cartridgeImage(ammo, isPistol) {
-    const k = `cart|${isPistol ? 'p' : 'r'}|${ammo.head}|${ammo.casing}|${ammo.powder}|${ammo.primer}`;
-    return getCached(k, () => drawCartridgeHD(ammo, isPistol));
+  function cartridgeLayers(ammo, weapon = 'rifle') {
+    const wTag = weapon === 'pistol' ? 'p' : weapon === 'shotgun' ? 's' : 'r';
+    const ck = `cart-case|${wTag}|${ammo.casing}|${ammo.powder}|${ammo.primer}`;
+    const wk = `cart-head|${wTag}|${ammo.head}`;
+    return {
+      casing: getCached(ck, () => drawCartridgeCasingHD(ammo, weapon)),
+      warhead: getCached(wk, () => drawCartridgeWarheadHD(ammo, weapon))
+    };
+  }
+
+  function warheadOnlyImage(ammoOrHead = 'standard', isPistol = false) {
+    if (ammoOrHead && typeof ammoOrHead === 'object' && ammoOrHead.headKey) {
+      return partImage(ammoOrHead.headKey, ammoOrHead.headColor || '#f2c575', ammoOrHead.headTint || null, ammoOrHead.headSeed || 0);
+    }
+    const head = (typeof ammoOrHead === 'string' ? ammoOrHead : ammoOrHead?.head) || 'standard';
+    const k = `warhead-only|${isPistol ? 'p' : 'r'}|${head}`;
+    return getCached(k, () => drawWarheadOnlyHD(head, isPistol));
   }
 
   function keyPartImage(keystone, isPistol = false) {
@@ -2574,6 +2688,47 @@
     if (!res) return null;
     const k = `ks2|${isPistol ? 'p' : 'r'}|${res.base.id}|${res.tier}|${res.color}`;
     return { ...getCached(k, () => drawKeyPartChassis(res.base.id, res.tier, res.color, isPistol)), res };
+  }
+
+  // Epic (영웅) & Legendary (전설) Live2D Pixel FX Overlays (blinking lights, crackling sparks, dancing flames, frost glints!)
+  function live2dPartFX(key, rarity, x, y, w, h, mounted = false) {
+    if (rarity !== 'epic' && rarity !== 'legendary') return '';
+    const k = String(key || '');
+    const p = Math.max(2, Math.round(Math.min(w, h) * (mounted ? 0.08 : 0.055)));
+    const f = n => +n.toFixed(1);
+    const out = [];
+
+    if (/shock|battery|rail|tesla|sparkplug|emp|reactor/.test(k)) {
+      // Crackling electric pixel lightning bolts & alternating violet/white sparks!
+      out.push(`<g class="l2d-spark-a"><rect x="${f(x + w * .72)}" y="${f(y + h * .14)}" width="${p}" height="${p * 2}" fill="#ffffff"/><rect x="${f(x + w * .72 + p)}" y="${f(y + h * .14 + p)}" width="${p * 2}" height="${p}" fill="#d2b2f0"/><rect x="${f(x + w * .72 + p * 2)}" y="${f(y + h * .14 + p * 2)}" width="${p}" height="${p * 2}" fill="#ffffff"/></g>`);
+      out.push(`<g class="l2d-spark-b"><rect x="${f(x + w * .18)}" y="${f(y + h * .68)}" width="${p * 2}" height="${p}" fill="#d2b2f0"/><rect x="${f(x + w * .18 + p)}" y="${f(y + h * .68 - p)}" width="${p}" height="${p * 2}" fill="#ffffff"/></g>`);
+    } else if (/burn|torch|fire|chili|iron|hairdryer|stove|lighter|matchbox/.test(k)) {
+      // Dancing retro 2-bit pixel flame flickers + rising ember pixels!
+      out.push(`<g class="l2d-flame-a"><rect x="${f(x + w * .76)}" y="${f(y + h * .28)}" width="${p * 2}" height="${p * 2}" fill="#e4ae5e"/><rect x="${f(x + w * .76 + p)}" y="${f(y + h * .28 - p)}" width="${p}" height="${p}" fill="#fff3b8"/></g>`);
+      out.push(`<g class="l2d-ember"><rect x="${f(x + w * .68)}" y="${f(y + h * .20)}" width="${p}" height="${p}" fill="#ff9e44"/><rect x="${f(x + w * .82)}" y="${f(y + h * .44)}" width="${p}" height="${p}" fill="#ffe169"/></g>`);
+    } else if (/exp|tnt|c4|bomb|mine|detonator|grenade|firecracker|button|gl_shell|propane|pressurecooker/.test(k)) {
+      // Blinking red C4/mine warning LED + sizzling fuse spark!
+      out.push(`<g class="l2d-led-red"><rect x="${f(x + w * .48)}" y="${f(y + h * .44)}" width="${p * 1.5}" height="${p * 1.5}" fill="#ff3b4e"/><rect x="${f(x + w * .48)}" y="${f(y + h * .44)}" width="${p * .7}" height="${p * .7}" fill="#ffffff"/></g>`);
+      out.push(`<g class="l2d-spark-a"><rect x="${f(x + w * .78)}" y="${f(y + h * .14)}" width="${p}" height="${p}" fill="#ffe169"/><rect x="${f(x + w * .78 + p)}" y="${f(y + h * .14 - p)}" width="${p}" height="${p}" fill="#ff7833"/></g>`);
+    } else if (/cryo|ice|fridge|popsicle|snowglobe|fan|nitro/.test(k)) {
+      // Twinkling cyan frost crystals + drifting cold mist pixel motes!
+      out.push(`<g class="l2d-frost-a"><rect x="${f(x + w * .22)}" y="${f(y + h * .18)}" width="${p}" height="${p * 3}" fill="#9cd2e4"/><rect x="${f(x + w * .22 - p)}" y="${f(y + h * .18 + p)}" width="${p * 3}" height="${p}" fill="#ffffff"/></g>`);
+      out.push(`<g class="l2d-frost-b"><rect x="${f(x + w * .74)}" y="${f(y + h * .64)}" width="${p}" height="${p}" fill="#ffffff"/><rect x="${f(x + w * .62)}" y="${f(y + h * .24)}" width="${p}" height="${p}" fill="#9cd2e4"/></g>`);
+    } else if (/scope|lens|crt|radio|cpu|drone|radar|camera/.test(k)) {
+      // Blinking tactical green/amber status light + crisp lens/screen scan glint!
+      out.push(`<g class="l2d-led-green"><rect x="${f(x + w * .28)}" y="${f(y + h * .34)}" width="${p * 1.4}" height="${p * 1.4}" fill="#7dff9b"/><rect x="${f(x + w * .28)}" y="${f(y + h * .34)}" width="${p * .6}" height="${p * .6}" fill="#ffffff"/></g>`);
+      out.push(`<g class="l2d-scan"><rect x="${f(x + w * .66)}" y="${f(y + h * .24)}" width="${p}" height="${p * 3}" fill="#ffffff" opacity=".85"/></g>`);
+    } else {
+      // Heavy mechanical / saw / bat / drill / crab claw: razor metallic glint flash + spark!
+      out.push(`<g class="l2d-glint"><rect x="${f(x + w * .68)}" y="${f(y + h * .22)}" width="${p}" height="${p * 3}" fill="#ffffff"/><rect x="${f(x + w * .68 - p)}" y="${f(y + h * .22 + p)}" width="${p * 3}" height="${p}" fill="#ffe169"/></g>`);
+    }
+
+    if (rarity === 'legendary') {
+      // Legendary extra: golden retro 4-point star twinkle!
+      out.push(`<g class="l2d-star"><rect x="${f(x + w * .14)}" y="${f(y + h * .14)}" width="${p}" height="${p * 3}" fill="#ffe169"/><rect x="${f(x + w * .14 - p)}" y="${f(y + h * .14 + p)}" width="${p * 3}" height="${p}" fill="#fff7c2"/></g>`);
+    }
+
+    return `<g class="l2d-fx l2d-${rarity}" shape-rendering="crispEdges" pointer-events="none">${out.join('')}</g>`;
   }
 
   function renderPartSVG(key, rarity, accentHex, tint = null, small = false, partSeed = 0) {
@@ -2596,15 +2751,35 @@
       : rarity === 'epic'
       ? 'filter="drop-shadow(0 0 4px rgba(200,136,255,.4))"'
       : '';
-    return `<g class="pixel-sprite" ${glow}>${frame}<image x="${(-dw / 2).toFixed(1)}" y="${(-dh / 2).toFixed(1)}" width="${dw}" height="${dh}" href="${img.url}" style="image-rendering:pixelated"/></g>`;
+    const l2d = live2dPartFX(key, rarity, -dw / 2, -dh / 2, dw, dh, false);
+    const l2dCls = rarity === 'legendary' ? ' l2d-float-legendary' : rarity === 'epic' ? ' l2d-float-epic' : '';
+    return `<g class="pixel-sprite${l2dCls}" ${glow}>${frame}<image x="${(-dw / 2).toFixed(1)}" y="${(-dh / 2).toFixed(1)}" width="${dw}" height="${dh}" href="${img.url}" style="image-rendering:pixelated"/>${l2d}</g>`;
   }
 
   function renderCartridgeSVG(ammo, { weapon = 'rifle', spent = false, mode = 'hud' } = {}) {
-    const img = cartridgeImage(ammo, weapon === 'pistol');
-    if (mode === 'profile') {
-      return `<svg viewBox="0 0 ${img.w} ${img.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="현재 탄약 완성 모습"><image x="0" y="0" width="${img.w}" height="${img.h}" href="${img.url}" style="image-rendering:pixelated"/></svg>`;
+    const isPistol = weapon === 'pistol', isShotgun = weapon === 'shotgun';
+    const { casing, warhead: stdWarhead } = cartridgeLayers(ammo, weapon);
+    let warheadTag;
+    if (ammo?.headKey) {
+      // Mount the EXACT attachment card sprite directly onto the casing mouth so Card == Ammo Preview == HUD == Fired Bullet!
+      const wh = warheadOnlyImage(ammo, isPistol || isShotgun);
+      const neckEnd = isPistol ? 52 : isShotgun ? 58 : 72;
+      const ow = Math.max(1, wh.w - (wh.padL || 0) - (wh.padR || 0));
+      const oh = Math.max(1, wh.h - (wh.padT || 0) - (wh.padB || 0));
+      const maxW = casing.w - neckEnd + 2;
+      const maxH = casing.h - 2;
+      const sc = Math.min(1, maxW / ow, maxH / oh);
+      const dw = +(wh.w * sc).toFixed(1), dh = +(wh.h * sc).toFixed(1);
+      const wx = +(neckEnd - 4 - (wh.padL || 0) * sc).toFixed(1);
+      const wy = +(casing.h / 2 - ((wh.padT || 0) + oh / 2) * sc).toFixed(1);
+      warheadTag = `<image class="round-warhead" x="${wx}" y="${wy}" width="${dw}" height="${dh}" href="${wh.url}" style="image-rendering:pixelated"/>`;
+    } else {
+      warheadTag = `<image class="round-warhead" x="0" y="0" width="${stdWarhead.w}" height="${stdWarhead.h}" href="${stdWarhead.url}" style="image-rendering:pixelated"/>`;
     }
-    return `<svg class="ammo-round${spent ? ' is-spent' : ''}" viewBox="0 0 ${img.w} ${img.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image x="0" y="0" width="${img.w}" height="${img.h}" href="${img.url}" style="image-rendering:pixelated"/></svg>`;
+    if (mode === 'profile') {
+      return `<svg viewBox="0 0 ${casing.w} ${casing.h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="현재 탄약 완성 모습"><image class="round-casing" x="0" y="0" width="${casing.w}" height="${casing.h}" href="${casing.url}" style="image-rendering:pixelated"/>${warheadTag}</svg>`;
+    }
+    return `<svg class="ammo-round${spent ? ' is-spent' : ''}" viewBox="0 0 ${casing.w} ${casing.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><image class="round-casing" x="0" y="0" width="${casing.w}" height="${casing.h}" href="${casing.url}" style="image-rendering:pixelated"/>${warheadTag}</svg>`;
   }
 
   function renderGrenadeSVG(key) {
@@ -2613,12 +2788,14 @@
   }
 
   // Unified Native-Pixel Metal Slug HD Weapon Assembly (~420x130 crisp native pixels!)
-  function buildHDAssembly({ isPistol, slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, prefix, pickSpriteKey, variantTint }) {
+  function buildHDAssembly({ isPistol, weapon, slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, prefix, pickSpriteKey, variantTint }) {
+    const isShotgun = (weapon || model?.weapon) === 'shotgun';
     const selected = candidate?.slot || selectedSlot;
-    const skinKey = skin?.id || (isPistol ? 'p08' : 'm01');
+    const skinKey = skin?.id || (isPistol ? 'p08' : isShotgun ? 's12' : 'm01');
     const ksRes = globalThis.IronKeystones?.resolve?.(keystone) || null;
     const ksKey = ksRes ? `${ksRes.base.id}:${ksRes.tier}` : 'none';
-    const core = getCached(`core|${isPistol ? 'p' : 'r'}|${skinKey}|${ksKey}`, () => isPistol ? drawPistolCore(skin, ksRes) : drawRifleCore(skin, ksRes));
+    const coreTag = isPistol ? 'p' : isShotgun ? 's' : 'r';
+    const core = getCached(`core|${coreTag}|${skinKey}|${ksKey}`, () => isPistol ? drawPistolCore(skin, ksRes) : isShotgun ? drawShotgunCore(skin, ksRes) : drawRifleCore(skin, ksRes));
 
     let minX = 0, minY = 0, maxX = core.w, maxY = core.h;
     const include = (x, y, w, h) => {
@@ -2653,9 +2830,10 @@
       const active = slot === selected;
       const label = `${model.layout[slot]?.name || SLOTS[slot]?.name || slot} · ${info.p.name}${info.p.effect ? ` Lv.${rank}` : ''}`;
       const hi = active ? `<rect x="-2" y="-2" width="${dw + 4}" height="${dh + 4}" fill="none" stroke="#ffe169" stroke-width="2" stroke-dasharray="6 4"/>` : '';
+      const l2d = live2dPartFX(info.key, info.p?.rarity, 0, 0, dw, dh, true);
       layers.push({
         z: zOrder,
-        svg: `<g class="weapon-mounted-part ${active ? 'part-highlight' : ''} ${candidate?.slot === slot ? 'part-proposed' : ''}" data-art-slot="${slot}" data-art-part="${info.id}" data-art-rank="${rank}" data-art-placement="mounted" transform="translate(${x} ${y})" ${active ? `filter="url(#${prefix}-glow)"` : ''}><title>${label}</title><image x="0" y="0" width="${dw}" height="${dh}" href="${info.img.url}" style="image-rendering:pixelated"/>${hi}</g>`
+        svg: `<g class="weapon-mounted-part ${active ? 'part-highlight' : ''} ${candidate?.slot === slot ? 'part-proposed' : ''}" data-art-slot="${slot}" data-art-part="${info.id}" data-art-rank="${rank}" data-art-placement="mounted" transform="translate(${x} ${y})" ${active ? `filter="url(#${prefix}-glow)"` : ''}><title>${label}</title><image x="0" y="0" width="${dw}" height="${dh}" href="${info.img.url}" style="image-rendering:pixelated"/>${l2d}${hi}</g>`
       });
     };
 
@@ -2729,7 +2907,80 @@
       return { dw, dh, pL, pT, pR, pB, ow: dw - pL - pR, oh: dh - pT - pB, ocx: pL + (dw - pL - pR) / 2, ocy: pT + (dh - pT - pB) / 2, lY, rY };
     };
 
-    if (!isPistol) {
+    if (isShotgun) {
+      // === PIXEL-EXACT PUMP-ACTION SHOTGUN DOCKING (174x66 core) ===
+      const stockInfo = getInfo('stock');
+      if (stockInfo) {
+        const s = fitScale(stockInfo, 82, 46, 0.94);
+        const m = oMetrics(stockInfo.img, s);
+        emit('stock', stockInfo, 34 - (m.dw - m.pR), 28 - m.rY, 0, s);
+        emitJoint('tape_v', 33, 28, 2.2);
+      }
+
+      const barrelInfo = getInfo('barrel');
+      let sOutX = 166, sOutY = 14;
+      if (barrelInfo) {
+        const s = fitScale(barrelInfo, 88, 38, 0.92);
+        const m = oMetrics(barrelInfo.img, s);
+        const a = BARREL_ANCHORS[barrelInfo.key];
+        const inX = a ? a.inX * s : m.pL, inY = a ? a.inY * s : m.lY;
+        const outX = a ? a.outX * s : (m.dw - m.pR), outY = a ? a.outY * s : m.rY;
+        const bx = 152 - inX, by = 14 - inY;
+        emit('barrel', barrelInfo, bx, by, 0, s);
+        emitJoint('barrel_collar', 154, 14, 3.2);
+        sOutX = bx + outX; sOutY = by + outY;
+      }
+      const muzzleInfo = getInfo('muzzle');
+      if (muzzleInfo) {
+        const s = fitScale(muzzleInfo, 48, 36, 0.92);
+        const m = oMetrics(muzzleInfo.img, s);
+        emit('muzzle', muzzleInfo, sOutX - 6 - m.pL, sOutY - m.lY, 3, s);
+        emitJoint('barrel_collar', sOutX - 1, sOutY, 3.5);
+      }
+
+      const scopeInfo = getInfo('scope');
+      if (scopeInfo) {
+        const s = fitScale(scopeInfo, 62, 34, 0.9);
+        const m = oMetrics(scopeInfo.img, s);
+        emit('scope', scopeInfo, 70 - m.ocx, 11 - (m.dh - m.pB), 2, s);
+        emitJoint('rail_clamp', 70, 9, 2.5);
+      }
+
+      const magInfo = getInfo('magazine');
+      if (magInfo) {
+        const s = fitScale(magInfo, 46, 36, 0.84);
+        const m = oMetrics(magInfo.img, s);
+        emit('magazine', magInfo, 82 - m.ocx, 30 - m.pT, 2, s);
+        emitJoint('tape_h', 82, 31, 2.6);
+      }
+      const baseInfo = getInfo('magazineBase');
+      if (baseInfo) {
+        const s = fitScale(baseInfo, 46, 30, 0.86);
+        const m = oMetrics(baseInfo.img, s);
+        emit('magazineBase', baseInfo, 130 - m.ocx, 31 - m.pT, 2, s);
+        emitJoint('tape_h', 130, 32, 2.6);
+      }
+
+      const ubInfo = getInfo('underbarrel');
+      if (ubInfo) {
+        const s = fitScale(ubInfo, 44, 32, 0.85);
+        const m = oMetrics(ubInfo.img, s);
+        emit('underbarrel', ubInfo, 128 - m.ocx, 33 - m.pT, 2, s);
+      }
+
+      const mountS = (slotName, cx, cy, maxW, maxH, zOrd) => {
+        const info = getInfo(slotName);
+        if (!info) return;
+        const s = fitScale(info, maxW, maxH, 0.74);
+        const m = oMetrics(info.img, s);
+        emit(slotName, info, cx - m.ocx, cy - m.ocy, zOrd, s);
+      };
+      mountS('trigger',        56, 36, 22, 16, 2);
+      mountS('control',        52, 21, 26, 18, 3);
+      mountS('coreRear',       66, 21, 24, 16, 3);
+      mountS('controlForward', 94, 21, 26, 18, 3);
+      mountS('coreForward',   112, 24, 24, 16, 3);
+    } else if (!isPistol) {
       // === PIXEL-EXACT BORE-ALIGNED RIFLE DOCKING + SCRAPYARD JOINT FASTENERS (200x68 core) ===
       // 1) Stock -> aligns right-seam centerline (rY) flush INSIDE rear collar (x=14, y=19); stockPad docks flush on left-seam!
       const stockInfo = getInfo('stock');
@@ -2997,10 +3248,10 @@
     layers.push({ z: 1, svg: `<g class="pixel-base-weapon"><image x="0" y="0" width="${core.w}" height="${core.h}" href="${core.url}" style="image-rendering:pixelated"/></g>` });
 
     // Key Part Full-Chassis Transformation Layer (sits at z=1.6 right onto receiver/handguard so scopes/barrels/mags sit cleanly around it!)
-    const ks = keyPartImage(keystone, isPistol);
+    const ks = keyPartImage(keystone, isPistol || isShotgun);
     if (ks) {
-      const kx = -16;
-      const ky = -18;
+      const kx = isShotgun ? 16 : -16;
+      const ky = isShotgun ? -14 : -18;
       include(kx + (ks.padL || 0), ky + (ks.padT || 0), ks.w - (ks.padL || 0) - (ks.padR || 0), ks.h - (ks.padT || 0) - (ks.padB || 0));
       layers.push({
         z: 1.6,
@@ -3013,11 +3264,14 @@
     const padX = 16, padY = 12;
     const vx = Math.floor(minX - padX);
     const vy = Math.floor(minY - padY);
-    const vw = Math.max(isPistol ? 200 : 340, Math.ceil(maxX - minX + padX * 2));
-    const vh = Math.max(isPistol ? 96 : 108, Math.ceil(maxY - minY + padY * 2));
+    const vw = Math.max(isPistol ? 200 : isShotgun ? 245 : 340, Math.ceil(maxX - minX + padX * 2));
+    const vh = Math.max(isPistol ? 96 : isShotgun ? 102 : 108, Math.ceil(maxY - minY + padY * 2));
+    const wName = isPistol ? 'P-08 권총' : isShotgun ? 'S-12 펌프 샷건' : 'M-01 소총';
+    const wCode = isPistol ? 'P-08' : isShotgun ? 'S-12' : 'M-01';
+    const wType = isPistol ? 'pistol' : isShotgun ? 'shotgun' : 'rifle';
 
     return {
-      svg: `<svg class="assembled-weapon" data-view="side" data-design="metalslug-ultra" data-weapon="${isPistol ? 'pistol' : 'rifle'}" data-weapon-skin="${skinKey}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${skin ? skin.code + ' ' + skin.name : (isPistol ? 'P-08 권총' : 'M-01 소총')} 측면도${candidate ? ' · 장착 미리보기' : ''}"><defs><filter id="${prefix}-glow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffe169" flood-opacity=".8"/></filter></defs>${layers.map(l => l.svg).join('')}<text x="${vx + 6}" y="${vy + vh - 5}" fill="#c8d4dc" font-family="monospace" font-size="8" letter-spacing="1.2" opacity=".68">${skin?.code || (isPistol ? 'P-08' : 'M-01')}</text></svg>`,
+      svg: `<svg class="assembled-weapon" data-view="side" data-design="metalslug-ultra" data-weapon="${wType}" data-weapon-skin="${skinKey}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${skin ? skin.code + ' ' + skin.name : wName} 측면도${candidate ? ' · 장착 미리보기' : ''}"><defs><filter id="${prefix}-glow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffe169" flood-opacity=".8"/></filter></defs>${layers.map(l => l.svg).join('')}<text x="${vx + 6}" y="${vy + vh - 5}" fill="#c8d4dc" font-family="monospace" font-size="8" letter-spacing="1.2" opacity=".68">${skin?.code || wCode}</text></svg>`,
       viewBox: { x: vx, y: vy, width: vw, height: vh },
       placed
     };
@@ -3183,6 +3437,7 @@
     feed:      ['급속 ', '초고속 ', '직결 ', '순환 ', '자동 '],
     ballistic: ['대구경 ', '초음속 ', '중포 ', '거포 ', '장거리 '],
     multishot: ['산탄 ', '다발 ', '확산 ', '쌍발 ', '부채꼴 '],
+    sweep:     ['광역 ', '확산 ', '초장거리 ', '태풍 ', '나팔 '],
     crew:      ['협공 ', '지원 ', '교신 ', '전술 ', '엄호 '],
     ordnance:  ['포격 ', '유탄 ', '곡사 ', '폭격 ', '중화기 '],
     reaction:  ['폭주 ', '융합 ', '연계 ', '변이 ', '혼합 ']
@@ -3203,6 +3458,7 @@
       usedSprites.set(kindKey, (usedSprites.get(kindKey) || 0) + 1);
       const meta = SCRAPYARD_META[key];
       if (!meta) continue;
+      if (p.weapon === 'shotgun') { p.quip = p.quip || meta.quip; continue; }
       const origName = p.name || '';
       const npcPre = NPC_PREFIXES.find(pre => origName.startsWith(pre)) || '';
       const syns = globalThis.IronSynergy?.of?.(id) || [];
@@ -3234,10 +3490,11 @@
     applyScrapyardNames,
     PixelCanvas,
     partImage,
-    cartridgeImage,
+    cartridgeLayers,
     keyPartImage,
     renderPartSVG,
     renderCartridgeSVG,
+    warheadOnlyImage,
     renderGrenadeSVG,
     buildHDAssembly
   };

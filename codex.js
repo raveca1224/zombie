@@ -16,8 +16,8 @@
   ];
   const categoryName=kind=>[...GROUPS,...CATEGORIES].find(([id])=>id===kind)?.[1]||'기본 구조 부품';
   const groupFor=category=>GROUPS.find(([id,,kinds])=>id===category||kinds.includes(category));
-  const supportingWeapons=(id,filter='all')=>(filter==='all'?['rifle','pistol']:[filter]).filter(weapon=>IronArmory.supports(weapon,id));
-  const weaponLabel=weapon=>weapon==='pistol'?'권총':'소총';
+  const supportingWeapons=(id,filter='all')=>(filter==='all'?['rifle','shotgun','pistol']:[filter]).filter(weapon=>IronArmory.supports(weapon,id));
+  const weaponLabel=weapon=>weapon==='pistol'?'권총':weapon==='shotgun'?'샷건':'소총';
   function fittings(id,filter='all'){
     const p=PARTS[id];if(!p)return [];
     return supportingWeapons(id,filter).flatMap(weapon=>{
@@ -71,8 +71,9 @@
   function partSynergies(id,weapon){
     const weapons=supportingWeapons(id,weapon);
     return `<div class="codex-synergies">${IronSynergy.of(id).map(key=>{
-      const tags=weapons.map(id=>IronSynergy.tagsForWeapon(id)[key]);
-      const variants=tags.length===2&&tags[0]!==tags[1];
+      const tags=weapons.map(id=>IronSynergy.tagsForWeapon(id)[key]).filter(Boolean);
+      if(!tags.length)return '';
+      const variants=tags.length>=2&&tags[0]!==tags[1];
       const shown=variants?tags:tags.slice(0,1);
       return shown.map((tag,i)=>`<div class="synergy-progress active" style="--tag-color:${tag.color}"><b>${tag.name} 시너지${variants?' · '+weaponLabel(weapons[i]):''}</b>${tag.steps.map(step=>`<span>Lv.${step.count} 합산 · ${escape(step.text)}</span>`).join('')}</div>`).join('');
     }).join('')}</div>`;
@@ -98,10 +99,12 @@
   const gearDescription=w=>w.desc||'뒷좌석에서 좀비를 자동으로 조준하고 '+IronCrewGear.modeLabel(w)+'을 사용합니다. 별도 탄창과 재장전을 사용합니다.';
   function crewSpecialty(c){
     const rear=IronCrewPerks.perks(c.gear),front=IronCrewPerks.perks(c.gear,true);
-    return `<details class="crew-perks-detail"><summary>${escape(IronCrewPerks.focus(c.gear))} · 특성 5개</summary><ol>${rear.map((step,i)=>`<li><strong>Lv.${step.level} · ${escape(step.name)}</strong><span>뒷좌석 · ${escape(step.description)}</span><span>조수석 · ${escape(front[i].description)}</span></li>`).join('')}</ol></details>`;
+    const lines=globalThis.IronCrewBanter?.linesFor?.(c.id)||[];
+    const banterHtml=lines.length?`<details class="crew-perks-detail"><summary>동승 1,000킬 기념 대사 · ${lines.length}종</summary><ol>${lines.map((line,i)=>`<li><strong>${((i+1)*1000).toLocaleString()} KILL</strong><span>“${escape(line)}”</span></li>`).join('')}</ol></details>`:'';
+    return `<details class="crew-perks-detail"><summary>${escape(IronCrewPerks.focus(c.gear))} · 특성 5개</summary><ol>${rear.map((step,i)=>`<li><strong>Lv.${step.level} · ${escape(step.name)}</strong><span>뒷좌석 · ${escape(step.description)}</span><span>조수석 · ${escape(front[i].description)}</span></li>`).join('')}</ol></details>${banterHtml}`;
   }
-  function keystoneEntries(query=''){
-    const tree=globalThis.IronKeystones?.TREE||[];
+  function keystoneEntries(query='',weapon='rifle'){
+    const tree=globalThis.IronKeystones?.treeFor?.(weapon)||globalThis.IronKeystones?.TREE||[];
     const q=query.trim().toLocaleLowerCase();
     return tree.filter(k=>!q||[k.name,k.summary,k.tradeoff,...k.branches.flatMap(b=>[b.name,b.summary,...b.finals.flatMap(f=>[f.name,f.summary])])].join(' ').toLocaleLowerCase().includes(q));
   }
@@ -110,7 +113,7 @@
     constructor(api){
       this.api=api;this.rar='all';this.partWeapon='all';this.synergy='all';this.limit=PAGE_SIZE;this.tab='npc';this.query='';this.category='all';this.selectedNpc=IronCrew.CHARACTERS[0].id;this.selectedPart=null;this.selectedWeapon=IronCrew.loadout(this.selectedNpc).id;this.selectedKeystone=globalThis.IronKeystones?.TREE?.[0]?.id||'overheat';this.ksTier=1;this.ksBranchIdx=0;this.ksFinalIdx=0;this.ksWeapon='rifle';this.weaponFamily='all';this.rank=1;this.root=$('codex');
       this.root.addEventListener('click',e=>{const b=e.target.closest?.('button');if(!b||!this.root.contains(b))return;
-        if(b.dataset.codexTab)this.setTab(b.dataset.codexTab);else if(b.dataset.codexWeapon){this.selectedWeapon=b.dataset.codexWeapon;this.render();}else if(b.dataset.codexFamily){this.weaponFamily=b.dataset.codexFamily;this.render();}else if(b.dataset.codexCategory)this.setCategory(b.dataset.codexCategory);else if(b.dataset.codexNpc)this.selectNpc(b.dataset.codexNpc);else if(b.dataset.codexPart)this.selectPart(b.dataset.codexPart);else if(b.dataset.codexRank)this.setRank(Number(b.dataset.codexRank));else if(b.dataset.codexKs){this.selectedKeystone=b.dataset.codexKs;this.ksTier=1;this.ksBranchIdx=0;this.ksFinalIdx=0;this.render();$('codexDetail').scrollTop=0;}else if(b.dataset.ksWeapon){this.ksWeapon=b.dataset.ksWeapon;this.renderDetail();}else if(b.dataset.ksSelectTier){this.ksTier=Number(b.dataset.ksSelectTier);if(b.dataset.ksBranch!=null)this.ksBranchIdx=Number(b.dataset.ksBranch);if(b.dataset.ksFinal!=null)this.ksFinalIdx=Number(b.dataset.ksFinal);this.renderDetail();}else if(b.id==='codexMore')this.more();else if(b.id==='codexClose')this.api.onClose();else if(b.id==='codexClear'){this.rar='all';this.synergy='all';$('codexRarity').value='all';this.setQuery('');}
+        if(b.dataset.codexTab)this.setTab(b.dataset.codexTab);else if(b.dataset.codexWeapon){this.selectedWeapon=b.dataset.codexWeapon;this.render();}else if(b.dataset.codexFamily){this.weaponFamily=b.dataset.codexFamily;this.render();}else if(b.dataset.codexCategory)this.setCategory(b.dataset.codexCategory);else if(b.dataset.codexNpc)this.selectNpc(b.dataset.codexNpc);else if(b.dataset.codexPart)this.selectPart(b.dataset.codexPart);else if(b.dataset.codexRank)this.setRank(Number(b.dataset.codexRank));else if(b.dataset.codexKs){this.selectedKeystone=b.dataset.codexKs;this.ksTier=1;this.ksBranchIdx=0;this.ksFinalIdx=0;this.render();$('codexDetail').scrollTop=0;}else if(b.dataset.ksWeapon){this.ksWeapon=b.dataset.ksWeapon;this.ksTier=1;this.ksBranchIdx=0;this.ksFinalIdx=0;this.render();}else if(b.dataset.ksSelectTier){this.ksTier=Number(b.dataset.ksSelectTier);if(b.dataset.ksBranch!=null)this.ksBranchIdx=Number(b.dataset.ksBranch);if(b.dataset.ksFinal!=null)this.ksFinalIdx=Number(b.dataset.ksFinal);this.renderDetail();}else if(b.id==='codexMore')this.more();else if(b.id==='codexClose')this.api.onClose();else if(b.id==='codexClear'){this.rar='all';this.synergy='all';$('codexRarity').value='all';this.setQuery('');}
         else if(b.dataset.gearForNpc){this.selectedWeapon=IronCrew.loadout(b.dataset.gearForNpc).id;this.setTab('weapons');}
         else if(b.dataset.npcForGear){this.selectedNpc=b.dataset.npcForGear;this.setTab('npc');}
       });
@@ -124,7 +127,7 @@
     close(){this.root.hidden=true;}
     setTab(tab){if(!['npc','parts','keystones','weapons'].includes(tab))return;this.tab=tab;this.query='';this.rar='all';this.synergy='all';this.limit=PAGE_SIZE;$('codexRarity').value='all';this.category='all';this.weaponFamily='all';this.rank=1;$('codexSearch').value='';this.render();$('codexDetail').scrollTop=$('codexGrid').scrollTop=$('codexList').scrollTop=0;}
     setPartWeapon(weapon){
-      if(!['all','rifle','pistol'].includes(weapon))return;
+      if(!['all','rifle','shotgun','pistol'].includes(weapon))return;
       this.partWeapon=weapon;this.limit=PAGE_SIZE;this.category='all';this.synergy='all';this.rank=1;this.render();
       $('codexGrid').scrollTop=$('codexDetail').scrollTop=0;
     }
@@ -153,18 +156,18 @@
       $('codexPartWeapon').value=this.partWeapon;
       for(const [tab,elId] of [['npc','codexTabNpc'],['parts','codexTabParts'],['keystones','codexTabKeystones'],['weapons','codexTabWeapons']])$(elId)?.setAttribute('aria-selected',String(this.tab===tab));
       $('codexNpcCount').textContent=IronCrew.CHARACTERS.length;$('codexPartCount').textContent=partEntries().length;$('codexWeaponCount').textContent=equipmentEntries().length;
-      if($('codexKeystoneCount'))$('codexKeystoneCount').textContent=(globalThis.IronKeystones?.TREE||[]).length;
+      if($('codexKeystoneCount'))$('codexKeystoneCount').textContent=((globalThis.IronKeystones?.TREE||[]).length+(globalThis.IronKeystones?.SHOTGUN_TREE||[]).length);
       $('codexSearch').placeholder=this.tab==='npc'?'이름 · 장비 · 패시브 검색':this.tab==='keystones'?'키 파츠 이름 · 진화 효과 검색':this.tab==='weapons'?'이름 · 사용 NPC · 효과 검색':'이름 · 효과 · 부품 종류 검색';
       $('codexSearch').setAttribute('aria-label',this.tab==='npc'?'NPC 도감 검색':this.tab==='keystones'?'키 파츠 도감 검색':this.tab==='weapons'?'NPC 장비 검색':'부착물 도감 검색');
       const showGrid=this.tab==='parts'||this.tab==='weapons';
       $('codexBody').classList.toggle('show-parts',showGrid);$('codexBody').setAttribute('aria-labelledby',this.tab==='npc'?'codexTabNpc':this.tab==='keystones'?'codexTabKeystones':this.tab==='weapons'?'codexTabWeapons':'codexTabParts');$('codexGrid').hidden=!showGrid;$('codexGrid').setAttribute('aria-label',this.tab==='weapons'?'NPC 장비 목록':'부착물 목록');
       if(this.tab==='weapons'){this.renderWeapons();return;}
       if(this.tab==='keystones'){
-        const list=keystoneEntries(this.query);
+        const list=keystoneEntries(this.query,this.ksWeapon);
         if(!list.some(k=>k.id===this.selectedKeystone))this.selectedKeystone=list[0]?.id||null;
-        $('codexListLabel').textContent='보스 키 파츠 (9종)';
+        $('codexListLabel').textContent=this.ksWeapon==='shotgun'?'샷건 키 파츠 (9종)':'보스 키 파츠 (9종)';
         $('codexList').innerHTML=list.map(k=>`<button class="codex-ks-row ${k.id===this.selectedKeystone?'selected':''}" data-codex-ks="${k.id}" style="--ks-color:${k.color}" aria-pressed="${k.id===this.selectedKeystone}"><span class="codex-ks-icon">${k.icon}</span><span><strong>${escape(k.name)}</strong><small>${escape(k.tradeoff)}</small></span></button>`).join('')||'<p class="codex-empty-small">검색 결과가 없습니다.</p>';
-        $('codexResults').textContent=`키 파츠 ${list.length}종 · 3단계 진화`;
+        $('codexResults').textContent=`${this.ksWeapon==='shotgun'?'샷건 ':'공용 '}키 파츠 ${list.length}종 · 3단계 진화`;
         this.renderDetail();
         return;
       }
@@ -224,6 +227,7 @@
             <div class="codex-ks-controls">
               <div class="codex-ks-seg" role="group" aria-label="미리보기 무기">
                 <button type="button" data-ks-weapon="rifle" aria-pressed="${this.ksWeapon==='rifle'}">소총</button>
+                <button type="button" data-ks-weapon="shotgun" aria-pressed="${this.ksWeapon==='shotgun'}">샷건</button>
                 <button type="button" data-ks-weapon="pistol" aria-pressed="${this.ksWeapon==='pistol'}">권총</button>
               </div>
               <div class="codex-ks-seg" role="group" aria-label="진화 외형 단계">

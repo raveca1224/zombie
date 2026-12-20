@@ -116,7 +116,7 @@
     const handling=[
       p.capacityStep?`장탄 ${signed(p.capacityStep*rank,'발')}`:'',
       statText(condition?condition+' 재장전':'재장전',p.reloadStep*rank),
-      statText('치명타 확률',p.critStep*rank)
+      statText('치확',p.critStep*rank)
     ];
     const behavior={
       twin:`보조탄 +1발 (${percent(magazineEffect.twin(rank))})`,
@@ -124,10 +124,10 @@
       dense:`관통 +${magazineEffect.dense(rank)}`,
       return:`치명타 시 탄약 +1발`,
       multishot:projectileText(rank),
-      pulse:`빈 탄창 장전 시 충격파 (반경 ${55+15*rank} · 밀치기 ${28+14*rank} · 감전)`,
-      weight:statText('발열 퍼짐',-.12*rank),
-      ignition:`화상 3초 (초당 ${percent(magazineEffect.ignition(rank))})`,
-      recovery:statText('기본 피해',magazineEffect.recovery(rank)),
+      pulse:`빈 탄창 장전 시 감전 폭발 (반경 ${55+15*rank})`,
+      weight:statText('발열 퍼짐',-.15*rank),
+      ignition:`화상 3초(${percent(magazineEffect.ignition(rank))})`,
+      recovery:statText('피해',magazineEffect.recovery(rank)),
       crewFeed:`장전 시 뒷좌석 장전 −${percent(.28+.14*rank)}`,
       beltPierce:`연사 ${Math.max(4,14-2*rank)}발째부터 관통 +${1+Math.floor(rank/2)}`
     }[p.feature];
@@ -178,17 +178,19 @@
   const DEFAULTS={barrel:'barrel_service',magazine:'magazine_split',ammoHead:'ammo_ball',ammoCase:'case_standard',ammoPowder:'powder_standard',ammoPrimer:'primer_standard'};
   const maxRank=id=>PARTS[id]?.maxRank??5;
   const rankLabel=(id,rank)=>maxRank(id)===1?'Lv.1 고정':`Lv.${rank} / ${maxRank(id)}`;
-  const layoutFor=weapon=>weapon==='pistol'&&globalThis.IronPistol?IronPistol.slots:SLOTS;
+  const layoutFor=weapon=>weapon==='pistol'&&globalThis.IronPistol?IronPistol.slots:weapon==='shotgun'&&globalThis.IronShotgun?IronShotgun.slots:SLOTS;
   function supports(weapon,id){
     const part=PARTS[id];
     if(!part)return false;
-    return weapon==='pistol'?part.weapon==='pistol'||!!globalThis.IronPistol?.shared.includes(id):part.weapon!=='pistol';
+    if(weapon==='pistol')return part.weapon==='pistol'||!!globalThis.IronPistol?.shared.includes(id);
+    if(weapon==='shotgun')return globalThis.IronShotgun?IronShotgun.supportsPart(id):part.weapon!=='pistol';
+    return part.weapon!=='pistol'&&part.weapon!=='shotgun';
   }
   class Armory {
     constructor(inventory,unlocks=[],weapon='rifle',exclusions=[]) {
-      this.weapon=weapon==='pistol'&&globalThis.IronPistol?'pistol':'rifle';
+      this.weapon=weapon==='pistol'&&globalThis.IronPistol?'pistol':weapon==='shotgun'&&globalThis.IronShotgun?'shotgun':'rifle';
       this.layout=layoutFor(this.weapon);
-      this.defaults=this.weapon==='pistol'?IronPistol.defaults:DEFAULTS;
+      this.defaults=this.weapon==='pistol'?IronPistol.defaults:this.weapon==='shotgun'?IronShotgun.defaults:DEFAULTS;
       this.exclusions=new Set(globalThis.IronSynergy?.exclusions(exclusions,this.weapon)||[]);
       this.inventory=inventory;this.unlocks=new Set(unlocks);this.ranks={};
       this.slots=Object.fromEntries(Object.keys(this.layout).map(id=>[id,this.defaults[id]||null]));
@@ -225,7 +227,7 @@
     compatibility(slot,id,{requireOwned=true,replace=false}={}) {
       const s=this.layout[slot],p=PARTS[id];
       if(!s||!p)return {ok:false,reason:'존재하지 않는 부품 또는 장착점입니다.'};
-      if(!supports(this.weapon,id))return {ok:false,reason:p.weapon==='pistol'?'권총 전용 부품입니다.':'소총 전용 부품입니다.'};
+      if(!supports(this.weapon,id))return {ok:false,reason:p.weapon==='pistol'?'권총 전용 부품입니다.':p.weapon==='shotgun'?'샷건 전용 부품입니다.':'소총 전용 부품입니다.'};
       if(!s.kinds.includes(p.kind))return {ok:false,reason:`${s.name}에 장착할 수 없는 부품 종류입니다.`};
       if(this.slots[slot]&&this.slots[slot]!==id&&!replace&&!this.baselineAmmo(slot))return {ok:false,reason:`${this.layout[slot].name}에 이미 다른 부품이 장착되어 있습니다.`};
       if(this.slots[slot]&&this.slots[slot]!==id){
@@ -345,9 +347,10 @@
       const dm=this.demerits();
       const combos=this.synergies().bonuses;
       const modifiedCapacity=baseCapacity*(1+(combos.clip||0))+(f.clip||0)+(dm.clip||0)+mounted.reduce((n,{part,rank})=>n+(part.capacityStep||0)*rank,0);
-      const capacity=Math.max(6,Math.round(modifiedCapacity)+capacityBonus),remaining=Math.max(0,Math.min(capacity,ammo));
+      const capacity=this.weapon==='shotgun'?1:Math.max(6,Math.round(modifiedCapacity)+capacityBonus),remaining=Math.max(0,Math.min(capacity,ammo));
       let factor=globalThis.IronSynthesis?IronSynthesis.stockStats(this).reload:1;
       for(const {part,rank} of mounted){const rule=part.reloadRule,applies=!rule||rule==='empty'&&remaining===0||rule==='partial'&&remaining>0&&remaining<capacity||rule==='half'&&remaining>=capacity/2&&remaining<capacity;if(applies)factor*=Math.max(.25,1+(part.reloadStep||0)*rank);}
+      if(this.weapon==='shotgun')return {capacity:1,reloadDuration:Math.max(.30,baseReload)};
       return {capacity,reloadDuration:Math.max(.42,baseReload*factor*Math.max(.35,1+(f.reload||0)+(dm.reload||0))*(1-(combos.reload||0)))};
     }
     preview(slot,id,rank=1){
@@ -377,6 +380,8 @@
         spread:base.spread*stock.spread*Math.max(.45,1+(f.spread||0)+(dm.spread||0))*(1-(combos.spread||0)),
         recovery:base.recovery*stock.recovery*(1+(f.recovery||0)),crit:base.crit+stock.crit+magazineCrit+(f.crit||0)+(combos.crit||0),
         projectiles:extraRounds+(f.projectiles||0)+(combos.projectiles||0),
+        range:Math.max(.45,1+(f.range||0)+(combos.range||0)),
+        fan:Math.max(.45,1+(f.fan||0)+(combos.fan||0)),
         width:1+(base.width||0)+(grip?.bulletWidth||0)+(f.width||0)+(combos.width||0)+(scope?.width||0)+(stock.width||0),
         heat:stock.heat*Math.max(.25,1-.12*weight)*Math.max(.35,1+(f.heat||0))*(1-(combos.heat||0))};
     }

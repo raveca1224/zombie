@@ -539,7 +539,7 @@
     if(globalThis.IronPixelArt?.buildChainedAssembly){
       const ksOverlay=globalThis.IronPixelHD?null:keystoneWeaponOverlay(keystone,isPistol,true);
       return IronPixelArt.buildChainedAssembly({
-        isPistol,slots,PARTS,SLOTS,detectAbility,COLORS,model,candidate,selectedSlot,skin,keystone,keystoneOverlay:ksOverlay,prefix,frame
+        isPistol,weapon:model.weapon,slots,PARTS,SLOTS,detectAbility,COLORS,model,candidate,selectedSlot,skin,keystone,keystoneOverlay:ksOverlay,prefix,frame
       }).svg;
     }
     if(isPistol)return pistolAssembly(model,slots,{prefix,candidate,selectedSlot,frame,skin,keystone});
@@ -565,11 +565,11 @@
   }
   function ammunition(model,{prefix='ammo-profile',candidate=null}={}){
     const slots={...model.slots};if(candidate)slots[candidate.slot]=candidate.id;
-    const id=slots.ammoHead,changed=candidate&&AMMO_SLOTS.includes(candidate.slot),sidearm=model.weapon==='pistol';
+    const id=slots.ammoHead,changed=candidate&&AMMO_SLOTS.includes(candidate.slot),sidearm=model.weapon==='pistol',shotgun=model.weapon==='shotgun';
     const art=globalThis.IronPixelArt?.renderCartridge
       ?IronPixelArt.renderCartridge(slots,{weapon:model.weapon,mode:'profile',px:6})
       :'';
-    return `<section class="ammo-profile ${changed?'proposed':''}" aria-label="현재 완성 탄약" ${AMMO_SLOTS.map(slot=>`data-${slot.toLowerCase()}="${slots[slot]||''}"`).join(' ')}><div class="ammo-profile-art">${art}</div><div class="ammo-profile-copy"><small>${sidearm?'권총':'20mm'} 탄약${changed?' · 변경 미리보기':''}</small><strong>${PARTS[id]?.short||'탄두 미장착'}</strong><span>${AMMO_SLOTS.map(slot=>PARTS[slots[slot]]?.short||'미장착').join(' · ')}</span></div></section>`;
+    return `<section class="ammo-profile ${changed?'proposed':''}" aria-label="현재 완성 탄약" ${AMMO_SLOTS.map(slot=>`data-${slot.toLowerCase()}="${slots[slot]||''}"`).join(' ')}><div class="ammo-profile-art">${art}</div><div class="ammo-profile-copy"><small>${sidearm?'권총':shotgun?'12G 산탄':'20mm'} 탄약${changed?' · 변경 미리보기':''}</small><strong>${PARTS[id]?.short||'탄두 미장착'}</strong><span>${AMMO_SLOTS.map(slot=>PARTS[slots[slot]]?.short||'미장착').join(' · ')}</span></div></section>`;
   }
   function grenade(model,{prefix='grenade-profile',candidate=null}={}){
     const proposed=candidate&&SLOTS[candidate.slot]?.branch==='grenade';

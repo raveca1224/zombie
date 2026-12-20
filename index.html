@@ -41,6 +41,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <link rel="stylesheet" href="attachment-view.css">
 <link rel="stylesheet" href="scoring.css">
 <link rel="stylesheet" href="keystones.css">
+<link rel="stylesheet" href="live2d-fx.css">
 </head>
 <body>
 <header>
@@ -56,7 +57,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
     <aside id="fieldQuestHud" class="field-quest-hud" aria-label="작전 중 의뢰" hidden></aside>
     <aside id="dpsHud" class="dps-hud" aria-label="실시간 DPS 및 피해 분석" hidden></aside>
     <aside id="keystoneHud" class="keystone-hud" aria-label="활성 키 파츠" hidden></aside>
-    <div id="sandboxTools" class="sandbox-tools" aria-label="무적 연습 도구" hidden><button type="button" id="sandboxBoss">보스 소환</button><button type="button" id="sandboxFinalBoss">최종 보스</button><button type="button" id="sandboxKeystone">키 파츠 진화</button></div>
+    <div id="sandboxTools" class="sandbox-tools" aria-label="무적 연습 도구" hidden><button type="button" id="sandboxBoss">보스 소환</button><button type="button" id="sandboxFinalBoss">최종 보스</button><button type="button" id="sandboxKeystone">키 파츠 진화</button><button type="button" id="sandboxBanter">1000킬 대사</button></div>
     <div class="arena-coordinate" id="coordinates">SECTOR 07 / X 0000 · Y 0000</div>
     <div class="vignette-warning"></div>
     <div class="hud-bottom"><div class="vehicle-health"><div class="health-title"><span>HULL INTEGRITY</span><b id="healthText">30 / 30</b></div><div class="bar"><span id="healthBar"></span></div><div class="boost-row"><span>BOOST</span><div class="boost-bar"><span id="boostBar" style="width:100%"></span></div><span id="boostLabel">READY</span></div></div><div class="key-guide"><span id="grenadeKeyGuide" hidden></span><kbd>W A S D</kbd> 이동 <kbd>LMB</kbd> 발사 <kbd>R</kbd> 재장전 <kbd>SPACE</kbd> 부스터 <kbd>F</kbd> 배속 <kbd>G</kbd> AI</div></div>
@@ -115,7 +116,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 </main>
 <section id="codex" class="codex" role="dialog" aria-modal="true" aria-labelledby="codexTitle" hidden>
   <div class="codex-top"><div><small>IRON CIRCUIT / FIELD GUIDE</small><h1 id="codexTitle">도감</h1></div><button id="codexClose" class="codex-close"><span id="codexReturnLabel">메인 화면으로</span><kbd>ESC</kbd></button></div>
-  <div class="codex-toolbar"><div class="codex-tabs" role="tablist" aria-label="도감 종류"><button id="codexTabNpc" role="tab" data-codex-tab="npc" aria-selected="true" aria-controls="codexBody">NPC <b id="codexNpcCount">20</b></button><button id="codexTabParts" role="tab" data-codex-tab="parts" aria-selected="false" aria-controls="codexBody">부착물 <b id="codexPartCount"></b></button><button id="codexTabKeystones" role="tab" data-codex-tab="keystones" aria-selected="false" aria-controls="codexBody">키 파츠 <b id="codexKeystoneCount">9</b></button><button id="codexTabWeapons" role="tab" data-codex-tab="weapons" aria-selected="false" aria-controls="codexBody">NPC 장비 <b id="codexWeaponCount">20</b></button></div><div class="codex-search"><span id="codexResults" class="codex-results" aria-live="polite"></span><select id="codexPartWeapon" class="codex-rarity" aria-label="부착물 사용 무기" hidden><option value="all">모든 무기</option><option value="rifle">소총</option><option value="pistol">권총</option></select><select id="codexRarity" class="codex-rarity" aria-label="부착물 레어도" hidden><option value="all">모든 등급</option><option value="common">일반</option><option value="rare">희귀</option><option value="epic">영웅</option><option value="legendary">전설</option></select><select id="codexPartSynergy" class="codex-rarity" aria-label="부착물 시너지" hidden></select><input id="codexSearch" type="search" maxlength="100" aria-label="NPC 도감 검색" placeholder="이름 · 장비 · 패시브 검색" autocomplete="off"></div></div>
+  <div class="codex-toolbar"><div class="codex-tabs" role="tablist" aria-label="도감 종류"><button id="codexTabNpc" role="tab" data-codex-tab="npc" aria-selected="true" aria-controls="codexBody">NPC <b id="codexNpcCount">20</b></button><button id="codexTabParts" role="tab" data-codex-tab="parts" aria-selected="false" aria-controls="codexBody">부착물 <b id="codexPartCount"></b></button><button id="codexTabKeystones" role="tab" data-codex-tab="keystones" aria-selected="false" aria-controls="codexBody">키 파츠 <b id="codexKeystoneCount">9</b></button><button id="codexTabWeapons" role="tab" data-codex-tab="weapons" aria-selected="false" aria-controls="codexBody">NPC 장비 <b id="codexWeaponCount">20</b></button></div><div class="codex-search"><span id="codexResults" class="codex-results" aria-live="polite"></span><select id="codexPartWeapon" class="codex-rarity" aria-label="부착물 사용 무기" hidden><option value="all">모든 무기</option><option value="rifle">소총</option><option value="shotgun">샷건</option><option value="pistol">권총</option></select><select id="codexRarity" class="codex-rarity" aria-label="부착물 레어도" hidden><option value="all">모든 등급</option><option value="common">일반</option><option value="rare">희귀</option><option value="epic">영웅</option><option value="legendary">전설</option></select><select id="codexPartSynergy" class="codex-rarity" aria-label="부착물 시너지" hidden></select><input id="codexSearch" type="search" maxlength="100" aria-label="NPC 도감 검색" placeholder="이름 · 장비 · 패시브 검색" autocomplete="off"></div></div>
   <div id="codexBody" class="codex-body" role="tabpanel" aria-labelledby="codexTabNpc"><nav class="codex-browser" aria-label="도감 목록"><p id="codexListLabel" class="codex-list-label">구조 대상</p><div id="codexList"></div></nav><div id="codexGrid" class="codex-grid" aria-label="부착물 목록" hidden></div><div id="codexDetail" class="codex-detail" aria-label="선택 항목 상세"></div></div>
 </section>
 <script src="career.js"></script>
@@ -137,7 +138,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="arsenal-catalog.js"></script>
 <script src="arsenal-variants.js"></script>
 <script src="status-loadouts.js"></script>
-<script src="pistol.js"></script>
+<script src="pistol.js"></script><script src="shotgun.js"></script>
 <script src="veteran-combat.js"></script>
 <script src="contact-rewards.js"></script>
 <script src="armory-rarity.js"></script><script src="reward-fx.js"></script><script src="rambo-fx.js"></script>
@@ -154,6 +155,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="crew-gear.js"></script>
 <script src="crew-system.js"></script>
 <script src="crew-support.js"></script>
+<script src="crew-banter.js"></script>
 <script src="pixel-shader.js"></script><script src="pixel-hd.js"></script><script src="pixel-art.js"></script><script src="weapon-art.js"></script>
 <script src="codex.js"></script>
 <script src="armory-view.js"></script>
@@ -173,6 +175,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="scoring.js"></script>
 <script src="keystones.js"></script>
 <script src="keystone-combat.js"></script>
+<script src="live2d-fx.js"></script>
 <script>
 (() => {
 'use strict';
@@ -199,19 +202,19 @@ const MODULES={
  cryo:{icon:'❄',color:'#98d8e5',detail:r=>IronStatus.describe('chill',1.5+r*.5,.35+r*.1)},
  chain:{icon:'ϟ',color:'#d8c1ef',detail:r=>`전격 연쇄 ${r+1}명 (40%) · ${IronStatus.describe('shock',.12+.09*r)}`},
  range:{icon:'»',color:'#b0cae4',detail:r=>[statText('소총 피해',r*.24),statText('탄속',r*.25)].join(' · ')},
- power:{icon:'⊕',color:'#dcb5ec',detail:r=>`3회 명중 시 충격파 (반경 ${42+8*r} · ${percent(.55+.35*r)})`},
- rapid:{icon:'≡',color:'#c4d8a0',detail:r=>`연속 사격 연사 최대 +${percent(.18*r)}`},
- critical:{icon:'⌖',color:'#e5d694',detail:r=>statText('치명타 확률',r*.15)},
+ power:{icon:'⊕',color:'#dcb5ec',detail:r=>`3연타 폭발 (반경 ${42+8*r} · ${percent(.55+.35*r)})`},
+ rapid:{icon:'≡',color:'#c4d8a0',detail:r=>`연속 사격 연사 +${percent(.18*r)}`},
+ critical:{icon:'⌖',color:'#e5d694',detail:r=>statText('치확',r*.15)},
  knockback:{icon:'⇥',color:'#bbcfb0',detail:r=>`밀치기 ${30*r}`},
- proximity:{icon:'◉',color:'#e3c190',detail:r=>`근접 기폭 (반경 ${35+10*r} · 25%)`},
+ proximity:{icon:'◉',color:'#e3c190',detail:r=>`근접 폭발 (반경 ${35+10*r} · 25%)`},
  burn:{icon:'♨',color:'#f29d72',detail:r=>IronStatus.describe('burn',3,.18*r,'피해',IronStatus.burnBase(r))},
- frostburst:{icon:'❄',color:'#9bdef1',detail:r=>`범위 냉기 (반경 ${48+10*r} · 감속 ${percent(Math.min(.8,.26+.09*r))})`},
+ frostburst:{icon:'❄',color:'#9bdef1',detail:r=>`냉기 폭발 (반경 ${48+10*r} · 감속 ${percent(Math.min(.8,.26+.09*r))})`},
  stun:{icon:'⊠',color:'#c6afff',detail:r=>IronStatus.describe('shock',.2*r)},
  volley:{icon:'⋮',color:'#d3c2e3',detail:r=>`4발마다 탄환 +${r}발`},
  shatter:{icon:'✧',color:'#b7e0e4',detail:r=>statText('냉기 적 피해',r*.4)}
 };
 for(const [id,p] of Object.entries(IronArmory.MAGAZINE_PARTS))MODULES[id]={name:p.name,short:p.short,icon:p.kind==='trigger'?'↻':p.kind==='magazineBase'?'▰':'▥',desc:p.desc,detail:l=>IronArmory.magazinePartDetail(id,l),child:false,color:IronWeaponArt.COLORS[id]||'#aac4d8'};
-Object.assign(MODULES,IronLauncher.MODULES,IronCombat.MODULES,IronSynthesis.MODULES,IronForegrips.MODULES,IronExtensions.MODULES,IronVariants.MODULES,IronStatusCombos.MODULES,IronStatusLoadouts.MODULES,IronContactRewards.MODULES,IronPistol.MODULES);
+Object.assign(MODULES,IronLauncher.MODULES,IronCombat.MODULES,IronSynthesis.MODULES,IronForegrips.MODULES,IronExtensions.MODULES,IronVariants.MODULES,IronStatusCombos.MODULES,IronStatusLoadouts.MODULES,IronContactRewards.MODULES,IronPistol.MODULES,IronShotgun.MODULES);
 if(globalThis.IronPixelHD?.applyScrapyardNames&&globalThis.IronPixelArt?.pickSpriteKey){IronPixelHD.applyScrapyardNames(IronArmory.PARTS,MODULES,IronPixelArt.pickSpriteKey,IronWeaponArt.detectAbility);}
 for(const [id,m] of Object.entries(MODULES)){
  const part=IronArmory.PARTS[id];
@@ -232,7 +235,7 @@ let gunsmithFamily='pistol';
 let shownBaseMarkers=null;
 let W=1000,H=700,DPR=1, keys=new Set(), pointer={x:0,y:0,active:false,down:false,altDown:false,id:null}, joy={active:false,id:null,x:0,y:0,originX:0,originY:0}, lastFrame=0, uiClock=0, idleTime=0;
 let inventory={}, armory=new IronArmory.Armory(inventory,[],'pistol'), workshopReturn='playing', pauseReturn='playing';
-let mode='survival', state='briefing', G, enemies=[], bullets=[], grenades=[], hostile=[], supplies=[], supplyDrops=[], airstrikes=[], goldTrails=[], supplyClock=12, creditDrops=[], particles=[], rings=[], tracks=[], bolts=[], texts=[], hazards=[], shotQueue=[], echoQueue=[], fields=[], enemyGrid=new Map(), camera={x:0,y:0}, nextId=1, spawnClock=0, lastBoss=0, toastTimer=0, waveTimer=0, audio=null, sound=false, shake=0, previousState='paused', rewardChoices=[],combatStep=false,effects=new IronEffects.Effects(),hitFeedback=new IronFeedback.Impact(),shotFeedback=new IronFeedback.Recoil(),spentTracers=[],companions=[],rescues=[],cargoRescues=new Set(),rescueClock=IronCampaign.FIRST_RESCUE,pendingRescue=null,crewGreetingUntil=0;
+let mode='survival', state='briefing', G, enemies=[], bullets=[], grenades=[], hostile=[], supplies=[], supplyDrops=[], airstrikes=[], goldTrails=[], supplyClock=12, eventCrateClock=24, creditDrops=[], particles=[], rings=[], tracks=[], bolts=[], texts=[], hazards=[], shotQueue=[], echoQueue=[], fields=[], enemyGrid=new Map(), camera={x:0,y:0}, nextId=1, spawnClock=0, lastBoss=0, toastTimer=0, waveTimer=0, audio=null, sound=false, shake=0, previousState='paused', rewardChoices=[],combatStep=false,effects=new IronEffects.Effects(),hitFeedback=new IronFeedback.Impact(),shotFeedback=new IronFeedback.Recoil(),spentTracers=[],companions=[],rescues=[],cargoRescues=new Set(),rescueClock=IronCampaign.FIRST_RESCUE,pendingRescue=null,crewGreetingUntil=0;
 let record=IronSortie.record(saveStorage),rewardPointerReadyAt=0;
 let scoreTracker=new IronScoring.Tracker(),hallOfFame=new IronScoring.HallOfFame(saveStorage),hitstopTimer=0,lastStreakTier=0,lastGradeIdx=-1,dashRoadkills=0;
 function triggerHitstop(sec){if(!reducedMotion)hitstopTimer=Math.max(hitstopTimer,sec);}
@@ -296,7 +299,7 @@ function mountedMagazinePart(slot){
  return {part:IronArmory.PARTS[id],rank:armory.level(id,slot)};
 }
 function magazineHandling(model=armory,vehicle=G,crew=crewStats()){
- const stats=model.magazineStats(vehicle.ammo,vehicle.weapon.capacity+crew.capacity,vehicle.weapon.reload,vehicle.eventCapacity);
+ if(vehicle.weapon.id==='shotgun')return {capacity:1,reloadDuration:vehicle.weapon.reload};const stats=model.magazineStats(vehicle.ammo,vehicle.weapon.capacity+crew.capacity,vehicle.weapon.reload,vehicle.eventCapacity);
  const tactical=vehicle.ammo>0&&vehicle.ammo<stats.capacity?vehicle.career.tacticalReload:1;
  const km=IronKeystoneCombat.mods(vehicle);
  stats.reloadDuration=Math.max(.32,stats.reloadDuration*crew.reload*(vehicle.career?.reload||1)*tactical*vehicle.eventReload*(1-vehicle.nextReloadBonus)*(km?.allCdMult||1));
@@ -318,7 +321,7 @@ function weaponReadout(model=armory,vehicle=G){
  const crit=IronFirearm.resolveCrit(playerCritChance(s,mods,false,model,crew)+(scope.crit||0)+IronVariants.bonus(always,'critShot'),IronFirearm.CRIT_DAMAGE+(vehicle.career?.critDamage||0));
  return {
   damage:weaponDamage(model,vehicle,crew)*scale*initial.damage*(1+IronVariants.bonus(always,'force')),
-  capacity:handling.capacity,projectiles:1+(s.multi||0)+mods.projectiles,size:(width+initial.radius)*100,maxSize:(width+full.radius)*100,
+  capacity:handling.capacity,projectiles:(()=>{const kmR=IronKeystoneCombat.mods(vehicle);return kmR?.sgSlug?1:kmR?.sgNukeShell?kmR.sgNukeShell:kmR?.sg360?kmR.sg360:(weapon.pellets||1)+(kmR?.sgPellets||0)+(s.multi||0)+mods.projectiles;})(),size:(width+initial.radius)*100,maxSize:(width+full.radius)*100,
   crit:100*crit.chance,critDamage:crit.critDamage*100,
   reload:handling.reloadDuration,rate:vehicle.rate*mods.rate*crew.fireRate*(1+(bonuses.rateShot||0)),
   velocity:weapon.velocity*(1+.25*(s.range||0))*vehicle.velocity*mods.velocity*crew.velocity*(1+(bonuses.velocityShot||0)),
@@ -467,7 +470,7 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  ammoRack.clear();
  codexView.close();armoryView.close();
  setBaseVisible(false);
- mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:0,y:0};spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
+ mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();globalThis.IronCrewBanter?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;eventCrateClock=24;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:0,y:0};spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
  if(G.weapon.id==='pistol')canvas.setAttribute('aria-label','WASD 또는 방향키로 이동, 스페이스로 대시. 마우스로 조준하고 좌클릭으로 권총을 발사합니다. R키 또는 빈 탄창에서 좌클릭으로 재장전합니다.');
  const plan=IronBaseCampaign.crewPlan(profile.data.base,crew);
  for(const seat of IronCrew.SEATS){
@@ -495,7 +498,7 @@ function pause(returnTo=null){if(state!=='playing'&&state!=='levelup')return;pau
  state='paused';clearInput();
  displayModal(`<h2 class="modal-title" id="modalTitle">일시정지</h2>
  <div class="resume-info">현재 회수 레벨 <strong>${G.level}</strong> · 격파 <strong>${G.kills}</strong></div>
- ${IronAttachmentView.readout(weaponReadout())}${(()=>{const ks=IronKeystones.resolve(G.keystone);return ks?`<div class="pause-keystone" style="--ks-color:${ks.color}"><span>${ks.base.icon} <b>${ks.name}</b> <small>T${ks.tier}</small></span><p>${ks.tier===3?ks.final.summary:ks.tier===2?ks.branch.summary:ks.base.summary}</p></div>`:'';})()}
+ ${IronAttachmentView.readout(weaponReadout())}${(()=>{const ks=IronKeystones.resolve(G.keystone);return ks?`<div class="pause-keystone" style="--ks-color:${ks.color}"><span>${ks.base.icon} <b>${ks.name}</b> <small>T${ks.tier}</small></span><p>${ks.summary||ks.base.summary}</p></div>`:'';})()}
  <div class="action-row"><button class="primary-btn" id="resume">${pauseReturn==='levelup'?'레벨업으로 돌아가기':'전투 계속'}</button><button class="secondary-btn" id="pauseWorkshop">총기 확인하기</button><button class="secondary-btn" id="quit">작전 종료</button></div>`,'paused');
 }
 function resume(){
@@ -1005,7 +1008,7 @@ function rerollKeystone(){
  const current=G.pendingKeystones[0];
  if(state!=='keystone'||!current||current.stage!==1||G.keystoneRerolls<=0)return false;
  const exclude=current.choices.map(c=>c.id);
- const fresh=IronKeystones.offer(G.keystone,Math.random,exclude);
+ const fresh=IronKeystones.offer(G.keystone,Math.random,exclude,G.weapon.id);
  if(!fresh)return false;
  G.keystoneRerolls--;
  G.pendingKeystones[0]=fresh;
@@ -1225,7 +1228,8 @@ document.addEventListener('click',e=>{
  }
   if(b.id==='sandboxBoss'){if(mode==='sandbox'&&state==='playing'){spawnEnemy('boss',true);}return;}
   if(b.id==='sandboxFinalBoss'){if(mode==='sandbox'&&state==='playing'){if(G.finalBoss&&!G.finalBoss.dead)toast('최종 보스가 이미 전장에 있습니다.');else beginFinalBoss();}return;}
-  if(b.id==='sandboxKeystone'){if(mode==='sandbox'&&state==='playing'){let offer=IronKeystones.offer(G.keystone);if(!offer){G.keystone=IronKeystones.freshState();offer=IronKeystones.offer(G.keystone);}if(offer){G.pendingKeystones.push(offer);showPendingChoice();}}return;}
+  if(b.id==='sandboxKeystone'){if(mode==='sandbox'&&state==='playing'){let offer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);if(!offer){G.keystone=IronKeystones.freshState();offer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);}if(offer){G.pendingKeystones.push(offer);showPendingChoice();}}return;}
+  if(b.id==='sandboxBanter'){if(mode==='sandbox'&&state==='playing'){globalThis.IronCrewBanter?.triggerPreview(companions,G.time);}return;}
   if(b.dataset.gameSpeed!==undefined){setGameSpeed(Number(b.dataset.gameSpeed),true);return;}if(b.id==='aiToggleBtn'){toggleAiAutoPlay(!aiAutoPlay,true);return;}
  if(b.dataset.hofSelect!==undefined){hofSelectedId=b.dataset.hofSelect;hofRenamingId=null;renderHallOfFameModal();return;}
  if(b.dataset.hofRename!==undefined){hofRenamingId=b.dataset.hofRename;renderHallOfFameModal();return;}
@@ -1292,7 +1296,7 @@ window.addEventListener('pagehide',()=>fieldQuests.flush());
 window.addEventListener('keyup',e=>{if(blocksSpace(e))e.preventDefault();keys.delete(e.code);});
 function clearInput(){keys.clear();joy.active=false;joy.id=null;joy.x=joy.y=0;pointer.active=false;pointer.down=false;pointer.altDown=false;pointer.id=null;shotQueue=[];$('joyThumb').style.transform='translate(0,0)'}
 window.addEventListener('blur',()=>{clearInput();if(state==='playing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(state==='playing')pause()}});
-function setPointerAim(e){const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)*W/r.width;pointer.y=(e.clientY-r.top)*H/r.height;pointer.active=true;}
+let canvasRect={left:0,top:0,width:1000,height:700};function syncCursorTransform(){const tx=`translate3d(${(pointer.x-11.5).toFixed(1)}px,${(pointer.y-11.5).toFixed(1)}px,0)`;const rNode=$('aimReticle'),cNode=$('cursorReload');if(rNode&&!rNode.hidden)rNode.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;if(cNode&&!cNode.hidden)cNode.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;}function setPointerAim(e){const r=canvasRect;pointer.x=(e.clientX-r.left)*W/(r.width||1);pointer.y=(e.clientY-r.top)*H/(r.height||1);pointer.active=true;syncCursorTransform();}
 function pointerAim(){return IronQuarter.screenAim(pointer.x,pointer.y,camera,W,H,G,armory)}
 function triggerWeapon(){
  if(state!=='playing'||G.reload>0||!armory.ready())return false;
@@ -1725,7 +1729,7 @@ function cartridgeEffects(base,shot,conduction){
 function fireCartridge(angle,target,s,extra=0){
  const kmFire=IronKeystoneCombat.mods(G);
  if(state!=='playing'||G.reload>0||(!kmFire?.infiniteAmmo&&G.ammo<=0)||G.keystone?.overheated||!armory.ready())return false;
- const modifiers=armory.modifiers(),count=1+(s.multi||0)+extra;
+ const modifiers=armory.modifiers(),basePellets=kmFire?.sgSlug?1:kmFire?.sgNukeShell?kmFire.sgNukeShell:kmFire?.sg360?kmFire.sg360:Math.max(1,(G.weapon.pellets||1)+(kmFire?.sgPellets||0)),count=kmFire?.sgSlug?1:kmFire?.sgNukeShell?kmFire.sgNukeShell:kmFire?.sg360?kmFire.sg360:basePellets+(s.multi||0)+extra;
  if(!kmFire?.infiniteAmmo){if(G.reserveRounds>0)G.reserveRounds--;else G.ammo--;}
  G.cartridgesFired++;G.shotsSinceReload++;triggerStatusAttacks('shot');
  const idle=G.time-G.lastShot,shot=variantShot(idle,target?dist(G,target):undefined);
@@ -1737,7 +1741,7 @@ function fireCartridge(angle,target,s,extra=0){
  shot.bloom=G.bloom;
  if(s.rapid)G.feed=Math.min(IronFirearm.FEED_CAP,G.feed+1);
  G.lastShot=G.time;
- const kick=(2.7+.7*G.bloom)*Math.sqrt(modifiers.heat)*(modifiers.recoil||1);
+ const kick=(2.7+.7*G.bloom)*Math.sqrt(modifiers.heat)*(modifiers.recoil||1)*(basePellets>1?1.45:1);if(basePellets>1)shake=Math.max(shake,3.2);
  G.gunKick=Math.min(4.2,G.gunKick*.3+kick);
  shotFeedback.fire(IronQuarter.project(Math.cos(angle),Math.sin(angle)),kick*1.2);
  const origin=muzzleOrigin(angle),projectile=cartridgeEffects(s,shot,modifiers.conduction);
@@ -1748,15 +1752,15 @@ function fireCartridge(angle,target,s,extra=0){
  if(bonus.pierce||combos.pierce)projectile.pierce=(projectile.pierce||0)+(bonus.pierce||0)+(combos.pierce||0);
  if(bonus.velocityShot)projectile.velocityShot=bonus.velocityShot;
  if(bonus.widthShot)projectile.widthShot=bonus.widthShot;
- if(modifiers.coldPierce)projectile.pierce=(projectile.pierce||0)+modifiers.coldPierce;
+ if(modifiers.coldPierce)projectile.pierce=(projectile.pierce||0)+modifiers.coldPierce;if(kmFire?.sgPierce)projectile.pierce=(projectile.pierce||0)+kmFire.sgPierce;if(G.weapon.knockback||kmFire?.sgKnockback)projectile.knockback=(projectile.knockback||0)+(G.weapon.knockback||0)+(kmFire?.sgKnockback||0);if(kmFire?.sgArcHoming)projectile.homing=Math.max(projectile.homing||0,1.2);
  const pulse=G.career.pulseRound,chargedPulse=pulse&&G.cartridgesFired%pulse.interval===0?pulse:null;
  const center=Math.floor((count-1)/2);
  for(let i=0;i<count;i++){
-  const direction=angle+(i-(count-1)/2)*.16+rnd(-spread,spread);
+  const isSgSpread=G.weapon.id==='shotgun'&&count>1,fanArc=Math.min(Math.PI*1.45,(G.weapon.pelletSpread||.28)*(modifiers.fan||1)*(kmFire?.sgSpreadMult||1)),fan=kmFire?.sg360?(TAU/count):isSgSpread?fanArc/Math.max(1,count-1):.16*(modifiers.fan||1),direction=kmFire?.sg360?(angle+i*fan):angle+(i-(count-1)/2)*fan+(isSgSpread?rnd(-spread*.45,spread*.45):rnd(-spread,spread));
   const shot=i===center&&chargedPulse?{
    ...projectile,careerPulse:chargedPulse,magGlow:'#ffac7b'
   }:projectile;
-  spawnBullet(origin.x,origin.y,direction,damage,shot,false,{...origin,target});
+  const pelletSpeed=G.weapon.id==='shotgun'&&count>1&&!kmFire?.sgSlug?G.weapon.velocity*rnd(.94,1.06)*(kmFire?.sgSpeedMult||1):undefined;spawnBullet(origin.x,origin.y,direction,damage,shot,false,{...origin,target,...(pelletSpeed?{speed:pelletSpeed}:{})});
  }
  const fanStep=Math.min(.115,.46/Math.max(1,Math.ceil(modifiers.projectiles/2)));
  for(let i=0;i<modifiers.projectiles;i++){
@@ -1767,7 +1771,7 @@ function fireCartridge(angle,target,s,extra=0){
  if(projectile.magTwin)spawnBullet(origin.x,origin.y,angle+Math.sign(projectile.magTwin)*.095,baseDamage*Math.abs(projectile.magTwin),{magGlow:'#aee8ed'},false,{...origin,target});
  if(s.echo&&echoQueue.length<48)echoQueue.push({in:.18,angle,damage:damage*.25*s.echo,s:{...s,echo:0},target});
  IronKeystoneCombat.onFire({api:keystoneApi,G,armory,angle,origin,baseDamage,damage,projectile,target});
- effects.casing(origin,angle);G.muzzle=.07;weaponSound('shot');updateAmmoHUD();return true;
+ effects.casing(origin,angle,false,G.weapon.id==='shotgun');G.muzzle=G.weapon.id==='shotgun'?.11:.07;weaponSound('shot');updateAmmoHUD();if(G.weapon.id==='shotgun'&&G.ammo===0&&G.reload===0&&!kmFire?.infiniteAmmo)reloadWeapon();return true;
 }
 function firePrimary(angle,target=null){
  syncMagazine();const s=settings('main'),next=G.salvos+1;
@@ -1782,9 +1786,8 @@ function spawnBullet(x,y,angle,damage,s,child,flight=null){
  const ally=['helper','rescue','attachment'].includes(flight?.owner);
  const barrel=ally?{velocity:1,crit:0}:armory.modifiers(),scope=ally?null:IronCombat.scopeStats(armory);
  const base=child?IronFirearm.FRAGMENT_VELOCITY:G.weapon.velocity;
- const maxRange=child?IronFirearm.FRAGMENT_RANGE:G.weapon.range;
- const km=ally?null:IronKeystoneCombat.mods(G),isGc=!ally&&!child&&!!km?.grenadeCannon;
- const speed=(flight?.speed??base*(1+.25*(s.range||0))*(G.velocity||1)*barrel.velocity*(1+(s.velocityShot||0))*(ally?1:crewStats().velocity))*(km?.velocityMult||1)*(isGc?(km.gcSpeed||.58):1);
+ const km=ally?null:IronKeystoneCombat.mods(G),isGc=!ally&&!child&&!!km?.grenadeCannon,maxRange=(child?IronFirearm.FRAGMENT_RANGE:G.weapon.range)*(child||ally?1:(barrel.range||1)*(km?.sgRangeMult||1))*(flight?.rangeMult||1);
+ const speed=(flight?.speed??base*(1+.25*(s.range||0))*(G.velocity||1)*barrel.velocity*(1+(s.velocityShot||0))*(ally?1:crewStats().velocity))*(km?.velocityMult||1)*(child||ally?1:(km?.sgSpeedMult||1))*(isGc?(km.gcSpeed||.58):1);
  const life=flight?.life??maxRange/speed;
  const rangeLeft=flight?.life==null?maxRange:Infinity;
  const rawCritChance=ally?(.15*(s.critical||0)+(flight?.crit||0)):(playerCritChance(s,barrel,child)+(km?.redlineCrit&&G.keystone?.heat>=.78?km.redlineCrit:0));const baseCritMult=IronFirearm.CRIT_DAMAGE+(ally?0:(G.career?.critDamage||0));const critInit=IronFirearm.resolveCrit(rawCritChance,baseCritMult);const critChance=critInit.chance;
@@ -1795,7 +1798,7 @@ function spawnBullet(x,y,angle,damage,s,child,flight=null){
  const reach=flight?.target?Math.hypot(flight.target.x-x,flight.target.y-y):300;
  const playerRadius=child?IronFirearm.PLAYER_FRAGMENT_RADIUS:IronFirearm.PLAYER_ROUND_RADIUS;
  const baseRadius=flight?.radius??(ally?(child?3:4.2):playerRadius);
- const widthBonus=ally?0:projectileWidthBonus(barrel)+(s.widthShot||0)+(km?.nitroWidth&&G.time<(G.keystone?.nitroUntil||0)?km.nitroWidth:0);
+ const widthBonus=ally?0:projectileWidthBonus(barrel)+(s.widthShot||0)+(child?0:(km?.sgWidthBonus||0))+(km?.nitroWidth&&G.time<(G.keystone?.nitroUntil||0)?km.nitroWidth:0);
  const r=Math.max(IronSynthesis.projectileRadius(baseRadius,widthBonus,IronSynthesis.shellStats(s,0).radius),isGc?(km.gcNuke?22:13):0);
  const element=s.elements?.[0]?.type||s.ailments?.find(rule=>rule.mode==='direct')?.type||
   (s.burn||s.residue?'burn':s.cryo||s.frostburst||s.vent?'chill':s.chain||s.stun?'shock':null);
@@ -2255,14 +2258,14 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
  showDamage(e,n,source,ailment,critical);
  if(e.hp>0)return;
  if(e.kind==='splitter'){effects.dismember(e,true);const form=IronCampaign.enemyForm('crawler',G.time),hp=35*form.hp;Object.assign(e,{kind:'crawler',r:11*form.size,tier:form.tier,hp,maxHp:hp,speed:108*form.speed,stun:0});IronStatus.apply(e,'shock',.15);spawnParticle(e.x,e.y,'#b32940',10,110);return;}
- e.dead=true;effects.dismember(e);if(source!=='rescue'){G.kills++;const cb=globalThis.IronRambo?.registerKill();if(cb?.bonus){scoreTracker.zombieScore+=cb.bonus;if(cb.tierIdx>=4)shake=Math.max(shake,cb.tierIdx>=6?8:5);}if(G.kills>=50&&lastStreakTier<1){lastStreakTier=1;ramboCall('streak50');}else if(G.kills>=100&&lastStreakTier<2){lastStreakTier=2;ramboCall('streak100',true);}else if(G.kills>=250&&lastStreakTier<3){lastStreakTier=3;ramboCall('streak250',true);}else if(G.kills>=500&&G.kills%250===0&&lastStreakTier<Math.floor(G.kills/250)+2){lastStreakTier=Math.floor(G.kills/250)+2;ramboCall('streak500',true);}const pts=scoreTracker.recordKill(e);if(e.kind==='boss'&&pts>0){texts.push({x:e.x,y:e.y-26,z:72,label:`+${pts.toLocaleString()} PTS`,color:'#ffe185',life:1.35});if(texts.length>50)texts.shift();}}if(mode==='survival'&&!e.finale)dropCredits(e.x,e.y,IronProgress.BOUNTIES[e.kind]||1);
+ e.dead=true;effects.dismember(e);if(source!=='rescue'){G.kills++;globalThis.IronCrewBanter?.onKill(companions,G.time);const cb=globalThis.IronRambo?.registerKill();if(cb?.bonus){scoreTracker.zombieScore+=cb.bonus;if(cb.tierIdx>=4)shake=Math.max(shake,cb.tierIdx>=6?8:5);}if(G.kills>=50&&lastStreakTier<1){lastStreakTier=1;ramboCall('streak50');}else if(G.kills>=100&&lastStreakTier<2){lastStreakTier=2;ramboCall('streak100',true);}else if(G.kills>=250&&lastStreakTier<3){lastStreakTier=3;ramboCall('streak250',true);}else if(G.kills>=500&&G.kills%250===0&&lastStreakTier<Math.floor(G.kills/250)+2){lastStreakTier=Math.floor(G.kills/250)+2;ramboCall('streak500',true);}const pts=scoreTracker.recordKill(e);if(e.kind==='boss'&&pts>0){texts.push({x:e.x,y:e.y-26,z:72,label:`+${pts.toLocaleString()} PTS`,color:'#ffe185',life:1.35});if(texts.length>50)texts.shift();}}if(mode==='survival'&&!e.finale)dropCredits(e.x,e.y,IronProgress.BOUNTIES[e.kind]||1);
  spawnParticle(e.x,e.y,e.kind==='boss'?'#bd3048':'#a52c40',e.kind==='boss'?25:6,e.kind==='boss'?260:100);
  if(e.kind==='boss'&&!e.finale){
-  spawnSupply(e.x,e.y,{boss:true});ring(e.x,e.y,180,'#f2c575',.8);shake=Math.max(shake,18);triggerHitstop(.085);globalThis.IronRambo?.boom('boss');ramboCall('boss',true);
-  const ksOffer=IronKeystones.offer(G.keystone);
+  ring(e.x,e.y,180,'#f2c575',.8);shake=Math.max(shake,18);triggerHitstop(.085);globalThis.IronRambo?.boom('boss');ramboCall('boss',true);
+  const ksOffer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);
   if(ksOffer)G.pendingKeystones.push(ksOffer);
   else{scoreTracker.bossScore+=2500;}
-  toast(ksOffer?'변이체 격파 · 키 파츠 진화 선택 & 이벤트 상자 드롭!':'변이체 격파 · 오버클럭 보너스 +2,500 PTS');
+  toast(ksOffer?'변이체 격파 · 키 파츠 진화 선택!':'변이체 격파 · 오버클럭 보너스 +2,500 PTS');
  }
  if(source!=='rescue'){
   fieldQuests.recordKill(e);
@@ -2531,7 +2534,7 @@ function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=fa
    }
   }else if(action==='meteor'){const owner=bullet?.owner||'player',blast=explosionStats(95+rank*18,splashDamage(damage*power,owner),owner,fromGrenade);if(G.variantEchoes.length<20){G.variantEchoes.push({x:enemy.x,y:enemy.y,...blast,color:'#ff9f5a',owner,at:G.time+.38});ring(enemy.x,enemy.y,blast.radius,'#ff9f5a',.38);shake=Math.max(shake,4);}}else if(action==='vortex'){const vr=105+rank*18,owner=bullet?.owner||'player';ring(enemy.x,enemy.y,vr,'#b692ff',.44);for(const next of variantNeighbors(enemy,vr)){const d=dist(next,enemy),frac=Math.min(.84,vr*.72/Math.max(1,d))*(next.kind==='boss'?.24:1);moveOnMap(next,next.x+(enemy.x-next.x)*frac,next.y+(enemy.y-next.y)*frac,next.r);}const blast=explosionStats(vr*.82,splashDamage(damage*power,owner),owner,fromGrenade);damagePulse(enemy,blast.radius,blast.damage,'#b692ff',owner);}else if(action==='fan'){if(!bullet)continue;const count=2+Math.floor((rank+1)/2);for(let i=0;i<count;i++){const heading=angle+(i/(count-1)-.5)*.95;spawnBullet(enemy.x,enemy.y,heading,damage*power,{pierce:1,magGlow:color},true,{z:bullet.z,exclude:[enemy.id]});}}else if(action.startsWith('spread')){
    const type=action==='spreadFire'?'burn':action==='spreadIce'?'chill':'shock';
-   ring(enemy.x,enemy.y,radius,IronStatus.TYPES[type].color,.3);
+   const col=IronStatus.TYPES[type].color;effects.blast(enemy.x,enemy.y,radius,col);ring(enemy.x,enemy.y,radius,col,.3);
    for(const next of variantNeighbors(enemy,radius))IronStatus.apply(next,type,type==='burn'?2.7:type==='chill'?2.3:Math.min(1,power),type==='burn'?damage*power:type==='chill'?Math.min(.76,power):0);
   }
  }
@@ -2639,13 +2642,13 @@ function impact(b,e){
  }
  if(b.s.proximity){
   const {radius,damage}=explosionStats(35+b.s.proximity*10,splashDamage(dealt*.25,b.owner),b.owner);
-  ring(b.x,b.y,radius,'#d5c18a');
+  effects.blast(b.x,b.y,radius,'#f5b870');ring(b.x,b.y,radius,'#d5c18a');
   for(const t of nearby(b.x,b.y,radius+65))if(t!==e&&!t.dead&&dist(t,b)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
  }
  if(b.s.cryo)IronStatus.apply(e,'chill',1.5+b.s.cryo*.5,.35+b.s.cryo*.1);
  if(b.s.frostburst){
   const rank=b.s.frostburst,radius=48+10*rank;
-  ring(e.x,e.y,radius,'#a3e7fa',.29);
+  effects.blast(e.x,e.y,radius,'#9be7fa');ring(e.x,e.y,radius,'#a3e7fa',.29);
   for(const t of nearby(e.x,e.y,radius+65)){
    if(dist(e,t)<=radius+t.r)IronStatus.apply(t,'chill',2,.26+.09*rank);
   }
@@ -2654,7 +2657,7 @@ function impact(b,e){
  triggerResonance(b,e,dealt);
  if(b.s.explosive){
   const {radius,damage}=explosionStats(45+b.s.explosive*12,splashDamage(dealt*(.35+b.s.explosive*.1),b.owner),b.owner);
-  damageSupplyArea(b.x,b.y,radius,damage);ring(b.x,b.y,radius,'#e3aa69');
+  damageSupplyArea(b.x,b.y,radius,damage);effects.blast(b.x,b.y,radius,'#ff9a44');ring(b.x,b.y,radius,'#e3aa69');
   for(const t of nearby(b.x,b.y,radius+65))if(!t.dead&&dist(t,b)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
   IronKeystoneCombat.onExplosion({api:keystoneApi,G,armory,point:b,damage,radius});
   shake=Math.max(shake,1.3);
@@ -2810,12 +2813,16 @@ function updateGrenadeHUD(){
 }
 // Field supplies and boss event crates share player-only attack collision.
 function spawnSupply(x,y,{boss=false,final=false}={}){
- if(!boss&&supplies.filter(box=>!box.dead&&!box.boss).length>=6)return null;
+ if(!boss&&supplies.filter(box=>!box.dead&&!box.boss).length>=6)return null;if(boss&&supplies.filter(box=>!box.dead&&box.boss).length>=3)return null;
  const box={id:nextId++,kind:'supply',...mapPoint(x,y,20),r:20,hp:40,maxHp:40,boss,final,hit:0,dead:false};supplies.push(box);return box;
 }
 function rollFieldSupply(){
  if(Math.random()>=.12)return null;const angle=rnd(0,TAU),radius=rnd(160,300);
  const box=spawnSupply(G.x+Math.cos(angle)*radius,G.y+Math.sin(angle)*radius);if(box)toast('보급 상자 발견 · 총으로 파괴하세요');return box;
+}
+function rollFieldEventCrate(){
+ if(Math.random()>=.32)return null;const angle=rnd(0,TAU),radius=rnd(220,380);
+ const box=spawnSupply(G.x+Math.cos(angle)*radius,G.y+Math.sin(angle)*radius,{boss:true});if(box)toast('이벤트 상자 발견 · 총으로 파괴하세요');return box;
 }
 function damageSupply(box,damage){
  if(box.dead||!(damage>0))return false;box.hp-=damage;box.hit=.1;
@@ -2829,14 +2836,14 @@ function damageSupply(box,damage){
   if(state==='playing'&&!combatStep)showPendingChoice();
   return true;
  }
- const kinds=['money','heal','magnet','radar'];
+ const kinds=['heal','magnet','radar'];
  for(let i=0;i<G.career.supplyRolls;i++){
-  const [kind]=kinds.splice(Math.min(kinds.length-1,Math.floor(Math.random()*kinds.length)),1);
+  const [kind]=kinds.splice(Math.min(kinds.length-1,Math.floor(Math.random()*kinds.length)),1);if(!kind)break;
   if(kind==='money'){
    if(mode==='survival')dropCredits(box.x,box.y,Math.floor(rnd(25,51)));
    else toast('크레딧 보급 · 연습에서는 지갑에 저장되지 않습니다');
   }else{
-   const pos=i?mapPoint(box.x+18,box.y+14,16):box;
+   const ang=i*2.1,pos=i?mapPoint(box.x+Math.cos(ang)*22,box.y+Math.sin(ang)*18,16):box;
    supplyDrops.push({id:nextId++,kind,x:pos.x,y:pos.y,r:16,dead:false,phase:rnd(0,TAU)});
   }
  }
@@ -2870,9 +2877,10 @@ function collectSupply(item){
 }
 function updateSupplies(dt){
  supplyClock-=dt;if(supplyClock<=0){supplyClock+=12;rollFieldSupply();}
+ eventCrateClock-=dt;if(eventCrateClock<=0){eventCrateClock+=22;rollFieldEventCrate();}
  for(const box of supplies)box.hit=Math.max(0,box.hit-dt);
  for(const item of supplyDrops)if(!item.dead&&Math.hypot(item.x-G.x,item.y-G.y)<34)collectSupply(item);
- supplies=supplies.filter(box=>!box.dead&&(box.boss||Math.hypot(box.x-G.x,box.y-G.y)<2200));
+ supplies=supplies.filter(box=>!box.dead&&Math.hypot(box.x-G.x,box.y-G.y)<(box.boss?2600:2200));
  supplyDrops=supplyDrops.filter(item=>!item.dead&&Math.hypot(item.x-G.x,item.y-G.y)<2200);
  for(const trail of goldTrails)trail.life-=dt;goldTrails=goldTrails.filter(trail=>trail.life>0);
  for(const strike of airstrikes){
@@ -2913,7 +2921,7 @@ function advanceBullet(b,dt){
   const splitIn=b.s.timerSplit&&!b.child&&!b.splitDone?IronSynthesis.SPLIT_DELAY-b.age:Infinity;
   if(splitIn<=1e-9){splitTimedBullet(b);continue;}
   let step=Math.min(remaining,b.life,splitIn);
-  if(step<=1e-9||b.rangeLeft<=1e-9){if(b.isCannonGrenade){const kmE=IronKeystoneCombat.mods(G);if(kmE?.grenadeCannon)damagePulse(b,kmE.gcRadius||80,b.damage,kmE.gcColor||'#f59c52','player');}b.dead=true;keepTracer(b);return;}
+  if(step<=1e-9||b.rangeLeft<=1e-9){const kmE=IronKeystoneCombat.mods(G);if(b.isCannonGrenade&&kmE?.grenadeCannon){damagePulse(b,kmE.gcRadius||80,b.damage,kmE.gcColor||'#f59c52','player');}else if(!b.child&&b.owner==='player'){if(kmE?.sgFlak)damagePulse(b,kmE.sgFlakRadius||68,b.damage*(kmE.sgFlakDmg||.75),kmE.sgNukeShell?'#ff6e54':'#f59c52','player');if(kmE?.sgGravityEnd)damagePulse(b,kmE.sgGravityEnd,b.damage*(kmE.sgGravityDmg||2.8),'#c19bff','player');}b.dead=true;keepTracer(b);return;}
   const initialAge=b.age,initialDistance=b.traceDistance;
   const initialSpeed=b.speed,budget=b.rangeLeft;
   const dx=b.vx/initialSpeed,dy=b.vy/initialSpeed;
@@ -2976,7 +2984,7 @@ function updateGameOver(dt){
  if(G.deathTime>=IronFeedback.DEATH_SECONDS)showEnd(false);
 }
 function hurtPlayer(n,{duringDash=G.boost>0,source=null,followUp=false}={}){
- if(mode==='sandbox'||state!=='playing'||n<=0||G.hurt>0&&(!followUp||!source||G.hitSource!==source))return false;
+ if(state!=='playing'||n<=0||G.hurt>0&&(!followUp||!source||G.hitSource!==source))return false;if(mode==='sandbox'){G.hurt=.65;G.hitSource=source;hitFeedback.hit(n);tone(65,.15,'sawtooth',.045);spawnParticle(G.x,G.y,'#ffffff',7,110);return true;}
  const kmHurt=IronKeystoneCombat.mods(G);
  if(duringDash&&kmHurt?.dashFireTrail)return false;
  let damage=n*(duringDash?G.career.dashDamageTaken:1)*(1-G.reduction)*crewStats().armor;
@@ -3001,7 +3009,7 @@ function segmentDistance(px,py,ax,ay,bx,by){let dx=bx-ax,dy=by-ay,t=clamp(((px-a
 function update(dt){
  if(state==='dying'){updateGameOver(dt);return;}if(state!=='playing')return;
  combatStep=true;try{
- syncMagazine();hitFeedback.update(dt);shotFeedback.update(dt);globalThis.IronRambo?.updateCombo(dt);G.gunKick*=Math.exp(-dt*24);
+ syncMagazine();hitFeedback.update(dt);shotFeedback.update(dt);globalThis.IronRambo?.updateCombo(dt);globalThis.IronCrewBanter?.flush(G.time);G.gunKick*=Math.exp(-dt*24);
  const limit=operation().duration;
  G.time+=dt;
  const stage=IronCampaign.difficulty(G.time);
@@ -3147,13 +3155,13 @@ function updateDpsHUD(){
  const sbNode=$('sandboxTools');if(sbNode){sbNode.hidden=mode!=='sandbox'||state!=='playing';const ksBtn=$('sandboxKeystone');if(ksBtn&&!sbNode.hidden){const tier=IronKeystones.resolve(G.keystone)?.tier||0;ksBtn.textContent=tier===0?'키 파츠 선택 (T1)':tier<3?`키 파츠 진화 (T${tier+1})`:'키 파츠 재선택';}}
 }
 function updateHUD(){$('openCodexHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('openHofHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('walletBalance').textContent=profile.data.credits.toLocaleString()+' C';$('openBase').disabled=!['briefing','ended'].includes(state);updateFieldQuestHUD();updateDpsHUD();if(inBase())return;updateAmmoHUD();updateGrenadeHUD();updateCompanionHUD();const sb=scoreTracker.breakdown(G.time,G.level,G.won);$('scoreValue').textContent=sb.total.toLocaleString();if(state==='playing'){const gi=['S','SS','SSS'].indexOf(sb.grade.id);if(gi>lastGradeIdx){lastGradeIdx=gi;ramboCall('grade'+sb.grade.id,gi===2);}}$('runCredits').textContent=G.earned.toLocaleString()+' C';$('timer').textContent=formatTime(G.time);$('level').textContent=String(G.level).padStart(2,'0');$('kills').textContent=String(G.kills).padStart(3,'0');$('healthText').textContent=mode==='sandbox'?'무적 / TEST RANGE':`${Math.ceil(G.hp*10)/10} / ${G.maxHp}`;$('healthBar').style.width=`${G.hp/G.maxHp*100}%`;$('healthBar').style.background=G.hp/G.maxHp<.3?'#e58570':'#9cdaa7';$('xpBar').style.width=`${G.xp/G.xpNeed*100}%`;$('boostBar').style.width=`${IronQuarter.boostReadiness(G)*100}%`;$('boostLabel').textContent=G.boostCd>0?G.boostCd.toFixed(1)+'s':'READY';$('coordinates').textContent=`ENDLESS / X ${(G.x<0?'-':'+')+String(Math.round(Math.abs(G.x))).padStart(4,'0')} · Y ${(G.y<0?'-':'+')+String(Math.round(Math.abs(G.y))).padStart(4,'0')}`;document.body.classList.toggle('low-health',G.hp/G.maxHp<.3&&state==='playing')}
-function resize(){const r=canvas.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=W>=1400?1:Math.min(window.devicePixelRatio||1,1.25);canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);frozenSceneKey='';}
+function resize(){const r=canvas.getBoundingClientRect();canvasRect={left:r.left,top:r.top,width:r.width||1,height:r.height||1};W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=1;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);frozenSceneKey='';}
 new ResizeObserver(resize).observe(canvas);
 function updateCursorReload(){
  const visual=IronFirearm.reloadVisual(G.reload,G.reloadDuration),node=$('cursorReload');
  node.hidden=state!=='playing'||!pointer.active||!visual.active;
  if(node.hidden)return;
- node.style.left=pointer.x+'px';node.style.top=pointer.y+'px';
+ node.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;
  $('cursorReloadArc').setAttribute('stroke-dasharray',visual.dash+' 100');
  $('cursorReloadOrbit').setAttribute('transform','rotate('+visual.angle+' 32 32)');
  $('cursorReloadTime').textContent=visual.seconds+'s';
@@ -3172,7 +3180,7 @@ function updateActiveReloadHUD(){
  band.style.width=pct(timing.close-timing.open);
  $('activeReloadNeedle').style.left=pct(elapsed);
 }
-function draw(){updateRewardPointer();if(inBase()){const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.left=pointer.x+'px';reticle.style.top=pointer.y+'px';const diameter=22+(G.weapon.spread?G.bloom*54:0);reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const frozenModal=['levelup','paused','keystone','bossEvent','rescue','workshop','ended'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'forest':battleMap,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
+function draw(){updateRewardPointer();if(inBase()){const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const frozenModal=['levelup','paused','keystone','bossEvent','rescue','workshop','ended'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'forest':battleMap,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
 function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||.016);lastFrame=now;idleTime+=dt;if(state==='playing'){if(hitstopTimer>0){hitstopTimer=Math.max(0,hitstopTimer-dt);}else{const totalDt=Math.min(.05,dt)*gameSpeed,maxSteps=gameSpeed>=3?4:gameSpeed>=2?3:2,steps=Math.min(maxSteps,Math.max(1,Math.ceil(totalDt*60))),step=totalDt/steps;for(let i=0;i<steps&&state==='playing';i++)update(step);}}else if(state==='dying')updateGameOver(dt);else if(state==='base')updateBase(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}if(waveTimer>0){waveTimer-=dt;if(waveTimer<=0)$('waveLabel').classList.remove('show')}uiClock+=dt;if(uiClock>.12){uiClock=0;updateHUD()}draw();requestAnimationFrame(frame)}
 const garageView=new GarageView({getProfile:()=>profile,onClose:closeGarage,onDeploy:showDeployment,onPurchase:updateHUD});
 const armoryView=new ArmoryView({getModel:()=>armory,getModules:()=>MODULES,getVehicle:()=>G,getHandling:()=>syncMagazine(),getMode:()=>mode,onOpen:openWorkshop,onClose:resume,onEquip:equipAt});

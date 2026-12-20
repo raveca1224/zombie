@@ -5,7 +5,7 @@
   const weapons=[
     {id:'rifle',name:'소총',available:true},
     {id:'pistol',name:'권총',available:true},
-    {id:'shotgun',name:'샷건'},
+    {id:'shotgun',name:'샷건',available:true},
     {id:'chainsaw',name:'전기톱'},
     {id:'vehicle',name:'차량 근접'}
   ];
@@ -77,7 +77,7 @@
       base:{
         items,quests,memory,career,questProgress:{},rewardStages,
         merchant:{tickets:99,unlocked:unlockedMerchant,unclaimedKills:0},
-        guns:{owned:ownedGuns,loadouts:{pistol:{model:'p21',skin:null},rifle:{model:'m36',skin:null}}},
+        guns:{owned:ownedGuns,loadouts:{pistol:{model:'p21',skin:null},shotgun:{model:'s99',skin:null},rifle:{model:'m36',skin:null}}},
         forestCleared:true,
         crewPlan:{front:'hana',rearLeft:'yuri',rearRight:'rin'}
       }
@@ -170,7 +170,7 @@
           const skin=globalThis.IronGuns?.get(spec?.skinId);
           return `<button class="sortie-weapon" data-sortie-weapon="${weapon.id}" aria-pressed="${weapon.id===selectedWeapon}" ${spec?'':'disabled'}>
             <strong>${spec?.title||weapon.name}</strong>
-            ${spec?`<small>${spec.burst>1?spec.burst+'점사':'단발'} · ${spec.capacity}발 · 한 발 ${spec.damage} 피해</small>
+            ${spec?`<small>${spec.pellets>1?spec.pellets+'발 산탄':spec.burst>1?spec.burst+'점사':'단발'} · ${spec.capacity}발 · ${spec.pellets>1?`발당 ${spec.damage}(총 ${spec.damage*spec.pellets})`:`한 발 ${spec.damage}`} 피해</small>
             ${skin&&skin.id!==spec.modelId?`<small>외형 · ${skin.code} ${skin.name}</small>`:''}`:weapon.id==='rifle'?'<small>잠김 · 메인 스토리 3장 완료 보고</small>':'<small>준비 중</small>'}
           </button>`;
         }).join('')}

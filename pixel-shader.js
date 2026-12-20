@@ -1,21 +1,21 @@
-/* Dead Cells-style Crisp Real-Time Pixel-Art Renderer (IronPixelShader)
- * - Renders world into a compact virtual pixel buffer (2px crisp Dead Cells = 960x540 on 1080p)
- * - Uses a dedicated high-performance WebGL underlay canvas mounted directly behind #field
- *   so there is ZERO WebGL->Canvas2D readback stall on Windows Optimus / Intel UHD laptops!
- * - Fragment shader: ZERO blurry bloom, De-AA hard-edge pixel snap ("딱 잘라보이는 도트"),
- *   subtle 1px dark silhouette contour ink, and clean crisp 22-step palette quantization.
+/* 2-Bit 4-Color Per-Object Retro Pixel-Art Renderer (IronPixelShader)
+ * - Ultra-fast adaptive virtual buffer (~640px wide: pixelSize 3 on 1080p, 2 on 720p/800p)
+ * - Uses gl.texSubImage2D (zero texture reallocation stalls on Windows Optimus laptops!)
+ *   + dedicated high-performance WebGL underlay behind transparent #field (zero WebGL->2D readback!)
+ * - Fragment shader: ZERO bloom bleed, De-AA hard-edge snap, 1px dark retro ink contour,
+ *   and strict 2-BIT (4 discrete shades per object hue) authentic retro palette quantization!
  */
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'iron-circuit-pixel-mode-v3';
+  const STORAGE_KEY = 'iron-circuit-pixel-mode-v5';
   const MODES = {
-    crisp: { id: 'crisp', label: '데드셀 2px', desc: '번짐 없는 선명 2px 데드셀 도트', pixelSize: 2, levels: 22, dither: 0.014, sat: 1.12, snap: 0.72, ink: 0.34 },
-    b:     { id: 'b',     label: '레트로 3px', desc: '번짐 없는 굵은 3px 도트', pixelSize: 3, levels: 18, dither: 0.018, sat: 1.14, snap: 0.78, ink: 0.38 },
-    off:   { id: 'off',   label: '도트 OFF',   desc: '원본 해상도 렌더링', pixelSize: 1, levels: 0,  dither: 0,     sat: 1.0,  snap: 0,    ink: 0 }
+    retro4: { id: 'retro4', label: '밤 5bit 레트로', desc: '저채도 야간 5bit(24~32색) 도트', pixelSize: 2, tones: 6.0, snap: 0.82, ink: 0.46, sat: 0.78 },
+    b:      { id: 'b',      label: '굵은 밤 3px',    desc: '굵은 3px 야간 5bit 도트',        pixelSize: 3, tones: 6.0, snap: 0.86, ink: 0.50, sat: 0.76 },
+    off:    { id: 'off',    label: '도트 OFF',       desc: '원본 해상도 렌더링',              pixelSize: 1, tones: 0.0, snap: 0.0,  ink: 0.0,  sat: 1.0  }
   };
 
-  let currentMode = 'crisp';
+  let currentMode = 'retro4';
   try {
     const saved = globalThis.localStorage?.getItem(STORAGE_KEY);
     if (saved && MODES[saved]) currentMode = saved;
@@ -30,29 +30,24 @@
     }
   `;
 
-  // Crisp Hard-Edge Dead Cells Shader: ZERO bloom bleed, De-AA hard-edge snap, subtle 1px dark silhouette ink, clean 2x2 dither!
+  // Crisp Hard-Edge Per-Object 2-Bit (4-Color) Retro Shader:
+  // - Zero bloom/blur, De-AA hard-edge snap, 1px dark silhouette ink
+  // - Preserves each object's distinct hue while strictly quantizing EVERY object into 4 discrete 2-bit tones!
   const FS_SRC = `
     precision mediump float;
     uniform sampler2D uTex;
     uniform vec2 uSize;
-    uniform float uLevels;
-    uniform float uDither;
-    uniform float uSat;
+    uniform float uTones;
     uniform float uSnap;
     uniform float uInk;
+    uniform float uSat;
     varying vec2 vUv;
-
-    float bayer2(vec2 p) {
-      float x = floor(mod(p.x, 2.0));
-      float y = floor(mod(p.y, 2.0));
-      return (x * 2.0 + y * 3.0 - 2.0 * x * y) * 0.25;
-    }
 
     float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 
     void main() {
       vec2 texel = 1.0 / uSize;
-      vec3 c = texture2D(uTex, vUv).rgb;
+      vec3 c  = texture2D(uTex, vUv).rgb;
       vec3 nL = texture2D(uTex, vUv + vec2(-texel.x, 0.0)).rgb;
       vec3 nR = texture2D(uTex, vUv + vec2( texel.x, 0.0)).rgb;
       vec3 nU = texture2D(uTex, vUv + vec2(0.0, -texel.y)).rgb;
@@ -61,7 +56,6 @@
       float lC = luma(c);
       float lL = luma(nL), lR = luma(nR), lU = luma(nU), lD = luma(nD);
 
-      // Find crisp darkest & brightest orthogonal neighbors
       vec3 maxCol = nL; float lMax = lL;
       if (lR > lMax) { lMax = lR; maxCol = nR; }
       if (lU > lMax) { lMax = lU; maxCol = nU; }
@@ -72,38 +66,69 @@
       if (lU < lMin) { lMin = lU; minCol = nU; }
       if (lD < lMin) { lMin = lD; minCol = nD; }
 
-      // 1) De-AA Hard-Edge Snap: kills soft fuzzy Canvas2D anti-aliased edge fringes ("딱 잘라보이는 도트"!)
+      // 1) De-AA Hard-Edge Snap: turns soft Canvas2D anti-aliased edges into razor-sharp pixel cuts!
       float span = lMax - lMin;
-      if (span > 0.14 && uSnap > 0.0) {
+      if (span > 0.13 && uSnap > 0.0) {
         float t = clamp((lC - lMin) / span, 0.0, 1.0);
-        // Steep crisp threshold pulls mid-grey AA fringes cleanly to either side (zero blur!)
-        float hard = smoothstep(0.30, 0.70, t);
+        float hard = smoothstep(0.28, 0.72, t);
         vec3 snapped = mix(minCol, maxCol, hard);
-        // Only snap pixels that actually sit on an AA transition ramp
-        float edgeWeight = (1.0 - abs(t * 2.0 - 1.0)) * smoothstep(0.14, 0.32, span);
+        float edgeWeight = (1.0 - abs(t * 2.0 - 1.0)) * smoothstep(0.13, 0.30, span);
         c = mix(c, snapped, edgeWeight * uSnap);
         lC = luma(c);
       }
 
-      // 2) Crisp 1-pixel dark arcade contour ink on high-contrast object boundaries (Dead Cells pop!)
+      // 2) Crisp 1px dark retro silhouette ink contour around high-contrast foreground objects
       float edgeDrop = max(0.0, lMax - lC);
-      if (edgeDrop > 0.22 && lC < 0.30) {
-        float inkFactor = smoothstep(0.22, 0.42, edgeDrop) * uInk;
+      if (edgeDrop > 0.22 && lC < 0.28) {
+        float inkFactor = smoothstep(0.22, 0.40, edgeDrop) * uInk;
         c *= (1.0 - inkFactor);
+        lC = luma(c);
       }
 
-      // 3) Clean vibrant contrast (NO bloom, NO smudge!)
-      float g = luma(c);
-      c = mix(vec3(g), c, uSat);
-      c = clamp((c - 0.5) * 1.05 + 0.5, 0.0, 1.0);
+      // 3) Nocturnal Muted 5-Bit (~24-32 color) Atmospheric Palette (ZERO checkerboard dithering!)
+      // Inspired by muted 16-bit pixel art (Live in Adventure): darkened for night, cool indigo shadows,
+      // muted olive/slate midtones, and warm moonlit/amber highlights with clean Hue Shifting!
+      if (uTones >= 2.0) {
+        float maxC = max(c.r, max(c.g, c.b));
+        float minC = min(c.r, min(c.g, c.b));
+        float sat = maxC > 0.001 ? (maxC - minC) / maxC : 0.0;
 
-      // 4) Clean crisp palette snap with ultra-light 2x2 Bayer (eliminates muddy 4x4 noise!)
-      float b = bayer2(floor(vUv * uSize)) - 0.375;
-      vec3 q = floor((c + b * uDither) * uLevels + 0.5) / uLevels;
-      float darkMask = smoothstep(0.015, 0.065, g);
-      vec3 finalCol = mix(c, clamp(q, 0.0, 1.0), darkMask);
+        // Nighttime darkening curve: deeper midnight ambience while keeping sprites & silhouettes readable
+        float nightL = pow(clamp(lC, 0.0, 1.0), 1.16) * 0.88;
+        float band = floor(clamp(pow(nightL, 0.84), 0.0, 0.999) * uTones);
+        float qL = band < 0.5 ? 0.035
+                 : band < 1.5 ? 0.135
+                 : band < 2.5 ? 0.255
+                 : band < 3.5 ? 0.415
+                 : band < 4.5 ? 0.620
+                 : 0.855;
 
-      gl_FragColor = vec4(finalCol, 1.0);
+        // Preserve pure deep night void without lifting darkness to gray
+        float bgMask = smoothstep(0.012, 0.065, lC);
+        float targetL = mix(nightL * 0.72, qL, bgMask);
+
+        // Muted atmospheric chroma quantization (cohesive low-sat tone, zero harsh neon, zero dithering!)
+        vec3 chroma = c - vec3(lC);
+        float chromaLen = length(chroma);
+        vec3 snappedChroma = vec3(0.0);
+        if (chromaLen > 0.022 && bgMask > 0.1) {
+          vec3 dir = chroma / chromaLen;
+          // 16 clean muted retro hue directions
+          dir = normalize(floor(dir * 4.0 + 0.5) / 4.0 + vec3(0.0001));
+          float qSat = sat > 0.50 ? 0.27 : sat > 0.24 ? 0.17 : 0.09;
+          float rampScale = band < 1.5 ? 0.58 : band > 4.5 ? 0.68 : 0.95;
+          snappedChroma = dir * (qSat * rampScale * uSat);
+        }
+
+        // Cool-to-Warm Hue Shifting: deep shadows cool slate, midtones clean neutral gray, highlights warm
+        vec3 hueShift = band < 0.5 ? vec3(-0.010, -0.004, 0.016)
+                      : band < 2.5 ? vec3(-0.002, 0.000, 0.004)
+                      : band > 4.5 ? vec3(0.024, 0.018, -0.014)
+                      : vec3(0.006, 0.006, -0.003);
+        c = clamp(vec3(targetL) + snappedChroma + hueShift * bgMask, 0.0, 1.0);
+      }
+
+      gl_FragColor = vec4(c, 1.0);
     }
   `;
 
@@ -118,6 +143,8 @@
       this.gl = null;
       this.prog = null;
       this.tex = null;
+      this.texW = 0;
+      this.texH = 0;
       this.uLoc = null;
       this.attachedTarget = null;
       this.initGL();
@@ -168,12 +195,11 @@
         this.prog = prog;
         this.tex = tex;
         this.uLoc = {
-          size:   gl.getUniformLocation(prog, 'uSize'),
-          levels: gl.getUniformLocation(prog, 'uLevels'),
-          dither: gl.getUniformLocation(prog, 'uDither'),
-          sat:    gl.getUniformLocation(prog, 'uSat'),
-          snap:   gl.getUniformLocation(prog, 'uSnap'),
-          ink:    gl.getUniformLocation(prog, 'uInk')
+          size:  gl.getUniformLocation(prog, 'uSize'),
+          tones: gl.getUniformLocation(prog, 'uTones'),
+          snap:  gl.getUniformLocation(prog, 'uSnap'),
+          ink:   gl.getUniformLocation(prog, 'uInk'),
+          sat:   gl.getUniformLocation(prog, 'uSat')
         };
         gl.useProgram(prog);
       } catch {
@@ -199,8 +225,14 @@
       if (this.glCanvas.style.display !== 'none') this.glCanvas.style.display = 'none';
     }
 
+    effectivePixelSize(width, modeCfg) {
+      // Keep internal virtual width ~500-640px on 1080p laptops (100% & 125% scaling!)
+      if (modeCfg.pixelSize <= 1) return 1;
+      return width >= 1150 ? Math.max(3, modeCfg.pixelSize) : modeCfg.pixelSize;
+    }
+
     begin(width, height, modeCfg) {
-      const ps = modeCfg.pixelSize;
+      const ps = this.effectivePixelSize(width, modeCfg);
       const pw = Math.max(120, Math.ceil(width / ps));
       const ph = Math.max(80, Math.ceil(height / ps));
       if (this.worldCanvas.width !== pw || this.worldCanvas.height !== ph) {
@@ -210,6 +242,7 @@
           this.glCanvas.width = pw;
           this.glCanvas.height = ph;
           this.gl.viewport(0, 0, pw, ph);
+          this.texW = 0; this.texH = 0;
         }
       }
       this.worldCtx.setTransform(1 / ps, 0, 0, 1 / ps, 0, 0);
@@ -219,18 +252,22 @@
 
     present(targetCtx, width, height, dpr, modeCfg) {
       const pw = this.worldCanvas.width, ph = this.worldCanvas.height;
+      const ps = this.effectivePixelSize(width, modeCfg);
       if (this.gl && this.prog && this.ensureUnderlay(targetCtx.canvas)) {
-        // ZERO-READBACK HARDWARE PATH: WebGL renders straight to #fieldPixelUnderlay!
-        // Main 2D canvas (#field) simply clears transparent so crisp HD text overlays on top with ZERO GPU->2D stall!
         const gl = this.gl;
         gl.bindTexture(gl.TEXTURE_2D, this.tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.worldCanvas);
+        // Use texSubImage2D after initial allocation to avoid per-frame D3D11/ANGLE texture reallocation stalls!
+        if (this.texW !== pw || this.texH !== ph) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.worldCanvas);
+          this.texW = pw; this.texH = ph;
+        } else {
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, this.worldCanvas);
+        }
         gl.uniform2f(this.uLoc.size, pw, ph);
-        gl.uniform1f(this.uLoc.levels, modeCfg.levels);
-        gl.uniform1f(this.uLoc.dither, modeCfg.dither);
-        gl.uniform1f(this.uLoc.sat, modeCfg.sat);
+        gl.uniform1f(this.uLoc.tones, modeCfg.tones);
         gl.uniform1f(this.uLoc.snap, modeCfg.snap);
         gl.uniform1f(this.uLoc.ink, modeCfg.ink);
+        gl.uniform1f(this.uLoc.sat, modeCfg.sat);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
         targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -238,11 +275,10 @@
         return;
       }
 
-      // Automatic Canvas2D fallback when WebGL is unavailable
       this.hideUnderlay();
       targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       targetCtx.imageSmoothingEnabled = false;
-      targetCtx.drawImage(this.worldCanvas, 0, 0, pw, ph, 0, 0, pw * modeCfg.pixelSize, ph * modeCfg.pixelSize);
+      targetCtx.drawImage(this.worldCanvas, 0, 0, pw, ph, 0, 0, pw * ps, ph * ps);
       targetCtx.imageSmoothingEnabled = true;
     }
   }
@@ -253,7 +289,7 @@
     return singleton;
   }
 
-  function getMode() { return MODES[currentMode] || MODES.crisp; }
+  function getMode() { return MODES[currentMode] || MODES.retro4; }
   function setMode(next) {
     if (!MODES[next]) return getMode();
     currentMode = next;
@@ -262,7 +298,7 @@
     return MODES[currentMode];
   }
   function cycleMode() {
-    const order = ['crisp', 'b', 'off'];
+    const order = ['retro4', 'b', 'off'];
     const idx = order.indexOf(currentMode);
     return setMode(order[(idx + 1) % order.length]);
   }

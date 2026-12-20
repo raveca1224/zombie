@@ -52,7 +52,7 @@
     // 1) Overheat Keystone
     if(m?.infiniteAmmo){
       G.ammo=G.magazineSize;
-      const gain=G.weapon.id==='pistol'?.085:.032;
+      const gain=G.weapon.id==='shotgun'?.16:G.weapon.id==='pistol'?.085:.032;
       ks.heat=Math.min(1,(ks.heat||0)+gain);
       if(m.redlineBeam&&ks.heat>=.78&&ks.shotCount%m.redlineBeam===0){
         fireRailBeam(api,G,angle,baseDamage*2.4,28,'#ff9b59',false);
@@ -102,6 +102,18 @@
       }
     }
 
+    // 4b) Synergy: Sweep Wide-Range Wave Apex (광역 소탕파)
+    if(combos.sweepWave&&G.cartridgesFired%combos.sweepWave.every===0){
+      const {count,damage:mult,rangeBoost,pierce}=combos.sweepWave;
+      const fanMult=armory.modifiers().fan||1;
+      const arc=Math.min(Math.PI*1.35,.72*Math.max(1,fanMult*.75));
+      api.ring(origin.x+Math.cos(angle)*38,origin.y+Math.sin(angle)*38,88,'#72e0d4',.32);
+      for(let i=0;i<count;i++){
+        const dir=angle+(i-(count-1)/2)*(arc/Math.max(1,count-1));
+        api.spawnBullet(origin.x,origin.y,dir,baseDamage*mult,{magGlow:'#72e0d4',pierce:pierce?3:1,velocityShot:.25},true,{...origin,target,rangeMult:1+(rangeBoost||.5),radius:8});
+      }
+    }
+
     // 5) Keystone: Grenade Cannon Autocannon Burst (every Nth shot fires extra cannon grenades)
     if(m?.grenadeCannon&&m.gcBurstEvery&&ks.shotCount%m.gcBurstEvery===0){
       const extraCount=Math.max(1,(m.gcBurstCount||3)-1);
@@ -124,6 +136,55 @@
       for(let i=1;i<=m.echoCount;i++){
         ks.echoes.push({at:G.time+i*(m.echoDelay||.42),angle,damage:baseDamage*(m.echoPower||.75),color:'#c6a4ff'});
       }
+    }
+
+    // 8) Shotgun Key Parts onFire triggers
+    if(m?.sgRailEvery&&ks.shotCount%m.sgRailEvery===0){
+      const omega=!!(m.sgRailOmega&&ks.shotCount%m.sgRailOmega===0);
+      fireRailBeam(api,G,angle,baseDamage*(m.sgRailDmg||2.0),omega?(m.sgRailWidth||52):(m.sgRailWidth||30),omega?'#ffe69c':'#f2c575',omega);
+    }
+    if(m?.sgDragon){
+      const fx=origin.x+Math.cos(angle)*76,fy=origin.y+Math.sin(angle)*76;
+      api.pulse({x:fx,y:fy},78*(m.sgFireConeMult||1),baseDamage*1.15,'#ff7842','player');
+      for(const e of api.neighbors({x:fx,y:fy},88*(m.sgFireConeMult||1))){
+        if(!e.dead)IronStatus.apply(e,'burn',3,baseDamage*.55,'player');
+      }
+    }
+    if(m?.sgVolcanoEvery&&ks.shotCount%m.sgVolcanoEvery===0){
+      const vc=m.sgVolcanoCount||16;
+      for(let i=0;i<vc;i++){
+        api.spawnBullet(G.x,G.y,i*TAU/vc,baseDamage*1.25,{magGlow:'#ff8242',burn:2,pierce:1},true,{z:42,owner:'player'});
+      }
+      api.shake(6);
+    }
+    if(m?.sgFireShockwave){
+      const sx=origin.x+Math.cos(angle)*72,sy=origin.y+Math.sin(angle)*72;
+      api.pulse({x:sx,y:sy},m.sgFireShockwave,baseDamage*(m.sgFireShockwaveDmg||2.2),'#f2cf84','player');
+      api.shake(6);
+    }
+    if(m?.sgEmpEvery&&ks.shotCount%m.sgEmpEvery===0){
+      api.pulse(G,m.sgEmpRadius||210,baseDamage*(m.sgEmpDmg||2.8),'#c59bff','player');
+      for(const e of api.neighbors(G,m.sgEmpRadius||210))if(!e.dead)IronStatus.apply(e,'shock',.85);
+      api.shake(5.5);
+    }
+    if(m?.sgArcBeams){
+      for(const off of [-.20,0,.20])fireRailBeam(api,G,angle+off,baseDamage*(m.sgRailDmg||1.65),22,'#c59bff',true);
+    }
+    if(m?.sgCryoField){
+      const cx=origin.x+Math.cos(angle)*115,cy=origin.y+Math.sin(angle)*115;
+      api.addField({kind:'frost',x:cx,y:cy,r:96,life:4,max:4,dps:baseDamage*.5,slow:.55,owner:'player',tick:.14,color:'#7de6ff'});
+    }
+    if(m?.sgCryoBeamEvery&&ks.shotCount%m.sgCryoBeamEvery===0){
+      fireRailBeam(api,G,angle,baseDamage*(m.sgRailDmg||2.4),32,'#8ef0ff',false);
+      const ex=origin.x+Math.cos(angle)*320,ey=origin.y+Math.sin(angle)*320;
+      for(const e of api.enemies())if(!e.dead&&api.segDist(e.x,e.y,origin.x,origin.y,ex,ey)<=e.r+36)IronStatus.apply(e,'chill',3,.62);
+    }
+    if(m?.sgRecoilBlast){
+      api.pulse(G,m.sgRecoilBlast,baseDamage*(m.sgRecoilBlastDmg||2.0),'#f08e5a','player');
+      api.shake(5);
+    }
+    if(m?.sgDashDoubleShot&&G.time<(ks.dashShotUntil||0)){
+      ks.dashShotUntil=0;
     }
   }
 
@@ -166,6 +227,10 @@
         out*=1+ks.returnCharge;
         ks.returnCharge=0;
       }
+      if(m.sgBurnDirectMult&&IronStatus.has(enemy,'burn'))out*=1+m.sgBurnDirectMult;
+      if(m.sgShockDirectMult&&IronStatus.has(enemy,'shock'))out*=1+m.sgShockDirectMult;
+      if(m.sgChillDirectMult&&IronStatus.has(enemy,'chill'))out*=1+m.sgChillDirectMult;
+      if(m.sgDashDoubleShot&&G.time<(ks.dashShotUntil||0))out*=m.sgDashDoubleShot;
     }
     return out;
   }
@@ -311,6 +376,98 @@
       api.pulse(enemy,62,damage*.55,'#6ee6d8','player');
     }
 
+    // Shotgun Key Parts onBulletHit triggers
+    if(m?.sgPierceNova&&bullet.piercedCount>0){
+      api.pulse(enemy,m.sgPierceNova,damage*(m.sgPierceNovaDmg||.85),'#f2b866','player');
+    }
+    if(m?.sgBounceMeteor&&bullet.bouncedCount>0){
+      api.pulse(enemy,m.sgBounceMeteor,damage*(m.sgBounceMeteorDmg||1.6),'#ff9848','player');
+      api.shake(5);
+    }
+    if(m?.sgGravityPull&&!bullet.child){
+      for(const other of api.neighbors(enemy,m.sgGravityPull)){
+        if(other.dead||other.id===enemy.id)continue;
+        const d=Math.hypot(other.x-enemy.x,other.y-enemy.y);
+        const f=Math.min(.62,m.sgGravityPull*.45/Math.max(1,d))*(other.kind==='boss'?.2:1);
+        other.x+=(enemy.x-other.x)*f;other.y+=(enemy.y-other.y)*f;
+      }
+    }
+    if(m?.sgDragon&&!enemy.dead){
+      IronStatus.apply(enemy,'burn',3,damage*.55,'player');
+      if(m.sgBurnField&&now>=(ks.timers.sgField||0)){
+        ks.timers.sgField=now+.32;
+        api.addField({kind:'ember',x:enemy.x,y:enemy.y,r:62,life:m.sgNapalmDur||2.6,max:m.sgNapalmDur||2.6,dps:damage*.48,owner:'player',tick:.12,color:'#ff7842'});
+      }
+      if(m.sgFireBlastChance&&Math.random()<m.sgFireBlastChance){
+        api.pulse(enemy,m.sgFireBlastRadius||110,damage*(m.sgFireBlastDmg||1.2),'#ff7842','player');
+      }
+    }
+    if(m?.sgHitSplinters&&!bullet.child&&now>=(ks.timers.sgSplinter||0)){
+      ks.timers.sgSplinter=now+.08;
+      for(let i=0;i<m.sgHitSplinters;i++){
+        api.spawnBullet(enemy.x,enemy.y,i*TAU/m.sgHitSplinters+Math.random()*.4,damage*.5,{magGlow:'#e8c474'},true,{z:34,owner:'player'});
+      }
+    }
+    if(m?.sgFlak&&!bullet.child){
+      const rad=(m.sgFlakRadius||68)*(1+(combos.explosionRadius||0))*(m.blastRadiusMult||1);
+      const bDmg=damage*(m.sgFlakDmg||.75)*(1+(combos.explosionDamage||0))*(m.blastMult||1);
+      api.pulse(enemy,rad,bDmg,m.sgNukeShell?'#ff6e54':'#f59c52','player');
+      if(m.sgNukeShell){api.shake(8);api.boom?.('grenade');}
+      if(m.sgFlakCluster&&now>=(ks.timers.sgCluster||0)){
+        ks.timers.sgCluster=now+.18;
+        spawnCluster(api,enemy,m.sgFlakCluster,bDmg*.55,Math.max(46,rad*.6),'#f59c52');
+      }
+      if(m.sgFlakNapalm&&now>=(ks.timers.sgFlakField||0)){
+        ks.timers.sgFlakField=now+.30;
+        api.addField({kind:'ember',x:enemy.x,y:enemy.y,r:rad*.75,life:3,max:3,dps:bDmg*.4,owner:'player',tick:.12,color:'#ff8e47'});
+      }
+      if(m.sgFlakShrapnel&&now>=(ks.timers.sgShrapnel||0)){
+        ks.timers.sgShrapnel=now+.14;
+        for(let i=0;i<m.sgFlakShrapnel;i++)api.spawnBullet(enemy.x,enemy.y,i*TAU/m.sgFlakShrapnel+Math.random()*.3,bDmg*.55,{magGlow:'#f5c575',pierce:1},true,{z:32,owner:'player'});
+      }
+      if(m.sgFlakMine&&now>=(ks.timers.sgMine||0)){
+        ks.timers.sgMine=now+.22;
+        api.queuePulse({at:now+1.2,x:enemy.x,y:enemy.y,radius:rad*.95,damage:bDmg*1.2,color:'#ff8a4c',owner:'player'});
+      }
+      if(m.sgFlakVortex&&now>=(ks.timers.sgVortex||0)){
+        ks.timers.sgVortex=now+.22;
+        for(const other of api.neighbors(enemy,rad*1.25)){
+          if(other.dead)continue;
+          const d=Math.hypot(other.x-enemy.x,other.y-enemy.y);
+          const f=Math.min(.75,rad*.7/Math.max(1,d))*(other.kind==='boss'?.22:1);
+          other.x+=(enemy.x-other.x)*f;other.y+=(enemy.y-other.y)*f;
+        }
+        api.queuePulse({at:now+.28,x:enemy.x,y:enemy.y,radius:rad*.9,damage:bDmg*1.1,color:'#c19bff',owner:'player'});
+      }
+    }
+    if(m?.sgTeslaChain&&!bullet.child&&now>=(ks.timers.sgTesla||0)){
+      ks.timers.sgTesla=now+.06;
+      if(!enemy.dead)IronStatus.apply(enemy,'shock',.45);
+      const targets=api.neighbors(enemy,175).filter(t=>t.id!==enemy.id).slice(0,m.sgTeslaChain);
+      let prev=enemy;
+      for(const t of targets){
+        api.bolt({x:prev.x,y:prev.y,tx:t.x,ty:t.y,life:.18,max:.18,color:'#c59bff'});
+        api.damage(t,damage*(m.sgTeslaDmg||.62),'player','shock',false,'status');
+        IronStatus.apply(t,'shock',.45);
+        prev=t;
+      }
+      if(m.sgThunderDrop&&now>=(ks.timers.sgThunder||0)){
+        ks.timers.sgThunder=now+.24;
+        const dropTargets=api.neighbors(enemy,195).slice(0,m.sgThunderDrop);
+        for(const t of dropTargets){
+          api.bolt({x:t.x,y:t.y,vertical:true,life:.28,max:.28,color:'#d8b8ff'});
+          api.pulse(t,68,damage*(m.sgThunderDmg||1.6),'#c59bff','player');
+        }
+      }
+    }
+    if(m?.sgCryo&&!enemy.dead){
+      IronStatus.apply(enemy,'chill',2.6,.55);
+      if(m.sgPierceSplit&&bullet.piercedCount>0){
+        const ba=Math.atan2(bullet.vy,bullet.vx);
+        for(const s of [-.45,.45])api.spawnBullet(enemy.x,enemy.y,ba+s,damage*.6,{magGlow:'#8ef0ff',chill:.45},true,{z:36,owner:'player'});
+      }
+    }
+
     // Keystone: Grenade Cannon explosion on hit
     if(bullet.isCannonGrenade&&m?.grenadeCannon){
       const col=m.gcColor||'#f59c52';
@@ -403,6 +560,26 @@
     if(m?.statusXpBonus&&(IronStatus.has(enemy,'burn')||IronStatus.has(enemy,'chill')||IronStatus.has(enemy,'shock'))){
       api.addXP(IronProgress.XP_REWARDS[enemy.kind]||1);
     }
+
+    // Shotgun Key Parts onKill: Cryo shatter shards/nova & Solar burn chain detonate
+    if(m?.sgCryoShards&&IronStatus.has(enemy,'chill')&&now>=(ks.timers.sgCryoKill||0)){
+      ks.timers.sgCryoKill=now+(m.sgAvalanche?.06:.16);
+      const count=m.sgCryoShards;
+      for(let i=0;i<count;i++){
+        api.spawnBullet(enemy.x,enemy.y,i*TAU/count+Math.random()*.35,dmg*.72,{magGlow:'#8ef0ff',cryo:m.sgAvalanche?2:1,pierce:1},true,{z:36,owner:'player',exclude:[enemy.id]});
+      }
+      if(m.sgCryoNova){
+        api.pulse(enemy,m.sgCryoNova,dmg*1.35,'#7de6ff','player');
+        if(m.sgAvalanche){
+          for(const t of api.neighbors(enemy,m.sgCryoNova))if(!t.dead)IronStatus.apply(t,'chill',2.4,.55);
+        }
+      }
+    }
+    if(m?.solarDetonate&&IronStatus.has(enemy,'burn')&&now>=(ks.timers.sgSolar||0)){
+      ks.timers.sgSolar=now+.22;
+      const burning=api.neighbors(enemy,280).filter(t=>!t.dead&&IronStatus.has(t,'burn')).slice(0,5);
+      for(const t of burning)api.pulse(t,105,dmg*1.55,'#ff7842','player');
+    }
   }
 
   function onExplosion({api,G,armory,point,damage,radius,isCluster=false}){
@@ -445,11 +622,18 @@
       }
     }
     if(m?.nitroSeconds)ks.nitroUntil=G.time+m.nitroSeconds;
+    if(m?.sgDashDoubleShot)ks.dashShotUntil=G.time+3.0;
+    if(m?.sgDashPellets){
+      for(let i=0;i<m.sgDashPellets;i++){
+        api.spawnBullet(G.x,G.y,G.boostHeading+i*TAU/m.sgDashPellets,dmg*.95,{magGlow:'#f08e5a',pierce:1},true,{z:40,owner:'player'});
+      }
+    }
     if(m?.stasisEvery)triggerStasis(api,G,m);
   }
 
   function onDashEnd({api,G}){
     const m=mods(G);
+    if(m?.sgDashDoubleShot)G.keystone.dashShotUntil=G.time+2.8;
     if(m?.dashEndNova){
       api.pulse(G,m.dashNovaRadius||135,api.weaponDamage()*(m.dashNovaDmg||2.4),'#e8a85c','ram');
     }

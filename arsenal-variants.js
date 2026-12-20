@@ -11,9 +11,9 @@
   originals.barrel=['barrel_service','barrel_match','barrel_short','barrel_cold','barrel_vented','barrel_long','barrel_ceramic','barrel_heavy','barrel_lumen','barrel_fluted'];
   originals.magazine=['mag_extension','mag_speed','mag_stub','mag_light','mag_twin','mag_casket','mag_split','mag_surge','mag_ram','mag_phase'];
   const labels={
-    damage:'기본 피해',velocity:'탄속',rate:'연사 속도',crit:'치명타 확률',spread:'탄 퍼짐',heat:'연사 중 탄 퍼짐',
-    recovery:'집탄 회복',reload:'재장전 시간',width:'탄환 크기',clip:'장탄수',gdmg:'유탄 피해',
-    gvelocity:'유탄 탄속',gspread:'유탄 퍼짐',grange:'유탄 사거리',cd:'유탄 장전 시간',radius:'유탄 폭발 범위'
+    damage:'피해',velocity:'탄속',rate:'연사',crit:'치확',spread:'탄 퍼짐',heat:'발열 퍼짐',
+    recovery:'집탄',reload:'재장전',width:'탄 크기',clip:'장탄',range:'사거리',fan:'확산각',gdmg:'유탄 피해',
+    gvelocity:'유탄 탄속',gspread:'유탄 퍼짐',grange:'유탄 사거리',cd:'유탄 쿨',radius:'유탄 범위'
   };
   const conditionText={
     still:'정차 시',hot:'과열 시',
@@ -39,7 +39,7 @@
   const procScale={meteor:.62,vortex:.62,echoBlast:.62,nova:.62,fan:.62,splinters:.65,echo:.7,arc:.72,spreadFire:.75,spreadIce:.85,spreadShock:.85};
   function powerAt(part,rank){
     const {action,power}=part;
-    if(action==='critShot')return Math.max(.15,power*.64)*rank;
+    if(action==='critShot')return Math.max(.18,power*.82)*rank;
     if(action==='widthShot')return bulletWidth(power,rank);
     const scale=procScale[action]||1;
     return ['pierce','pierceHit','refill'].includes(action)?power+Math.floor((rank-1)/2):power*scale*(1+.38*(rank-1));
@@ -54,47 +54,63 @@
       burn:status('burn',3,value),chill:status('chill',2.4,Math.min(.74,value)),
       shock:status('shock',Math.min(.92,value)),echo:`잔향탄 +1발 (${share})`,
       splinters:`파편 ${2+rank}개 (${share})`,
-      fan:`부채꼴 산탄 ${2+Math.floor((rank+1)/2)}발 (${share})`,
-      nova:`충격파 (반경 ${radius} · ${share})`,
+      fan:`산탄 ${2+Math.floor((rank+1)/2)}발 (${share})`,
+      nova:`폭발 (반경 ${radius} · ${share})`,
       echoBlast:`2차 폭발 (반경 ${number(radius*1.25)} · ${share})`,
-      meteor:`궤도 폭격 (반경 ${95+rank*18} · ${share})`,
-      vortex:`중력 와류 (반경 ${105+rank*18} · ${share})`,
-      arc:`전격 연쇄 (${share} · ${status('shock',.28+.12*rank)})`,
+      meteor:`궤도 폭발 (반경 ${95+rank*18} · ${share})`,
+      vortex:`중력 폭발 (반경 ${105+rank*18} · ${share})`,
+      arc:`전격 연쇄 (${share})`,
       refill:`탄약 +${value}발`,crew:`뒷좌석 쿨 −${number(value)}초`,
-      mark:`뒷좌석 집중 표식 ${number(2+value*1.5)}초`,
-      feedCrew:`뒷좌석 장전 −${number(value)}초 · +1발`,
+      mark:`집중 표식 ${number(2+value*1.5)}초`,
+      feedCrew:`뒷좌석 장전 −${number(value)}초`,
       reloadNext:statText('다음 재장전',-Math.min(.52,value)),
       push:`밀치기 ${number(value)}`,
-      pull:`흡인 ${number(value)} (반경 ${radius})`,
-      spreadFire:`주변 화상 (반경 ${radius} · 초당 ${share})`,
-      spreadIce:`주변 냉기 (반경 ${radius} · 감속 ${percent(Math.min(.76,value))})`,
-      spreadShock:`주변 감전 (반경 ${radius})`,
+      pull:`흡인 (반경 ${radius})`,
+      spreadFire:`화염 폭발 (반경 ${radius} · ${share})`,
+      spreadIce:`냉기 폭발 (반경 ${radius} · 감속 ${percent(Math.min(.76,value))})`,
+      spreadShock:`전격 폭발 (반경 ${radius})`,
       rateShot:statText('연사',value),heatShot:statText('발열 퍼짐',-value),
-      critShot:statText('치명타 확률',value),spreadShot:statText('탄 퍼짐',-value),velocityShot:statText('탄속',value),
-      widthShot:statText('탄환 크기',value)
+      critShot:statText('치확',value),spreadShot:statText('탄 퍼짐',-value),velocityShot:statText('탄속',value),
+      widthShot:statText('탄 크기',value)
     };
     const text=f.stats.map(([id,n])=>id==='projectiles'?IronArmory.projectileText(n*rank):
       id==='clip'?`장탄 ${signed(n*rank,'발')}`:statText(labels[id],statAt(id,n,rank)));
     if(f.action){
-      const lead=f.when==='always'?(shotActions.has(f.action)||f.action==='force'||f.action==='critShot'?'':'명중 시 '):conditionText[f.when]+' · ';
+      const lead=f.when==='always'?(shotActions.has(f.action)||f.action==='force'||f.action==='critShot'?'':'명중 시 '):conditionText[f.when]+' ';
       text.unshift(`${lead}${words[f.action]}`);
     }
     if(part.kind==='launcher')text.unshift(IronLauncher.launcherSpec(part.launcherData,rank));
     if(part.kind==='grenadeAmmo')text.unshift(statText('유탄 피해',IronLauncher.ammoDamage(part.launcherData,rank)-1)||'유탄 피해 ×1');
     const dm=demeritText(part.demerit);
     if(dm)text.push(dm);
-    return text.join(' · ');
+    return [...new Set(text.filter(Boolean))].join(' · ');
   }
   function register(kind,row,index,forcedRarity){
     const validTiers=new Set(['common','rare','epic','legendary']);
     let rarity=forcedRarity,data=row;
     if(!rarity&&validTiers.has(row.at(-1))){rarity=row.at(-1);data=row.slice(0,-1);}
     rarity=rarity||tierByRow[index%tierByRow.length];
-    const [key,name,rule,power,stat2,value2]=data,id=kind+'_'+key;
+    const [key,name,rule,rawPower,stat2,value2]=data,id=kind+'_'+key;
     if(id==='magazine_escort')return;
     const artOf=originals[kind][index%originals[kind].length],base=PARTS[artOf];
-    const [when,action]=rule.split('/'),stats=action?(stat2?[[stat2,value2]]:[]):[[when,power],...(stat2?[[stat2,value2]]:[])];
-    if(when==='critical'||action==='critShot')stats.push(['crit',action==='critShot'?.035:.065]);
+    const [when,action]=rule.split('/');
+    let power=rawPower;
+    let stats=action?(stat2?[[stat2,value2]]:[]):[[when,power],...(stat2?[[stat2,value2]]:[])];
+    // Only add bonus crit when condition is 'critical' (never duplicate critShot!)
+    if(when==='critical'&&action!=='critShot')stats.push(['crit',.065]);
+    // Merge identical stat keys so the same ability NEVER appears twice!
+    const merged=new Map();
+    for(const [k,v] of stats)merged.set(k,(merged.get(k)||0)+v);
+    if(action==='critShot'&&merged.has('crit')){power+=merged.get('crit');merged.delete('crit');}
+    stats=[...merged.entries()];
+    // Trim overloaded multi-effect items and buff remaining primary effect for crisp readability!
+    if(action&&stats.length>1){
+      stats=stats.slice(0,1);
+      power=typeof power==='number'?+(power*1.18).toFixed(3):power;
+    }else if(!action&&stats.length>2){
+      stats=stats.slice(0,2);
+      stats[0]=[stats[0][0],+(stats[0][1]*1.18).toFixed(3)];
+    }
     const grenade=kind==='launcher'||kind.startsWith('grenade');
     let tags=[...base.tags],mount=[...base.mount];
     if(kind==='barrel')tags=[index%2===1?'M28':'M20','UB-40'];

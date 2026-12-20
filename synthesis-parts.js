@@ -19,12 +19,12 @@
     COLORS[id]=color;MODULES[id]={name,short,icon:kind==='control'?'◌':'◇',color,child:kind!=='control',desc,detail};
   }
   const stocks=[
-    ['stock_skeleton','SK 스켈레톤 대구경 개머리판','스켈레톤',{spread:.9,recovery:.12,width:.45},'#b4c8cf'],
-    ['stock_buffer','RB 반동 완충 개머리판','반동 완충',{heat:.84,spread:.92,crit:.06},'#c1b28f'],
+    ['stock_skeleton','SK 스켈레톤 대구경 개머리판','스켈레톤',{spread:.86,width:.58},'#b4c8cf'],
+    ['stock_buffer','RB 반동 완충 개머리판','반동 완충',{heat:.78,crit:.10},'#c1b28f'],
     ['stock_precision','PR 표적 인계 개머리판','표적 인계',{crewMark:true,crit:.16},'#acbfd9'],
-    ['stock_light','LW 경량 속사 개머리판','경량 속사',{reload:.92,recovery:.12,crit:.05},'#d1c5a7'],
-    ['stock_balanced','CB 처치 안정 개머리판','처치 안정',{killRecovery:true,crit:.05},'#b4cda6'],
-    ['stock_hydraulic','HY 유압 거포 개머리판','유압 거포',{heat:.8,width:.52},'#b8bacf']
+    ['stock_light','LW 경량 속사 개머리판','경량 속사',{reload:.88,crit:.09},'#d1c5a7'],
+    ['stock_balanced','CB 처치 안정 개머리판','처치 안정',{killRecovery:true,crit:.08},'#b4cda6'],
+    ['stock_hydraulic','HY 유압 거포 개머리판','유압 거포',{heat:.78,width:.58},'#b8bacf']
   ];
   SLOTS.stock={name:'개머리판',code:'20',parent:null,kinds:['stock'],tags:['M01-STOCK'],depth:0,branch:'weapon'};
   const pistolStocks={stock_skeleton:{width:.65,crit:.05},stock_light:{reload:.9,crit:.06}};
@@ -32,15 +32,15 @@
   stocks.forEach(([id,name,short,stockData,color],variant)=>{
     const detail=(r,weapon)=>{
       const data=weapon==='pistol'&&pistolStocks[id]||stockData;
-      if(data.crewMark)return `치명타 시 뒷좌석 집중 표식 ${number(2+r*.75)}초 (피해 +${percent(.16+.12*r)}) · ${statText('치명타 확률',data.crit*r)}`;
-      if(data.killRecovery)return `처치 시 탄 퍼짐 −${percent(.15*r)}p${data.crit?' · '+statText('치명타 확률',data.crit*r):''}`;
+      if(data.crewMark)return `치명타 시 뒷좌석 집중 표식 ${number(2+r*.75)}초 (+${percent(.16+.12*r)}) · ${statText('치확',data.crit*r)}`;
+      if(data.killRecovery)return `처치 시 탄 퍼짐 −${percent(.15*r)}p${data.crit?' · '+statText('치확',data.crit*r):''}`;
       return [
         statText('탄 퍼짐',(data.spread||1)**r-1),
-        statText('연사 중 탄 퍼짐 누적',(data.heat||1)**r-1),
-        statText('집탄 회복',(data.recovery||0)*r),
-        statText('재장전 시간',(data.reload||1)**r-1),
-        statText('치명타 확률',(data.crit||0)*r),
-        statText('탄환 크기',bulletWidth(data.width||0,r))
+        statText('발열 퍼짐',(data.heat||1)**r-1),
+        statText('집탄',(data.recovery||0)*r),
+        statText('재장전',(data.reload||1)**r-1),
+        statText('치확',(data.crit||0)*r),
+        statText('탄 크기',bulletWidth(data.width||0,r))
       ].filter(Boolean).join(' · ');
     };
     PARTS[id]={name,short,code:'STOCK / '+id.slice(6).toUpperCase(),kind:'stock',mount:['M01-STOCK'],tags:[],icon:'stock',effect:id,variant,stockData,desc:detail(1)};

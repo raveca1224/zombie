@@ -11,7 +11,7 @@
   };
   const weapons = ['pistol', 'rifle'];
   const handlingGain = {remove: .22, insert: .25, rack: .30, latch: .10};
-  const shotPitch = {pistol: .74, rifle: .70};
+  const shotPitch = {pistol: .74, rifle: .70, shotgun: .46};
   const downloads = new Map();
   const players = new WeakMap();
   const voiceLimit = 12;
@@ -37,7 +37,7 @@
       this.buffers = new Map();
       this.loading = new Map();
       this.voices = new Set();
-      this.nextShot = {pistol: 0, rifle: 0};
+      this.nextShot = {pistol: 0, rifle: 0, shotgun: 0};
       this.revision = 0;
       this.bus = context.createDynamicsCompressor();
       this.bus.threshold.value = -13;
@@ -72,12 +72,13 @@
     play(weapon, kind, delay) {
       const when = this.context.currentTime + delay;
       const revision = this.revision;
-      const buffer = this.buffers.get(weapon);
+      const sampleKey = weapon === 'pistol' ? 'pistol' : 'rifle';
+      const buffer = this.buffers.get(sampleKey);
       if (buffer) {
         this.start(buffer, weapon, kind, when);
         return;
       }
-      return this.load(weapon).then(loaded => {
+      return this.load(sampleKey).then(loaded => {
         if (loaded && revision === this.revision && this.context.currentTime - when < .10) {
           this.start(loaded, weapon, kind, when);
         }
@@ -102,12 +103,24 @@
       if (kind === 'shot') {
         const basePitch = shotPitch[weapon] ?? .72;
         source.playbackRate.value = basePitch + (Math.random() - .5) * .045;
-        gain.gain.value = .38;
+        gain.gain.value = weapon === 'shotgun' ? .56 : .38;
         source.connect(gain);
         gain.connect(this.shotFilter);
+        if (weapon === 'shotgun') {
+          // Deep sub-bass 12G shotgun punch layer
+          const t0 = Math.max(when, context.currentTime);
+          const osc = context.createOscillator(), og = context.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(92, t0);
+          osc.frequency.exponentialRampToValueAtTime(28, t0 + .16);
+          og.gain.setValueAtTime(.24, t0);
+          og.gain.exponentialRampToValueAtTime(.001, t0 + .18);
+          osc.connect(og); og.connect(this.bus);
+          osc.start(t0); osc.stop(t0 + .19);
+        }
       } else {
-        source.playbackRate.value = .94;
-        gain.gain.value = handlingGain[kind];
+        source.playbackRate.value = weapon === 'shotgun' ? .84 : .94;
+        gain.gain.value = weapon === 'shotgun' ? handlingGain[kind] * 1.25 : handlingGain[kind];
         source.connect(gain);
         gain.connect(this.bus);
       }
@@ -155,7 +168,8 @@
 
   function play(context, weapon, kind, delay = 0) {
     if (context?.state === 'running' && Object.hasOwn(clips, kind)) {
-      return playerFor(context)?.play(weapon === 'pistol' ? 'pistol' : 'rifle', kind, delay);
+      const w = weapon === 'pistol' ? 'pistol' : weapon === 'shotgun' ? 'shotgun' : 'rifle';
+      return playerFor(context)?.play(w, kind, delay);
     }
   }
 

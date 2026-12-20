@@ -44,9 +44,9 @@
   }
   function offenseDetail(kind,rank,demerit){
     const s=offenseStats(kind,rank),dm=demeritText(demerit);
-    if(kind==='death')return `화상 적 처치 시 불바닥 ${number(s.life)}초 (반경 ${s.radius} · ${percent(s.ground)}) · ${dm}`;
-    const lead=kind==='storm'?`${s.every}발마다 감전 5명+ 시 낙뢰`:kind==='ice'?`${s.every}발마다 주변 냉기 적 ${s.count}명 빙정`:`재장전 시 주변 화상 적 ${s.count}명 폭격`;
-    return `${lead} (피해 ${percent(s.damage)}) · ${dm}`;
+    if(kind==='death')return `화상 처치 시 화염 폭발 (반경 ${s.radius} · ${percent(s.ground)}) · ${dm}`;
+    const lead=kind==='storm'?`${s.every}발마다 감전 5명+ 낙뢰 폭발`:kind==='ice'?`${s.every}발마다 냉기 폭발 (${s.count}명)`:`재장전 시 화염 폭발 (${s.count}명)`;
+    return `${lead} (${percent(s.damage)}) · ${dm}`;
   }
   const offenseSlots={shot:['control','controlForward','ammoPowder'],death:['ammoCase'],reload:['triggerContact']};
   const getType=(type,index)=>type==='random'?elements[Math.floor(Math.random()*elements.length)]:
@@ -68,19 +68,19 @@
     const bonus=rule.bonus?statText(name+' 상태의 적에게 주는 피해',rule.bonus*rank):'';
     if(mode==='bonus')return statText((distance?'원거리 ':'')+name+' 적 피해',power*rank);
     if(mode==='edge'||mode==='center')return `유탄 ${mode==='edge'?'외곽':'중심'} · ${status}`;
-    if(mode==='field')return `유탄 냉기 장판 ${number(2.1+.45*rank)}초 (감속 ${percent(Math.min(.82,power+.075*(rank-1)))})`;
-    if(mode==='sectors')return `유탄 3구역 원소 폭발 (${status})`;
+    if(mode==='field')return `유탄 냉기 폭발 장판 ${number(2.1+.45*rank)}초 (감속 ${percent(Math.min(.82,power+.075*(rank-1)))})`;
+    if(mode==='sectors')return `유탄 3원소 폭발 (${name})`;
     const lead=event==='reload'?'재장전 시':event==='kill'?'처치 시':
-      event==='burst'?'유탄 폭발 시':low?'잔탄 절반 이하':'명중 시';
-    const random=type==='random'?'무작위 상태이상 ':'';
+      event==='burst'?'유탄 폭발 시':low?'잔탄 50% 이하':'명중 시';
     const dm=demeritText(rule.demerit);
-    if(mode==='scatter')return [`${lead} 무작위 ${count}명 (반경 ${rule.radius}) · ${random}${status}`,dm].filter(Boolean).join(' · ');
+    if(mode==='scatter')return [`${lead} ${name} 폭발 (반경 ${rule.radius} · ${count}명)`,dm].filter(Boolean).join(' · ');
     if(mode==='splash'||mode==='burst'){
-      return [`${lead} 주변 ${count}명 (반경 ${rule.radius}) · ${random}${status}`,dm].filter(Boolean).join(' · ');
+      return [`${lead} ${name} 폭발 (반경 ${rule.radius} · ${count}명)`,dm].filter(Boolean).join(' · ');
     }
     const condition=[hot?'과열 시':'',every?`${interval(rule,rank)}발마다`:'',maxRange?'근거리':''].filter(Boolean);
     const direct=type==='cycle'?'순환 적용':'명중 시';
-    return [...condition,direct,status,bonus,dm].filter(Boolean).join(' · ');
+    const compactStatus=elements.includes(type)?status:name;
+    return [...condition,direct,compactStatus,bonus,dm].filter(Boolean).join(' · ');
   }
   function register(id,type,rule){
     const part=PARTS[id],color=TYPES[type]?.color||'#e4d4f3';

@@ -239,7 +239,245 @@
     }
   ];
 
-  const BY_ID=Object.fromEntries(TREE.map(k=>[k.id,k]));
+  const SHOTGUN_TREE=[
+    {
+      id:'sg_slug',name:'철갑 대포 슬러그',icon:'◈',color:'#f2b866',
+      summary:'산탄을 1발 초대형 철갑 포탄으로 압축! 피해 ×5.5 · 탄 크기 +220% · 관통 +6 · 사거리 ×2.',
+      tradeoff:'산탄 확산 제거 (단발 거포 특화)',
+      mods:{sgSlug:true,damageMult:5.5,sgWidthBonus:2.2,sgPierce:6,sgRangeMult:2.0},
+      branches:[
+        {
+          id:'sg_rail_slug',name:'레일 슬러그포',
+          summary:'탄속 ×1.8 · 매 격발마다 직선 관통 고출력 레일 빔 동시 발사!',
+          mods:{sgSpeedMult:1.8,sgRailEvery:1,sgRailDmg:2.0,sgRailWidth:30},
+          finals:[
+            {id:'sg_orbital_slug',name:'궤도 천공탄',summary:'2발마다 폭 52 초대형 오메가 레일 빔(피해 380%) + 경로 감전!',mods:{sgRailOmega:2,sgRailWidth:52,sgRailDmg:3.8}},
+            {id:'sg_pierce_nova',name:'관통 폭쇄탄',summary:'거대 슬러그가 적을 관통할 때마다 그 자리에서 반경 95 연쇄 폭발!',mods:{sgPierceNova:95,sgPierceNovaDmg:.85}}
+          ]
+        },
+        {
+          id:'sg_boulder_slug',name:'거암 파쇄탄',
+          summary:'탄 크기 +400% · 적을 휩쓸며 화면 끝까지 튕기는 핀볼 거대탄(도탄 +4)!',
+          mods:{sgWidthBonus:4.0,bonusBounce:4,bounceDmgStep:.30,damageMult:6.4},
+          finals:[
+            {id:'sg_meteor_slug',name:'유성 충돌탄',summary:'거대 슬러그가 도탄할 때마다 반경 155 대형 운석 폭발 연쇄!',mods:{sgBounceMeteor:155,sgBounceMeteorDmg:1.6}},
+            {id:'sg_gravity_slug',name:'블랙홀 포탄',summary:'궤적 주변 적 전원 흡인 + 소멸 시 반경 190 특이점 대폭발!',mods:{sgGravityPull:150,sgGravityEnd:190,sgGravityDmg:2.8}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_dragonsbreath',name:'용숨결 화염산탄',icon:'♨',color:'#ff7842',
+      summary:'모든 산탄이 작열 화염탄으로 변형! 전방 화염 방사 + 전 펠릿 화상 + 불장판 생성.',
+      tradeoff:'초근접 화염 폭주 특화',
+      mods:{sgDragon:true,sgBurnField:true,sgFireDmg:.25},
+      branches:[
+        {
+          id:'sg_hellfire_cone',name:'지옥불 화염파',
+          summary:'전방 화염 폭발 반경 ×1.6 · 화상 적 직격 피해 +70%!',
+          mods:{sgFireConeMult:1.6,sgBurnDirectMult:.70,blastMult:1.4},
+          finals:[
+            {id:'sg_solar_pump',name:'태양열 펌프포',summary:'화상 적 처치 시 화면 내 주변 화상 적 전원 연쇄 폭쇄!',mods:{solarDetonate:true,sgBurnDirectMult:1.0}},
+            {id:'sg_napalm_carpet',name:'네이팜 융단산탄',summary:'산탄 착탄마다 4초 용암 불장판 생성 · 차량 이동속도 +25%!',mods:{sgNapalmDur:4,moveBonus:.25,magmaTrail:true}}
+          ]
+        },
+        {
+          id:'sg_thermal_shock',name:'열충격 폭연',
+          summary:'화염 산탄 명중 시 30% 확률로 즉시 반경 110 열폭풍 폭발 + 강력 넉백!',
+          mods:{sgFireBlastChance:.30,sgFireBlastRadius:110,sgFireBlastDmg:1.2},
+          finals:[
+            {id:'sg_volcano_core',name:'활화산 코어',summary:'3발마다 사방 360° 16발 화염 유성 산탄 분출!',mods:{sgVolcanoEvery:3,sgVolcanoCount:16}},
+            {id:'sg_cinder_storm',name:'잿불 폭풍',summary:'차량 주변 상시 화염 오라 전개 + 동시 산탄 +4발!',mods:{tempestAura:true,tempestRadius:155,sgPellets:4}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_blunderbuss',name:'고물상 나팔총',icon:'✺',color:'#e8c474',
+      summary:'동시 산탄 +6발 · 부채꼴 대확산 · 근거리(230) 피해 +50%!',
+      tradeoff:'사거리 −18% · 넓은 확산',
+      mods:{sgPellets:6,sgSpreadMult:1.65,sgRangeMult:.82,closeBonus:.50},
+      branches:[
+        {
+          id:'sg_scrap_wall',name:'고철 탄막벽',
+          summary:'동시 산탄 +10발 · 명중 시 고철 파편 3개 추가 사출!',
+          mods:{sgPellets:10,sgHitSplinters:3},
+          finals:[
+            {id:'sg_360_blast',name:'전방위 360° 폭격총',summary:'격발 시 전후좌우 360° 사방으로 산탄 24발 동시 난사!',mods:{sg360:24,sgRangeMult:.95}},
+            {id:'sg_junk_ricochet',name:'고철 핀볼벽',summary:'모든 산탄 도탄 +3회 · 도탄할 때마다 피해 +35% 증폭!',mods:{bonusBounce:3,bounceDmgStep:.35,bounceSpeedStep:.12}}
+          ]
+        },
+        {
+          id:'sg_pointblank',name:'영거리 분쇄총',
+          summary:'사거리 −30% 대신 근거리(210) 피해 ×2.2 + 극강 넉백!',
+          mods:{sgRangeMult:.70,closeBonus:1.20,sgKnockback:2.5},
+          finals:[
+            {id:'sg_shockwave_cone',name:'음속 충격 나팔',summary:'격발할 때마다 전방 반경 175 초대형 충격파 폭발 동시 발생!',mods:{sgFireShockwave:175,sgFireShockwaveDmg:2.2}},
+            {id:'sg_execution_blast',name:'영거리 즉결처형',summary:'체력 45% 이하 일반·엘리트 적 1발에 즉사 처형 + 거대 폭발!',mods:{reaperThreshold:.45,bloodNova:true,bloodNovaRadius:145}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_flak',name:'대공 집속 파편포',icon:'◉',color:'#f59c52',
+      summary:'모든 산탄이 명중 또는 사거리 끝에서 공중 폭발(반경 68)하는 대공 유탄탄으로 변형!',
+      tradeoff:'탄속 −18%',
+      mods:{sgFlak:true,sgFlakRadius:68,sgFlakDmg:.75,sgSpeedMult:.82},
+      branches:[
+        {
+          id:'sg_cluster_flak',name:'집속 산탄폭격',
+          summary:'공중 폭발마다 소형 자탄 2발 연쇄 기폭 · 폭발 반경 +25%!',
+          mods:{sgFlakCluster:2,sgFlakRadius:85,blastMult:1.35},
+          finals:[
+            {id:'sg_carpet_flak',name:'하늘 융단폭격',summary:'자탄 4발 + 반경 +45% + 착탄 지점 3초 소이 불바닥!',mods:{sgFlakCluster:4,sgFlakRadius:102,sgFlakNapalm:true}},
+            {id:'sg_nuke_shell',name:'전술 12G 핵산탄',summary:'산탄 3발로 압축 대신 각 발이 반경 185 · 피해 ×4.2 전술 핵폭발!',mods:{sgNukeShell:3,sgFlakRadius:185,damageMult:4.2,sgFlakDmg:1.0}}
+          ]
+        },
+        {
+          id:'sg_shrapnel_flak',name:'초고밀도 파편포',
+          summary:'공중 폭발마다 사방으로 관통 파편 4발씩 비산!',
+          mods:{sgFlakShrapnel:4,sgFlakRadius:78},
+          finals:[
+            {id:'sg_minefield_flak',name:'지뢰 살포 샷건',summary:'공중 폭발 지점마다 시한 폭탄 연쇄 매설 + 폭발 피해 +85%!',mods:{sgFlakMine:true,blastMult:1.85}},
+            {id:'sg_vortex_flak',name:'중력 집속포',summary:'공중 폭발이 주변 적을 중심으로 흡인 후 2차 고압 폭발!',mods:{sgFlakVortex:true,sgFlakRadius:110}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_tesla',name:'테슬라 전격 산탄',icon:'⚡',color:'#c59bff',
+      summary:'산탄이 고압 전격을 띠며 명중한 적들 사이로 전기 사슬(최대 3명) 자동 연결!',
+      tradeoff:'직격 피해 −12% / 다중 전격 연쇄 특화',
+      mods:{sgTeslaChain:3,sgTeslaDmg:.62,damageMult:.88},
+      branches:[
+        {
+          id:'sg_chain_web',name:'고압 전기그물',
+          summary:'전격 연쇄 6명 확장 · 감전 적 직격 피해 +65%!',
+          mods:{sgTeslaChain:6,sgShockDirectMult:.65,sgTeslaDmg:.82},
+          finals:[
+            {id:'sg_thunder_barrage',name:'뇌우 산탄포',summary:'산탄 명중 시마다 하늘에서 수직 벼락 3발 낙하!',mods:{sgThunderDrop:3,sgThunderDmg:1.6}},
+            {id:'sg_emp_overload',name:'EMP 과부하 방전',summary:'2발마다 차량 주변 반경 210 초대형 EMP 감전 폭발!',mods:{sgEmpEvery:2,sgEmpRadius:210,sgEmpDmg:2.8}}
+          ]
+        },
+        {
+          id:'sg_arc_beam',name:'아크 방전총',
+          summary:'산탄이 사거리 내 적을 자동 추적하는 유도 번개탄으로 진화!',
+          mods:{sgArcHoming:true,sgTeslaChain:4,sgRangeMult:1.25},
+          finals:[
+            {id:'sg_storm_pillar',name:'폭풍 피뢰침',summary:'감전 적 처치 시 주변 5명에게 벼락 연쇄 전파 + 지속시간 ×1.6!',mods:{plagueSpread:5,ailmentDurMult:1.6,autoStormEvery:.9,autoStormDmg:2.0}},
+            {id:'sg_rail_arc',name:'플라즈마 아크빔',summary:'매 격발마다 전방 3갈래 관통 번개 광선 동시 방출!',mods:{sgArcBeams:3,sgRailDmg:1.65}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_cryo',name:'절대영도 쇄빙포',icon:'❄',color:'#7de6ff',
+      summary:'산탄이 초저온 빙결탄으로 변형! 적 강력 감속 + 냉기 적 피해 +65% + 처치 시 얼음 파편 6발!',
+      tradeoff:'빙결 연쇄 쇄빙 특화',
+      mods:{sgCryo:true,sgChillDirectMult:.65,sgCryoShards:6},
+      branches:[
+        {
+          id:'sg_ice_shatter',name:'빙하 대파쇄',
+          summary:'냉기 적 처치 시 반경 145 절대영도 폭발 + 얼음 파편 12발 폭산!',
+          mods:{sgCryoNova:145,sgCryoShards:12,sgChillDirectMult:.90},
+          finals:[
+            {id:'sg_avalanche',name:'눈사태 연쇄폭쇄',summary:'얼음 파편이 다시 적을 얼리며 처치 시 무한 연쇄 쇄빙 폭발!',mods:{sgAvalanche:true,sgCryoNova:175}},
+            {id:'sg_permafrost',name:'영구 동토대',summary:'격발 시 전방에 4초 빙결 장판 생성 · 빙결 적 치명타 +35%p!',mods:{sgCryoField:true,sgCryoCrit:.35}}
+          ]
+        },
+        {
+          id:'sg_cryo_lance',name:'고드름 관통산탄',
+          summary:'산탄이 거대 얼음 창으로 변형! 관통 +4 · 탄속 +50% · 사거리 +45%!',
+          mods:{sgCryoLance:true,sgPierce:4,sgSpeedMult:1.5,sgRangeMult:1.45},
+          finals:[
+            {id:'sg_glacial_prism',name:'빙정 프리즘포',summary:'얼음 창이 적을 관통할 때마다 좌우로 빙결 파편 2발씩 분열!',mods:{sgPierceSplit:2}},
+            {id:'sg_zero_beam',name:'절대영도 냉각빔',summary:'2발마다 전방 모든 적을 얼리는 극저온 광선 동시 발사!',mods:{sgCryoBeamEvery:2,sgRailDmg:2.4}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_recoil',name:'반동 추진 로켓샷건',icon:'⟁',color:'#f08e5a',
+      summary:'부스터 쿨 −45% · 대시 충돌 피해 ×4.5 · 대시 종료 시 충격파 & 다음 산탄 피해 ×2!',
+      tradeoff:'초공격적 근접 돌진 특화',
+      mods:{dashCdMult:.55,ramMult:4.5,dashEndNova:true,dashNovaRadius:145,dashNovaDmg:2.6,sgDashDoubleShot:2.0},
+      branches:[
+        {
+          id:'sg_juggernaut',name:'돌격 파쇄 샷건',
+          summary:'대시 중 지진 충격파 3연쇄 · 충돌 처치 시 체력 0.6 회복!',
+          mods:{ramQuakes:true,ramHeal:.6,ramMult:6.0},
+          finals:[
+            {id:'sg_ram_reset',name:'무한 돌격 샷건',summary:'대시 1회에 3처치 시 부스터 즉시 초기화 + 반경 195 대폭발!',mods:{ramResetKills:3,dashNovaRadius:195,dashNovaDmg:4.0}},
+            {id:'sg_nitro_pump',name:'니트로 추진 샷건',summary:'대시 후 3초간 탄 크기 +120% · 피해 +60% · 이동속도 +30%!',mods:{nitroSeconds:3,nitroWidth:1.20,moveBonus:.30,damageMult:1.35}}
+          ]
+        },
+        {
+          id:'sg_driveby',name:'드라이브바이 폭격',
+          summary:'대시하는 동안 사방으로 자동 산탄 12발 + 유탄 3발 동시 투하!',
+          mods:{sgDashPellets:12,dashGrenades:3},
+          finals:[
+            {id:'sg_mine_drift',name:'지뢰 드리프트 샷건',summary:'대시 궤적에 시한 폭탄 6개 매설 + 폭발 피해 +90%!',mods:{dashMines:6,blastMult:1.90}},
+            {id:'sg_rocket_jump',name:'로켓 추진 포격',summary:'샷건 격발마다 차량 주변 반경 140 후폭풍 폭발 동시 발생!',mods:{sgRecoilBlast:140,sgRecoilBlastDmg:2.0}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_vampire',name:'도살자 혈전 샷건',icon:'❖',color:'#f06c7a',
+      summary:'6처치마다 체력 1 회복 · 잃은 체력 1%당 피해 +1.4% · 근거리(240) 피해 +55%!',
+      tradeoff:'원거리(320+) 피해 −15%',
+      mods:{leechKills:6,missingHpDmg:1.4,closeBonus:.55,farPenalty:.85},
+      branches:[
+        {
+          id:'sg_butcher',name:'광폭 도살자',
+          summary:'처치 시 4초간 광폭 스택(피해 +5%, 최대 30중첩) + 근접 처치 혈액 충격파!',
+          mods:{frenzyCap:30,frenzyPerStack:.05,bloodNova:true},
+          finals:[
+            {id:'sg_blood_saw',name:'혈류 회전톱 샷건',summary:'광폭 50중첩 확장 + 18중첩 이상 시 차량 주변 혈류 톱날 상시 전개!',mods:{frenzyCap:50,bloodSaw:true}},
+            {id:'sg_crimson_reaper',name:'도살 처형인',summary:'체력 40% 이하 일반·엘리트 즉사 처형 + 반경 155 거대 핏빛 폭발!',mods:{reaperThreshold:.40,bloodNovaRadius:155}}
+          ]
+        },
+        {
+          id:'sg_blood_aegis',name:'혈갑 방벽',
+          summary:'만피 회복 시 초과 보호막(최대 체력 100%) 충전 · 보호막 보유 시 피해 +65%!',
+          mods:{overShield:true,shieldDmgBonus:.65,leechKills:5},
+          finals:[
+            {id:'sg_aegis_blast',name:'혈갑 폭주 샷건',summary:'피격되거나 보호막이 가득 찰 때마다 반경 220 초대형 반격 폭발!',mods:{shieldBurst:true,shieldBurstDmg:3.8,shieldBurstRadius:220}},
+            {id:'sg_immortal_pump',name:'불멸의 도살자',summary:'치명 피해 시 1회 무적 부활 + 18초마다 보호막 자동 충전!',mods:{undyingRevive:true,autoShieldEvery:18}}
+          ]
+        }
+      ]
+    },
+    {
+      id:'sg_squad',name:'분대 지원 브리처',icon:'♛',color:'#9fb8ff',
+      summary:'뒷좌석 승무원 공격속도 ×1.8 · 피해 ×1.5 · 자율 지원 드론 1기 상시 동행!',
+      tradeoff:'본탄 직격 피해 −20%',
+      mods:{crewRateMult:1.8,crewDmgMult:1.5,escortDrones:1,damageMult:.80},
+      branches:[
+        {
+          id:'sg_breach_squad',name:'돌입 분대 지휘',
+          summary:'산탄 명중마다 승무원 쿨타임 실시간 단축 + 지원 드론 화력 ×1.7!',
+          mods:{hitCrewCd:.14,droneDmgMult:1.7,crewRateMult:2.1},
+          finals:[
+            {id:'sg_full_salvo',name:'전원 일제 브리칭',summary:'4.5초마다 모든 승무원·드론이 3배 피해 과충전 일제 포화!',mods:{grandSalvoEvery:4.5,grandSalvoMult:3}},
+            {id:'sg_drone_swarm',name:'샷건 드론 편대',summary:'차량 주위를 호위하며 자동 사격·폭격하는 전술 드론 3기 상시 전개!',mods:{escortDrones:3,droneDmgMult:2.2}}
+          ]
+        },
+        {
+          id:'sg_mark_breach',name:'협동 표적 파쇄',
+          summary:'승무원이 맞힌 적에게 샷건 명중 시 ×3.0 공명 치명타 폭발!',
+          mods:{vanguardCritMult:3.0,vanguardBlast:true},
+          finals:[
+            {id:'sg_sync_arc',name:'협동 전격 링크',summary:'승무원/드론 사격마다 플레이어에서 협동 전격 광선 동시 발사!',mods:{syncBeam:true,crewDmgMult:2.2}},
+            {id:'sg_bunker_truck',name:'이동 벙커 장갑차',summary:'최대 체력 +30 · 초당 재생 +1.0 · 7초마다 자동 에너지 방벽 전개!',mods:{fortressHp:30,fortressRegen:1.0,fortressShieldEvery:7}}
+          ]
+        }
+      ]
+    }
+  ];
+
+  const BY_ID=Object.fromEntries([...TREE,...SHOTGUN_TREE].map(k=>[k.id,k]));
+  const treeFor=weapon=>weapon==='shotgun'?SHOTGUN_TREE:TREE;
   const escape=text=>String(text??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
   function freshState(){
@@ -345,6 +583,58 @@
           ${t2?`<ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="${col}" stroke-width="1.6" transform="rotate(-24 32 32)"/>`:''}
           ${t3?`<ellipse cx="32" cy="32" rx="26" ry="10" fill="none" stroke="#f0d9ff" stroke-width="1.5" transform="rotate(24 32 32)"/>`:''}`;
         break;
+      case 'sg_slug':
+        body=`<path d="M12 22h24l16 10-16 10H12z" fill="#2c2218" stroke="${col}" stroke-width="2.4"/>
+          <path d="M16 26h18l10 6-10 6H16z" fill="${col}" fill-opacity=".45"/>
+          ${t2?`<line x1="8" y1="32" x2="58" y2="32" stroke="#fff2be" stroke-width="2.2"/>`:''}
+          ${t3?`<circle cx="48" cy="32" r="8" fill="none" stroke="#fff2be" stroke-width="2"/>`:''}`;
+        break;
+      case 'sg_dragonsbreath':
+        body=`<path d="M32 10c10 10 16 18 16 28a16 16 0 1 1-32 0c0-10 6-18 16-28z" fill="#361913" stroke="${col}" stroke-width="2.4"/>
+          <path d="M32 22c6 6 9 11 9 16a9 9 0 1 1-18 0c0-5 3-10 9-16z" fill="${col}"/>
+          ${t2?`<circle cx="32" cy="39" r="4.5" fill="#fff6c4"/>`:''}
+          ${t3?`<path d="M14 20l6 6M50 20l-6 6M32 6v6" stroke="#fff2b0" stroke-width="2.2"/>`:''}`;
+        break;
+      case 'sg_blunderbuss':
+        body=`<path d="M10 26h20l22-12v36L30 38H10z" fill="#2b2419" stroke="${col}" stroke-width="2.4"/>
+          <circle cx="44" cy="24" r="3" fill="${col}"/><circle cx="48" cy="32" r="3.4" fill="#fff2be"/><circle cx="44" cy="40" r="3" fill="${col}"/>
+          ${t2?`<circle cx="38" cy="32" r="2.6" fill="${col}"/>`:''}
+          ${t3?`<path d="M54 14l6-4M56 32h6M54 50l6 4" stroke="#fff2be" stroke-width="2.2"/>`:''}`;
+        break;
+      case 'sg_flak':
+        body=`<polygon points="32,8 38,22 54,18 44,32 54,46 38,42 32,56 26,42 10,46 20,32 10,18 26,22" fill="#301d15" stroke="${col}" stroke-width="2.2"/>
+          <circle cx="32" cy="32" r="8" fill="${col}"/>
+          ${t2?`<circle cx="32" cy="32" r="4" fill="#fff8d4"/>`:''}
+          ${t3?`<circle cx="32" cy="32" r="24" fill="none" stroke="#ffd89c" stroke-width="1.6" stroke-dasharray="4 4"/>`:''}`;
+        break;
+      case 'sg_tesla':
+        body=`<path d="M36 10L18 34h12l-4 20 20-26H34z" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>
+          ${t2?`<circle cx="32" cy="32" r="22" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="6 4"/>`:''}
+          ${t3?`<path d="M12 20l8 4M52 44l-8-4M14 46l6-6M50 18l-6 6" stroke="#f0dcff" stroke-width="2"/>`:''}`;
+        break;
+      case 'sg_cryo':
+        body=`<path d="M32 10v44M13 21l38 22M51 21L13 43" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="32,20 42,26 42,38 32,44 22,38 22,26" fill="#172d3a" stroke="${col}" stroke-width="2"/>
+          ${t2?`<circle cx="32" cy="32" r="5" fill="#e6fbff"/>`:''}
+          ${t3?`<circle cx="32" cy="32" r="25" fill="none" stroke="#c8f6ff" stroke-width="1.6" stroke-dasharray="5 3"/>`:''}`;
+        break;
+      case 'sg_recoil':
+        body=`<path d="M12 18l22 14-22 14V18zm20 0l22 14-22 14V18z" fill="#301e17" stroke="${col}" stroke-width="2.3" stroke-linejoin="round"/>
+          ${t2?`<path d="M18 24l12 8-12 8z" fill="${col}"/>`:''}
+          ${t3?`<path d="M38 24l12 8-12 8z" fill="#fff0b8"/>`:''}`;
+        break;
+      case 'sg_vampire':
+        body=`<path d="M32 12l16 20-16 20-16-20z" fill="#32151c" stroke="${col}" stroke-width="2.4"/>
+          <path d="M32 20l8 12-8 12-8-12z" fill="${col}"/>
+          ${t2?`<circle cx="32" cy="32" r="22" fill="none" stroke="${col}" stroke-width="1.8" stroke-dasharray="5 3"/>`:''}
+          ${t3?`<circle cx="32" cy="32" r="4" fill="#ffe4ea"/>`:''}`;
+        break;
+      case 'sg_squad':
+        body=`<path d="M12 42l6-20 14 10 14-10 6 20z" fill="#1d253a" stroke="${col}" stroke-width="2.3" stroke-linejoin="round"/>
+          <circle cx="32" cy="18" r="5" fill="${col}"/>
+          ${t2?`<circle cx="16" cy="20" r="3.5" fill="${col}"/><circle cx="48" cy="20" r="3.5" fill="${col}"/>`:''}
+          ${t3?`<line x1="12" y1="48" x2="52" y2="48" stroke="#dbe8ff" stroke-width="2.6"/>`:''}`;
+        break;
       default:
         body=`<circle cx="32" cy="32" r="18" fill="#1f2735" stroke="${col}" stroke-width="2.2"/>`;
     }
@@ -365,11 +655,12 @@
     return {base,tier2,tier3,tier,mods,chain,name:current.name,color,icon:base.icon,art:art(base.id,tier,current.id),summary:current.summary};
   }
 
-  function offer(state,random=Math.random,excludeIds=[]){
+  function offer(state,random=Math.random,excludeIds=[],weapon='rifle'){
     if(!state?.baseId){
+      const poolSource=treeFor(weapon);
       const exclude=new Set(excludeIds||[]);
-      const filtered=TREE.filter(k=>!exclude.has(k.id));
-      const pool=filtered.length>=3?[...filtered]:[...TREE];
+      const filtered=poolSource.filter(k=>!exclude.has(k.id));
+      const pool=filtered.length>=3?[...filtered]:[...poolSource];
       const picks=[];
       while(picks.length<3&&pool.length){
         picks.push(pool.splice(Math.floor(random()*pool.length),1)[0]);
@@ -462,10 +753,10 @@
     if(state.baseId==='overheat'){
       const pct=Math.min(100,Math.round((state.heat||0)*100));
       meter=`<div class="ks-meter"><i style="width:${pct}%;background:${pct>=80?'#ff5f45':'#ffa252'}"></i></div><small>${state.overheated?'냉각 중':`과열 ${pct}%`}</small>`;
-    }else if(state.baseId==='vampire'&&resolved.mods.frenzyCap){
+    }else if((state.baseId==='vampire'||state.baseId==='sg_vampire')&&resolved.mods.frenzyCap){
       const pct=Math.min(100,Math.round(100*(state.frenzy||0)/resolved.mods.frenzyCap));
       meter=`<div class="ks-meter"><i style="width:${pct}%;background:#f06c7a"></i></div><small>광폭 ${state.frenzy||0}/${resolved.mods.frenzyCap}</small>`;
-    }else if(state.baseId==='vampire'&&resolved.mods.overShield){
+    }else if((state.baseId==='vampire'||state.baseId==='sg_vampire')&&resolved.mods.overShield){
       meter=`<small>초과 보호막 ${Math.round(state.shield||0)}</small>`;
     }else if(state.baseId==='chrono'&&state.stasisUntil>0){
       meter=`<small>시공 제어 활성</small>`;
@@ -481,5 +772,5 @@
     </div>`;
   }
 
-  globalThis.IronKeystones={TREE,BY_ID,freshState,resolve,art,offer,applyChoice,renderChoiceModal,renderHudBadge};
+  globalThis.IronKeystones={TREE,SHOTGUN_TREE,BY_ID,treeFor,freshState,resolve,art,offer,applyChoice,renderChoiceModal,renderHudBadge};
 })();
