@@ -9,7 +9,7 @@
 
   const CHANNELS=[
     {id:'direct',label:'본탄 사격',color:'#f3c87b',desc:'권총·소총 직접 명중 피해'},
-    {id:'blast',label:'폭발·파쇄',color:'#f08e68',desc:'유탄·폭발탄·파편·충격파 피해'},
+    {id:'blast',label:'폭발',color:'#f08e68',desc:'유탄·폭발탄·파편·충격파 피해'},
     {id:'status',label:'상태이상',color:'#7de3be',desc:'화상·감전·연계 코어 반응 피해'},
     {id:'crew',label:'승무원 화력',color:'#8fc5f8',desc:'뒷좌석 승무원 장비·전술 피해'},
     {id:'vehicle',label:'차량·지원',color:'#d9be74',desc:'부스터 충돌·공중 지원 피해'}

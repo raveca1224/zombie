@@ -116,7 +116,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 </main>
 <section id="codex" class="codex" role="dialog" aria-modal="true" aria-labelledby="codexTitle" hidden>
   <div class="codex-top"><div><small>IRON CIRCUIT / FIELD GUIDE</small><h1 id="codexTitle">도감</h1></div><button id="codexClose" class="codex-close"><span id="codexReturnLabel">메인 화면으로</span><kbd>ESC</kbd></button></div>
-  <div class="codex-toolbar"><div class="codex-tabs" role="tablist" aria-label="도감 종류"><button id="codexTabNpc" role="tab" data-codex-tab="npc" aria-selected="true" aria-controls="codexBody">NPC <b id="codexNpcCount">20</b></button><button id="codexTabParts" role="tab" data-codex-tab="parts" aria-selected="false" aria-controls="codexBody">부착물 <b id="codexPartCount"></b></button><button id="codexTabKeystones" role="tab" data-codex-tab="keystones" aria-selected="false" aria-controls="codexBody">키 파츠 <b id="codexKeystoneCount">9</b></button><button id="codexTabWeapons" role="tab" data-codex-tab="weapons" aria-selected="false" aria-controls="codexBody">NPC 장비 <b id="codexWeaponCount">20</b></button></div><div class="codex-search"><span id="codexResults" class="codex-results" aria-live="polite"></span><select id="codexPartWeapon" class="codex-rarity" aria-label="부착물 사용 무기" hidden><option value="all">모든 무기</option><option value="rifle">소총</option><option value="shotgun">샷건</option><option value="pistol">권총</option></select><select id="codexRarity" class="codex-rarity" aria-label="부착물 레어도" hidden><option value="all">모든 등급</option><option value="common">일반</option><option value="rare">희귀</option><option value="epic">영웅</option><option value="legendary">전설</option></select><select id="codexPartSynergy" class="codex-rarity" aria-label="부착물 시너지" hidden></select><input id="codexSearch" type="search" maxlength="100" aria-label="NPC 도감 검색" placeholder="이름 · 장비 · 패시브 검색" autocomplete="off"></div></div>
+  <div class="codex-toolbar"><div class="codex-tabs" role="tablist" aria-label="도감 종류"><button id="codexTabNpc" role="tab" data-codex-tab="npc" aria-selected="true" aria-controls="codexBody">NPC <b id="codexNpcCount">20</b></button><button id="codexTabParts" role="tab" data-codex-tab="parts" aria-selected="false" aria-controls="codexBody">부착물 <b id="codexPartCount"></b></button><button id="codexTabKeystones" role="tab" data-codex-tab="keystones" aria-selected="false" aria-controls="codexBody">키 파츠 <b id="codexKeystoneCount">9</b></button><button id="codexTabWeapons" role="tab" data-codex-tab="weapons" aria-selected="false" aria-controls="codexBody">NPC 장비 <b id="codexWeaponCount">20</b></button></div><div class="codex-search"><span id="codexResults" class="codex-results" aria-live="polite"></span><select id="codexPartWeapon" class="codex-rarity" aria-label="부착물 사용 무기" hidden><option value="all">모든 무기</option><option value="rifle">소총</option><option value="shotgun">샷건</option><option value="chainsaw">전기톱</option><option value="pistol">권총</option></select><select id="codexRarity" class="codex-rarity" aria-label="부착물 레어도" hidden><option value="all">모든 등급</option><option value="common">일반</option><option value="rare">희귀</option><option value="epic">영웅</option><option value="legendary">전설</option></select><select id="codexPartSynergy" class="codex-rarity" aria-label="부착물 시너지" hidden></select><input id="codexSearch" type="search" maxlength="100" aria-label="NPC 도감 검색" placeholder="이름 · 장비 · 패시브 검색" autocomplete="off"></div></div>
   <div id="codexBody" class="codex-body" role="tabpanel" aria-labelledby="codexTabNpc"><nav class="codex-browser" aria-label="도감 목록"><p id="codexListLabel" class="codex-list-label">구조 대상</p><div id="codexList"></div></nav><div id="codexGrid" class="codex-grid" aria-label="부착물 목록" hidden></div><div id="codexDetail" class="codex-detail" aria-label="선택 항목 상세"></div></div>
 </section>
 <script src="career.js"></script>
@@ -138,7 +138,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="arsenal-catalog.js"></script>
 <script src="arsenal-variants.js"></script>
 <script src="status-loadouts.js"></script>
-<script src="pistol.js"></script><script src="shotgun.js"></script>
+<script src="pistol.js"></script><script src="shotgun.js"></script><script src="chainsaw.js"></script>
 <script src="veteran-combat.js"></script>
 <script src="contact-rewards.js"></script>
 <script src="armory-rarity.js"></script><script src="reward-fx.js"></script><script src="rambo-fx.js"></script>
@@ -175,6 +175,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="scoring.js"></script>
 <script src="keystones.js"></script>
 <script src="keystone-combat.js"></script>
+<script src="drone-swarm.js"></script>
 <script src="live2d-fx.js"></script>
 <script>
 (() => {
@@ -206,7 +207,7 @@ const MODULES={
  rapid:{icon:'≡',color:'#c4d8a0',detail:r=>`연속 사격 연사 +${percent(.18*r)}`},
  critical:{icon:'⌖',color:'#e5d694',detail:r=>statText('치확',r*.15)},
  knockback:{icon:'⇥',color:'#bbcfb0',detail:r=>`밀치기 ${30*r}`},
- proximity:{icon:'◉',color:'#e3c190',detail:r=>`근접 폭발 (반경 ${35+10*r} · 25%)`},
+ proximity:{icon:'◉',color:'#e3c190',detail:r=>`근접 폭발 (반경 ${42+10*r} · 40%) · 파편 ${2+r}발`},
  burn:{icon:'♨',color:'#f29d72',detail:r=>IronStatus.describe('burn',3,.18*r,'피해',IronStatus.burnBase(r))},
  frostburst:{icon:'❄',color:'#9bdef1',detail:r=>`냉기 폭발 (반경 ${48+10*r} · 감속 ${percent(Math.min(.8,.26+.09*r))})`},
  stun:{icon:'⊠',color:'#c6afff',detail:r=>IronStatus.describe('shock',.2*r)},
@@ -214,7 +215,7 @@ const MODULES={
  shatter:{icon:'✧',color:'#b7e0e4',detail:r=>statText('냉기 적 피해',r*.4)}
 };
 for(const [id,p] of Object.entries(IronArmory.MAGAZINE_PARTS))MODULES[id]={name:p.name,short:p.short,icon:p.kind==='trigger'?'↻':p.kind==='magazineBase'?'▰':'▥',desc:p.desc,detail:l=>IronArmory.magazinePartDetail(id,l),child:false,color:IronWeaponArt.COLORS[id]||'#aac4d8'};
-Object.assign(MODULES,IronLauncher.MODULES,IronCombat.MODULES,IronSynthesis.MODULES,IronForegrips.MODULES,IronExtensions.MODULES,IronVariants.MODULES,IronStatusCombos.MODULES,IronStatusLoadouts.MODULES,IronContactRewards.MODULES,IronPistol.MODULES,IronShotgun.MODULES);
+Object.assign(MODULES,IronLauncher.MODULES,IronCombat.MODULES,IronSynthesis.MODULES,IronForegrips.MODULES,IronExtensions.MODULES,IronVariants.MODULES,IronStatusCombos.MODULES,IronStatusLoadouts.MODULES,IronContactRewards.MODULES,IronPistol.MODULES,IronShotgun.MODULES,IronChainsaw.MODULES);
 if(globalThis.IronPixelHD?.applyScrapyardNames&&globalThis.IronPixelArt?.pickSpriteKey){IronPixelHD.applyScrapyardNames(IronArmory.PARTS,MODULES,IronPixelArt.pickSpriteKey,IronWeaponArt.detectAbility);}
 for(const [id,m] of Object.entries(MODULES)){
  const part=IronArmory.PARTS[id];
@@ -235,7 +236,7 @@ let gunsmithFamily='pistol';
 let shownBaseMarkers=null;
 let W=1000,H=700,DPR=1, keys=new Set(), pointer={x:0,y:0,active:false,down:false,altDown:false,id:null}, joy={active:false,id:null,x:0,y:0,originX:0,originY:0}, lastFrame=0, uiClock=0, idleTime=0;
 let inventory={}, armory=new IronArmory.Armory(inventory,[],'pistol'), workshopReturn='playing', pauseReturn='playing';
-let mode='survival', state='briefing', G, enemies=[], bullets=[], grenades=[], hostile=[], supplies=[], supplyDrops=[], airstrikes=[], goldTrails=[], supplyClock=12, eventCrateClock=24, creditDrops=[], particles=[], rings=[], tracks=[], bolts=[], texts=[], hazards=[], shotQueue=[], echoQueue=[], fields=[], enemyGrid=new Map(), camera={x:0,y:0}, nextId=1, spawnClock=0, lastBoss=0, toastTimer=0, waveTimer=0, audio=null, sound=false, shake=0, previousState='paused', rewardChoices=[],combatStep=false,effects=new IronEffects.Effects(),hitFeedback=new IronFeedback.Impact(),shotFeedback=new IronFeedback.Recoil(),spentTracers=[],companions=[],rescues=[],cargoRescues=new Set(),rescueClock=IronCampaign.FIRST_RESCUE,pendingRescue=null,crewGreetingUntil=0;
+let mode='survival', state='briefing', G, enemies=[], bullets=[], meleeSwings=[], grenades=[], hostile=[], supplies=[], supplyDrops=[], airstrikes=[], goldTrails=[], supplyClock=12, eventCrateClock=24, creditDrops=[], particles=[], rings=[], tracks=[], bolts=[], texts=[], hazards=[], shotQueue=[], echoQueue=[], fields=[], enemyGrid=new Map(), camera={x:0,y:0}, nextId=1, spawnClock=0, lastBoss=0, toastTimer=0, waveTimer=0, audio=null, sound=false, shake=0, previousState='paused', rewardChoices=[],combatStep=false,effects=new IronEffects.Effects(),hitFeedback=new IronFeedback.Impact(),shotFeedback=new IronFeedback.Recoil(),spentTracers=[],companions=[],rescues=[],cargoRescues=new Set(),rescueClock=IronCampaign.FIRST_RESCUE,pendingRescue=null,crewGreetingUntil=0;
 let record=IronSortie.record(saveStorage),rewardPointerReadyAt=0;
 let scoreTracker=new IronScoring.Tracker(),hallOfFame=new IronScoring.HallOfFame(saveStorage),hitstopTimer=0,lastStreakTier=0,lastGradeIdx=-1,dashRoadkills=0;
 function triggerHitstop(sec){if(!reducedMotion)hitstopTimer=Math.max(hitstopTimer,sec);}
@@ -257,7 +258,7 @@ const menuState=()=>['title','saves','saveDelete','settings'].includes(state);
 const onCoast=()=>battleMap==='coast';
 const operation=()=>IronBattleMaps.maps[battleMap];
 let bossTimes=IronCampaign.BOSS_TIMES;
-function freshVehicle(weaponId='pistol'){const v=profile.vehicle(),career=IronCareer.sortie(profile.data.base.career,v.cargo),maxHp=v.maxHp+career.hull,weapon=IronGuns.configure(weaponId,profile.data.base.guns);return {career,weapon,keystone:IronKeystones.freshState(),pendingKeystones:[],keystoneRerolls:career.keystoneRerolls||0,nextReloadBonus:0,dashRebates:0,emergencyHullUsed:false,upgrades:profile.data.levels,chassisTier:v.tier,skin:v.skin,rerolls:career.rerolls,veteranReady:{},veteranQueue:[],reserveRounds:0,variantReady:{},variantEchoes:[],variantRate:1,x:0,y:0,vx:0,vy:0,hull:-Math.PI/2,turret:-Math.PI/2,hp:maxHp,maxHp,damage:weapon.damage,rate:weapon.rate,bloom:0,feed:0,beltStreak:0,crewFocus:null,magazineProcAt:0,basePulseAt:0,cartridgesFired:0,shotsSinceReload:Infinity,coverReadyAt:0,comboReady:{},ailmentReady:{},gunKick:0,gripReadyAt:0,lastShot:-99,speed:v.speed,magnet:v.magnet+career.magnet,boostCooldown:v.boostCooldown,boostCycle:v.boostCooldown,reduction:Math.min(.75,v.reduction+(career.armorReduction||0)),velocity:1,earned:0,rescuedThisRun:new Set(),runLoot:{items:{},supplies:{}},salvos:0,time:0,kills:0,level:1,xp:0,xpNeed:18,pendingLevels:0,pendingEvents:[],seenEvents:new Set(),eventSpread:1,eventWidth:0,eventReload:1,eventCapacity:0,ammo:weapon.capacity,magazineSize:weapon.capacity,reload:0,reloadDuration:weapon.reload,reloadTiming:null,reloadBeganEmpty:false,activeReloadReadyAt:0,activeReloadUntil:0,activeReloadRate:0,fire:0,grenadeCd:0,grenadeCycle:3,grenadeMuzzle:0,boost:0,boostCd:0,boostHeading:0,boostTrail:[],hurt:0,finalBoss:null,healed:0,damageDealt:0,crewShield:0,crewShieldUntil:0,evolutionTier:0,deathTime:null,deathStage:0}}
+function freshVehicle(weaponId='pistol'){const v=profile.vehicle(),career=IronCareer.sortie(profile.data.base.career,v.cargo),maxHp=v.maxHp+career.hull,weapon=IronGuns.configure(weaponId,profile.data.base.guns);return {career,weapon,keystone:IronKeystones.freshState(),pendingKeystones:[],keystoneRerolls:career.keystoneRerolls||0,nextReloadBonus:0,dashRebates:0,dashInvulUntil:0,postDashLeechUntil:0,swingDir:1,swingAnim:0,swingAnimAngle:-Math.PI/2,swingAnimDir:1,cleaveCount:0,meleeFlurryQueue:[],emergencyHullUsed:false,upgrades:profile.data.levels,chassisTier:v.tier,skin:v.skin,rerolls:career.rerolls,veteranReady:{},veteranQueue:[],reserveRounds:0,variantReady:{},variantEchoes:[],variantRate:1,x:0,y:0,vx:0,vy:0,hull:-Math.PI/2,turret:-Math.PI/2,hp:maxHp,maxHp,damage:weapon.damage,rate:weapon.rate,bloom:0,feed:0,beltStreak:0,crewFocus:null,magazineProcAt:0,basePulseAt:0,cartridgesFired:0,shotsSinceReload:Infinity,coverReadyAt:0,comboReady:{},ailmentReady:{},gunKick:0,gripReadyAt:0,lastShot:-99,speed:v.speed,magnet:v.magnet+career.magnet,boostCooldown:v.boostCooldown,boostCycle:v.boostCooldown,reduction:Math.min(.75,v.reduction+(career.armorReduction||0)),velocity:1,earned:0,rescuedThisRun:new Set(),runLoot:{items:{},supplies:{}},salvos:0,time:0,kills:0,level:1,xp:0,xpNeed:18,pendingLevels:0,pendingEvents:[],seenEvents:new Set(),eventSpread:1,eventWidth:0,eventReload:1,eventCapacity:0,ammo:weapon.capacity,magazineSize:weapon.capacity,reload:0,reloadDuration:weapon.reload,reloadTiming:null,reloadBeganEmpty:false,activeReloadReadyAt:0,activeReloadUntil:0,activeReloadRate:0,fire:0,grenadeCd:0,grenadeCycle:3,grenadeMuzzle:0,boost:0,boostCd:0,boostHeading:0,boostTrail:[],hurt:0,finalBoss:null,healed:0,damageDealt:0,crewShield:0,crewShieldUntil:0,evolutionTier:0,deathTime:null,deathStage:0}}
 G=freshVehicle();
 let fieldQuests=new IronFieldQuests.FieldQuests(profile),questSites=[],questSolids=[];
 function saveRecord(){try{saveStorage?.setItem(IronSortie.recordKey,JSON.stringify(record))}catch{}}
@@ -289,8 +290,8 @@ function playerCritChance(settings,modifiers,child,model=armory,crew=crewStats()
 function dashCooldown(model=armory,vehicle=G,crew=crewStats()){
  const trigger=model.slots.trigger,part=model.active('trigger')?IronArmory.PARTS[trigger]:null;
  const reload=part?.dashReload?IronArmory.dashReloadMultiplier(model.level(trigger,'trigger')):1;
- const km=IronKeystoneCombat.mods(vehicle);
- return vehicle.boostCooldown*crew.dash*reload*(vehicle.career?.dashCd||1)*(km?.dashCdMult||1)*(km?.allCdMult||1);
+ const km=IronKeystoneCombat.mods(vehicle),dash=model.dashStats();
+ return Math.max(.45,vehicle.boostCooldown*crew.dash*reload*(dash.cooldownMult||1)*(1-(model.synergies().bonuses.hullDashCd||0))*(vehicle.career?.dashCd||1)*(km?.dashCdMult||1)*(km?.allCdMult||1));
 }
 function crewStats(){return IronCrew.passive(companions)}
 function mountedMagazinePart(slot){
@@ -299,7 +300,8 @@ function mountedMagazinePart(slot){
  return {part:IronArmory.PARTS[id],rank:armory.level(id,slot)};
 }
 function magazineHandling(model=armory,vehicle=G,crew=crewStats()){
- if(vehicle.weapon.id==='shotgun')return {capacity:1,reloadDuration:vehicle.weapon.reload};const stats=model.magazineStats(vehicle.ammo,vehicle.weapon.capacity+crew.capacity,vehicle.weapon.reload,vehicle.eventCapacity);
+ if(vehicle.weapon.melee)return {capacity:0,reloadDuration:0};
+ if(vehicle.weapon.id==='shotgun'){const kmS=IronKeystoneCombat.mods(vehicle),rateMult=Math.max(1,(model.modifiers().rate||1)*(crew.fireRate||1)*(kmS?.rateMult||1));return {capacity:1,reloadDuration:Math.max(.24,vehicle.weapon.reload/(1+(rateMult-1)*.60))};}const stats=model.magazineStats(vehicle.ammo,vehicle.weapon.capacity+crew.capacity,vehicle.weapon.reload,vehicle.eventCapacity);
  const tactical=vehicle.ammo>0&&vehicle.ammo<stats.capacity?vehicle.career.tacticalReload:1;
  const km=IronKeystoneCombat.mods(vehicle);
  stats.reloadDuration=Math.max(.32,stats.reloadDuration*crew.reload*(vehicle.career?.reload||1)*tactical*vehicle.eventReload*(1-vehicle.nextReloadBonus)*(km?.allCdMult||1));
@@ -308,24 +310,27 @@ function magazineHandling(model=armory,vehicle=G,crew=crewStats()){
 function syncMagazine(fill=false){
  const stats=magazineHandling();
  G.magazineSize=stats.capacity;
- G.ammo=fill?stats.capacity:Math.min(G.ammo,stats.capacity);
+ G.ammo=G.weapon.melee?0:fill?stats.capacity:Math.min(G.ammo,stats.capacity);
  if(G.reload<=0)G.reloadDuration=stats.reloadDuration;
  return stats;
 }
 function weaponReadout(model=armory,vehicle=G){
- const crew=crewStats(),mods=model.modifiers(),s=model.settings('main'),weapon=vehicle.weapon;
+ const crew=crewStats(),mods=model.modifiers(),s=model.settings('main'),weapon=vehicle.weapon,dash=model.dashStats(),kmR=IronKeystoneCombat.mods(vehicle);
  const preset=IronVariants.capture(model,{}),bonuses=preset.bonuses,always=IronVariants.hit(preset,{kill:false});
  const scope=IronCombat.scopeStats(model),handling=magazineHandling(model,vehicle,crew);
  const initial=IronSynthesis.shellStats(s,0),full=IronSynthesis.shellStats(s,Infinity);
  const width=projectileWidthBonus(mods,vehicle)+(bonuses.widthShot||0),scale=s.multi?.70:1;
  const crit=IronFirearm.resolveCrit(playerCritChance(s,mods,false,model,crew)+(scope.crit||0)+IronVariants.bonus(always,'critShot'),IronFirearm.CRIT_DAMAGE+(vehicle.career?.critDamage||0));
  return {
+  melee:!!weapon.melee,
   damage:weaponDamage(model,vehicle,crew)*scale*initial.damage*(1+IronVariants.bonus(always,'force')),
-  capacity:handling.capacity,projectiles:(()=>{const kmR=IronKeystoneCombat.mods(vehicle);return kmR?.sgSlug?1:kmR?.sgNukeShell?kmR.sgNukeShell:kmR?.sg360?kmR.sg360:(weapon.pellets||1)+(kmR?.sgPellets||0)+(s.multi||0)+mods.projectiles;})(),size:(width+initial.radius)*100,maxSize:(width+full.radius)*100,
+  reach:(weapon.reach||weapon.range||165)*(mods.range||1)*(kmR?.csReachMult||1),
+  arc:kmR?.csFull360?360:Math.min(360,((weapon.arc||Math.PI*.72)*(mods.fan||1)*(kmR?.csArcMult||1))*180/Math.PI),
+  capacity:handling.capacity,projectiles:kmR?.sgSlug?1:kmR?.sgNukeShell?kmR.sgNukeShell:kmR?.sg360?kmR.sg360:(weapon.pellets||1)+(kmR?.sgPellets||0)+(s.multi||0)+mods.projectiles,size:(width+initial.radius)*100,maxSize:(width+full.radius)*100,
   crit:100*crit.chance,critDamage:crit.critDamage*100,
-  reload:handling.reloadDuration,rate:vehicle.rate*mods.rate*crew.fireRate*(1+(bonuses.rateShot||0)),
+  reload:handling.reloadDuration,rate:vehicle.rate*mods.rate*crew.fireRate*(1+(bonuses.rateShot||0))*(kmR?.rateMult||1),
   velocity:weapon.velocity*(1+.25*(s.range||0))*vehicle.velocity*mods.velocity*crew.velocity*(1+(bonuses.velocityShot||0)),
-  dashCooldown:dashCooldown(model,vehicle,crew),dashDuration:IronFirearm.DASH_DURATION
+  dashCooldown:dashCooldown(model,vehicle,crew),dashDuration:IronFirearm.DASH_DURATION+(dash.durationBonus||0),dashInvul:(dash.invul||kmR?.dashFireTrail?IronFirearm.DASH_DURATION+(dash.durationBonus||0):0)+(dash.invulExtra||0),dashLeech:(dash.hitHeal||0)+(dash.killHeal||0)+(dash.postLeech||0)
  };
 }
 const modalSynergies=new IronSynergy.Tracker($('synergyPanel'));
@@ -470,8 +475,9 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  ammoRack.clear();
  codexView.close();armoryView.close();
  setBaseVisible(false);
- mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();globalThis.IronCrewBanter?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;eventCrateClock=24;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:0,y:0};spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
+ mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();globalThis.IronCrewBanter?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];meleeSwings=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;eventCrateClock=24;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:0,y:0};spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
  if(G.weapon.id==='pistol')canvas.setAttribute('aria-label','WASD 또는 방향키로 이동, 스페이스로 대시. 마우스로 조준하고 좌클릭으로 권총을 발사합니다. R키 또는 빈 탄창에서 좌클릭으로 재장전합니다.');
+ else if(G.weapon.id==='chainsaw')canvas.setAttribute('aria-label','WASD 또는 방향키로 이동, 스페이스로 대시. 마우스로 방향을 조준하고 좌클릭으로 탄약 없이 전기톱 범위 절단을 수행합니다.');
  const plan=IronBaseCampaign.crewPlan(profile.data.base,crew);
  for(const seat of IronCrew.SEATS){
   const id=plan[seat.id];
@@ -491,7 +497,7 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  }
  recordQuestBuild();
   
- syncMagazine(true);hideModal();$('synergyPopupStack').innerHTML='';$('workshopBanner').hidden=true;$('sidebar').classList.remove('mobile-open');for(let i=0;i<6;i++)spawnEnemy();$('objective').textContent=sandbox?'무적 연습 · 부품 선택과 좌석별 승무원 강화':operation().duration/60+'분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';$('timeGoal').textContent=sandbox?' / TEST RANGE':'/ '+formatTime(operation().duration);updateBoard();updateHUD();banner(G.weapon.id==='pistol'?G.weapon.code+' 권총 · '+IronGuns.mode(G.weapon)+' · 좌클릭 사격':sandbox?'무적 연습 · 레벨업에서 부품 선택':'작전 개시 · '+IronBattleMaps.maps[battleMap].name);if(sound)initAudio();if(G.pendingLevels>0){toast('출격 준비 · 시작 레벨업 '+G.pendingLevels+'회!');showPendingChoice();}
+ syncMagazine(true);hideModal();$('synergyPopupStack').innerHTML='';$('workshopBanner').hidden=true;$('sidebar').classList.remove('mobile-open');for(let i=0;i<6;i++)spawnEnemy();$('objective').textContent=sandbox?'무적 연습 · 부품 선택과 좌석별 승무원 강화':operation().duration/60+'분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';$('timeGoal').textContent=sandbox?' / TEST RANGE':'/ '+formatTime(operation().duration);updateBoard();updateHUD();banner(G.weapon.id==='chainsaw'?G.weapon.code+' 전기톱 · 무탄약 근접 광역 절단 · 좌클릭':G.weapon.id==='pistol'?G.weapon.code+' 권총 · '+IronGuns.mode(G.weapon)+' · 좌클릭 사격':sandbox?'무적 연습 · 레벨업에서 부품 선택':'작전 개시 · '+IronBattleMaps.maps[battleMap].name);if(sound)initAudio();if(G.pendingLevels>0){toast('출격 준비 · 시작 레벨업 '+G.pendingLevels+'회!');showPendingChoice();}
 }
 function pause(returnTo=null){if(state!=='playing'&&state!=='levelup')return;pauseReturn=returnTo||(state==='levelup'?'levelup':'playing');if(state==='levelup'){globalThis.IronRewardFX?.stopAll($('modal'));state='playing';}
  if(state!=='playing')return;
@@ -774,18 +780,20 @@ function boost(){
  passengerTechnique('dash',{angle:G.boostHeading});
  G.boostTrail=[];G.dashRebates=0;dashRoadkills=0;recordBoostPose();
  const crew=crewStats();
- G.boost=IronFirearm.DASH_DURATION;G.boostCycle=dashCooldown(armory,G,crew);
+ const dash=armory.dashStats(),kmB=IronKeystoneCombat.mods(G);G.boost=(IronFirearm.DASH_DURATION+(dash.durationBonus||0))*(kmB?.dashDurMult||1);G.boostCycle=dashCooldown(armory,G,crew);
+ if(dash.invul||dash.invulExtra>0){G.dashInvulUntil=Math.max(G.dashInvulUntil||0,G.time+(dash.invul?G.boost:0)+(dash.invulExtra||0));ring(G.x,G.y,58,'#8ef5ff',.34);}
+ if(dash.postLeech>0)G.postDashLeechUntil=Math.max(G.postDashLeechUntil||0,G.time+3.0);
  G.boostCd=G.boostCycle;
- if(crew.dashAmmo&&G.reload<=0){
+ if(crew.dashAmmo&&G.reload<=0&&!G.weapon.melee){
   G.ammo=Math.min(G.magazineSize,G.ammo+crew.dashAmmo);
   updateAmmoHUD();
  }
- if(trigger?.dashReload){
+ if(trigger?.dashReload&&!G.weapon.melee){
   syncMagazine();
   if(G.ammo<G.magazineSize||G.reload>0)finishReload(true);
   G.muzzle=0;shotQueue=[];updateAmmoHUD();toast('대시 재장전 · 탄창 충전 완료');
  }
- tone(130,.18,'sawtooth',.04);shake=2;IronKeystoneCombat.onDash({api:keystoneApi,G});return true;
+ tone(130,.18,'sawtooth',.04);shake=2;IronKeystoneCombat.onDash({api:keystoneApi,G});globalThis.IronDroneSwarm?.onDash({api:keystoneApi,G,armory});return true;
 }
 function movementInput(){
  const dx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joy.x;
@@ -799,7 +807,7 @@ function recordBoostPose(){
 function driveVehicle(dt,dx,dy,boosting){
  if(dt<=0)return;
  const km=IronKeystoneCombat.mods(G),synMove=pointer.down?(armory.synergies().bonuses.fireMove||0):0;
- const speed=G.speed*(1+(km?.moveBonus||0)+synMove)*(boosting?3.8*G.career.dash*(1+crewStats().dashSpeed):1),smoothing=Math.min(1,dt*12);
+ const hullSpd=(km?.hullAegisMove&&G.keystone?.shield>0?km.hullAegisMove:0)+(G.keystone?.roadkillSpeed||0)+(armory.synergies().bonuses.hullMove||0);const speed=G.speed*(1+(km?.moveBonus||0)+hullSpd+synMove)*(boosting?3.8*G.career.dash*(1+crewStats().dashSpeed):1),smoothing=Math.min(1,dt*12);
  G.vx+=(dx*speed-G.vx)*smoothing;G.vy+=(dy*speed-G.vy)*smoothing;
  const x=G.x,y=G.y;
  if(onCoast())moveOnMap(G,x+G.vx*dt,y+G.vy*dt,PLAYER_RADIUS+12);
@@ -819,7 +827,7 @@ function moveVehicle(dt){
   if(!G.boost){
    const pulse=G.career.dashPulse;
    if(pulse)damagePulse(G,pulse.radius,weaponDamage()*pulse.damage,'#9ae4d7','ram');
-   IronKeystoneCombat.onDashEnd({api:keystoneApi,G});
+   const dashEnd=armory.dashStats();if(dashEnd.endShield>0){G.crewShield=Math.max(G.crewShield||0,dashEnd.endShield);G.crewShieldUntil=Math.max(G.crewShieldUntil||0,G.time+4.5);ring(G.x,G.y,68,'#8ef5ff',.38);}if(dashEnd.endNovaRadius>0)damagePulse(G,dashEnd.endNovaRadius,weaponDamage()*dashEnd.endNovaDmg,'#8ef5ff','ram');IronKeystoneCombat.onDashEnd({api:keystoneApi,G,armory});
    if(state!=='playing')return;
   }
   if(G.boost>0&&G.time-G.boostTrail.at(-1).time>=.045)recordBoostPose();
@@ -928,17 +936,17 @@ function showSynergyPopups(earned){
 }
 function renderRewards(){
  const current=armory.synergies().counts;
- const installed=Object.values(armory.slots).filter(id=>IronArmory.PARTS[id]?.effect).length;
+ const {installed,max:maxSlots}=armory.slotProgress();
  const reroll=G.career.rerolls>0?`<button class="secondary-btn reward-reroll" id="rerollReward" ${G.rerolls?'':'disabled'}>새로고침 <b>${G.rerolls} / ${G.career.rerolls}</b><kbd>Q</kbd></button>`:'';
  const odds=IronRarity.weights(G.career.luck);
- const heading=`<section class="reward-build"><figure class="reward-assembly"><figcaption><span id="rewardBuildCaption">현재 총기 구성</span><small>${G.weapon.code}</small></figcaption><div id="rewardWeaponArt" class="reward-weapon-art">${IronWeaponArt.assembly(armory,{prefix:'reward-build',skin:G.weapon.skinId,keystone:G.keystone})}</div><div id="rewardRounds">${rewardRounds()}</div></figure></section><div class="reward-heading"><div><div class="overline">LEVEL ${G.level}</div><h2 class="modal-title" id="modalTitle">레벨업 보상</h2></div><div class="reward-tools"><span class="build-count">${installed}개 장착</span></div></div>`;
+ const heading=`<section class="reward-build"><figure class="reward-assembly"><figcaption><span id="rewardBuildCaption">현재 총기 구성</span><small>${G.weapon.code}</small></figcaption><div id="rewardWeaponArt" class="reward-weapon-art">${IronWeaponArt.assembly(armory,{prefix:'reward-build',skin:G.weapon.skinId,keystone:G.keystone})}</div><div id="rewardRounds">${rewardRounds()}</div></figure></section><div class="reward-heading"><div><div class="overline">LEVEL ${G.level}</div><h2 class="modal-title" id="modalTitle">레벨업 보상</h2></div><div class="reward-tools"><span class="build-count">장착 ${installed} / ${maxSlots}개</span></div></div>`;
  const crewNote='';
  displayModal(heading+`<div id="rewardReadout">${IronAttachmentView.readout(weaponReadout())}</div>${crewNote}
  <div class="choice-list">${rewardChoices.map((r,i)=>{
   const module=r.kind==='module',m=module?MODULES[r.id]:GUN_TUNING[r.id],placement=module?armory.rewardPlacement(r.id,r.slot):null,rank=module?(placement?.kind==='equipped'?armory.level(r.id,r.slot)+1:1):1;
   const rarity=module?IronArmory.PARTS[r.id].rarity:'common';
   const after=placement?armory.preview(placement.slot,r.id,rank).synergies().counts:current;
-  const tags=module?`<span class="synergy-chips" aria-label="부품 선택 시 시너지 수량">${IronSynergy.chips(r.id,current,after)}</span>`:'';
+  const tags=module?`<span class="synergy-chips" aria-label="부품 선택 시 시너지 수량">${IronSynergy.chips(r.id,current,after,null,armory.weapon)}</span>`:'';
   const unlocks=synergyUnlocks(current,after);
   const upgrade=placement?.kind==='equipped',detail=upgrade?IronAttachmentView.compare(armory,MODULES,placement.slot,r.id,rank):
    IronAttachmentView.effects(module?m.detail(rank,armory.weapon):m.desc);
@@ -1021,7 +1029,7 @@ function chooseKeystone(index){
  const offerData=G.pendingKeystones[0],choice=offerData?.choices?.[index];
  if(!choice)return false;
  const resolved=IronKeystones.applyChoice(G.keystone,choice);
- if(resolved?.mods.fortressHp){G.maxHp+=resolved.mods.fortressHp;G.hp+=resolved.mods.fortressHp;}
+ if(resolved?.mods.fortressHp){const prevHp=G.keystone._appliedFortHp||0,deltaHp=Math.max(0,resolved.mods.fortressHp-prevHp);if(deltaHp>0){G.maxHp+=deltaHp;G.hp+=deltaHp;G.keystone._appliedFortHp=resolved.mods.fortressHp;}}
  if(resolved?.mods.infiniteAmmo){G.reload=0;G.ammo=G.magazineSize;}
  G.pendingKeystones.shift();
  banner(`${resolved.icon} ${resolved.name} · T${resolved.tier} 각성!`);
@@ -1071,7 +1079,7 @@ function renderBossEvent({event,choices},focus='#modalTitle'){
    meta=`<span class="boss-event-meta">${IronRarity.badge(id)} ${label} · ${armory.layout[slot].name} · ${IronArmory.rankLabel(id,rank)}</span>`;
    detail=IronAttachmentView.compare(armory,MODULES,slot,id,rank);
    const after=armory.preview(slot,id,rank).synergies().counts;
-   const chips=IronSynergy.chips(id,current,after,from);
+   const chips=IronSynergy.chips(id,current,after,from,armory.weapon);
    if(chips)tags=`<span class="synergy-chips" aria-label="선택 시 시너지 수량">${chips}</span>`;
    unlocks=synergyUnlocks(current,after);
    if(from){
@@ -1300,15 +1308,15 @@ let canvasRect={left:0,top:0,width:1000,height:700};function syncCursorTransform
 function pointerAim(){return IronQuarter.screenAim(pointer.x,pointer.y,camera,W,H,G,armory)}
 function triggerWeapon(){
  if(state!=='playing'||G.reload>0||!armory.ready())return false;
- if(G.ammo===0)return reloadWeapon();
+ if(!G.weapon.melee&&G.ammo===0)return reloadWeapon();
  if(G.fire>1e-9)return false;
  const aim=pointer.active?pointerAim():null;if(aim)G.turret=aim.angle;
  if(!firePrimary(G.turret,aim))return false;
- const rounds=G.weapon.burst||1;
+ const rounds=G.weapon.melee?1:(G.weapon.burst||1);
  G.fire+=Math.max(rounds/weaponRate(),(rounds-1)*BURST_INTERVAL);
  return true;
 }
-function reloadWeapon(){
+function reloadWeapon(){if(G.weapon.melee)return false;
  const stats=syncMagazine();
  if(state!=='playing'||!armory.ready())return false;
  if(G.reload>0)return tryActiveReload();
@@ -1374,7 +1382,7 @@ function finishReload(immediate=false){
  triggerStatusAttacks('reload');
  passengerTechnique('reload');
  activateVeteran('reload',{empty});
- IronKeystoneCombat.onReload({api:keystoneApi,G,armory});
+ IronKeystoneCombat.onReload({api:keystoneApi,G,armory});globalThis.IronDroneSwarm?.onReload({api:keystoneApi,G,armory});
  fieldQuests.record('reload');
  if(insert)weaponSound('insert');
  weaponSound(empty?'rack':'latch',insert?.13:0);
@@ -1426,9 +1434,9 @@ function releasePointer(e){
 }
 window.addEventListener('pointerup',releasePointer);window.addEventListener('pointercancel',releasePointer);canvas.addEventListener('lostpointercapture',releasePointer);
 canvas.addEventListener('pointerleave',()=>{if(!pointer.down)pointer.active=false;});
-function buildGrid(){enemyGrid.clear();for(const e of enemies){if(e.dead||IronFinalBoss.airborne(e))continue;const key=`${Math.floor(e.x/100)},${Math.floor(e.y/100)}`;let a=enemyGrid.get(key);if(!a){a=[];enemyGrid.set(key,a)}a.push(e)}}
-function nearby(x,y,r){let out=[];for(let gx=Math.floor((x-r)/100);gx<=Math.floor((x+r)/100);gx++)for(let gy=Math.floor((y-r)/100);gy<=Math.floor((y+r)/100);gy++){const a=enemyGrid.get(`${gx},${gy}`);if(a)out.push(...a)}return out}
-function nearest(x,y,r=700,exclude=null){let result=null,best=r*r;for(const e of nearby(x,y,r)){if(e.dead||exclude?.has(e.id))continue;let d=(e.x-x)**2+(e.y-y)**2;if(d<best){best=d;result=e}}return result}
+const _gridPool=[];function _gridKey(gx,gy){return ((gx+32768)<<16)|((gy+32768)&0xffff);}function compact(arr,keep){let w=0;for(let i=0;i<arr.length;i++){const x=arr[i];if(keep(x))arr[w++]=x;}arr.length=w;return arr;}function buildGrid(){for(const bucket of enemyGrid.values()){bucket.length=0;_gridPool.push(bucket);}enemyGrid.clear();for(let i=0;i<enemies.length;i++){const e=enemies[i];if(e.dead||IronFinalBoss.airborne(e))continue;const key=_gridKey(Math.floor(e.x*.01),Math.floor(e.y*.01));let a=enemyGrid.get(key);if(!a){a=_gridPool.length?_gridPool.pop():[];enemyGrid.set(key,a);}a.push(e);}}
+function nearby(x,y,r){const out=[],gx0=Math.floor((x-r)*.01),gx1=Math.floor((x+r)*.01),gy0=Math.floor((y-r)*.01),gy1=Math.floor((y+r)*.01);for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){const a=enemyGrid.get(_gridKey(gx,gy));if(a)for(let i=0;i<a.length;i++)out.push(a[i]);}return out;}
+function nearest(x,y,r=700,exclude=null){let result=null,best=r*r;const gx0=Math.floor((x-r)*.01),gx1=Math.floor((x+r)*.01),gy0=Math.floor((y-r)*.01),gy1=Math.floor((y+r)*.01);for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){const a=enemyGrid.get(_gridKey(gx,gy));if(!a)continue;for(let i=0;i<a.length;i++){const e=a[i];if(e.dead||(exclude&&exclude.has(e.id)))continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<best){best=d;result=e;}}}return result;}
 function moveOnMap(actor,x,y,r){
  if(onCoast())return IronBattleMaps.move(actor,x,y,r,questSolids);
  actor.x=x;actor.y=y;
@@ -1703,7 +1711,7 @@ function cartridgeEffects(base,shot,conduction){
 
  const magazine=mountedMagazinePart('magazine'),basePlate=mountedMagazinePart('magazineBase');
  const feature=magazine?.part.feature,rank=magazine?.rank;
- if(magazine?.part.fragmentStep)s.fragmentBoost=magazine.part.fragmentStep*rank;
+ if(magazine?.part.fragmentStep)s.fragmentBoost=magazine.part.fragmentStep*rank;if(feature==='magSplit'&&shot.cycle%Math.max(2,5-rank)===0){s.magSplitCount=2+rank;s.magGlow='#f3b886';}
  if(feature==='twin')s.magTwin=(shot.cycle%2?1:-1)*magazineEffect.twin(rank);
  if(feature==='dense'){s.pierce=(s.pierce||0)+magazineEffect.dense(rank);s.magGlow='#abd2ff';}
  if(feature==='ram'){
@@ -1770,10 +1778,145 @@ function fireCartridge(angle,target,s,extra=0){
  }
  if(projectile.magTwin)spawnBullet(origin.x,origin.y,angle+Math.sign(projectile.magTwin)*.095,baseDamage*Math.abs(projectile.magTwin),{magGlow:'#aee8ed'},false,{...origin,target});
  if(s.echo&&echoQueue.length<48)echoQueue.push({in:.18,angle,damage:damage*.25*s.echo,s:{...s,echo:0},target});
- IronKeystoneCombat.onFire({api:keystoneApi,G,armory,angle,origin,baseDamage,damage,projectile,target});
- effects.casing(origin,angle,false,G.weapon.id==='shotgun');G.muzzle=G.weapon.id==='shotgun'?.11:.07;weaponSound('shot');updateAmmoHUD();if(G.weapon.id==='shotgun'&&G.ammo===0&&G.reload===0&&!kmFire?.infiniteAmmo)reloadWeapon();return true;
+ IronKeystoneCombat.onFire({api:keystoneApi,G,armory,angle,origin,baseDamage,damage,projectile,target});globalThis.IronDroneSwarm?.onShot({api:keystoneApi,G,armory});
+ effects.casing(origin,angle,false,G.weapon.id==='shotgun');G.muzzle=G.weapon.id==='shotgun'?.11:.07;weaponSound('shot');ammoHudDirty=true;if(G.weapon.id==='shotgun'&&G.ammo===0&&G.reload===0&&!kmFire?.infiniteAmmo)reloadWeapon();return true;
 }
-function firePrimary(angle,target=null){
+function angleDiff(a,b){return ((b-a+Math.PI*3)%TAU)-Math.PI;}
+function chainsawReach(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G)){
+ const nitro=km?.csNitroReach&&G.time<(G.keystone?.nitroUntil||0)?1+km.csNitroReach:1;
+ return (G.weapon.reach||G.weapon.range||165)*(modifiers.range||1)*(km?.csReachMult||1)*nitro;
+}
+function chainsawArc(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G)){
+ if(km?.csFull360)return TAU;
+ return Math.min(TAU,(G.weapon.arc||Math.PI*.72)*(modifiers.fan||1)*(km?.csArcMult||1));
+}
+function dashSiphonHeal(amount,overShield=false,sourcePt=G){
+ if(!(amount>0))return;
+ const missing=Math.max(0,G.maxHp-G.hp),heal=Math.min(missing,amount),overflow=Math.max(0,amount-heal);
+ if(heal>0){G.hp+=heal;G.healed+=heal;}
+ if(overflow>0&&overShield){
+  G.crewShield=Math.min(G.maxHp,(G.crewShield||0)+overflow);
+  G.crewShieldUntil=Math.max(G.crewShieldUntil||0,G.time+6);
+ }
+ if(heal>0||(overflow>0&&overShield)){
+  if(sourcePt&&sourcePt!==G)spawnParticle(sourcePt.x,sourcePt.y,'#f06c7a',4,90);
+  if(G.time>=(G.lastSiphonTextAt||0)){
+   G.lastSiphonTextAt=G.time+.22;
+   texts.push({x:G.x,y:G.y-26,label:`+${(Math.round(amount*10)/10)} HP`,color:'#f58895',life:.72});
+   if(texts.length>50)texts.shift();
+  }
+ }
+}
+function performChainsawCleave(angle,s,opts={}){
+ const km=IronKeystoneCombat.mods(G),modifiers=armory.modifiers();
+ const reach=chainsawReach(modifiers,km)*(opts.reachMult||1);
+ const arc=opts.full360?TAU:Math.min(TAU,chainsawArc(modifiers,km)*(opts.arcMult||1));
+ const halfArc=arc*.5;
+ const dir=opts.dir||((G.swingDir=(G.swingDir||1)*-1));
+ const idle=G.time-G.lastShot,shot=variantShot(idle,reach*.65);
+ const variants=IronVariants.capture(armory,shot);
+ const projectile=cartridgeEffects(s,shot,modifiers.conduction);
+ projectile.pierce=0; // Strictly zero pierce on chainsaw — hits all enemies in arc natively!
+ if(variants.effects.length)projectile.variants=variants;
+ if(G.weapon.knockback)projectile.knockback=(projectile.knockback||0)+G.weapon.knockback;
+ const scope=IronCombat.scopeStats(armory);
+ const rawCrit=playerCritChance(s,modifiers,false)+(scope.crit||0);
+ const baseCritMult=IronFirearm.CRIT_DAMAGE+(G.career?.critDamage||0);
+ const critInit=IronFirearm.resolveCrit(rawCrit,baseCritMult);
+ const baseDmg=(opts.damage??weaponDamage())*(opts.damageMult||1);
+ const element=projectile.elements?.[0]?.type||projectile.ailments?.find(rule=>rule.mode==='direct')?.type||(projectile.burn||projectile.residue?'burn':projectile.cryo||projectile.frostburst?'chill':projectile.chain||projectile.stun?'shock':null);
+ const swingColor=opts.color||IronStatus.TYPES[element]?.color||(opts.heavy?'#ffd07a':'#ff9e64');
+ const ox=G.x,oy=G.y,full=arc>=TAU-.04;
+ if(km?.csPull&&!opts.isEcho){
+  for(const e of enemies){
+   if(e.dead||IronFinalBoss.airborne(e))continue;
+   const d=Math.hypot(e.x-ox,e.y-oy);
+   if(d>reach+e.r&&d<=reach+km.csPull+e.r){
+    const ea=Math.atan2(e.y-oy,e.x-ox);
+    if(full||Math.abs(angleDiff(angle,ea))<=halfArc+.25){
+     const frac=(e.kind==='boss'?.18:.42);
+     moveOnMap(e,e.x+(ox-e.x)*frac,e.y+(oy-e.y)*frac,e.r);
+    }
+   }
+  }
+ }
+ for(const box of supplies){
+  if(box.dead)continue;
+  const d=Math.hypot(box.x-ox,box.y-oy);
+  if(d<=reach+box.r){
+   const ba=Math.atan2(box.y-oy,box.x-ox);
+   if(full||d<=PLAYER_RADIUS+box.r+18||Math.abs(angleDiff(angle,ba))<=halfArc+Math.atan2(box.r,Math.max(1,d)))damageSupply(box,baseDmg);
+  }
+ }
+ let hits=0;const swingBudget={aoe:0,slam:false};
+ const targets=enemies.slice();
+ for(const e of targets){
+  if(e.dead||IronFinalBoss.airborne(e))continue;
+  const d=Math.hypot(e.x-ox,e.y-oy);
+  if(d>reach+e.r)continue;
+  const ea=Math.atan2(e.y-oy,e.x-ox);
+  const pad=Math.atan2(e.r+6,Math.max(1,d));
+  if(!full&&d>PLAYER_RADIUS+e.r+18&&Math.abs(angleDiff(angle,ea))>halfArc+pad)continue;
+  const critRoll=Math.random(),critical=critRoll<critInit.chance;
+  const appliedCritMult=critical?critInit.critDamage:1;
+  const dealt=baseDmg*appliedCritMult;
+  const meleeHit={
+   x:e.x,y:e.y,ox,oy,px:ox,py:oy,z:42,
+   vx:Math.cos(ea)*950,vy:Math.sin(ea)*950,speed:950,baseSpeed:950,r:18,
+   damage:dealt,s:projectile,child:false,shooterSpeed:Math.hypot(G.vx,G.vy),
+   elite:0,scope,critChance:critInit.chance,rawCritChance:rawCrit,baseCritMult,appliedCritMult,critRoll,critical,
+   isMelee:true,swingBudget,isChronoEcho:!!opts.isEcho,owner:'player',
+   life:.1,rangeLeft:reach,age:0,hit:new Set(),pierce:0,bounce:0,piercedCount:0,bouncedCount:0,
+   dead:true,color:critical?'#fff1a0':swingColor
+  };
+  impact(meleeHit,e);
+  hits++;
+ }
+ const dur=opts.heavy?.26:.20;
+ meleeSwings.push({x:ox,y:oy,angle,halfArc,reach,dir,life:dur,max:dur,color:swingColor,heavy:!!opts.heavy||full,hits});
+ if(meleeSwings.length>24)meleeSwings.shift();
+ const sparkN=Math.min(12,(opts.heavy?9:5)+Math.min(5,hits));
+ for(let i=0;i<sparkN;i++){
+  const sa=full?rnd(0,TAU):angle+rnd(-halfArc,halfArc),sr=reach*rnd(.55,1.02);
+  spawnParticle(ox+Math.cos(sa)*sr,oy+Math.sin(sa)*sr,swingColor,1,135);
+ }
+ return {hits,reach,arc,baseDmg,projectile};
+}
+function swingChainsaw(angle,target,s){
+ if(state!=='playing'||!armory.ready())return false;
+ const km=IronKeystoneCombat.mods(G),modifiers=armory.modifiers(),combos=armory.synergies().bonuses;
+ const idle=G.time-G.lastShot,shot=variantShot(idle,chainsawReach(modifiers,km)*.65);
+ const bonus=IronVariants.capture(armory,shot).bonuses;
+ G.variantRate=1+(bonus.rateShot||0);
+ G.cartridgesFired++;G.cleaveCount=(G.cleaveCount||0)+1;
+ if(s.rapid)G.feed=Math.min(IronFirearm.FEED_CAP,G.feed+1);
+ G.lastShot=G.time;
+ triggerStatusAttacks('shot');
+ const res=performChainsawCleave(angle,s,{});
+ G.swingAnim=.18;G.swingAnimAngle=angle;G.swingAnimDir=G.swingDir;
+ G.gunKick=Math.min(3.5,G.gunKick*.3+1.8);
+ shotFeedback.fire(IronQuarter.project(Math.cos(angle),Math.sin(angle)),1.6);
+ if(res.hits>0)shake=Math.max(shake,Math.min(5,1.4+res.hits*.28));
+ if(combos.cleaveSpin&&G.cleaveCount%combos.cleaveSpin.every===0){
+  performChainsawCleave(angle,s,{full360:true,reachMult:combos.cleaveSpin.reachMult,damageMult:combos.cleaveSpin.damage,heavy:true,color:'#ffd07a'});
+  shake=Math.max(shake,5.5);
+ }else if(combos.cleaveWave&&G.cleaveCount%combos.cleaveWave.every===0){
+  performChainsawCleave(angle,s,{reachMult:combos.cleaveWave.reachMult,arcMult:1.15,damageMult:combos.cleaveWave.damage,heavy:true,color:'#ffb86c'});
+  shake=Math.max(shake,4.2);
+ }
+ if(km?.csWaveEvery&&G.cleaveCount%km.csWaveEvery===0){
+  performChainsawCleave(angle,s,{reachMult:km.csWaveMult||1.8,arcMult:1.15,damageMult:km.csWaveDmg||1.35,heavy:true,color:'#ffd88a'});
+ }
+ if(combos.meleeFlurry&&G.cleaveCount%combos.meleeFlurry.every===0&&G.meleeFlurryQueue.length<12){
+  G.meleeFlurryQueue.push({in:.085,angle,damageMult:combos.meleeFlurry.damage,color:'#ffe48f'});
+ }
+ const origin=muzzleOrigin(angle);
+ IronKeystoneCombat.onFire({api:keystoneApi,G,armory,angle,origin,baseDamage:res.baseDmg,damage:res.baseDmg,projectile:res.projectile,target});
+ weaponSound('shot');
+ ammoHudDirty=true;
+ return true;
+}
+function firePrimary(angle,target=null){if(G.weapon.melee)return swingChainsaw(angle,target,settings('main'));
  syncMagazine();const s=settings('main'),next=G.salvos+1;
  if(!fireCartridge(angle,target,s,next%4===0?(s.volley||0):0))return false;
  G.salvos=next;
@@ -1865,6 +2008,8 @@ const keystoneApi={
  banner:s=>banner(s),
  spawnBullet:(x,y,a,d,s,ch,fl)=>spawnBullet(x,y,a,d,s,ch,fl),
  triggerAutoFire:(a,t)=>{if(firePrimary(a,t))G.fire=1/weaponRate();},
+ meleeSpin:(dmg,col)=>{if(state==='playing')performChainsawCleave(G.turret,settings('main'),{full360:true,damage:dmg,heavy:true,color:col});},
+ meleeEcho:(angle,dmg,col)=>{if(state==='playing')performChainsawCleave(angle,settings('main'),{damage:dmg,isEcho:true,color:col});},
  spawnAutoGrenade:(angle,dmg,radius,color,nuke=false)=>{
   if(grenades.length>=60)return;
   const origin=IronQuarter.grenadeMuzzle(G,angle,armory),speed=520;
@@ -2191,12 +2336,14 @@ function ramEnemy(e,speed,duringDash=G.boost>0){
  const {kind}=e,waiting=IronCharge.recovering(e.charge)||e.charge?.phase==='windup';
  const strong=IronQuarter.enemyStyle(kind,e.tier||0).strong;
  const impact=strong?(26+Math.min(42,speed*.065)+(duringDash?8:0))*(kind==='boss'?.55:1):e.hp;
- const km=IronKeystoneCombat.mods(G);
- const ramBoost=km?.ramMult?(duringDash?km.ramMult:1+(km.ramMult-1)*.35)*(kind==='boss'?(km.bossRamMult||1):1):1;
+ const km=IronKeystoneCombat.mods(G),dash=armory.dashStats();
+ const ramBoost=(km?.ramMult?(duringDash?km.ramMult:1+(km.ramMult-1)*.35)*(kind==='boss'?(km.bossRamMult||1):1):1)*(duringDash?(dash.ramDamageMult||1):1)*(1+(armory.synergies().bonuses.hullRam||0));
  e.ramReadyAt=G.time+(e.finale ? .7 : .5);e.melee=.2;
  const gear=duringDash?G.career.thrust:null;
  damageEnemy(e,impact*(gear?.impact||1)*ramBoost,'ram');
- if(e.dead&&km?.ramHeal)crewRestore(km.ramHeal);if(duringDash&&e.dead){dashRoadkills++;if(dashRoadkills===1){triggerHitstop(.024);shake=Math.max(shake,8);globalThis.IronRambo?.boom('ram');}else if(dashRoadkills===3){triggerHitstop(.036);shake=Math.max(shake,14);globalThis.IronRambo?.boom('ram');ramboCall('roadkill');}}
+ if(e.dead&&km?.ramHeal)crewRestore(km.ramHeal);
+ if(duringDash){const dashSiphon=(dash.hitHeal||0)+(e.dead?(dash.killHeal||0):0);if(dashSiphon>0)dashSiphonHeal(dashSiphon,dash.overShield,e);}
+ if(duringDash&&e.dead){dashRoadkills++;if(dashRoadkills===1){triggerHitstop(.024);shake=Math.max(shake,8);globalThis.IronRambo?.boom('ram');}else if(dashRoadkills===3){triggerHitstop(.036);shake=Math.max(shake,14);globalThis.IronRambo?.boom('ram');ramboCall('roadkill');}}
  if(gear&&e.dead&&G.dashRebates<gear.limit){
   G.dashRebates++;
   G.boostCd=Math.max(0,G.boostCd-gear.rebate);
@@ -2279,8 +2426,8 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
  }
  if(e.kind==='bomber'||e.elite?.pattern==='pulse')explodeBomber(e,source);if(source==='rescue')return;
  if(ailment==='burn'||IronStatus.has(e,'burn'))triggerStatusAttacks('death',e);
- if(source==='player')passengerTechnique('kill',{target:e});
- IronKeystoneCombat.onKill({api:keystoneApi,G,armory,enemy:e,source});
+ if(source==='player'){passengerTechnique('kill',{target:e});if(G.time<(G.postDashLeechUntil||0)){const dl=armory.dashStats();if(dl.postLeech>0)dashSiphonHeal(dl.postLeech,dl.overShield,e);}}
+ IronKeystoneCombat.onKill({api:keystoneApi,G,armory,enemy:e,source});globalThis.IronDroneSwarm?.onKill({api:keystoneApi,G,armory,enemy:e});
  const xp=IronProgress.XP_REWARDS[e.kind]||1;
  addXP(e.elite?xp*3:xp);
 }
@@ -2433,18 +2580,18 @@ function damagePulse(point,radius,power,color,source='player'){
  for(const e of variantNeighbors(point,radius))damageEnemy(e,power,source,null,false,source==='ram'?'vehicle':'blast');
 }
 function splashDamage(amount,owner='player'){
- return amount*(1+(owner==='player'?armory.synergies().bonuses.blast||0:0));
+ return amount*(1+(owner==='player'?armory.synergies().bonuses.explosionDamage||0:0));
 }
 function explosionStats(radius,damage,owner='player',fromGrenade=false){
  const bonus=owner==='player'||owner==='attachment'?armory.synergies().bonuses:{};
  const kmExp=IronKeystoneCombat.mods(G);
  return {radius:radius*(1+(bonus.explosionRadius||0))*(kmExp?.blastRadiusMult||1),damage:damage*(1+(fromGrenade?0:bonus.explosionDamage||0))*(kmExp?.blastMult||1)};
 }
-function hitSynergies(bonus,e,damage,{chilled,shocked,ailments,kill}){
+function hitSynergies(bonus,e,damage,{chilled,shocked,ailments,kill}){if(bonus.crewFocusMark&&!e.dead&&companions.some(npc=>npc.seat!=='front')){const cur=G.crewFocus?.id===e.id?G.crewFocus:null;G.crewFocus={id:e.id,until:Math.max(G.time+2.8,cur?.until||0),damage:cur?.until>G.time?cur.damage:1};}
  const {pulse,frost,arc,relay}=bonus;
  if(pulse&&++G.synergyImpacts>=pulse.hits){
   G.synergyImpacts=0;
-  damagePulse(e,pulse.radius,damage*pulse.damage,IronSynergy.TAGS.shatter.color);
+  damagePulse(e,pulse.radius,damage*pulse.damage,IronSynergy.TAGS.explosion.color);
  }
  if(!frost&&!arc&&!relay)return;
  const targetsFor=effect=>variantNeighbors(e,effect.radius).sort((a,b)=>dist(e,a)-dist(e,b)).slice(0,effect.targets);
@@ -2475,7 +2622,7 @@ function hitSynergies(bonus,e,damage,{chilled,shocked,ailments,kill}){
 function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=false}){
  for(const f of applied){
   const {action,power,color,rank}=f,radius=61+rank*13;
-  if(action==='force'||action==='critShot'||!IronVariants.gate(f,G.time,G.variantReady))continue;
+  if(action==='force'||action==='critShot'||!IronVariants.gate(f,G.time,G.variantReady))continue;if(bullet?.isMelee&&bullet.swingBudget&&['nova','echoBlast','meteor','vortex','spreadFire','spreadIce','spreadShock'].includes(action)){if(bullet.swingBudget.aoe>=3)continue;bullet.swingBudget.aoe++;}
   if(['burn','chill','shock'].includes(action)){
    if(!enemy.dead)IronStatus.apply(enemy,action,action==='burn'?3:action==='chill'?2.4:Math.min(.92,power),action==='burn'?damage*power:action==='chill'?Math.min(.74,power):0);
   }else if(action==='refill'){
@@ -2488,8 +2635,8 @@ function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=fa
   }else if(action==='mark'){
    if(enemy.dead||!companions.some(npc=>npc.seat!=='front'))continue;
    const current=G.crewFocus?.id===enemy.id?G.crewFocus:null;
-   G.crewFocus={id:enemy.id,until:Math.max(G.time+2+power*1.5,current?.until||0),
-    damage:current?.until>G.time?current.damage:1};
+   G.crewFocus={id:enemy.id,until:Math.max(G.time+2.5+power*1.5,current?.until||0),
+    damage:Math.max(1.25+power*.75,current?.until>G.time?current.damage:1)};
    ring(enemy.x,enemy.y,34,color,.32);
   }else if(action==='feedCrew'){
    const rear=companions.filter(npc=>npc.seat!=='front'&&npc.weapon.action==='gun');
@@ -2526,11 +2673,11 @@ function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=fa
     ring(enemy.x,enemy.y,blast.radius,color,.3);
    }
   }else if(action==='echo'||action==='splinters'){
-   if(!bullet)continue;
+   const bz=bullet?bullet.z:18;
    const count=action==='echo'?1:2+rank;
    for(let i=0;i<count;i++){
     const heading=angle+(count>1?(i/(count-1)-.5)*.7:0);
-    spawnBullet(enemy.x,enemy.y,heading,damage*power,{magGlow:color},true,{z:bullet.z,exclude:[enemy.id]});
+    spawnBullet(enemy.x,enemy.y,heading,damage*power,{magGlow:color},true,{z:bz,exclude:[enemy.id]});
    }
   }else if(action==='meteor'){const owner=bullet?.owner||'player',blast=explosionStats(95+rank*18,splashDamage(damage*power,owner),owner,fromGrenade);if(G.variantEchoes.length<20){G.variantEchoes.push({x:enemy.x,y:enemy.y,...blast,color:'#ff9f5a',owner,at:G.time+.38});ring(enemy.x,enemy.y,blast.radius,'#ff9f5a',.38);shake=Math.max(shake,4);}}else if(action==='vortex'){const vr=105+rank*18,owner=bullet?.owner||'player';ring(enemy.x,enemy.y,vr,'#b692ff',.44);for(const next of variantNeighbors(enemy,vr)){const d=dist(next,enemy),frac=Math.min(.84,vr*.72/Math.max(1,d))*(next.kind==='boss'?.24:1);moveOnMap(next,next.x+(enemy.x-next.x)*frac,next.y+(enemy.y-next.y)*frac,next.r);}const blast=explosionStats(vr*.82,splashDamage(damage*power,owner),owner,fromGrenade);damagePulse(enemy,blast.radius,blast.damage,'#b692ff',owner);}else if(action==='fan'){if(!bullet)continue;const count=2+Math.floor((rank+1)/2);for(let i=0;i<count;i++){const heading=angle+(i/(count-1)-.5)*.95;spawnBullet(enemy.x,enemy.y,heading,damage*power,{pierce:1,magGlow:color},true,{z:bullet.z,exclude:[enemy.id]});}}else if(action.startsWith('spread')){
    const type=action==='spreadFire'?'burn':action==='spreadIce'?'chill':'shock';
@@ -2630,7 +2777,7 @@ function impact(b,e){
    }
    passengerTechnique('critical',context);
   }
-  passengerTechnique('impact',context);
+  passengerTechnique('impact',context);globalThis.IronDroneSwarm?.onHit({api:keystoneApi,G,armory,enemy:e});
  }
  spawnParticle(b.x,b.y,b.color,3,70);spawnParticle(e.x,e.y,'#bc3547',3,55);
  if(!e.dead){
@@ -2641,7 +2788,7 @@ function impact(b,e){
   if(b.s.vent)IronStatus.apply(e,'chill',.8+.35*b.s.vent,.42);
  }
  if(b.s.proximity){
-  const {radius,damage}=explosionStats(35+b.s.proximity*10,splashDamage(dealt*.25,b.owner),b.owner);
+  const {radius,damage}=explosionStats(42+b.s.proximity*10,splashDamage(dealt*.40,b.owner),b.owner);if(!b.child){const sc=2+b.s.proximity;for(let i=0;i<sc;i++){const a=i*TAU/sc+rnd(-.2,.2);spawnBullet(b.x,b.y,a,dealt*.35*(1+(b.s.fragmentBoost||0)),{magGlow:'#f5b870'},true,{z:b.z,owner:b.owner,exclude:[e.id]});}}
   effects.blast(b.x,b.y,radius,'#f5b870');ring(b.x,b.y,radius,'#d5c18a');
   for(const t of nearby(b.x,b.y,radius+65))if(t!==e&&!t.dead&&dist(t,b)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
  }
@@ -2682,7 +2829,7 @@ function impact(b,e){
   effects.blast(e.x,e.y,radius,'#df9db4');ring(e.x,e.y,radius,'#df9db4',.4);
   for(const t of nearby(e.x,e.y,radius+70))if(t!==e&&!t.dead&&dist(t,e)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
  }
- if(b.s.split&&!b.child&&!b.splitDone){
+ if(b.s.magSplitCount&&!b.child){for(let i=0;i<b.s.magSplitCount;i++){const a=i*TAU/b.s.magSplitCount+rnd(-.25,.25);spawnBullet(b.x,b.y,a,dealt*.40*(1+(b.s.fragmentBoost||0)),{magGlow:'#f3b886'},true,{z:b.z,owner:b.owner,exclude:[e.id]});}}if(b.s.split&&!b.child&&!b.splitDone){
   b.splitDone=true;
   for(let i=0;i<b.s.split+2;i++){
    const angle=rnd(0,TAU);
@@ -2749,7 +2896,7 @@ function detonateGrenade(p,directTarget=null){
  if(p.dead)return;p.dead=true;const s=p.stats;effects.blast(p.x,p.y,s.radius,s.color);ring(p.x,p.y,s.radius,s.color,.48);ring(p.x,p.y,s.radius*.5,'#fff1c8',.22);spawnParticle(p.x,p.y,s.color,20,210);shake=Math.max(shake,s.radius>=110?11:7);globalThis.IronRambo?.boom('grenade');
  passengerTechnique('grenade',{target:p,angle:Math.atan2(p.vy,p.vx)});
  damageSupplyArea(p.x,p.y,s.radius,s.damage);
- IronKeystoneCombat.onExplosion({api:keystoneApi,G,armory,point:p,damage:s.damage,radius:s.radius});
+ IronKeystoneCombat.onExplosion({api:keystoneApi,G,armory,point:p,damage:s.damage,radius:s.radius});if(s.shrapnel){for(let i=0;i<s.shrapnel;i++){const a=i*TAU/s.shrapnel+rnd(-.2,.2);spawnBullet(p.x,p.y,a,s.damage*.34,{pierce:1,magGlow:s.color},true,{z:20,owner:'player'});}}if(s.aftershock&&G.variantEchoes.length<20){G.variantEchoes.push({x:p.x,y:p.y,radius:s.radius*.88,damage:s.damage*s.aftershock,color:'#ffd28e',owner:'player',at:G.time+.32});ring(p.x,p.y,s.radius*.88,'#ffd28e',.32);}if(s.splitCluster&&directTarget){for(let i=0;i<s.splitCluster&&G.variantEchoes.length<22;i++){const a=i*TAU/s.splitCluster+rnd(-.35,.35),distC=36+rnd(0,26);const cx=directTarget.x+Math.cos(a)*distC,cy=directTarget.y+Math.sin(a)*distC;G.variantEchoes.push({x:cx,y:cy,radius:Math.max(46,s.radius*.52),damage:s.damage*.48,color:'#ff9f5a',owner:'player',at:G.time+.16+i*.06});ring(cx,cy,Math.max(46,s.radius*.52),'#ff9f5a',.26);}}
  const napalm=armory.synergies().bonuses.grenadeNapalm;
  if((s.emberField||napalm)&&fields.filter(f=>f.kind==='ember').length<24){
   fields.push({kind:'ember',x:p.x,y:p.y,r:s.radius*.66,life:2.5,max:2.5,dps:s.damage*s.emberField,owner:'player',tick:.1,color:'#ffac7e'});
@@ -2900,12 +3047,12 @@ function updateSupplies(dt){
  airstrikes=airstrikes.filter(strike=>strike.time<2.2);
 }
 function projectileContacts(b){
- const mx=(b.x+b.px)/2,my=(b.y+b.py)/2,rad=Math.hypot(b.x-b.px,b.y-b.py)/2+110+b.r;
- return [...nearby(mx,my,rad),...(['helper','rescue'].includes(b.owner)?[]:supplies)].flatMap(target=>{
-  if(target.dead||b.hit.has(target.id)||(b.owner==='rescue'&&target.kind==='boss')||
-   (b.bossTarget!=null&&target.id!==b.bossTarget))return [];
-  const radius=b.r+(target.kind!=='supply'&&b.s.proximity?14+8*b.s.proximity:0),hit=IronLauncher.firstHit(b.px,b.py,b.x,b.y,radius,[target]);return hit?[hit]:[];
- }).sort((a,b)=>a.t-b.t);
+ const ax=b.px,ay=b.py,bx=b.x,by=b.y,dx=bx-ax,dy=by-ay,length2=dx*dx+dy*dy;const mx=(ax+bx)*.5,my=(ay+by)*.5,rad=Math.sqrt(length2)*.5+110+b.r;const gx0=Math.floor((mx-rad)*.01),gx1=Math.floor((mx+rad)*.01),gy0=Math.floor((my-rad)*.01),gy1=Math.floor((my+rad)*.01);const proxPad=b.s.proximity?14+8*b.s.proximity:0,isRescue=b.owner==='rescue',isAlly=isRescue||b.owner==='helper',bossT=b.bossTarget,hits=[];const test=(target,extraPad)=>{if(target.dead||b.hit.has(target.id)||(isRescue&&target.kind==='boss')||(bossT!=null&&target.id!==bossT))return;const ox=ax-target.x,oy=ay-target.y,rr=b.r+extraPad+target.r,c=ox*ox+oy*oy-rr*rr;let t=0;if(c>0){if(length2===0)return;const bb=ox*dx+oy*dy,disc=bb*bb-length2*c;if(disc<0)return;t=(-bb-Math.sqrt(disc))/length2;if(t<0||t>1)return;}hits.push({enemy:target,t,x:ax+dx*t,y:ay+dy*t});};for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){const bucket=enemyGrid.get(_gridKey(gx,gy));if(!bucket)continue;for(let i=0;i<bucket.length;i++)test(bucket[i],proxPad);}if(!isAlly&&supplies.length){for(let i=0;i<supplies.length;i++)test(supplies[i],0);}if(hits.length>1)hits.sort((u,v)=>u.t-v.t);return hits;
+
+
+
+
+
 }
 function keepTracer(b,vx=b.vx,vy=b.vy){
  const shape=IronQuarter.tracer({ ...b,vx,vy });
@@ -2985,9 +3132,9 @@ function updateGameOver(dt){
 }
 function hurtPlayer(n,{duringDash=G.boost>0,source=null,followUp=false}={}){
  if(state!=='playing'||n<=0||G.hurt>0&&(!followUp||!source||G.hitSource!==source))return false;if(mode==='sandbox'){G.hurt=.65;G.hitSource=source;hitFeedback.hit(n);tone(65,.15,'sawtooth',.045);spawnParticle(G.x,G.y,'#ffffff',7,110);return true;}
- const kmHurt=IronKeystoneCombat.mods(G);
- if(duringDash&&kmHurt?.dashFireTrail)return false;
- let damage=n*(duringDash?G.career.dashDamageTaken:1)*(1-G.reduction)*crewStats().armor;
+ const kmHurt=IronKeystoneCombat.mods(G),dashHurt=armory.dashStats();
+ if((duringDash&&(kmHurt?.dashFireTrail||dashHurt.invul))||G.time<(G.dashInvulUntil||0)){ring(G.x,G.y,44,'#8ef5ff',.22);return false;}
+ let damage=n*(duringDash?G.career.dashDamageTaken:1)*(1-G.reduction)*(1-(armory.synergies().bonuses.hullArmor||0))*crewStats().armor;
  damage=IronKeystoneCombat.onHurt({api:keystoneApi,G,damage});
  if(damage<=0)return true;
  if(G.crewShield>0&&G.crewShieldUntil>G.time){
@@ -3012,12 +3159,12 @@ function update(dt){
  syncMagazine();hitFeedback.update(dt);shotFeedback.update(dt);globalThis.IronRambo?.updateCombo(dt);globalThis.IronCrewBanter?.flush(G.time);G.gunKick*=Math.exp(-dt*24);
  const limit=operation().duration;
  G.time+=dt;
- const stage=IronCampaign.difficulty(G.time);
+ const stage=IronCampaign.difficulty(G.time),kmTick=IronKeystoneCombat.mods(G),despawnDist=Math.max(1500,Math.hypot(W,H)*1.2);
  if(stage.tier!==G.evolutionTier){
   G.evolutionTier=stage.tier;
   if(!G.finalBoss&&(mode!=='survival'||G.time<limit))banner(stage.name+' · 더 강한 개체 출현');
  }
- const crew=crewStats();crewRestore((crew.regen+(G.hp/G.maxHp<.35?crew.lowRegen:0))*dt);const grenadeWasCooling=G.grenadeCd>0;G.grenadeCd=Math.max(0,G.grenadeCd-dt);if(grenadeWasCooling&&G.grenadeCd===0)effects.casing(IronQuarter.grenadeMuzzle(G,G.turret,armory),G.turret,true);G.grenadeMuzzle=Math.max(0,G.grenadeMuzzle-dt);G.bloom=IronFirearm.cool(G.bloom,G.time-G.lastShot,G.weapon.spread?dt*armory.modifiers().recovery*IronCombat.scopeStats(armory).recovery*crewStats().recovery:dt);coolFeed(dt);for(const text of texts){text.life-=dt;if(text.kind!=='damage')text.y-=18*dt;}texts=texts.filter(t=>t.life>0);G.hurt=Math.max(0,G.hurt-dt);G.boostCd=Math.max(0,G.boostCd-dt);G.muzzle=Math.max(0,(G.muzzle||0)-dt);
+ const crew=crewStats();crewRestore((crew.regen+(G.hp/G.maxHp<.35?crew.lowRegen:0))*dt);const grenadeWasCooling=G.grenadeCd>0;G.grenadeCd=Math.max(0,G.grenadeCd-dt);if(grenadeWasCooling&&G.grenadeCd===0)effects.casing(IronQuarter.grenadeMuzzle(G,G.turret,armory),G.turret,true);G.grenadeMuzzle=Math.max(0,G.grenadeMuzzle-dt);G.bloom=IronFirearm.cool(G.bloom,G.time-G.lastShot,G.weapon.spread?dt*armory.modifiers().recovery*IronCombat.scopeStats(armory).recovery*crew.recovery:dt);coolFeed(dt);for(let i=0;i<texts.length;i++){const text=texts[i];text.life-=dt;if(text.kind!=='damage')text.y-=18*dt;}compact(texts,t=>t.life>0);G.hurt=Math.max(0,G.hurt-dt);G.boostCd=Math.max(0,G.boostCd-dt);G.muzzle=Math.max(0,(G.muzzle||0)-dt);
  moveVehicle(dt);
  if(state!=='playing')return;
  G.odometer=(G.odometer||0)+Math.hypot(G.vx,G.vy)*dt;G.trackClock=(G.trackClock||0)+dt;if(G.trackClock>.11&&Math.hypot(G.vx,G.vy)>30){G.trackClock=0;tracks.push({x:G.x,y:G.y,a:G.hull,life:7});if(tracks.length>140)tracks.shift();if(G.boost>0)spawnParticle(G.x-Math.cos(G.hull)*53,G.y-Math.sin(G.hull)*53,'#b7afa1',3,50)}
@@ -3051,8 +3198,7 @@ function update(dt){
    if(nd<240&&nd<d){target=npc;d=nd;}
   }
   const a=approachOnMap(e,target,e.r);
-  const kmSpd=IronKeystoneCombat.mods(G);
-  let speed=e.speed*(IronStatus.has(e,'chill')?1-e.slowAmount:1)*(kmSpd?.chronoAuraRadius&&d<=kmSpd.chronoAuraRadius?1-kmSpd.chronoAuraSlow:1);
+  let speed=e.speed*(IronStatus.has(e,'chill')?1-e.slowAmount:1)*(kmTick?.chronoAuraRadius&&d<=kmTick.chronoAuraRadius?1-kmTick.chronoAuraSlow:1);
   e.angle=angleLerp(e.angle,a,dt*5);
   if(e.kind==='bomber'&&d<95&&e.arming===undefined){e.arming=.8;e.armingOwner=target===G?'player':'rescue';}
   if(e.kind==='bomber'&&e.arming!==undefined){
@@ -3061,7 +3207,7 @@ function update(dt){
   }
   e.melee=Math.max(0,(e.melee||0)-dt);
   moveOnMap(e,e.x+Math.cos(a)*speed*dt,e.y+Math.sin(a)*speed*dt,e.r);
-  if(d>Math.max(1500,Math.hypot(W,H)*1.2)){
+  if(d>despawnDist){
    Object.assign(e,battlefieldEntry(rnd(0,TAU),80,e.r));
    e.vx=e.vy=0;continue;
   }
@@ -3085,30 +3231,32 @@ function update(dt){
   if(G.reload===0)finishReload();
  }
  if(G.grenadeCd===0)fireGrenade(true);
- if(pointer.down&&G.reload===0){if(G.ammo===0)reloadWeapon();else{let budget=0;while(G.fire<=1e-9&&budget++<16){if(!triggerWeapon())break;}}}else if(aiAutoPlay&&G.reload===0){const kmAi=IronKeystoneCombat.mods(G);if(G.ammo<=0&&!kmAi?.infiniteAmmo)reloadWeapon();else{const targetAi=nearest(G.x,G.y,680);if(targetAi){const aAi=Math.atan2(targetAi.y-G.y,targetAi.x-G.x);G.turret=aAi;let budget=0;while(G.fire<=1e-9&&budget++<16){const rounds=Math.max(1,(G.weapon.burst||1)+(settings('main').burst||0));if(!firePrimary(aAi,targetAi))break;G.fire+=Math.max(rounds/weaponRate(),(rounds-1)*BURST_INTERVAL);}}else G.fire=Math.max(0,G.fire);}}else G.fire=Math.max(0,G.fire);
- for(const s of shotQueue){s.in-=dt;if(s.in<=0&&!s.done){s.done=true;const target=pointer.active?pointerAim():null;fireCartridge(target?.angle??s.angle,target,settings('main'));}}shotQueue=shotQueue.filter(s=>!s.done);
- for(const echo of echoQueue){echo.in-=dt;if(echo.in<=0&&!echo.done){echo.done=true;const origin=muzzleOrigin(echo.angle);spawnBullet(origin.x,origin.y,echo.angle,echo.damage,echo.s,false,{...origin,target:echo.target});G.muzzle=.055;}}echoQueue=echoQueue.filter(e=>!e.done);
+ G.swingAnim=Math.max(0,(G.swingAnim||0)-dt);for(let i=0;i<meleeSwings.length;i++){const sw=meleeSwings[i];sw.life-=dt;sw.x=G.x;sw.y=G.y;}compact(meleeSwings,sw=>sw.life>0);
+ if(G.meleeFlurryQueue?.length){for(const fl of G.meleeFlurryQueue){fl.in-=dt;if(fl.in<=0&&!fl.done){fl.done=true;performChainsawCleave(pointer.active?pointerAim().angle:fl.angle,settings('main'),{damageMult:fl.damageMult,color:fl.color});}}G.meleeFlurryQueue=G.meleeFlurryQueue.filter(fl=>!fl.done);}
+ if(pointer.down&&G.reload===0){if(!G.weapon.melee&&G.ammo===0)reloadWeapon();else{let budget=0;while(G.fire<=1e-9&&budget++<16){if(!triggerWeapon())break;}}}else if(aiAutoPlay&&G.reload===0){const kmAi=IronKeystoneCombat.mods(G);if(!G.weapon.melee&&G.ammo<=0&&!kmAi?.infiniteAmmo)reloadWeapon();else{const aiRange=G.weapon.melee?Math.max(260,chainsawReach()+120):680,targetAi=nearest(G.x,G.y,aiRange);if(targetAi){const aAi=Math.atan2(targetAi.y-G.y,targetAi.x-G.x);G.turret=aAi;let budget=0;while(G.fire<=1e-9&&budget++<16){const rounds=G.weapon.melee?1:Math.max(1,(G.weapon.burst||1)+(settings('main').burst||0));if(!firePrimary(aAi,targetAi))break;G.fire+=Math.max(rounds/weaponRate(),(rounds-1)*BURST_INTERVAL);}}else G.fire=Math.max(0,G.fire);}}else G.fire=Math.max(0,G.fire);
+ for(const s of shotQueue){s.in-=dt;if(s.in<=0&&!s.done){s.done=true;const target=pointer.active?pointerAim():null;fireCartridge(target?.angle??s.angle,target,settings('main'));}}compact(shotQueue,s=>!s.done);
+ for(const echo of echoQueue){echo.in-=dt;if(echo.in<=0&&!echo.done){echo.done=true;const origin=muzzleOrigin(echo.angle);spawnBullet(origin.x,origin.y,echo.angle,echo.damage,echo.s,false,{...origin,target:echo.target});G.muzzle=.055;}}compact(echoQueue,e=>!e.done);
  updateFields(dt);
  if(state!=='playing')return;
  for(const tracer of spentTracers)tracer.life-=dt;
- spentTracers=spentTracers.filter(tracer=>tracer.life>0);
+ compact(spentTracers,tracer=>tracer.life>0);
  for(const b of bullets.slice()){
   if(!b.dead)advanceBullet(b,dt);
   if(state!=='playing')return;
  }
  updateVeteranQueue();updateGrenades(dt);
  if(state!=='playing')return;
- updateSupplies(dt);IronKeystoneCombat.onTick({api:keystoneApi,G,armory,dt,firing:pointer.down});effects.update(dt,G);
+ updateSupplies(dt);IronKeystoneCombat.onTick({api:keystoneApi,G,armory,dt,firing:pointer.down});globalThis.IronDroneSwarm?.onTick({api:keystoneApi,G,armory,dt});effects.update(dt,G);
  const magnet=G.magnet*crewStats().magnet;
  for(const item of creditDrops){if(item.dead)continue;let distance=Math.hypot(item.x-G.x,item.y-G.y);if(distance<magnet&&distance>0){const step=Math.min(distance,((1-distance/magnet)*550+80)*dt);item.x+=(G.x-item.x)/distance*step;item.y+=(G.y-item.y)/distance*step;distance=Math.hypot(item.x-G.x,item.y-G.y);}if(distance<24)collectCreditDrop(item);}
- creditDrops=creditDrops.filter(item=>!item.dead&&Math.hypot(item.x-G.x,item.y-G.y)<2200);
- bullets=bullets.filter(b=>!b.dead);enemies=enemies.filter(e=>!e.dead);
- for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*3;p.vy*=1-dt*3}particles=particles.filter(p=>p.life>0);for(const r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);for(const t of tracks)t.life-=dt;tracks=tracks.filter(t=>t.life>0);for(const b of bolts)b.life-=dt;bolts=bolts.filter(b=>b.life>0);shake=Math.max(0,shake-dt*18);
+ const maxDropD2=2200*2200;compact(creditDrops,item=>{if(item.dead)return false;const dx=item.x-G.x,dy=item.y-G.y;return dx*dx+dy*dy<maxDropD2;});
+ compact(bullets,b=>!b.dead);compact(enemies,e=>!e.dead);
+ for(let i=0;i<particles.length;i++){const p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt*3;p.vy*=1-dt*3;}compact(particles,p=>p.life>0);for(let i=0;i<rings.length;i++)rings[i].life-=dt;compact(rings,r=>r.life>0);for(let i=0;i<tracks.length;i++)tracks[i].life-=dt;compact(tracks,t=>t.life>0);for(let i=0;i<bolts.length;i++)bolts[i].life-=dt;compact(bolts,b=>b.life>0);shake=Math.max(0,shake-dt*18);
  if(mode==='survival'&&!G.finalBoss&&G.time>=bossTimes.at(-1))$('objective').textContent='최종 포위 · '+formatTime(limit)+'에 최종 보스 등장';
  }finally{combatStep=false;if(state==='playing')showPendingChoice();}
 }
-let ammoLayoutKey='';
-function updateAmmoHUD(reload=false){
+let ammoLayoutKey='',ammoHudDirty=false;
+function updateAmmoHUD(reload=false){ammoHudDirty=false;
  const stats=syncMagazine();
  const layoutKey=`${W}x${H}/${G.weapon.id}/${G.magazineSize}`;
  if(ammoLayoutKey!==layoutKey){
@@ -3118,6 +3266,28 @@ function updateAmmoHUD(reload=false){
   $('ammoRounds').style.gridTemplateRows=`repeat(${layout.rows},minmax(0,${layout.rowMax?layout.rowMax+'px':'1fr'}))`;
   $('ammoRounds').style.gridTemplateColumns=`repeat(${layout.columns},minmax(0,1fr))`;
   ammoLayoutKey=layoutKey;
+ }
+ const melee=!!G.weapon.melee;
+ $('ammoRounds').hidden=melee;$('reloadWeapon').hidden=melee;
+ if(melee){
+  const rVal=Math.round(chainsawReach()),aVal=Math.round(chainsawArc()*180/Math.PI);
+  $('spreadStatusName').textContent='절단 범위 · 각도';
+  $('spreadLabel').textContent=`${rVal} · ${aVal}°`;
+  $('spreadTrack').hidden=true;
+  $('ammoCount').textContent='∞';$('ammoCapacity').textContent='근접';
+  $('reloadSpec').textContent=`공속 ${weaponRate().toFixed(1)}회/s · 무탄약`;
+  for(const id of ['ammoHud','weaponStatus']){$(id).classList.remove('empty','reloading');}
+  $('ammoHud').classList.remove('low-ammo');
+  $('reloadProgress').style.width='0%';
+  $('ammoStatus').textContent='좌클릭을 누르면 전기톱 범위 절단';
+  updateActiveReloadHUD();
+  const procs=[];
+  if(G.time<(G.dashInvulUntil||0))procs.push('돌진 무적 '+(G.dashInvulUntil-G.time).toFixed(1)+'s');
+  if(G.time<(G.postDashLeechUntil||0))procs.push('돌진 흡혈 '+(G.postDashLeechUntil-G.time).toFixed(1)+'s');
+  if(G.feed>0)procs.push('가속 회전 '+Math.round(100*G.feed/IronFirearm.FEED_CAP)+'%');
+  const procStatus=$('weaponProcs'),procLabel=procs.join(' · ');
+  procStatus.hidden=!procLabel;if(procStatus.textContent!==procLabel)procStatus.textContent=procLabel;
+  return;
  }
  const ammoKey=`${G.weapon.id}|${armory.slots.ammoHead||''}|${armory.slots.ammoCase||''}|${armory.slots.ammoPowder||''}|${armory.slots.ammoPrimer||''}`;ammoRack.update(G.ammo,G.magazineSize,{reload,motion:!reducedMotion,ammoSlots:armory.slots,weapon:G.weapon.id,ammoKey});
  const pistol=G.weapon.id==='pistol';
@@ -3141,6 +3311,8 @@ function updateAmmoHUD(reload=false){
  if(opening&&G.shotsSinceReload<opening.rounds)procs.push('초탄 제압 '+(opening.rounds-G.shotsSinceReload)+'회');
  if(pulse&&G.cartridgesFired%pulse.interval===pulse.interval-1)procs.push('공명탄 준비');
  if(G.nextReloadBonus)procs.push('다음 재장전 가속');
+ if(G.time<(G.dashInvulUntil||0))procs.push('돌진 무적 '+(G.dashInvulUntil-G.time).toFixed(1)+'s');
+ if(G.time<(G.postDashLeechUntil||0))procs.push('돌진 흡혈 '+(G.postDashLeechUntil-G.time).toFixed(1)+'s');
  const procStatus=$('weaponProcs'),procLabel=procs.join(' · ');
  procStatus.hidden=!procLabel;
  if(procStatus.textContent!==procLabel)procStatus.textContent=procLabel;
@@ -3180,7 +3352,7 @@ function updateActiveReloadHUD(){
  band.style.width=pct(timing.close-timing.open);
  $('activeReloadNeedle').style.left=pct(elapsed);
 }
-function draw(){updateRewardPointer();if(inBase()){const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const frozenModal=['levelup','paused','keystone','bossEvent','rescue','workshop','ended'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'forest':battleMap,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
+function draw(){if(ammoHudDirty&&state==='playing')updateAmmoHUD();updateRewardPointer();if(inBase()){const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',!G.weapon.melee&&G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const frozenModal=['levelup','paused','keystone','bossEvent','rescue','workshop','ended'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'forest':battleMap,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,meleeSwings,meleeAim:G.weapon.melee?{reach:chainsawReach(),arc:chainsawArc(),angle:G.turret}:null,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
 function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||.016);lastFrame=now;idleTime+=dt;if(state==='playing'){if(hitstopTimer>0){hitstopTimer=Math.max(0,hitstopTimer-dt);}else{const totalDt=Math.min(.05,dt)*gameSpeed,maxSteps=gameSpeed>=3?4:gameSpeed>=2?3:2,steps=Math.min(maxSteps,Math.max(1,Math.ceil(totalDt*60))),step=totalDt/steps;for(let i=0;i<steps&&state==='playing';i++)update(step);}}else if(state==='dying')updateGameOver(dt);else if(state==='base')updateBase(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}if(waveTimer>0){waveTimer-=dt;if(waveTimer<=0)$('waveLabel').classList.remove('show')}uiClock+=dt;if(uiClock>.12){uiClock=0;updateHUD()}draw();requestAnimationFrame(frame)}
 const garageView=new GarageView({getProfile:()=>profile,onClose:closeGarage,onDeploy:showDeployment,onPurchase:updateHUD});
 const armoryView=new ArmoryView({getModel:()=>armory,getModules:()=>MODULES,getVehicle:()=>G,getHandling:()=>syncMagazine(),getMode:()=>mode,onOpen:openWorkshop,onClose:resume,onEquip:equipAt});

@@ -564,6 +564,10 @@
     }).join('')}</div></section>`;
   }
   function ammunition(model,{prefix='ammo-profile',candidate=null}={}){
+    if(model.weapon==='chainsaw'){
+      const bar=PARTS[model.slots.barrel],chain=PARTS[model.slots.muzzle],motor=PARTS[model.slots.magazine];
+      return `<section class="ammo-profile" aria-label="근접 전기톱 절단 사양"><div class="ammo-profile-copy"><small>근접 무기 · 탄약 없음</small><strong>${bar?.short||'기본 톱대'} · ${chain?.short||'기본 톱날'}</strong><span>${motor?.short||'기본 모터'} · 범위 내 모든 적 동시 절단 (관통 적용 불가)</span></div></section>`;
+    }
     const slots={...model.slots};if(candidate)slots[candidate.slot]=candidate.id;
     const id=slots.ammoHead,changed=candidate&&AMMO_SLOTS.includes(candidate.slot),sidearm=model.weapon==='pistol',shotgun=model.weapon==='shotgun';
     const art=globalThis.IronPixelArt?.renderCartridge

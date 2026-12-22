@@ -94,7 +94,7 @@
       .filter(({id,slot})=>armory.slots[slot]===id)
       .map(({id,slot})=>({id,slot,rank:armory.level(id,slot)+1}));
     const roll=pool=>IronRarity.draw(pool.filter(entry=>!usedParts.has(entry.id)),1,{luck:vehicle.career.luck,random})[0];
-    const forWeapon=key=>key==='spread'&&armory.weapon==='pistol'?'width':armory.weapon==='shotgun'&&(key==='capacity'||key==='reload')?(key==='capacity'?'damage':'velocity'):key;
+    const forWeapon=key=>key==='spread'&&armory.weapon==='pistol'?'width':armory.weapon==='shotgun'&&(key==='capacity'||key==='reload')?(key==='capacity'?'damage':'velocity'):armory.weapon==='chainsaw'&&['spread','capacity','reload','velocity'].includes(key)?({spread:'damage',capacity:'rate',reload:'hull',velocity:'rate'}[key]):key;
     const reserved=event.choices.filter(key=>TUNING[key]).map(forWeapon);
     const tuning=key=>{
       const {title,detail,quip,apply}=TUNING[key];

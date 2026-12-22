@@ -35,12 +35,7 @@
     ['kindle','잔열 폭쇄 코어','rare','heatBurst','burn'],
     ['glacier','빙쇄 파동 코어','epic','iceWave','chill'],
     ['overload','열전 과부하 코어','legendary','overload','shock'],
-    ['ember','불씨 중계 코어','rare','spreadBurn','burn'],
-    ['induction','잔류 전류 코어','rare','spreadShock','shock'],
-    ['ignition','전류 점화 코어','epic','igniteShock','burn'],
-    ['cinders','잔불 파편 코어','epic','deathSpread','burn'],
     ['relay','상태 복제 코어','epic','relay',null],
-    ['rupture','공명 파열 코어','rare','rupture',null],
     ['flashfreeze','한랭 전이 코어','epic','flashFreeze','chill'],
     ['thermal','열전 전이 코어','epic','thermalArc','shock']
   ];

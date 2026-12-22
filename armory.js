@@ -22,7 +22,7 @@
     rapid:{name:'RF 점증 급탄 제어기',short:'점증 급탄',code:'RF / RAPID FEED',kind:'control',mount:['PIC-R'],tags:[],icon:'control',effect:'rapid',desc:'연속 사격 12회에 걸쳐 발사 속도가 오릅니다. 사격을 쉬면 보너스가 줄어듭니다. 드럼 탄창이나 처치 급탄으로 오래 유지할 수 있습니다.'},
     critical:{name:'CRIT 정밀 코어',short:'정밀 코어',code:'CRIT / PRECISION',kind:'core',mount:['CORE-DATA','FRAG-DATA'],tags:[],icon:'core',effect:'critical',desc:'단계당 15% 확률로 2배 피해를 주는 정밀 탄환을 발사합니다.'},
     knockback:{name:'KB 충격 코어',short:'충격 코어',code:'KB / KNOCKBACK',kind:'core',mount:['CORE-DATA','FRAG-DATA'],tags:[],icon:'core',effect:'knockback',desc:'명중한 적을 단계당 30만큼 밀어냅니다. 보스에게는 25%만 적용됩니다.'},
-    proximity:{name:'PF 근접 신관',short:'근접 신관',code:'PF / PROXIMITY',kind:'core',mount:['CORE-DATA','FRAG-DATA'],tags:[],icon:'core',effect:'proximity',desc:'적 가까이에서 미리 기폭하며 주변 다른 적에게 탄환 피해의 25%를 줍니다.'},
+    proximity:{name:'PF 근접 파편 뇌관',short:'근접 파편',code:'PF / PROXIMITY',kind:'core',mount:['CORE-DATA','FRAG-DATA'],tags:[],icon:'core',effect:'proximity',desc:'적 가까이에서 기폭해 범위 폭발과 함께 사방으로 파편을 사출합니다.'},
     burn:{name:'INC 소이 탄두',short:'소이 탄두',code:'INC / INCENDIARY',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'burn',desc:'명중한 적에게 3초 동안 지속 화상 피해를 줍니다. 재명중 시 지속 시간을 갱신합니다.'},
     frostburst:{name:'FB 서리 파열 탄두',short:'서리 파열',code:'FB / FROSTBURST',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'frostburst',desc:'직격 지점에 냉기가 퍼져 근처 적의 이동 속도를 낮춥니다.'},
     stun:{name:'EMP 감전 탄두',short:'감전 탄두',code:'EMP / STUN',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'stun',desc:'1.8초 동안 0.6초 간격으로 적을 멈춥니다. 강화하면 정지 한 번의 길이가 늘어납니다.'},
@@ -37,7 +37,7 @@
     mag_light:{name:'LM 공용 급탄 탄창',short:'공용 급탄',code:'LM / CREW FEED',kind:'magazine',capacityStep:0,reloadStep:0,feature:'crewFeed',desc:'소총을 장전하면 뒷좌석 사수의 재장전이 빨라집니다.'},
     mag_stub:{name:'SC 단축 탄창',short:'단축 탄창',code:'SC / SHORT CELL',kind:'magazine',capacityStep:-3,reloadStep:-.14,desc:'단계당 최대 탄약 −3발, 재장전 시간 −14%. 자주 재장전하는 빌드에 어울립니다.'},
     mag_surge:{name:'SVL 관통 벨트 탄창',short:'관통 벨트',code:'SVL / BELT BOX',kind:'magazine',capacityStep:20,reloadStep:0,feature:'beltPierce',desc:'계속 연사하면 뒤이어 발사하는 탄환이 적을 추가로 관통합니다.'},
-    mag_split:{name:'SPC 파편 카트리지 탄창',short:'파편 탄창',code:'SPC / FRAGMENT',kind:'magazine',capacityStep:10,reloadStep:0,fragmentStep:.10,desc:'최대 탄약과 분열탄의 파편 피해가 오릅니다.'},
+    mag_split:{name:'SPC 파편 카트리지 탄창',short:'파편 탄창',code:'SPC / FRAGMENT',kind:'magazine',capacityStep:10,reloadStep:0,fragmentStep:.18,feature:'magSplit',desc:'주기적으로 사방 파편을 사출하며 분열 파편 피해가 오릅니다.'},
     mag_twin:{name:'TG 병렬 보조 탄창',short:'병렬 탄창',code:'TG / TWIN',kind:'magazine',color:'#9fd4e6',baseTag:'MAG-BOX',capacityStep:6,reloadStep:.07,feature:'twin',desc:'격발마다 보조탄을 한 발 더 쏩니다.'},
     mag_ram:{name:'IR 충격 실린더 탄창',short:'충격 실린더',code:'IR / RAM',kind:'magazine',color:'#e9a873',baseTag:'MAG-HEAVY',capacityStep:4,reloadStep:.06,feature:'ram',desc:'명중 시 적을 밀고 감전시킵니다.'},
     mag_dense:{name:'PD 압축 급탄 탄창',short:'압축 급탄',code:'PD / DENSE',kind:'magazine',color:'#adc9f2',baseTag:'MAG-COMPACT',capacityStep:-2,reloadStep:-.045,feature:'dense',desc:'탄환이 더 많은 적을 관통합니다.'},
@@ -129,7 +129,8 @@
       ignition:`화상 3초(${percent(magazineEffect.ignition(rank))})`,
       recovery:statText('피해',magazineEffect.recovery(rank)),
       crewFeed:`장전 시 뒷좌석 장전 −${percent(.28+.14*rank)}`,
-      beltPierce:`연사 ${Math.max(4,14-2*rank)}발째부터 관통 +${1+Math.floor(rank/2)}`
+      beltPierce:`연사 ${Math.max(4,14-2*rank)}발째부터 관통 +${1+Math.floor(rank/2)}`,
+      magSplit:`${Math.max(2,5-rank)}발마다 사방 파편 ${2+rank}발 (40%) · ${statText('파편 피해',.18*rank)}`
     }[p.feature];
     const effect=behavior||(p.fragmentStep?statText('파편 피해',p.fragmentStep*rank):'');
     return [effect,...handling,demeritText(p.demerit)].filter(Boolean).join(' · ');
@@ -154,7 +155,7 @@
     range:['AC 가속 장약','가속 장약','본탄과 파편의 탄속과 피해가 증가합니다.'],
     knockback:['KB 충격 장약','충격 장약','명중한 적을 단계당 30만큼 밀어냅니다. 보스에게는 25%만 적용됩니다.'],
     chain:['ARC 전격 뇌관','전격 뇌관','본탄과 파편 본탄과 파편이 명중하면 주변 적에게 전격이 연결되어 감전을 일으킵니다.'],
-    proximity:['PF 근접 뇌관','근접 뇌관','본탄과 파편이 적 가까이에서 반응해 주변에 범위 피해를 줍니다.']
+    proximity:['PF 근접 파편 뇌관','근접 파편 뇌관','적 가까이에서 반응해 폭발과 동시에 사방으로 파편을 사출합니다.']
   };
   for(const [id,[name,short,desc]] of Object.entries(descriptions))Object.assign(PARTS[id],{name,short,desc});
   for(const id of ['explosive','cryo'])PARTS[id].desc=PARTS[id].desc.replace('본탄 탄두 또는 파편 탄두 장착점에서','탄두 장착점에서 본탄과 파편에').replace('장착한 탄환에','본탄과 파편에');
@@ -175,22 +176,26 @@
     ammoPrimer:{name:'뇌관',code:'11',parent:'magazine',kinds:['primer'],tags:['20mm'],depth:1,branch:'main'}
   };
   SLOTS.controlForward={name:'전방 측면 레일',code:'12',parent:null,kinds:['control'],tags:['PIC-R'],depth:0,branch:'main'};
+  SLOTS.chassisDash={name:'차체 돌진기',code:'30',parent:null,kinds:['chassisDash'],tags:['CHASSIS-DASH'],depth:0,branch:'chassis'};
+  SLOTS.chassisSub={name:'돌진기 보조 모듈',code:'31',parent:'chassisDash',kinds:['chassisSub'],tags:['DASH-SUB'],depth:1,branch:'chassis'};
   const DEFAULTS={barrel:'barrel_service',magazine:'magazine_split',ammoHead:'ammo_ball',ammoCase:'case_standard',ammoPowder:'powder_standard',ammoPrimer:'primer_standard'};
   const maxRank=id=>PARTS[id]?.maxRank??5;
   const rankLabel=(id,rank)=>maxRank(id)===1?'Lv.1 고정':`Lv.${rank} / ${maxRank(id)}`;
-  const layoutFor=weapon=>weapon==='pistol'&&globalThis.IronPistol?IronPistol.slots:weapon==='shotgun'&&globalThis.IronShotgun?IronShotgun.slots:SLOTS;
+  const layoutFor=weapon=>weapon==='pistol'&&globalThis.IronPistol?IronPistol.slots:weapon==='shotgun'&&globalThis.IronShotgun?IronShotgun.slots:weapon==='chainsaw'&&globalThis.IronChainsaw?IronChainsaw.slots:SLOTS;
   function supports(weapon,id){
     const part=PARTS[id];
     if(!part)return false;
+    if(part.kind==='chassisDash'||part.kind==='chassisSub')return true;
     if(weapon==='pistol')return part.weapon==='pistol'||!!globalThis.IronPistol?.shared.includes(id);
-    if(weapon==='shotgun')return globalThis.IronShotgun?IronShotgun.supportsPart(id):part.weapon!=='pistol';
-    return part.weapon!=='pistol'&&part.weapon!=='shotgun';
+    if(weapon==='shotgun')return globalThis.IronShotgun?IronShotgun.supportsPart(id):part.weapon!=='pistol'&&part.weapon!=='chainsaw';
+    if(weapon==='chainsaw')return globalThis.IronChainsaw?IronChainsaw.supportsPart(id):part.weapon==='chainsaw';
+    return part.weapon!=='pistol'&&part.weapon!=='shotgun'&&part.weapon!=='chainsaw';
   }
   class Armory {
     constructor(inventory,unlocks=[],weapon='rifle',exclusions=[]) {
-      this.weapon=weapon==='pistol'&&globalThis.IronPistol?'pistol':weapon==='shotgun'&&globalThis.IronShotgun?'shotgun':'rifle';
+      this.weapon=weapon==='pistol'&&globalThis.IronPistol?'pistol':weapon==='shotgun'&&globalThis.IronShotgun?'shotgun':weapon==='chainsaw'&&globalThis.IronChainsaw?'chainsaw':'rifle';
       this.layout=layoutFor(this.weapon);
-      this.defaults=this.weapon==='pistol'?IronPistol.defaults:this.weapon==='shotgun'?IronShotgun.defaults:DEFAULTS;
+      this.defaults=this.weapon==='pistol'?IronPistol.defaults:this.weapon==='shotgun'?IronShotgun.defaults:this.weapon==='chainsaw'?IronChainsaw.defaults:DEFAULTS;
       this.exclusions=new Set(globalThis.IronSynergy?.exclusions(exclusions,this.weapon)||[]);
       this.inventory=inventory;this.unlocks=new Set(unlocks);this.ranks={};
       this.slots=Object.fromEntries(Object.keys(this.layout).map(id=>[id,this.defaults[id]||null]));
@@ -227,7 +232,7 @@
     compatibility(slot,id,{requireOwned=true,replace=false}={}) {
       const s=this.layout[slot],p=PARTS[id];
       if(!s||!p)return {ok:false,reason:'존재하지 않는 부품 또는 장착점입니다.'};
-      if(!supports(this.weapon,id))return {ok:false,reason:p.weapon==='pistol'?'권총 전용 부품입니다.':p.weapon==='shotgun'?'샷건 전용 부품입니다.':'소총 전용 부품입니다.'};
+      if(!supports(this.weapon,id))return {ok:false,reason:p.weapon==='pistol'?'권총 전용 부품입니다.':p.weapon==='shotgun'?'샷건 전용 부품입니다.':p.weapon==='chainsaw'?'전기톱 전용 부품입니다.':'소총 전용 부품입니다.'};
       if(!s.kinds.includes(p.kind))return {ok:false,reason:`${s.name}에 장착할 수 없는 부품 종류입니다.`};
       if(this.slots[slot]&&this.slots[slot]!==id&&!replace&&!this.baselineAmmo(slot))return {ok:false,reason:`${this.layout[slot].name}에 이미 다른 부품이 장착되어 있습니다.`};
       if(this.slots[slot]&&this.slots[slot]!==id){
@@ -240,8 +245,16 @@
       if(!this.availableTags(slot).some(t=>p.mount.includes(t)))return {ok:false,reason:slot==='ammoCase'&&id==='split'?'20mm-S 분열 급탄부가 필요합니다.':`규격 불일치 · 필요 ${p.mount.join(' / ')}`};
       return {ok:true,reason:'장착 가능'};
     }
-    reconcile() {
+    _invalidateCache() {
       this.synergyCache=null;
+      this._modCache=null;
+      this._dashCache=null;
+      this._demeritCache=null;
+      this._settingsCache=null;
+      this._readyCache=null;
+    }
+    reconcile() {
+      this._invalidateCache();
       const returned=[];
       for(const slot of Object.keys(this.layout))if(this.slots[slot]&&!this.active(slot)){returned.push(this.slots[slot]);this.slots[slot]=null;delete this.ranks[slot];}
       return returned;
@@ -252,7 +265,7 @@
       this.slots[slot]=id;
       if(!alreadyEquipped){
         this.ranks[slot]=Math.max(1,Math.min(maxRank(id),rank??this.inventory[id]??1));
-        this.synergyCache=null;
+        this._invalidateCache();
       }
       return {ok:true,returned:[],movedFrom:null,alreadyEquipped};
     }
@@ -288,7 +301,7 @@
       if(placement.kind==='auto'){
         const result=this.equip(placement.slot,id,{rank});
         if(!result.ok){if(previous)this.inventory[id]=previous;else delete this.inventory[id];return result;}
-      }else{this.ranks[placement.slot]=rank;this.synergyCache=null;}
+      }else{this.ranks[placement.slot]=rank;this._invalidateCache();}
       return {ok:true,rank,...placement};
     }
     exchangeOptions(slot) {
@@ -313,7 +326,7 @@
       if(this.inventory[from]<=0)delete this.inventory[from];
       this.slots[slot]=id;
       this.ranks[slot]=rank;
-      this.synergyCache=null;
+      this._invalidateCache();
       return {ok:true,rank,slot};
     }
     placement(id,slot=null) {return this.rewardPlacement(id,slot)||{kind:'blocked',slot:null,text:'현재 장착하거나 강화할 수 있는 위치가 없습니다.'};}
@@ -321,25 +334,35 @@
       for(const slot of this.preferredSlots(id))if((!this.slots[slot]||this.baselineAmmo(slot))&&this.compatibility(slot,id).ok){this.equip(slot,id);return slot;}
     }
     settings(branch) {
+      if(this._settingsCache&&Object.hasOwn(this._settingsCache,branch))return this._settingsCache[branch];
       const out={};
       for(const [slot,s] of Object.entries(this.layout)){
         const id=this.slots[slot],p=PARTS[id],include=branch==='child'?AMMO_SLOTS.includes(slot)&&!['split','timerSplit'].includes(id):s.branch===branch;
         if(include&&p?.effect&&this.active(slot))out[p.effect]=(out[p.effect]||0)+this.level(id,slot);
       }
+      (this._settingsCache??={})[branch]=out;
       return out;
     }
-    ready() {return ['barrel','magazine',...AMMO_SLOTS].every(s=>this.active(s));}
+    slotProgress() {
+      const installed=Object.values(this.slots).filter(id=>PARTS[id]?.effect).length;
+      const max=Object.keys(this.layout).length;
+      return {installed,max};
+    }
+    ready() {return this._readyCache??=(this.weapon==='chainsaw'?['barrel','magazine']:['barrel','magazine',...AMMO_SLOTS]).every(s=>this.active(s));}
+    dashStats() {return this._dashCache??=(globalThis.IronChainsaw?IronChainsaw.dashStats(this):{invul:false,invulExtra:0,durationBonus:0,cooldownMult:1,ramDamageMult:1,hitHeal:0,killHeal:0,postLeech:0,endShield:0,endNovaRadius:0,endNovaDmg:0,overShield:false});}
     synergies() {return this.synergyCache??=(globalThis.IronSynergy?.evaluate(this)||{counts:{},bonuses:{}});}
     demerits() {
+      if(this._demeritCache)return this._demeritCache;
       const out={damage:0,rate:0,velocity:0,spread:0,reload:0,clip:0};
       for(const [slot,id] of Object.entries(this.slots)){
         const d=PARTS[id]?.demerit;
         if(!d||!this.active(slot))continue;
         for(const [k,v] of Object.entries(d))out[k]=(out[k]||0)+v;
       }
-      return out;
+      return this._demeritCache=out;
     }
     magazineStats(ammo=0,baseCapacity,baseReload,capacityBonus=0){
+      if(this.weapon==='chainsaw')return {capacity:0,reloadDuration:0};
       const profile=globalThis.IronFirearm?.profile(this.weapon);
       baseCapacity??=profile?.capacity??30;baseReload??=profile?.reload??1.8;
       const mounted=['magazine','magazineBase','trigger'].filter(s=>this.active(s)).map(s=>({part:PARTS[this.slots[s]],rank:this.level(this.slots[s],s)}));
@@ -350,7 +373,10 @@
       const capacity=this.weapon==='shotgun'?1:Math.max(6,Math.round(modifiedCapacity)+capacityBonus),remaining=Math.max(0,Math.min(capacity,ammo));
       let factor=globalThis.IronSynthesis?IronSynthesis.stockStats(this).reload:1;
       for(const {part,rank} of mounted){const rule=part.reloadRule,applies=!rule||rule==='empty'&&remaining===0||rule==='partial'&&remaining>0&&remaining<capacity||rule==='half'&&remaining>=capacity/2&&remaining<capacity;if(applies)factor*=Math.max(.25,1+(part.reloadStep||0)*rank);}
-      if(this.weapon==='shotgun')return {capacity:1,reloadDuration:Math.max(.30,baseReload)};
+      if(this.weapon==='shotgun'){
+        const rateMult=Math.max(1,this.modifiers().rate||1);
+        return {capacity:1,reloadDuration:Math.max(.24,baseReload/(1+(rateMult-1)*.60))};
+      }
       return {capacity,reloadDuration:Math.max(.42,baseReload*factor*Math.max(.35,1+(f.reload||0)+(dm.reload||0))*(1-(combos.reload||0)))};
     }
     preview(slot,id,rank=1){
@@ -363,6 +389,7 @@
     }
     previewMagazine(slot,id,rank=1,ammo=0){return this.preview(slot,id,rank).magazineStats(ammo);}
     modifiers() {
+      if(this._modCache)return this._modCache;
       const base=globalThis.IronCombat?IronCombat.barrelStats(this):{damage:1,rate:1,velocity:1,spread:1,recovery:1,crit:0};
       const scope=globalThis.IronCombat?.scopeStats(this);
       const stock=globalThis.IronSynthesis?IronSynthesis.stockStats(this):{spread:1,heat:1,recovery:1,crit:0};
@@ -375,13 +402,13 @@
       const loop=this.slots.magazineBase==='mag_base_pull'&&this.active('magazineBase')?magazineEffect.recovery(this.level('mag_base_pull','magazineBase')):0;
       const propellant=this.slots.ammoPowder==='range'&&this.active('ammoPowder')?this.level('range','ammoPowder'):0;
       const combos=this.synergies().bonuses,dm=this.demerits();
-      return {...base,damage:base.damage*Math.max(.38,1+(f.damage||0)+(dm.damage||0)+.24*propellant+loop)*(1+(combos.damage||0)),rate:base.rate*Math.max(.42,1+(f.rate||0)+(dm.rate||0))*(1+(combos.rate||0)),
+      return this._modCache={...base,damage:base.damage*Math.max(.38,1+(f.damage||0)+(dm.damage||0)+.24*propellant+loop)*(1+(combos.damage||0)),rate:base.rate*Math.max(.42,1+(f.rate||0)+(dm.rate||0))*(1+(combos.rate||0)),
         velocity:base.velocity*(scope?.velocity||1)*Math.max(.45,1+(f.velocity||0)+(dm.velocity||0))*(1+(combos.velocity||0)),
         spread:base.spread*stock.spread*Math.max(.45,1+(f.spread||0)+(dm.spread||0))*(1-(combos.spread||0)),
         recovery:base.recovery*stock.recovery*(1+(f.recovery||0)),crit:base.crit+stock.crit+magazineCrit+(f.crit||0)+(combos.crit||0),
         projectiles:extraRounds+(f.projectiles||0)+(combos.projectiles||0),
-        range:Math.max(.45,1+(f.range||0)+(combos.range||0)),
-        fan:Math.max(.45,1+(f.fan||0)+(combos.fan||0)),
+        range:Math.max(.45,1+(f.range||0)+(combos.range||0)+(combos.cleaveRange||0)),
+        fan:Math.max(.45,1+(f.fan||0)+(combos.fan||0)+(combos.cleaveArc||0)),
         width:1+(base.width||0)+(grip?.bulletWidth||0)+(f.width||0)+(combos.width||0)+(scope?.width||0)+(stock.width||0),
         heat:stock.heat*Math.max(.25,1-.12*weight)*Math.max(.35,1+(f.heat||0))*(1-(combos.heat||0))};
     }

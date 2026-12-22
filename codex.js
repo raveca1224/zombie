@@ -2,13 +2,15 @@
 (() => {
   'use strict';
   const {PARTS,SLOTS,maxRank,rankLabel}=IronArmory,$=id=>document.getElementById(id),escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const CATEGORIES=[['barrel','총열'],['scope','조준경'],['stock','개머리판'],['muzzle','총구'],['control','사격 제어'],['core','코어'],['magazine','탄창'],['magazineBase','탄창 밑판'],['trigger','트리거'],['warhead','탄두'],['casing','탄피'],['propellant','장약'],['primer','뇌관'],['grip','보조 손잡이'],['launcher','하부 유탄발사기'],['grenadeAmmo','유탄'],['grenadeBarrel','하부 총열'],['grenadeSight','유탄 조준기'],...Object.entries(SLOTS).filter(([slot,s])=>s.branch==='extension'||slot==='grenadeFuse'||IronLauncher.extraSlots.includes(slot)).map(([slot,s])=>[slot,s.name]),['slide','슬라이드'],['gripPanel','권총 손잡이'],['frame','전환 프레임']];
+  const CATEGORIES=[['barrel','총열·톱대'],['scope','조준경·레일'],['stock','개머리판·핸들'],['muzzle','총구·톱날'],['control','사격 제어'],['core','코어'],['magazine','탄창·모터'],['magazineBase','탄창 밑판·가드'],['trigger','트리거·스로틀'],['chassisDash','차체 돌진기'],['chassisSub','돌진기 보조 모듈'],['droneBay','드론 격납고'],['droneWing','요격기 모듈'],['droneCore','드론 관제 칩'],['droneRig','드론 보강 프레임'],['warhead','탄두'],['casing','탄피'],['propellant','장약'],['primer','뇌관'],['grip','보조 손잡이'],['launcher','하부 유탄발사기'],['grenadeAmmo','유탄'],['grenadeBarrel','하부 총열'],['grenadeSight','유탄 조준기'],...Object.entries(SLOTS).filter(([slot,s])=>s.branch==='extension'||slot==='grenadeFuse'||IronLauncher.extraSlots.includes(slot)).map(([slot,s])=>[slot,s.name]),['slide','슬라이드'],['gripPanel','권총 손잡이'],['frame','전환 프레임']];
   const GROUPS=[
     ['all','전체 부착물',[]],
     ['upper','총열·조준',['barrel','muzzle','slide','scope','scopeLens']],
     ['chassis','몸체·손잡이',['stock','stockPad','frame','gripPanel','grip']],
+    ['dash','차체 돌진기',['chassisDash','chassisSub']],
+    ['drones','드론 격납고·강화',['droneBay','droneWing','droneCore','droneRig']],
     ['firing','격발·제어',['trigger','triggerContact','control']],
-    ['magazines','탄창',['magazine','magazineBase','baseLatch']],
+    ['magazines','탄창·모터',['magazine','magazineBase','baseLatch']],
     ['ammo','탄약',['warhead','casing','propellant','primer']],
     ['grenades','유탄 장비',['launcher','grenadeAmmo','grenadeBarrel','grenadeSight','grenadeFuse',...IronLauncher.extraSlots]],
     ['core','코어',['core']],
@@ -16,8 +18,8 @@
   ];
   const categoryName=kind=>[...GROUPS,...CATEGORIES].find(([id])=>id===kind)?.[1]||'기본 구조 부품';
   const groupFor=category=>GROUPS.find(([id,,kinds])=>id===category||kinds.includes(category));
-  const supportingWeapons=(id,filter='all')=>(filter==='all'?['rifle','shotgun','pistol']:[filter]).filter(weapon=>IronArmory.supports(weapon,id));
-  const weaponLabel=weapon=>weapon==='pistol'?'권총':weapon==='shotgun'?'샷건':'소총';
+  const supportingWeapons=(id,filter='all')=>(filter==='all'?['rifle','shotgun','chainsaw','pistol']:[filter]).filter(weapon=>IronArmory.supports(weapon,id));
+  const weaponLabel=weapon=>weapon==='pistol'?'권총':weapon==='shotgun'?'샷건':weapon==='chainsaw'?'전기톱':'소총';
   function fittings(id,filter='all'){
     const p=PARTS[id];if(!p)return [];
     return supportingWeapons(id,filter).flatMap(weapon=>{
@@ -86,6 +88,7 @@
       Math.max(.4,1+(f?.stats.find(([key])=>key==='cd')?.[1]||0)*rank);
     const changes=[];
     for(const id of supportingWeapons(part.effect,weapon)){
+      if(id==='chainsaw')continue;
       const stock=globalThis.IronSynthesis?.stockDataFor(part.effect,id)??part.stockData;
       const factor=reload*(stock?.reload||1)**rank;
       if(factor!==1){
@@ -127,7 +130,7 @@
     close(){this.root.hidden=true;}
     setTab(tab){if(!['npc','parts','keystones','weapons'].includes(tab))return;this.tab=tab;this.query='';this.rar='all';this.synergy='all';this.limit=PAGE_SIZE;$('codexRarity').value='all';this.category='all';this.weaponFamily='all';this.rank=1;$('codexSearch').value='';this.render();$('codexDetail').scrollTop=$('codexGrid').scrollTop=$('codexList').scrollTop=0;}
     setPartWeapon(weapon){
-      if(!['all','rifle','shotgun','pistol'].includes(weapon))return;
+      if(!['all','rifle','shotgun','chainsaw','pistol'].includes(weapon))return;
       this.partWeapon=weapon;this.limit=PAGE_SIZE;this.category='all';this.synergy='all';this.rank=1;this.render();
       $('codexGrid').scrollTop=$('codexDetail').scrollTop=0;
     }
@@ -156,7 +159,7 @@
       $('codexPartWeapon').value=this.partWeapon;
       for(const [tab,elId] of [['npc','codexTabNpc'],['parts','codexTabParts'],['keystones','codexTabKeystones'],['weapons','codexTabWeapons']])$(elId)?.setAttribute('aria-selected',String(this.tab===tab));
       $('codexNpcCount').textContent=IronCrew.CHARACTERS.length;$('codexPartCount').textContent=partEntries().length;$('codexWeaponCount').textContent=equipmentEntries().length;
-      if($('codexKeystoneCount'))$('codexKeystoneCount').textContent=((globalThis.IronKeystones?.TREE||[]).length+(globalThis.IronKeystones?.SHOTGUN_TREE||[]).length);
+      if($('codexKeystoneCount'))$('codexKeystoneCount').textContent=((globalThis.IronKeystones?.TREE||[]).length+(globalThis.IronKeystones?.SHOTGUN_TREE||[]).length+(globalThis.IronKeystones?.CHAINSAW_TREE||[]).length+(globalThis.IronKeystones?.PISTOL_DRONE_KEYS||[]).length);
       $('codexSearch').placeholder=this.tab==='npc'?'이름 · 장비 · 패시브 검색':this.tab==='keystones'?'키 파츠 이름 · 진화 효과 검색':this.tab==='weapons'?'이름 · 사용 NPC · 효과 검색':'이름 · 효과 · 부품 종류 검색';
       $('codexSearch').setAttribute('aria-label',this.tab==='npc'?'NPC 도감 검색':this.tab==='keystones'?'키 파츠 도감 검색':this.tab==='weapons'?'NPC 장비 검색':'부착물 도감 검색');
       const showGrid=this.tab==='parts'||this.tab==='weapons';
@@ -165,9 +168,9 @@
       if(this.tab==='keystones'){
         const list=keystoneEntries(this.query,this.ksWeapon);
         if(!list.some(k=>k.id===this.selectedKeystone))this.selectedKeystone=list[0]?.id||null;
-        $('codexListLabel').textContent=this.ksWeapon==='shotgun'?'샷건 키 파츠 (9종)':'보스 키 파츠 (9종)';
+        $('codexListLabel').textContent=this.ksWeapon==='shotgun'?`샷건 키 파츠 (${list.length}종)`:this.ksWeapon==='chainsaw'?`전기톱 키 파츠 (${list.length}종)`:`보스 키 파츠 (${list.length}종)`;
         $('codexList').innerHTML=list.map(k=>`<button class="codex-ks-row ${k.id===this.selectedKeystone?'selected':''}" data-codex-ks="${k.id}" style="--ks-color:${k.color}" aria-pressed="${k.id===this.selectedKeystone}"><span class="codex-ks-icon">${k.icon}</span><span><strong>${escape(k.name)}</strong><small>${escape(k.tradeoff)}</small></span></button>`).join('')||'<p class="codex-empty-small">검색 결과가 없습니다.</p>';
-        $('codexResults').textContent=`${this.ksWeapon==='shotgun'?'샷건 ':'공용 '}키 파츠 ${list.length}종 · 3단계 진화`;
+        $('codexResults').textContent=`${this.ksWeapon==='shotgun'?'샷건 ':this.ksWeapon==='chainsaw'?'전기톱 ':'공용 '}키 파츠 ${list.length}종 · 3단계 진화`;
         this.renderDetail();
         return;
       }
@@ -189,7 +192,7 @@
         const subtypes=kinds.length>1?`<div class="codex-subtypes" aria-label="${group[1]} 세부 분류">${[[group[0],'전체'],...kinds.map(id=>[id,categoryName(id)])].map(([id,name])=>`<button data-codex-category="${id}" aria-pressed="${id===this.category}">${name}</button>`).join('')}</div>`:'';
         const unlocks=new Set(this.api.getUnlocked?.()||[]);
         const more=this.parts.length>this.limit?`<button id="codexMore" class="secondary-btn codex-more">더 보기 · ${this.limit} / ${this.parts.length}</button>`:'';
-        const cards=this.parts.slice(0,this.limit).map(p=>`<button class="codex-part-card ${p.id===this.selectedPart?'selected':''}" data-codex-part="${p.id}" aria-pressed="${p.id===this.selectedPart}"><span class="codex-part-art">${IronWeaponArt.part(p.id,{prefix:'guide-card-'+p.id})}</span><small>${p.effect?IronRarity.badge(p.id):''}${categoryName(p.kind)} · ${supportingWeapons(p.id).map(weaponLabel).join('·')}${p.quest&&!unlocks.has(p.id)?' · 의뢰':''}</small><strong>${escape(p.name)}</strong><span class="synergy-chips">${IronSynergy.chips(p.id)}</span><span class="codex-card-effect">${escape(p.effect?partEffect(p.id,1,this.partWeapon,modules):'기본 구조 부품')}</span></button>`).join('');
+        const cards=this.parts.slice(0,this.limit).map(p=>`<button class="codex-part-card ${p.id===this.selectedPart?'selected':''}" data-codex-part="${p.id}" aria-pressed="${p.id===this.selectedPart}"><span class="codex-part-art">${IronWeaponArt.part(p.id,{prefix:'guide-card-'+p.id})}</span><small>${p.effect?IronRarity.badge(p.id):''}${categoryName(p.kind)} · ${supportingWeapons(p.id).map(weaponLabel).join('·')}${p.quest&&!unlocks.has(p.id)?' · 의뢰':''}</small><strong>${escape(p.name)}</strong><span class="synergy-chips">${IronSynergy.chips(p.id,null,null,null,this.partWeapon==='all'?null:this.partWeapon)}</span><span class="codex-card-effect">${escape(p.effect?partEffect(p.id,1,this.partWeapon,modules):'기본 구조 부품')}</span></button>`).join('');
         $('codexGrid').innerHTML=subtypes+(cards?cards+more:'<div class="codex-empty"><strong>검색 결과가 없습니다.</strong><p>이름, 효과 또는 필터를 바꿔 보세요.</p><button id="codexClear">검색 지우기</button></div>');
         $('codexResults').textContent=`${categoryName(this.category)} · ${this.parts.length}종`;
       }
@@ -228,6 +231,7 @@
               <div class="codex-ks-seg" role="group" aria-label="미리보기 무기">
                 <button type="button" data-ks-weapon="rifle" aria-pressed="${this.ksWeapon==='rifle'}">소총</button>
                 <button type="button" data-ks-weapon="shotgun" aria-pressed="${this.ksWeapon==='shotgun'}">샷건</button>
+                <button type="button" data-ks-weapon="chainsaw" aria-pressed="${this.ksWeapon==='chainsaw'}">전기톱</button>
                 <button type="button" data-ks-weapon="pistol" aria-pressed="${this.ksWeapon==='pistol'}">권총</button>
               </div>
               <div class="codex-ks-seg" role="group" aria-label="진화 외형 단계">

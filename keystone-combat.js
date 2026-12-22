@@ -137,6 +137,16 @@
         ks.echoes.push({at:G.time+i*(m.echoDelay||.42),angle,damage:baseDamage*(m.echoPower||.75),color:'#c6a4ff'});
       }
     }
+    // 7b) Chainsaw Keystone: Time Echo Melee Slash & Colossus Nova/Wave
+    if(m?.csEchoCount&&ks.echoes.length<36){
+      for(let i=1;i<=m.csEchoCount;i++){
+        ks.echoes.push({at:G.time+i*(m.csEchoDelay||.32),angle,damage:baseDamage*(m.csEchoPower||.80),color:'#c6a4ff',melee:true});
+      }
+    }
+    if(m?.csNovaEvery&&ks.shotCount%m.csNovaEvery===0){
+      api.pulse(G,m.csNovaRadius||210,baseDamage*(m.csNovaDmg||2.2),'#ff9e64','player');
+      api.shake(6);
+    }
 
     // 8) Shotgun Key Parts onFire triggers
     if(m?.sgRailEvery&&ks.shotCount%m.sgRailEvery===0){
@@ -252,11 +262,12 @@
       }
     }
 
-    // Impact: Heavy Slam Apex
-    if(combos.heavySlam&&!bullet.child){
+    // Impact: Heavy Slam Apex (cap to 1 trigger per melee cleave swing to prevent O(N^2) blowups)
+    if(combos.heavySlam&&!bullet.child&&!(bullet.isMelee&&bullet.swingBudget?.slam)){
       G.synergySlam=(G.synergySlam||0)+1;
       if(G.synergySlam>=combos.heavySlam.hits){
         G.synergySlam=0;
+        if(bullet.isMelee&&bullet.swingBudget)bullet.swingBudget.slam=true;
         const {radius,damage:mult,shred}=combos.heavySlam;
         api.pulse(enemy,radius,damage*mult,'#f5c478','player');
         for(const t of api.neighbors(enemy,radius)){
@@ -281,8 +292,8 @@
       }
     }
 
-    // Shatter: Shatter Burst Apex (alongside pulse)
-    if(combos.shatterBurst&&!bullet.child&&G.synergyImpacts===0){
+    // Explosion: Shatter Burst Apex (alongside pulse)
+    if(combos.shatterBurst&&!bullet?.child&&G.synergyImpacts===0){
       const {count,damage:mult}=combos.shatterBurst;
       for(let i=0;i<count;i++){
         api.spawnBullet(enemy.x,enemy.y,i*TAU/count+Math.random()*.3,damage*mult,{magGlow:'#f0b494'},true,{z:36,owner:'player',exclude:[enemy.id]});
@@ -452,11 +463,13 @@
         prev=t;
       }
       if(m.sgThunderDrop&&now>=(ks.timers.sgThunder||0)){
-        ks.timers.sgThunder=now+.24;
+        ks.timers.sgThunder=now+.12;
         const dropTargets=api.neighbors(enemy,195).slice(0,m.sgThunderDrop);
+        if(!dropTargets.length&&!enemy.dead)dropTargets.push(enemy);
+        else if(!enemy.dead&&enemy.kind==='boss'&&!dropTargets.includes(enemy))dropTargets[0]=enemy;
         for(const t of dropTargets){
           api.bolt({x:t.x,y:t.y,vertical:true,life:.28,max:.28,color:'#d8b8ff'});
-          api.pulse(t,68,damage*(m.sgThunderDmg||1.6),'#c59bff','player');
+          api.pulse(t,76,damage*(m.sgThunderDmg||2.2),'#c59bff','player');
         }
       }
     }
@@ -628,14 +641,32 @@
         api.spawnBullet(G.x,G.y,G.boostHeading+i*TAU/m.sgDashPellets,dmg*.95,{magGlow:'#f08e5a',pierce:1},true,{z:40,owner:'player'});
       }
     }
+    if(m?.hullWarpBlast){
+      api.pulse(G,m.hullWarpBlast,dmg*(m.hullWarpDmg||2.6),'#80d8ff','ram');
+      for(const e of api.neighbors(G,m.hullWarpBlast))if(!e.dead)IronStatus.apply(e,'shock',.75);
+    }
     if(m?.stasisEvery)triggerStasis(api,G,m);
   }
 
-  function onDashEnd({api,G}){
+  function onDashEnd({api,G,armory}){
     const m=mods(G);
+    const combos=armory?.synergies?.().bonuses;
     if(m?.sgDashDoubleShot)G.keystone.dashShotUntil=G.time+2.8;
     if(m?.dashEndNova){
       api.pulse(G,m.dashNovaRadius||135,api.weaponDamage()*(m.dashNovaDmg||2.4),'#e8a85c','ram');
+    }
+    if(m?.hullWarpBlast){
+      api.pulse(G,m.hullWarpBlast,api.weaponDamage()*(m.hullWarpDmg||2.6),'#80d8ff','ram');
+      for(const e of api.neighbors(G,m.hullWarpBlast))if(!e.dead)IronStatus.apply(e,'shock',.85);
+    }
+    if(m?.hullBlackholeDash){
+      G.keystone.mines.push({x:G.x,y:G.y,r:m.hullEmpRadius||235,dmg:api.weaponDamage()*(m.hullEmpDmg||3.1),life:3.0,pull:true,blackHole:true});
+      api.ring(G.x,G.y,110,'#9ec8ff',.48);
+    }
+    if(combos?.chassisCharge){
+      G.crewShield=Math.max(G.crewShield||0,combos.chassisCharge.shield||10);
+      G.crewShieldUntil=Math.max(G.crewShieldUntil||0,G.time+5);
+      api.ring(G.x,G.y,92,'#8ecae6',.42);
     }
   }
 
@@ -685,6 +716,33 @@
       if(m?.ramQuakes&&now>=(ks.timers.quake||0)){
         ks.timers.quake=now+.11;
         api.pulse(G,105,dmg*1.4,'#f0b367','ram');
+      }
+      if(m?.csDashSpin&&now>=(ks.timers.dashSpin||0)){
+        ks.timers.dashSpin=now+.10;
+        api.meleeSpin?.(dmg*1.25,'#f0a45a');
+      }
+      if(combos.chassisCharge&&now>=(ks.timers.chassisCharge||0)){
+        const cc=combos.chassisCharge;
+        ks.timers.chassisCharge=now+(cc.omega?.11:.14);
+        api.pulse(G,cc.radius||135,dmg*(cc.damage||1.45),'#8ecae6','ram');
+      }
+    }
+    if(combos.chassisCharge?.omega&&Math.hypot(G.vx||0,G.vy||0)>42&&now>=(ks.timers.chassisCrush||0)){
+      ks.timers.chassisCrush=now+.14;
+      const fx=G.x+Math.cos(G.hull||0)*44,fy=G.y+Math.sin(G.hull||0)*44;
+      for(const e of api.neighbors({x:fx,y:fy},58)){
+        if(e.dead)continue;
+        api.damage(e,dmg*1.55,'ram',null,false,'vehicle');
+        api.push(e,G.x,G.y,38);
+      }
+    }
+    if(m?.csOrbitSaws&&now>=(ks.timers.orbitSaw||0)){
+      ks.timers.orbitSaw=now+.18;
+      const count=m.csOrbitSaws,rad=118;
+      for(let i=0;i<count;i++){
+        const a=now*5.2+i*TAU/count,sx=G.x+Math.cos(a)*rad,sy=G.y+Math.sin(a)*rad;
+        api.ring(sx,sy,18,'#ffaa68',.14);
+        for(const e of api.neighbors({x:sx,y:sy},28))api.damage(e,dmg*.75,'player',null,false,'blast');
       }
     }
 
@@ -741,6 +799,151 @@
       ks.timers.fortress=now+m.fortressShieldEvery;
       G.crewShield=Math.max(G.crewShield||0,12);G.crewShieldUntil=now+4.5;
       api.ring(G.x,G.y,75,'#a9c4ff',.45);
+    }
+
+    // 5b) Chainsaw Chassis Key Parts: Iron Fortress Hull & Tracked Bulldozer Hull
+    if(m?.hullGrindRadius&&now>=(ks.timers.hullGrind||0)){
+      ks.timers.hullGrind=now+.34;
+      const r=m.hullGrindRadius,gDmg=dmg*(m.hullGrindDmg||1.4)*.36;
+      const hitList=api.neighbors(G,r);
+      if(hitList.length){
+        api.ring(G.x,G.y,r,'#89c9e8',.24);
+        let healed=false;
+        for(const e of hitList){
+          api.damage(e,gDmg,'ram',null,false,'vehicle');
+          api.push(e,G.x,G.y,22);
+          if(m.hullGrindLeech&&!healed){api.heal(m.hullGrindLeech*.35);healed=true;}
+        }
+      }
+    }
+    if(m?.hullSpikeEvery&&now>=(ks.timers.hullSpike||0)){
+      ks.timers.hullSpike=now+m.hullSpikeEvery;
+      const count=m.hullSpikeCount||16;
+      api.pulse(G,210,dmg*(m.hullSpikeDmg||1.8),'#89c9e8','ram');
+      for(let i=0;i<count;i++){
+        api.spawnBullet(G.x,G.y,i*TAU/count,dmg*(m.hullSpikeDmg||1.8)*.75,{magGlow:'#aee6ff',pierce:3},true,{z:36,owner:'player'});
+      }
+    }
+    if(m?.hullAegisEvery&&now>=(ks.timers.hullAegis||0)){
+      ks.timers.hullAegis=now+m.hullAegisEvery;
+      ks.shieldMax=G.maxHp;
+      ks.shield=Math.min(ks.shieldMax,(ks.shield||0)+G.maxHp*(m.hullAegisPct||.35));
+      api.ring(G.x,G.y,88,'#89d8ff',.45);
+      if(m.shieldBurst)api.pulse(G,m.shieldBurstRadius||230,dmg*(m.shieldBurstDmg||3.8),'#89d8ff','ram');
+    }
+    const moveSpeed=Math.hypot(G.vx||0,G.vy||0);
+    if(m?.driveRoadkill&&moveSpeed>42&&now>=(ks.timers.driveRam||0)){
+      ks.timers.driveRam=now+.12;
+      const fx=G.x+Math.cos(G.hull||0)*46,fy=G.y+Math.sin(G.hull||0)*46;
+      const crushR=62;
+      for(const e of api.neighbors({x:fx,y:fy},crushR)){
+        if(e.dead)continue;
+        const wasBurn=IronStatus.has(e,'burn');
+        const mult=(m.driveRoadkillDmg||1.8)*(e.kind==='boss'?(m.bossRamMult||1.5):1);
+        api.damage(e,dmg*mult,'ram',null,false,'vehicle');
+        api.push(e,G.x,G.y,44);
+        if(e.dead){
+          if(m.driveRoadkillHeal)api.heal(m.driveRoadkillHeal);
+          if(m.roadkillSpeedCap){ks.roadkillSpeed=Math.min(m.roadkillSpeedCap,(ks.roadkillSpeed||0)+.06);ks.roadkillUntil=now+3.5;}
+          if(m.driveRoadkillNova)api.pulse(e,m.driveRoadkillNova,dmg*1.75,'#f0ad52','ram');
+          if(m.driveFireRoadkill&&wasBurn)api.pulse(e,m.driveFireRoadkill,dmg*2.2,'#ff7a38','ram');
+        }
+      }
+    }
+    if(ks.roadkillSpeed>0&&now>(ks.roadkillUntil||0))ks.roadkillSpeed=0;
+    if(m?.driveFireTrail&&moveSpeed>45&&now>=(ks.timers.driveFire||0)){
+      ks.timers.driveFire=now+.18;
+      const rx=G.x-Math.cos(G.hull||0)*38,ry=G.y-Math.sin(G.hull||0)*38;
+      api.addField({kind:'ember',x:rx,y:ry,r:m.driveFireWide?78:48,life:2.8,max:2.8,dps:dmg*.72,owner:'player',tick:.12,color:'#ff7c3a'});
+    }
+
+    // 5c) Chainsaw Chassis Key Parts: Sawblade Orbit Rig (`cs_saw_chassis`) & Electromagnetic Rail Rig (`cs_rail_chassis`)
+    if(m?.hullOrbitSaws&&now>=(ks.timers.hullSaw||0)){
+      ks.timers.hullSaw=now+.18;
+      const count=m.hullOrbitSaws,rad=m.hullOrbitRadius||150,sDmg=dmg*(m.hullOrbitDmg||1.35)*.45;
+      for(let i=0;i<count;i++){
+        const a=now*4.6+i*TAU/count,sx=G.x+Math.cos(a)*rad,sy=G.y+Math.sin(a)*rad;
+        api.ring(sx,sy,22,'#f2995a',.14);
+        for(const e of api.neighbors({x:sx,y:sy},34)){
+          if(e.dead)continue;
+          if(m.hullSawShred)e.shredUntil=Math.max(e.shredUntil||0,now+4);
+          api.damage(e,sDmg,'ram',null,false,'vehicle');
+          if(e.dead&&m.hullSawBurst)api.pulse(e,m.hullSawBurst,dmg*1.35,'#f2a866','ram');
+        }
+      }
+    }
+    if(m?.hullSawThrowEvery&&now>=(ks.timers.hullSawThrow||0)){
+      ks.timers.hullSawThrow=now+m.hullSawThrowEvery;
+      const n=m.hullSawThrowCount||8;
+      api.ring(G.x,G.y,96,'#ffb366',.34);
+      for(let i=0;i<n;i++){
+        api.spawnBullet(G.x,G.y,i*TAU/n+now*.6,dmg*1.55,{magGlow:'#ffb366',pierce:4},true,{z:36,owner:'player',radius:11});
+      }
+    }
+    if(m?.hullWreckBalls&&now>=(ks.timers.hullWreck||0)){
+      ks.timers.hullWreck=now+.22;
+      const count=m.hullWreckBalls,rad=m.hullWreckRadius||135,wDmg=dmg*(m.hullWreckDmg||2.6)*.42;
+      for(let i=0;i<count;i++){
+        const a=now*3.1+i*TAU/count,bx=G.x+Math.cos(a)*rad,by=G.y+Math.sin(a)*rad;
+        api.ring(bx,by,28,m.hullWreckFire?'#ff7838':'#d9c5a0',.18);
+        if(m.hullWreckPull){
+          for(const other of api.neighbors({x:bx,y:by},m.hullWreckPull)){
+            if(other.dead)continue;
+            const d=Math.hypot(other.x-bx,other.y-by)||1;
+            const f=Math.min(.55,60/d)*(other.kind==='boss'?.18:1);
+            api.move(other,other.x+(bx-other.x)*f,other.y+(by-other.y)*f,other.r);
+          }
+        }
+        let hitAny=false;
+        for(const e of api.neighbors({x:bx,y:by},42)){
+          if(e.dead)continue;
+          hitAny=true;
+          const mult=e.kind==='boss'?(m.bossRamMult||1):1;
+          api.damage(e,wDmg*mult,'ram',null,false,'vehicle');
+          api.push(e,G.x,G.y,42);
+        }
+        if(hitAny&&m.hullWreckFire){
+          api.pulse({x:bx,y:by},m.hullWreckFire,dmg*1.45,'#ff7a38','ram');
+          api.addField({kind:'ember',x:bx,y:by,r:62,life:2.6,max:2.6,dps:dmg*.55,owner:'player',tick:.14,color:'#ff7a38'});
+        }
+      }
+    }
+    if(m?.hullArcEvery&&now>=(ks.timers.hullArc||0)){
+      ks.timers.hullArc=now+m.hullArcEvery;
+      const near=api.neighbors(G,270).slice(0,m.hullArcCount||3);
+      for(const t of near){
+        api.bolt({x:G.x,y:G.y,tx:t.x,ty:t.y,life:.22,max:.22,color:'#80d8ff'});
+        api.damage(t,dmg*(m.hullArcDmg||1.45),'player','shock',false,'vehicle');
+        if(!t.dead)IronStatus.apply(t,'shock',.45);
+      }
+    }
+    if(m?.hullMagnetRadius&&now>=(ks.timers.hullMag||0)){
+      ks.timers.hullMag=now+.15;
+      for(const e of api.neighbors(G,m.hullMagnetRadius)){
+        if(e.dead)continue;
+        const dx=G.x-e.x,dy=G.y-e.y,d=Math.hypot(dx,dy)||1;
+        if(d>76){
+          const pull=Math.min(26,d*.18)*(e.kind==='boss'?.2:1);
+          api.move(e,e.x+dx/d*pull,e.y+dy/d*pull,e.r);
+        }
+      }
+    }
+    if(m?.hullEmpEvery&&now>=(ks.timers.hullEmp||0)){
+      ks.timers.hullEmp=now+m.hullEmpEvery;
+      const r=m.hullEmpRadius||200;
+      api.pulse(G,r,dmg*(m.hullEmpDmg||2.4),'#80d8ff','ram');
+      for(const e of api.neighbors(G,r))if(!e.dead)IronStatus.apply(e,'shock',m.hullEmpStun||.65);
+    }
+    if(m?.hullLaserWings&&now>=(ks.timers.hullLaser||0)){
+      ks.timers.hullLaser=now+.14;
+      const wings=m.hullLaserWings,len=m.hullLaserRadius||185,lDmg=dmg*(m.hullLaserDmg||1.75)*.32;
+      for(let i=0;i<wings;i++){
+        const a=now*2.8+i*TAU/wings,ex=G.x+Math.cos(a)*len,ey=G.y+Math.sin(a)*len;
+        api.bolt({x:G.x,y:G.y,tx:ex,ty:ey,life:.16,max:.16,color:'#92ecff'});
+        for(const e of api.neighbors(G,len+24)){
+          if(!e.dead&&api.segDist(e.x,e.y,G.x,G.y,ex,ey)<=e.r+18)api.damage(e,lDmg,'player','shock',false,'vehicle');
+        }
+      }
     }
 
     // Crew Synergy Barrage Apex
@@ -818,6 +1021,7 @@
       const due=ks.echoes.filter(ec=>ec.at<=now);
       ks.echoes=ks.echoes.filter(ec=>ec.at>now);
       for(const ec of due){
+        if(ec.melee&&api.meleeEcho){api.meleeEcho(ec.angle,ec.damage,ec.color);continue;}
         const orig=api.muzzle(ec.angle);
         api.spawnBullet(orig.x,orig.y,ec.angle,ec.damage,{magGlow:ec.color,pierce:1,isChronoEcho:true},true,{...orig,owner:'player'});
       }
@@ -839,12 +1043,16 @@
   function onHurt({api,G,damage}){
     const ks=G.keystone,m=mods(G);
     if(!m)return damage;
-    let rem=damage;
+    let rem=damage*(m.hullReduction?Math.max(.35,1-m.hullReduction):1);
+    if(m.thornBurstRadius){
+      api.pulse(G,m.thornBurstRadius,api.weaponDamage()*(m.thornBurstDmg||2.6),'#89c9e8','ram');
+      if(m.thornLeech)api.heal(m.thornLeech);
+    }
     if(ks.shield>0){
       const abs=Math.min(ks.shield,rem);
       ks.shield-=abs;rem-=abs;
-      api.ring(G.x,G.y,68,'#f59aa5',.35);
-      if(m.shieldBurst)api.pulse(G,m.shieldBurstRadius||210,api.weaponDamage()*(m.shieldBurstDmg||3.5),'#f06c7a','player');
+      api.ring(G.x,G.y,68,'#89d8ff',.35);
+      if(m.shieldBurst)api.pulse(G,m.shieldBurstRadius||210,api.weaponDamage()*(m.shieldBurstDmg||3.5),'#89d8ff','ram');
     }
     return rem;
   }

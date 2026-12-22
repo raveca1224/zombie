@@ -16,7 +16,9 @@
     pistol:{id:'pistol',name:'권총',title:'P-08 정밀 권총',code:'P-08',ammoLabel:'권총',capacity:12,reload:1.35,
       rate:4.5,damage:52,spread:0,heat:.68,velocity:RIFLE_VELOCITY,range:RIFLE_RANGE},
     shotgun:{id:'shotgun',name:'샷건',title:'S-12 펌프 샷건',code:'S-12',ammoLabel:'12G',capacity:1,reload:.62,
-      rate:2.2,damage:34,pellets:7,pelletSpread:.28,knockback:1.35,spread:.55,heat:.42,velocity:1450,range:410}
+      rate:2.2,damage:34,pellets:7,pelletSpread:.28,knockback:1.35,spread:.55,heat:.42,velocity:1450,range:410},
+    chainsaw:{id:'chainsaw',name:'전기톱',title:'CS-09 공성 전기톱',code:'CS-09',ammoLabel:'근접',melee:true,capacity:0,reload:0,
+      rate:2.6,damage:54,reach:165,arc:Math.PI*.72,knockback:1.15,spread:0,heat:0,velocity:950,range:165}
   };
   const profile=id=>Object.hasOwn(weapons,id)?weapons[id]:weapons.rifle;
   const FEED_CAP=12;

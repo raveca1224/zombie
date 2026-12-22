@@ -39,17 +39,34 @@
     ['rate','격발 속도',n=>number(n)+'회/초'],
     ['velocity','탄속',n=>number(n,0)],
     ['dashCooldown','대시 대기',n=>number(n)+'초',true],
-    ['dashDuration','대시 지속',n=>number(n)+'초']
+    ['dashDuration','대시 지속',n=>number(n)+'초'],
+    ['dashInvul','대시 무적',n=>n>0?number(n)+'초':'없음'],
+    ['dashLeech','대시 흡혈',n=>n>0?'+'+number(n)+' HP':'없음']
+  ];
+  const meleeStats=[
+    ['damage','절단 공격력',n=>number(n,1)],
+    ['reach','공격 범위',n=>number(n,0)],
+    ['arc','휘두름 각도',n=>number(n,0)+'°'],
+    ['rate','공격 속도',n=>number(n)+'회/초'],
+    ['crit','치명타 확률',n=>number(n,1)+'%'],
+    ['critDamage','치명타 피해',n=>number(n,1)+'%'],
+    ['dashCooldown','대시 대기',n=>number(n)+'초',true],
+    ['dashDuration','대시 지속',n=>number(n)+'초'],
+    ['dashInvul','대시 무적',n=>n>0?number(n)+'초':'없음'],
+    ['dashLeech','대시 흡혈',n=>n>0?'+'+number(n)+' HP':'없음']
   ];
   function readout(current,after=null){
-    return `<section class="weapon-readout" aria-label="현재 총기 스탯">
-      <div class="weapon-readout-head"><strong>총기 스탯</strong><span>${after?'선택 후 변화':''}</span></div>
-      <dl>${stats.map(([key,label,format,lowerBetter])=>{
+    const list=(current.melee?meleeStats:stats).filter(([key])=>
+      (key!=='dashInvul'&&key!=='dashLeech')||(current[key]||0)>0||(after?.[key]||0)>0
+    );
+    return `<section class="weapon-readout" aria-label="현재 무기 스탯">
+      <div class="weapon-readout-head"><strong>${current.melee?'전기톱 · 차체 스탯':'총기 · 차체 스탯'}</strong><span>${after?'선택 후 변화':''}</span></div>
+      <dl>${list.map(([key,label,format,lowerBetter])=>{
         const before=format(current[key],current),next=after&&format(after[key],after),changed=next&&next!==before;
         const change=key==='size'&&after?.size===current.size?after.maxSize-current.maxSize:(after?.[key]??current[key])-current[key];
         return `<div data-stat="${key}"><dt>${label}</dt><dd class="${changed?(change*(lowerBetter?-1:1)>0?'improved':'reduced'):''}">${before}${changed?` <span aria-label="에서">→</span> <b>${next}</b>`:''}</dd></div>`;
       }).join('')}</dl>
-      <p>거리·상태이상 등 조건부 보너스는 부착물 효과에 표시합니다. 장전 시간은 현재 잔탄 기준입니다.</p>
+      <p>${current.melee?'무탄약 근접 무기 · 공격 범위 안의 모든 적을 동시 타격합니다 (관통 적용 불가).':'거리·상태이상 등 조건부 보너스는 부착물 효과에 표시합니다. 장전 시간은 현재 잔탄 기준입니다.'}</p>
     </section>`;
   }
   globalThis.IronAttachmentView={effects,compare,readout};

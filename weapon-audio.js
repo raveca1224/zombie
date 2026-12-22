@@ -11,7 +11,7 @@
   };
   const weapons = ['pistol', 'rifle'];
   const handlingGain = {remove: .22, insert: .25, rack: .30, latch: .10};
-  const shotPitch = {pistol: .74, rifle: .70, shotgun: .46};
+  const shotPitch = {pistol: .74, rifle: .70, shotgun: .46, chainsaw: .52};
   const downloads = new Map();
   const players = new WeakMap();
   const voiceLimit = 12;
@@ -37,7 +37,7 @@
       this.buffers = new Map();
       this.loading = new Map();
       this.voices = new Set();
-      this.nextShot = {pistol: 0, rifle: 0, shotgun: 0};
+      this.nextShot = {pistol: 0, rifle: 0, shotgun: 0, chainsaw: 0};
       this.revision = 0;
       this.bus = context.createDynamicsCompressor();
       this.bus.threshold.value = -13;
@@ -70,6 +70,10 @@
     }
 
     play(weapon, kind, delay) {
+      if (weapon === 'chainsaw') {
+        if (kind === 'shot') this.playChainsaw(this.context.currentTime + delay);
+        return;
+      }
       const when = this.context.currentTime + delay;
       const revision = this.revision;
       const sampleKey = weapon === 'pistol' ? 'pistol' : 'rifle';
@@ -138,6 +142,37 @@
       }
     }
 
+    playChainsaw(when) {
+      const context = this.context;
+      if (context.state !== 'running') return;
+      const t0 = Math.max(when, context.currentTime);
+      // Throttle rapid overlapping swings so multi-cleaves stay punchy and never stack harshly
+      if (this._lastChainsawAt && t0 - this._lastChainsawAt < .095) return;
+      this._lastChainsawAt = t0;
+      // Deep, throaty low-pitched 2-stroke bass rev (zero high-frequency ear-piercing whine)
+      const saw = context.createOscillator(), sub = context.createOscillator();
+      const filter = context.createBiquadFilter(), g = context.createGain();
+      saw.type = 'sawtooth';
+      sub.type = 'triangle';
+      const pitchJitter = (Math.random() - .5) * 6;
+      saw.frequency.setValueAtTime(56 + pitchJitter, t0);
+      saw.frequency.exponentialRampToValueAtTime(82 + pitchJitter, t0 + .055);
+      saw.frequency.exponentialRampToValueAtTime(42 + pitchJitter, t0 + .19);
+      sub.frequency.setValueAtTime(46, t0);
+      sub.frequency.exponentialRampToValueAtTime(26, t0 + .18);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(260, t0);
+      filter.frequency.exponentialRampToValueAtTime(430, t0 + .055);
+      filter.frequency.exponentialRampToValueAtTime(165, t0 + .19);
+      filter.Q.value = .65;
+      g.gain.setValueAtTime(.001, t0);
+      g.gain.linearRampToValueAtTime(.13, t0 + .024);
+      g.gain.exponentialRampToValueAtTime(.001, t0 + .20);
+      saw.connect(filter); sub.connect(filter); filter.connect(g); g.connect(this.bus);
+      saw.start(t0); sub.start(t0);
+      saw.stop(t0 + .21); sub.stop(t0 + .21);
+    }
+
     stop() {
       this.revision++;
       for (const source of this.voices) source.stop();
@@ -168,7 +203,7 @@
 
   function play(context, weapon, kind, delay = 0) {
     if (context?.state === 'running' && Object.hasOwn(clips, kind)) {
-      const w = weapon === 'pistol' ? 'pistol' : weapon === 'shotgun' ? 'shotgun' : 'rifle';
+      const w = weapon === 'pistol' ? 'pistol' : weapon === 'shotgun' ? 'shotgun' : weapon === 'chainsaw' ? 'chainsaw' : 'rifle';
       return playerFor(context)?.play(w, kind, delay);
     }
   }

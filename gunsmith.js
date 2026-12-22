@@ -28,6 +28,15 @@
         look:{metal:'#647582',trim:'#d8c29a',panel:'#394752',shape:'trench'}},
       {id:'s99',code:'S-99',name:'파쇄 샷건',price:960,burst:1,pellets:9,damage:48,capacity:1,reload:.52,rate:2.5,range:445,
         look:{metal:'#8a6661',trim:'#f0be86',panel:'#593435',shape:'riot'}}
+    ],
+    chainsaw:[
+      {id:'cs09',code:'CS-09',name:'공성 전기톱',price:0,burst:1,damage:54,capacity:0,reload:0,rate:2.6,reach:165,arc:Math.PI*.72},
+      {id:'cs24',code:'CS-24',name:'벌목 전기톱',price:220,burst:1,damage:60,capacity:0,reload:0,rate:2.8,reach:178,arc:Math.PI*.76,
+        look:{metal:'#996b45',trim:'#e5be75',panel:'#5c3825',shape:'timber'}},
+      {id:'cs55',code:'CS-55',name:'파쇄 톱날',price:540,burst:1,damage:66,capacity:0,reload:0,rate:3.0,reach:192,arc:Math.PI*.80,
+        look:{metal:'#6d7c86',trim:'#f0a55e',panel:'#38464e',shape:'ripper'}},
+      {id:'cs99',code:'CS-99',name:'둠스데이 톱',price:980,burst:1,damage:74,capacity:0,reload:0,rate:3.2,reach:208,arc:Math.PI*.86,
+        look:{metal:'#8a4b4b',trim:'#ffd07a',panel:'#4a2328',shape:'doom'}}
     ]
   };
   const byId=Object.fromEntries(Object.entries(models).flatMap(([family,list])=>list.map(model=>[model.id,{...model,family}])));
@@ -44,18 +53,18 @@
     return guns;
   }
   function spec(id){
-    const {family,code,name,burst,damage,capacity,reload,rate,pellets,range}=get(id);
+    const {family,code,name,burst,damage,capacity,reload,rate,pellets,range,reach,arc}=get(id);
     const base=IronFirearm.profile(family);
     return {...base,title:code+' '+name,code,modelId:id,burst,damage:damage??base.damage,
       capacity:capacity??base.capacity,reload:reload??base.reload,rate:rate??base.rate,
-      pellets:pellets??base.pellets??1,range:range??base.range};
+      pellets:pellets??base.pellets??1,range:range??reach??base.range,reach:reach??base.reach,arc:arc??base.arc};
   }
   function configure(family,guns){
     const selected=guns?.loadouts?.[family];
     const id=selected?.model??models[family]?.[0].id;
     return id?{...spec(id),skinId:selected?.skin??id}:IronFirearm.profile(family);
   }
-  const mode=spec=>spec.pellets>1?spec.pellets+'발 산탄':spec.burst>1?spec.burst+'점사':'단발';
+  const mode=spec=>spec.melee?'근접 광역':spec.pellets>1?spec.pellets+'발 산탄':spec.burst>1?spec.burst+'점사':'단발';
   const locked=(base,family)=>family==='rifle'&&!IronBaseCampaign.rifleUnlocked(base);
   function change(profile,action,id){
     const model=get(id);

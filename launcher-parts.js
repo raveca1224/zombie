@@ -24,8 +24,8 @@
     grenadeBarrel:[
       ['gl_tube_short','UB-S 단축 총열','단축 총열','UB-S / SHORT',{speed:.25,range:-.12},'탄속 +25% · 사거리 −12%.'],
       ['gl_tube_long','UB-L 가압 총열','가압 총열','UB-L / PRESSURE',{speed:.15,damage:.30},'유탄 피해와 탄속이 증가합니다.'],
-      ['gl_tube_wide','UB-W 광역 총열','광역 총열','UB-W / WIDE',{radius:.18,speed:-.08},'폭발 반경 +18% · 탄속 −8%.'],
-      ['gl_tube_heavy','UB-H 강화 총열','강화 총열','UB-H / REINFORCED',{damage:.18,heavy:true},'유탄 피해 +18%. 중형·모듈형 발사기 필요.'],
+      ['gl_tube_wide','UB-W 파편 확산 총열','파편 총열','UB-W / WIDE',{radius:.14,shrapnel:4},'유탄 폭발 시 사방 파편 사출 · 폭발 반경 증가.'],
+      ['gl_tube_heavy','UB-H 공명 연쇄 총열','공명 총열','UB-H / REINFORCED',{damage:.12,aftershock:.52,heavy:true},'유탄 폭발 0.32초 후 2차 공명 폭발. 중형·모듈형 발사기 필요.'],
       ['gl_tube_vented','UB-V 냉각 총열','냉각 총열','UB-V / VENTED',{cooldown:-.15},'유탄 재사용 대기시간 −15%.']
     ],
     grenadeSight:[
@@ -52,8 +52,8 @@
         'GL-HIT':['gl_compact','gl_twin','gl_modular']
       },
       parts:[
-        ['gl_chamber_boost','BC 폭압 증폭 약실','폭압 증폭','GL-BOOST','#f4b47e',{damage:.28}],
-        ['gl_chamber_punch','IC 직격 강화 약실','직격 강화','GL-HIT','#edc795',{directBonus:.52}]
+        ['gl_chamber_boost','BC 파편 폭포 약실','파편 약실','GL-BOOST','#f4b47e',{damage:.14,shrapnel:5}],
+        ['gl_chamber_punch','IC 분열 자탄 약실','분열 자탄','GL-HIT','#edc795',{directBonus:.32,splitCluster:3}]
       ]
     },
     grenadeCollar:{
@@ -63,8 +63,8 @@
         'GL-DRAW':['gl_tube_short','gl_tube_wide','gl_tube_vented']
       },
       parts:[
-        ['gl_collar_wide','WR 폭발 확산 링','폭발 확산','GL-WIDE','#ffd488',{radius:.23}],
-        ['gl_collar_vortex','VX 견인 링','견인 링','GL-DRAW','#c1a9f4',{pull:26}]
+        ['gl_collar_wide','WR 흡인 파편 링','흡인 파편','GL-WIDE','#ffd488',{radius:.14,pull:30,shrapnel:3}],
+        ['gl_collar_vortex','VX 중력 공명 링','중력 공명','GL-DRAW','#c1a9f4',{pull:42,aftershock:.45}]
       ]
     },
     grenadeLiner:{
@@ -114,13 +114,16 @@
         d.stun?IronStatus.describe('shock',d.stun*r):d.boss?statText('강한 적·보스 피해',d.boss-1):'';
       return [effect,statText('유탄 피해',ammoDamage(d,r)-1),d.radius!==1?statText('폭발 반경',d.radius*(1+.04*(r-1))-1):''].filter(Boolean).join(' · ');
     }
-    if(d.directBonus)return statText('유탄 직격 피해',d.directBonus*r);
     if(id==='gl_liner_arc')return `폭발 중심 · ${IronStatus.describe('shock',.36+.17*(r-1))}`;
-    if(d.pull)return `폭발 시 흡인 ${d.pull*r}`;
     if(d.slowAddon)return `폭발 명중 · ${IronStatus.describe('chill',2.5,d.slowAddon*r)}`;
     if(d.emberField)return `불바닥 2.5초 · ${IronStatus.describe('burn',2.4,d.emberField*r,'유탄')}`;
     const words={damage:'유탄 피해',radius:'폭발 반경',speed:'탄속',range:'사거리',cooldown:'유탄 장전'};
     const effects=Object.keys(words).filter(key=>d[key]).map(key=>statText(words[key],d[key]*r));
+    if(d.directBonus)effects.unshift(statText('유탄 직격 피해',d.directBonus*r));
+    if(d.shrapnel)effects.unshift(`폭발 시 사방 파편 ${d.shrapnel+r-1}발`);
+    if(d.aftershock)effects.unshift(`0.32초 후 2차 공명 폭발 (${percent(d.aftershock*(1+.25*(r-1)))})`);
+    if(d.splitCluster)effects.unshift(`직격 시 분열 자탄 ${d.splitCluster+Math.floor((r-1)/2)}발 연쇄 폭발`);
+    if(d.pull)effects.push(`폭발 흡인 ${d.pull*r}`);
     if(d.spread)effects.push(statText('유탄 퍼짐',d.spread**r-1));
     if(d.assist)effects.push(`조준 보정 ${number(d.assist*r*180/Math.PI)}°`);
     if(d.burnAddon)effects.push(IronStatus.describe('burn',3,d.burnAddon*r,'유탄'));
@@ -140,7 +143,10 @@
         for(const key of ['damage','radius','speed','range','cooldown'])if(d[key])out[key]*=Math.max(.35,1+d[key]*rank);
         if(d.spread)out.spread*=d.spread**rank;out.assist+=(d.assist||0)*rank;out.burn+=(d.burnAddon||0)*rank;
         if(d.slowAddon)out.slow=Math.min(.8,Math.max(out.slow,d.slowAddon*rank));
-        for(const key of ['directBonus','pull','emberField'])if(d[key])out[key]=d[key]*rank;
+        for(const key of ['directBonus','pull','emberField'])if(d[key])out[key]=(out[key]||0)+d[key]*rank;
+        if(d.shrapnel)out.shrapnel=(out.shrapnel||0)+d.shrapnel+rank-1;
+        if(d.aftershock)out.aftershock=(out.aftershock||0)+d.aftershock*(1+.25*(rank-1));
+        if(d.splitCluster)out.splitCluster=(out.splitCluster||0)+d.splitCluster+Math.floor((rank-1)/2);
       }
     }
     const fuse=globalThis.IronExtensions?.grenadeEffect(model);

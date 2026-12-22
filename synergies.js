@@ -1,9 +1,9 @@
 /* Attachment families, their shared bonuses, and the per-sortie draft filter. */
 (() => {
   'use strict';
-  const {PARTS,supports,number,percent}=IronArmory;
-  const LIMIT=3,THRESHOLDS=[7,14,21,30];
-  const attachmentThresholds={multishot:[7,12,15],explosion:[7,12,18]};
+  const {PARTS,SLOTS,supports,maxRank,number,percent}=IronArmory;
+  const LIMIT=3,THRESHOLDS=[6,12,18,25];
+  const attachmentThresholds={multishot:[5,10,15]};
   const effectText={
     damage:n=>`탄환 피해 +${percent(n)}`,
     elite:n=>`강한 적·보스 피해 +${percent(n)}`,
@@ -39,12 +39,29 @@
     projectiles:IronArmory.projectileText,
     fan:n=>`확산각 +${percent(n)}`,
     range:n=>`사거리 +${percent(n)}`,
+    cleaveRange:n=>`공격 범위 +${percent(n)}`,
+    cleaveArc:n=>`휘두름 각도 +${percent(n)}`,
+    cleaveWave:p=>`⚡ 각성 [거대 톱날 참격]: ${p.every}회마다 사거리 ×${number(p.reachMult)} 거대 검기 파동 (피해 ${percent(p.damage)})`,
+    cleaveSpin:p=>`⚡ 각성 [360° 초광역 대절단]: ${p.every}회마다 전방위 360° 대절단 (범위 ×${number(p.reachMult)} · 피해 ${percent(p.damage)})`,
+    hullMove:n=>`차체 이동속도 +${percent(n)}`,
+    hullDashCd:n=>`돌진 쿨타임 −${percent(n)}`,
+    hullRam:n=>`차체 충돌 피해 +${percent(n)}`,
+    hullArmor:n=>`받는 피해 −${percent(n)}`,
+    chassisCharge:p=>`⚡ 각성 [${p.omega?'불침 공성 전차':'장갑 파쇄 돌진'}]: 돌진 중 주변 반경 ${p.radius} 충격파(피해 ${percent(p.damage)}) + 종료 시 방벽 +${p.shield}${p.omega?' + 상시 주행 압사':''}`,
+    synergyDrone:p=>`★ 특수 시너지 드론 [${p.name}] ${p.desc}`,
+    droneDamage:n=>`전 드론 화력 +${percent(n)}`,
+    droneRate:n=>`전 드론 비행·공속 +${percent(n)}`,
+    droneOverdrive:p=>`⚡ 각성 [편대 과부하]: 권총 사격 시 전 드론 연사 +${percent(p.bonus)}`,
+    droneReinforce:p=>`⚡ 각성 [긴급 증원]: 처치·재장전 시 임시 요격기 +${p.count}기 사출`,
+    droneArmada:p=>`⚡ 각성 [아르마다 폭격]: ${number(p.cooldown)}초마다 전 드론·모선 화면 전역 황금 일제 폭격!`,
+    meleeFlurry:p=>`⚡ 각성 [광속 연참]: ${p.every}회마다 0.08초 뒤 고속 추가 절단 (피해 ${percent(p.damage)})`,
     sweepWave:p=>`⚡ 각성 [${p.pierce?'초광역 소탕파':'광역 소탕파'}]: ${p.every}발마다 전방 부채꼴 충격탄 ${p.count}발 (사거리 +${percent(p.rangeBoost)} · 피해 ${percent(p.damage)})${p.pierce?' · 관통':''}`,
     multiBoost:n=>`동시 사격 추가 탄환 피해 +${percent(n)}`,
     homingVolley:p=>`⚡ 각성 [집속 탄막]: ${p.every}발마다 유도 추적탄 ${p.count}발(피해 ${percent(p.damage)})`,
     explosionDamage:n=>`폭발 피해 +${percent(n)}`,
     explosionRadius:n=>`폭발 반경 +${percent(n)}`,
     clusterBombs:p=>`⚡ 각성 [집속 자탄]: 폭발 시 소형 자탄 ${p.count}발 연쇄 기폭(피해 ${percent(p.damage)})`,
+    crewFocusMark:()=>'직격 적에게 뒷좌석 집중 표식 자동 지정',
     crewRate:n=>`뒷좌석 공격 대기 회복 +${percent(n)}`,
     crewHit:n=>`승무원 표적에게 직격 피해 +${percent(n)}`,
     crewTempo:n=>`치명타·처치 시 뒷좌석 쿨타임 ${number(n)}초 단축`,
@@ -99,11 +116,6 @@
       {velocity:.36,width:1.40,longShot:.35,wakePull:82},
       {velocity:.54,width:2.60,longShot:.48,wakePull:105,sonicBoom:{every:3,radius:135,damage:1.40}},
       {velocity:.75,width:4.50,longShot:.65,wakePull:128,sonicBoom:{every:2,radius:165,damage:2.00}}],
-    ['shatter','파쇄','#e7ac92','연쇄 충격파와 사방 파편 폭포로 무리를 찢습니다.',
-      {blast:.22,pulse:{hits:5,radius:95,damage:.52}},
-      {blast:.38,pulse:{hits:4,radius:115,damage:.68},shatterBurst:{count:4,damage:.55}},
-      {blast:.58,pulse:{hits:3,radius:132,damage:.85},shatterBurst:{count:6,damage:.72}},
-      {blast:.85,pulse:{hits:2,radius:155,damage:1.05},shatterBurst:{count:8,damage:.90}}],
     ['multishot','동시 사격','#8fdebf','다발 탄막과 자동 유도 추적탄을 쏟아붓습니다.',
       {projectiles:1,multiBoost:.12},
       {projectiles:2,multiBoost:.20,homingVolley:{every:3,count:2,damage:.90}},
@@ -113,12 +125,28 @@
       {fan:.48,range:.46,projectiles:2},
       {fan:.74,range:.72,projectiles:3,sweepWave:{every:3,count:7,rangeBoost:.45,damage:1.20,pierce:false}},
       {fan:1.05,range:1.05,projectiles:5,sweepWave:{every:2,count:11,rangeBoost:.75,damage:1.75,pierce:true}}],
-    ['explosion','폭발','#f1a085','연쇄 집속 자탄으로 화면을 초토화합니다.',
-      {explosionDamage:.25,explosionRadius:.18},
-      {explosionDamage:.45,explosionRadius:.30,clusterBombs:{count:3,damage:.52,radius:58,cooldown:.8}},
-      {explosionDamage:.70,explosionRadius:.48,clusterBombs:{count:5,damage:.68,radius:70,cooldown:.55}}],
-    ['crew','협공','#9fbaf8','뒷좌석 사수와 실시간 쿨타임 연동·일제 포화를 펼칩니다.',
-      {crewRate:.20,crewHit:.25},
+    ['cleave','거대 참격','#ff9e64','전기톱의 절단 사거리와 휘두름 각도를 대폭 확장해 광범위의 적을 한 번에 베어 넘깁니다.',
+      {cleaveRange:.24,cleaveArc:.18},
+      {cleaveRange:.48,cleaveArc:.36,damage:.20},
+      {cleaveRange:.78,cleaveArc:.56,damage:.35,cleaveWave:{every:3,reachMult:1.55,damage:1.45}},
+      {cleaveRange:1.15,cleaveArc:.82,damage:.55,cleaveSpin:{every:2,reachMult:1.35,damage:1.85}}],
+    ['chassis','돌격 차체','#8ecae6','차체 돌진기와 장갑·구동 부품을 연동해 기동력·방어력·돌진 압사 화력을 극대화합니다.',
+      {hullMove:.12,hullDashCd:.16,hullRam:.40},
+      {hullMove:.22,hullDashCd:.28,hullRam:.85,hullArmor:.12},
+      {hullMove:.32,hullDashCd:.38,hullRam:1.40,hullArmor:.20,chassisCharge:{radius:135,damage:1.45,shield:10,omega:false}},
+      {hullMove:.45,hullDashCd:.50,hullRam:2.20,hullArmor:.30,chassisCharge:{radius:185,damage:2.30,shield:20,omega:true}}],
+    ['drone','드론','#7ce8ff','스타워즈·스타크래프트·건담 피규어 드론이 출격하며, 시너지 단계에 따라 특수 기함 피규어가 4단계로 진화합니다.',
+      {synergyDrone:{tier:1,name:'Mk.I 프로토스 인터셉터 피규어',count:2,desc:'2기 출격 (황금·청색 인터셉터 피규어 · 트윈 펄스)'},droneDamage:.20,droneRate:.12},
+      {synergyDrone:{tier:2,name:'Mk.II X-윙 편대장 피규어',count:3,desc:'3기 진화 (X자 쌍익 파이터 피규어 · 3점사+어뢰 폭격)'},droneDamage:.45,droneRate:.26,droneOverdrive:{bonus:.40,duration:1.5}},
+      {synergyDrone:{tier:3,name:'Mk.III 뉴건담 핀 판넬 기함 피규어',count:3,desc:'3기 진화 (황금 V자 뿔 건프라+회전 판넬 · 관통 메가 빔)'},droneDamage:.80,droneRate:.44,droneOverdrive:{bonus:.55,duration:1.8},droneReinforce:{count:3,duration:6}},
+      {synergyDrone:{tier:4,name:'Mk.IV 황금 캐리어 모선 피규어',count:5,desc:'초대형 황금 캐리어 1기+인터셉터 4기 (회전 에너지 링 · 화면 전역 폭격!)'},droneDamage:1.25,droneRate:.65,droneOverdrive:{bonus:.75,duration:2.2},droneReinforce:{count:5,duration:7},droneArmada:{cooldown:3.6,damage:2.3,twin:true}}],
+    ['explosion','폭발','#f1a085','타수 충격 폭발·사방 파편 폭포·연쇄 집속 자탄으로 전장을 초토화합니다.',
+      {explosionDamage:.25,explosionRadius:.18,pulse:{hits:5,radius:100,damage:.60}},
+      {explosionDamage:.42,explosionRadius:.30,pulse:{hits:4,radius:120,damage:.75},shatterBurst:{count:5,damage:.60}},
+      {explosionDamage:.60,explosionRadius:.42,pulse:{hits:3,radius:138,damage:.90},shatterBurst:{count:7,damage:.78},clusterBombs:{count:3,damage:.55,radius:62,cooldown:.75}},
+      {explosionDamage:.85,explosionRadius:.56,pulse:{hits:2,radius:160,damage:1.10},shatterBurst:{count:9,damage:.95},clusterBombs:{count:5,damage:.72,radius:76,cooldown:.50}}],
+    ['crew','협공','#9fbaf8','직격 적을 자동 집중 표식하고, 뒷좌석 사수와 실시간 쿨타임 연동·일제 포화를 펼칩니다.',
+      {crewFocusMark:true,crewRate:.20,crewHit:.25},
       {crewRate:.35,crewHit:.40,crewTempo:.45},
       {crewRate:.50,crewHit:.55,crewTempo:.65,crewBarrage:{cooldown:6,bonus:.55}},
       {crewRate:.70,crewHit:.75,crewTempo:.85,crewBarrage:{cooldown:4,bonus:.95}}],
@@ -148,7 +176,7 @@
       {reactionHit:.60,ailmentDuration:.50,relay:{radius:155,targets:3,cooldown:1.1},singularity:{radius:145,damage:1.85,cooldown:1.6,tri:false}},
       {reactionHit:.90,ailmentDuration:.65,relay:{radius:185,targets:4,cooldown:.85},singularity:{radius:185,damage:2.75,cooldown:1.1,tri:true}}]
   ];
-  const APEX_KEYS=['heavySlam','critSeeker','bulletStorm','reloadNova','railBeam','sonicBoom','shatterBurst','homingVolley','sweepWave','clusterBombs','crewBarrage','extraGrenades','infernoPillar','iceShatter','thunderDrop','singularity'];
+  const APEX_KEYS=['heavySlam','critSeeker','bulletStorm','reloadNova','railBeam','sonicBoom','shatterBurst','homingVolley','sweepWave','cleaveWave','cleaveSpin','chassisCharge','droneOverdrive','droneReinforce','droneArmada','meleeFlurry','clusterBombs','crewBarrage','extraGrenades','infernoPillar','iceShatter','thunderDrop','singularity'];
   function compileSteps(upgrades,thresholds=THRESHOLDS){
     let bonus={};
     return upgrades.map((upgrade,index)=>{
@@ -160,7 +188,7 @@
   }
   const TAGS=Object.fromEntries(definitions.map(([id,name,color,description,...upgrades])=>
     [id,{id,name,color,description,steps:compileSteps(upgrades,attachmentThresholds[id])}]));
-  const pistolTags={
+  const pistolTags=Object.fromEntries(Object.entries({
     ...TAGS,
     precision:{...TAGS.precision,description:'탄환 크기·치명타 약점 표식과 자동 저격 추적탄을 발사합니다.',
       steps:compileSteps([
@@ -176,20 +204,146 @@
         {rate:.38,reload:.26,tempoShot:4,fireMove:.18,bulletStorm:{every:4,count:3,damage:.65}},
         {rate:.55,reload:.34,tempoShot:3,fireMove:.24,bulletStorm:{every:3,count:5,damage:.80}}
       ])}
+  }).filter(([id])=>id!=='cleave'&&id!=='chassis'));
+  const shotgunTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>id!=='feed'&&id!=='ordnance'&&id!=='cleave'&&id!=='chassis'&&id!=='drone'));
+  const chainsawTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>!['pierce','feed','ordnance','ballistic','multishot','sweep','drone'].includes(id)));
+  chainsawTags.precision={...TAGS.precision,description:'치명타 약점 표식과 자동 저격 추적탄으로 절단 화력을 극대화합니다.',
+    steps:compileSteps([
+      {crit:.10,critDmg:.28},
+      {crit:.18,critDmg:.48,weakMark:{duration:3,bonus:.22}},
+      {crit:.26,critDmg:.66,weakMark:{duration:3.5,bonus:.28},critSeeker:{count:1,damage:1.20,cooldown:.50}},
+      {crit:.35,critDmg:.92,weakMark:{duration:4,bonus:.38},critSeeker:{count:2,damage:1.50,cooldown:.36}}
+    ])};
+  chainsawTags.barrage={...TAGS.barrage,description:'전기톱 휘두름 공격 속도와 기동력을 극대화하고 광속 연참을 펼칩니다.',
+    steps:compileSteps([
+      {rate:.14,fireMove:.10},
+      {rate:.28,fireMove:.16,meleeFlurry:{every:4,damage:.70}},
+      {rate:.44,fireMove:.22,meleeFlurry:{every:3,damage:.88}},
+      {rate:.64,fireMove:.30,meleeFlurry:{every:2,damage:1.10}}
+    ])};
+  const rifleTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>id!=='cleave'&&id!=='chassis'&&id!=='drone'));
+  const rawTagsForWeapon=weapon=>weapon==='pistol'?pistolTags:weapon==='shotgun'?shotgunTags:weapon==='chainsaw'?chainsawTags:rifleTags;
+  let tunedWeaponTags=null;
+  const layoutFor=weapon=>weapon==='pistol'?globalThis.IronPistol?.slots:weapon==='shotgun'?globalThis.IronShotgun?.slots:weapon==='chainsaw'?globalThis.IronChainsaw?.slots:SLOTS;
+  const defaultsFor=weapon=>weapon==='pistol'?globalThis.IronPistol?.defaults:weapon==='shotgun'?globalThis.IronShotgun?.defaults:weapon==='chainsaw'?globalThis.IronChainsaw?.defaults:IronArmory.DEFAULTS;
+  const GRENADE_SLOTS=new Set(['underbarrel','grenadeAmmo','grenadeBarrel','grenadeSight','grenadeSightForward','grenadeChamber','grenadeCollar','grenadeLiner','grenadeFuse']);
+
+  function maxReachable(weapon,tagId,includeVeteran=false){
+    const layout=layoutFor(weapon)||SLOTS,defs=defaultsFor(weapon)||{};
+    const slots=Object.keys(layout);
+    const bySlot={};
+    for(const s of slots){
+      const d=layout[s];
+      bySlot[s]=Object.entries(PARTS).filter(([id,p])=>p.effect&&supports(weapon,id)&&d.kinds.includes(p.kind)).map(([id])=>id);
+    }
+    const matched=[];
+    for(const s of slots){
+      const d=layout[s];
+      const cands=bySlot[s].filter(id=>{
+        const p=PARTS[id];
+        if(!includeVeteran&&p.veteran)return false;
+        if(!of(id).includes(tagId))return false;
+        if(!d.parent)return true;
+        const pDef=layout[d.parent];
+        if(!pDef)return false;
+        const pCands=bySlot[d.parent].concat(defs[d.parent]?[defs[d.parent]]:[]);
+        return pCands.some(pid=>PARTS[pid]?.tags?.some(t=>p.mount?.includes(t)));
+      });
+      if(cands.length)matched.push({s,cands,best:Math.max(...cands.map(id=>maxRank(id)))});
+    }
+    const paired=new Set();
+    let pairSum=0;
+    for(const [a,b] of [['coreRear','coreForward'],['control','controlForward']]){
+      const ma=matched.find(x=>x.s===a),mb=matched.find(x=>x.s===b);
+      if(ma&&mb){
+        paired.add(a);paired.add(b);
+        const u=new Set([...ma.cands,...mb.cands]);
+        pairSum+=u.size>=2?(ma.best+mb.best):ma.best;
+      }
+    }
+    let nonUb=0;
+    for(const x of matched){
+      if(paired.has(x.s)||GRENADE_SLOTS.has(x.s))continue;
+      nonUb+=x.best;
+    }
+    const ub=matched.find(x=>x.s==='underbarrel');
+    const gripVal=ub&&ub.cands.some(id=>PARTS[id].kind==='grip')?5:0;
+    let launcherVal=0;
+    if(weapon==='rifle'){
+      const ga=matched.find(x=>x.s==='grenadeSight'),gb=matched.find(x=>x.s==='grenadeSightForward');
+      const gPaired=new Set();
+      if(ga&&gb){
+        gPaired.add('grenadeSight');gPaired.add('grenadeSightForward');
+        const u=new Set([...ga.cands,...gb.cands]);
+        launcherVal+=u.size>=2?(ga.best+gb.best):ga.best;
+      }
+      for(const x of matched){
+        if(!GRENADE_SLOTS.has(x.s)||gPaired.has(x.s))continue;
+        if(x.s==='underbarrel'){if(x.cands.some(id=>PARTS[id].kind==='launcher'))launcherVal+=5;}
+        else launcherVal+=x.best;
+      }
+    }
+    const total=nonUb+pairSum+Math.max(gripVal,launcherVal);
+    return (!includeVeteran&&total===0)?maxReachable(weapon,tagId,true):total;
+  }
+
+  function scaledThresholds(stepCount,maxReach,baseCounts){
+    const targetCap=baseCounts[baseCounts.length-1];
+    // Tight & hard-earned max tier: ~85-92% of true reachable ceiling, capped at targetCap, NEVER impossible!
+    const margin=maxReach>=28?2:maxReach>=16?1:0;
+    const tMax=Math.max(stepCount,Math.min(targetCap,maxReach-margin));
+    const ratios=stepCount===3?[.36,.68,1]:[.25,.50,.75,1];
+    const out=[];
+    for(let i=0;i<stepCount;i++){
+      let v=i===stepCount-1?tMax:Math.max(1,Math.round(tMax*ratios[i]));
+      if(i>0)v=Math.max(v,out[i-1]+1);
+      out.push(v);
+    }
+    // Pull down backwards if clamping pushed past tMax
+    out[stepCount-1]=Math.min(out[stepCount-1],maxReach);
+    for(let i=stepCount-2;i>=0;i--)out[i]=Math.min(out[i],Math.max(1,out[i+1]-1));
+    return out;
+  }
+
+  function buildTunedTags(){
+    tunedWeaponTags={};
+    for(const weapon of ['rifle','shotgun','chainsaw','pistol']){
+      const raw=rawTagsForWeapon(weapon),out={};
+      for(const [id,tag] of Object.entries(raw)){
+        const reach=maxReachable(weapon,id,false);
+        const baseCounts=tag.steps.map(s=>s.count);
+        const counts=reach>0?scaledThresholds(tag.steps.length,reach,baseCounts):baseCounts;
+        out[id]={...tag,maxReach:reach,steps:tag.steps.map((s,i)=>({...s,count:counts[i]}))};
+      }
+      tunedWeaponTags[weapon]=out;
+    }
+  }
+  const tagsForWeapon=weapon=>{
+    if(!tunedWeaponTags)buildTunedTags();
+    return tunedWeaponTags[weapon]||tunedWeaponTags.rifle;
   };
-  const shotgunTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>id!=='feed'&&id!=='ordnance'));
-  const tagsForWeapon=weapon=>weapon==='pistol'?pistolTags:weapon==='shotgun'?shotgunTags:TAGS;
+  const auditAll=()=>{
+    if(!tunedWeaponTags)buildTunedTags();
+    const report={};
+    for(const w of ['rifle','shotgun','chainsaw','pistol']){
+      report[w]=Object.values(tunedWeaponTags[w]).map(t=>({
+        id:t.id,name:t.name,steps:t.steps.map(s=>s.count),maxReach:t.maxReach,
+        ok:t.steps[t.steps.length-1].count<=t.maxReach
+      }));
+    }
+    return report;
+  };
   const activeStep=(tag,count)=>tag.steps.findLast(step=>count>=step.count);
   const nextStep=(tag,count)=>tag.steps.find(step=>count<step.count);
   const stats={
     damage:'impact',velocity:'ballistic',rate:'barrage',crit:'precision',spread:'precision',heat:'barrage',
     recovery:'precision',reload:'feed',width:'ballistic',clip:'feed',gdmg:'ordnance',gvelocity:'ballistic',
-    gspread:'precision',grange:'ballistic',cd:'feed',radius:'shatter',projectiles:'multishot',range:'sweep',fan:'sweep'
+    gspread:'precision',grange:'ballistic',cd:'feed',radius:'explosion',projectiles:'multishot',range:'sweep',fan:'sweep'
   };
   const actions={
     force:'impact',pierce:'pierce',pierceHit:'pierce',burn:'burn',chill:'chill',shock:'shock',
-    echo:'shatter',splinters:'shatter',nova:'explosion',echoBlast:'explosion',arc:'shock',refill:'feed',
-    crew:'crew',mark:'crew',feedCrew:'crew',reloadNext:'feed',push:'impact',pull:'shatter',
+    echo:'explosion',splinters:'explosion',nova:'explosion',echoBlast:'explosion',arc:'shock',refill:'feed',
+    crew:'crew',mark:'crew',feedCrew:'crew',reloadNext:'feed',push:'impact',pull:'explosion',
     spreadFire:'explosion',spreadIce:'explosion',spreadShock:'explosion',rateShot:'barrage',heatShot:'barrage',
     critShot:'precision',spreadShot:'precision',velocityShot:'ballistic',widthShot:'ballistic',
     meteor:'explosion',vortex:'explosion',fan:'multishot'
@@ -198,31 +352,31 @@
     still:'precision',hot:'barrage',opening:'precision',
     last:'feed',lastKill:'feed',low:'feed',reloadShot:'feed',emptyReload:'feed',full:'feed',
     cycle:'barrage',near:'impact',far:'precision',elite:'impact',boss:'impact',
-    crowd:'shatter',critical:'precision',repeat:'impact',double:'impact',crewHit:'crew',
+    crowd:'explosion',critical:'precision',repeat:'impact',double:'impact',crewHit:'crew',
     fire:'burn',ice:'chill',shock:'shock',kill:'impact',direct:'ordnance',rim:'ordnance'
   };
   const fixed={
-    burst:['barrage'],multi:['shatter','barrage'],split:['shatter'],pierce:['pierce'],bounce:['shatter'],
-    explosive:['explosion','shatter'],cryo:['chill'],chain:['shock'],range:['ballistic','impact'],
-    power:['explosion','shatter'],rapid:['barrage'],critical:['precision'],knockback:['impact'],
-    proximity:['explosion','shatter'],burn:['burn'],frostburst:['explosion','chill'],stun:['shock'],volley:['barrage','shatter'],
-    shatter:['chill','impact'],echo:['shatter','barrage'],timerSplit:['shatter'],residue:['burn','shatter'],
-    expanding:['ballistic','impact'],colossus:['ballistic'],ramp:['ballistic','impact'],deathNova:['explosion','shatter'],
+    burst:['barrage'],multi:['multishot','barrage'],split:['explosion'],pierce:['pierce'],bounce:['explosion','ballistic'],
+    explosive:['explosion'],cryo:['chill'],chain:['shock'],range:['ballistic','impact'],
+    power:['explosion','impact'],rapid:['barrage'],critical:['precision'],knockback:['impact'],
+    proximity:['explosion'],burn:['burn'],frostburst:['explosion','chill'],stun:['shock'],volley:['barrage','multishot'],
+    shatter:['chill','impact'],echo:['barrage','explosion'],timerSplit:['explosion'],residue:['burn','explosion'],
+    expanding:['ballistic','impact'],colossus:['ballistic'],ramp:['ballistic','impact'],deathNova:['explosion'],
     trigger_early:['feed'],trigger_active:['feed','barrage'],stock_precision:['crew','precision'],
     stock_balanced:['precision'],barrel_fluted:['crew','shock'],barrel_ceramic:['barrage','impact'],
     barrel_lumen:['shock','ballistic'],mag_light:['crew','feed'],mag_surge:['pierce','feed'],
-    mag_dense:['pierce','feed'],mag_twin:['shatter','feed'],mag_ram:['shock','impact'],
+    mag_dense:['pierce','feed'],mag_twin:['multishot','feed'],mag_ram:['shock','impact'],
     mag_base_dash:['multishot'],mag_base_ram:['explosion','shock'],mag_base_pull:['feed','impact'],
-    grip_guard:['chill','impact'],grip_lamp:['burn','shatter'],grip_salvage:['feed'],grip_dash:['shock','ballistic'],
+    grip_guard:['chill','impact'],grip_lamp:['burn','explosion'],grip_salvage:['feed'],grip_dash:['shock','ballistic'],
     grip_smoke:['chill','feed'],fuse_frost:['explosion','chill']
   };
   const veteranTags={
     triage:['feed','chill'],breachMark:['impact'],reserve:['feed','crew'],
-    salvo:['explosion','shatter'],rail:['pierce','precision'],breach:['explosion','shatter'],
+    salvo:['explosion','barrage'],rail:['pierce','precision'],breach:['explosion','impact'],
     cluster:['explosion','ordnance'],siege:['explosion','ordnance'],gravity:['explosion','ordnance'],
-    mines:['explosion','shatter'],salvoAir:['explosion','precision'],drone:['explosion','shatter'],grid:['shock','reaction'],
+    mines:['explosion','ordnance'],salvoAir:['explosion','precision'],drone:['explosion','crew'],grid:['shock','reaction'],
     fireline:['burn','reaction'],whiteout:['chill','reaction'],trail:['precision','impact'],
-    bulwark:['explosion','shatter'],turret:['feed','barrage']
+    bulwark:['explosion','impact'],turret:['feed','barrage']
   };
   const elemental=type=>['burn','chill','shock'].includes(type)?type:null;
   function classify(id,part){
@@ -252,13 +406,13 @@
     if(d?.rate>0||s?.heat<1||d?.conduction)add('barrage',7);
     if(d?.crit||d?.spread<1||d?.recovery||s?.crit||s?.spread<1||s?.recovery||part.critStep)add('precision',7);
     if(part.capacityStep>0||part.reloadStep<0||s?.reload<1||g?.cooldown<0)add('feed',7);
-    if(part.fragmentStep||g?.radius>1||g?.emberField||g?.pull)add('shatter',7);
+    if(part.fragmentStep||g?.radius>1||g?.emberField||g?.pull||g?.shrapnel||g?.aftershock||g?.splitCluster)add('explosion',13);
     if(g?.burn||g?.burnAddon||g?.emberField)add('burn',11);
     if(g?.slow||g?.slowAddon)add('chill',11);
     if(g?.stun)add('shock',11);
     if(!scores.size)add(grenade?'ordnance':['magazine','magazineBase','baseLatch','trigger','triggerContact'].includes(part.kind)?'feed':'precision',1);
     const tags=[...scores].sort((a,b)=>b[1]-a[1]).map(([tag])=>tag);
-    if(tags[0]==='explosion'&&tags[1]==='ordnance'&&['burn','chill','shock','shatter'].includes(tags[2]))return [tags[0],tags[2]];
+    if(tags[0]==='explosion'&&tags[1]==='ordnance'&&['burn','chill','shock'].includes(tags[2]))return [tags[0],tags[2]];
     return tags.slice(0,2);
   }
 
@@ -303,9 +457,10 @@
   function chip(tag,label,active=false){
     return `<span class="synergy-chip${active?' synergy-chip-active':''}" style="--tag-color:${tag.color}">${label}</span>`;
   }
-  function chips(id,before=null,after=null,previous=null){
-    return [...new Set([...of(id),...of(previous)])].map(key=>{
-      const tag=TAGS[key];
+  function chips(id,before=null,after=null,previous=null,weapon=null){
+    const allowed=weapon?tagsForWeapon(weapon):TAGS;
+    return [...new Set([...of(id),...of(previous)])].filter(key=>allowed[key]).map(key=>{
+      const tag=allowed[key];
       if(!before)return chip(tag,tag.name);
       const current=before[key]||0,count=after?(after[key]||0):current;
       const label=`${tag.name} ${current===count?'Lv.'+count:'Lv.'+current+' → '+count}`;
@@ -313,8 +468,8 @@
     }).join('');
   }
   const symbols={
-    impact:'◆',precision:'⌖',barrage:'≋',feed:'▤',pierce:'↠',ballistic:'»',shatter:'✧',
-    multishot:'⋮',sweep:'⪨',explosion:'✷',crew:'⋈',ordnance:'✹',burn:'♨',chill:'❄',shock:'ϟ',reaction:'⛓'
+    impact:'◆',precision:'⌖',barrage:'≋',feed:'▤',pierce:'↠',ballistic:'»',
+    multishot:'⋮',sweep:'⪨',cleave:'◔',chassis:'⛨',drone:'❖',explosion:'✷',crew:'⋈',ordnance:'✹',burn:'♨',chill:'❄',shock:'ϟ',reaction:'⛓'
   };
   function traitRow(tag,count,detailsId){
     const tier=tag.steps.filter(step=>count>=step.count).length;
@@ -403,5 +558,5 @@
       this.pinned=null;this.inspect(null);
     }
   }
-  globalThis.IronSynergy={TAGS,THRESHOLDS,LIMIT,symbols,of,available,exclusions,evaluate,activeStep,nextStep,earnedSteps,chips,tagsForWeapon,Tracker};
+  globalThis.IronSynergy={TAGS,THRESHOLDS,LIMIT,symbols,of,available,exclusions,evaluate,activeStep,nextStep,earnedSteps,chips,tagsForWeapon,maxReachable,auditAll,Tracker};
 })();

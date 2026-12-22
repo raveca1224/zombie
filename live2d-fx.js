@@ -30,6 +30,35 @@
     luca: 'dust', jaemin: 'dust', nari: 'dust', sena: 'dust'
   };
 
+  // Full-resolution 5-frame AI-drawn pixel sprite sheets (4 continuous loop frames + 1 dedicated blink frame, each 864x1152)
+  const SPRITE_SHEETS = {
+    mira: { src: 'assets/crew/sheets/mira_sheet.png?v=3', dur: '1.04s', breath: '2.08s', blinkMin: 2800, blinkMax: 4400 },
+    hana: { src: 'assets/crew/sheets/hana_sheet.png?v=3', dur: '0.72s', breath: '2.16s', blinkMin: 3000, blinkMax: 4600 }
+  };
+
+  function clearBlinkTimer(stage) {
+    if (stage._l2dBlinkTimer) { clearTimeout(stage._l2dBlinkTimer); stage._l2dBlinkTimer = 0; }
+    if (stage._l2dBlinkEndTimer) { clearTimeout(stage._l2dBlinkEndTimer); stage._l2dBlinkEndTimer = 0; }
+    stage.classList.remove('is-blink');
+  }
+
+  function scheduleBlink(stage, sheet) {
+    clearBlinkTimer(stage);
+    const delay = sheet.blinkMin + Math.random() * (sheet.blinkMax - sheet.blinkMin);
+    stage._l2dBlinkTimer = setTimeout(() => {
+      if (!stage.isConnected || !stage.classList.contains('has-sheet')) return;
+      if (stage.offsetParent !== null && !stage.classList.contains('is-react')) {
+        stage.classList.add('is-blink');
+        stage._l2dBlinkEndTimer = setTimeout(() => {
+          stage.classList.remove('is-blink');
+          if (stage.isConnected && stage.classList.contains('has-sheet')) scheduleBlink(stage, sheet);
+        }, 185);
+      } else {
+        scheduleBlink(stage, sheet);
+      }
+    }, delay);
+  }
+
   function npcIdFromImg(img) {
     const src = img?.getAttribute('src') || '';
     const m = src.match(/assets\/crew\/([a-z0-9_-]+)\.(?:png|webp|jpg)/i);
@@ -73,25 +102,54 @@
 
     const themeKey = NPC_THEME[npcId] || 'dust';
     const theme = THEMES[themeKey] || THEMES.dust;
+    const sheet = SPRITE_SHEETS[npcId] || null;
 
     stage.classList.add('npc-l2d-stage');
+    stage.classList.toggle('has-sheet', !!sheet);
     stage.dataset.l2dNpc = npcId;
     stage.dataset.l2dTheme = themeKey;
     stage.style.setProperty('--l2d-accent', theme.accent);
-    stage.title = stage.title || 'LIVE 2D (시험) · 클릭 반응';
+    stage.title = sheet ? 'LIVE 2D · 4프레임 시트 · 클릭 반응' : (stage.title || 'LIVE 2D (시험) · 클릭 반응');
     img.classList.add('npc-l2d-img');
+
+    stage.querySelector('.npc-l2d-sheet')?.remove();
+    clearBlinkTimer(stage);
+    if (sheet) {
+      const sheetWrap = document.createElement('div');
+      sheetWrap.className = 'npc-l2d-sheet';
+      sheetWrap.setAttribute('aria-hidden', 'true');
+      const rig = document.createElement('div');
+      rig.className = 'npc-l2d-rig';
+      rig.style.setProperty('--breath-dur', sheet.breath || '2.2s');
+
+      const frame = document.createElement('div');
+      frame.className = 'npc-l2d-frame';
+      frame.style.backgroundImage = `url("${sheet.src}")`;
+      frame.style.setProperty('--sheet-dur', sheet.dur);
+
+      const blink = document.createElement('div');
+      blink.className = 'npc-l2d-blink';
+      blink.style.backgroundImage = `url("${sheet.src}")`;
+
+      rig.appendChild(frame);
+      rig.appendChild(blink);
+      sheetWrap.appendChild(rig);
+      stage.insertBefore(sheetWrap, img);
+      scheduleBlink(stage, sheet);
+    }
 
     stage.querySelector('.npc-l2d-motes')?.remove();
     stage.querySelector('.npc-l2d-gleam')?.remove();
     stage.appendChild(buildMotes(theme));
 
-    if (!stage.querySelector('.npc-l2d-badge')) {
-      const badge = document.createElement('span');
+    let badge = stage.querySelector('.npc-l2d-badge');
+    if (!badge) {
+      badge = document.createElement('span');
       badge.className = 'npc-l2d-badge';
       badge.setAttribute('aria-hidden', 'true');
-      badge.innerHTML = '<i></i>LIVE 2D';
       stage.appendChild(badge);
     }
+    badge.innerHTML = sheet ? '<i></i>LIVE 2D · 4F' : '<i></i>LIVE 2D';
   }
 
   function scanAll() {
@@ -136,5 +194,5 @@
     init();
   }
 
-  globalThis.IronLive2D = { scanAll, enhanceStage, THEMES, NPC_THEME };
+  globalThis.IronLive2D = { scanAll, enhanceStage, THEMES, NPC_THEME, SPRITE_SHEETS };
 })();

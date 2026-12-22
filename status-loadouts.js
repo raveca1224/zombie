@@ -8,18 +8,12 @@
   const catalog=[
     ['muzzle_cinders','CS 불씨 분사 소염기','rare','multi','burn',{mode:'splash',extra:1,radius:102,power:.085,demerit:{damage:-.07}}],
     ['grip_sleet','SL 진눈깨비 손잡이','rare','grip_guard','chill',{mode:'burst',extra:0,radius:105,power:.33,demerit:{rate:-.07}}],
-    ['triggerContact_field','ES 정전 방출 접점','rare','contact_arc','shock',{mode:'scatter',extra:0,radius:350,demerit:{damage:-.08}}],
-    ['stockPad_icefield','IS 한랭 신호 패드','rare','pad_frost','chill',{mode:'scatter',extra:1,radius:430,power:.32,demerit:{damage:-.08}}],
     ['casing_thermite','TM 축열 탄피','rare','bounce','burn',{mode:'direct',power:.13,hot:true}],
-    ['grenadeBarrel_staticrim','SR 외곽 방전 총열','rare','gl_tube_long','shock',{mode:'edge'}],
     ['baseLatch_foundry','FO 용광로 급탄 래치','epic','latch_heat','burn',{mode:'scatter',extra:2,radius:420,power:.22,event:'reload',demerit:{reload:.08}}],
-    ['propellant_permafrost','PF 저온 팽창 장약','epic','power','chill',{mode:'direct',every:4,power:.41,bonus:.14}],
     ['trigger_staticguard','SG 낙뢰 격발기','epic','trigger_early','shock',{mode:'splash',extra:2,radius:175,event:'kill',demerit:{rate:-.07}}],
     ['grenadeFuse_cryoseed','CR 서리꽃 신관','epic','fuse_frost','chill',{mode:'field',event:'burst',power:.42}],
-    ['grenadeChamber_hail','HL 우박 관제 약실','epic','gl_chamber_punch','random',{mode:'scatter',event:'burst',extra:3,radius:460}],
     ['primer_tricolour','TC 삼상 점화 뇌관','legendary','chain','cycle',{mode:'direct',power:.21}],
-    ['muzzle_aurora','AU 극광 분산 소염기','legendary','multi','random',{mode:'burst',extra:3,radius:185,demerit:{damage:-.10}}],
-    ['grenadeLiner_storm','ST 폭풍 분할 코팅','legendary','gl_liner_arc','cycle',{mode:'sectors'}]
+    ['muzzle_aurora','AU 극광 분산 소염기','legendary','multi','random',{mode:'burst',extra:3,radius:185,demerit:{damage:-.10}}]
   ];
   const revised={
     scope_pursuit:['chill',{mode:'direct',every:4,power:.33,maxRange:260}],

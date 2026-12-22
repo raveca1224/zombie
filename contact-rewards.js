@@ -66,7 +66,7 @@
       ['pistol_scope_dot','오토의 망루 조준기','far','rail','crit',.18]
     ],
     sena:[
-      ['barrel_short','세나의 진입 단포신','near/fan',.55,'reload',-.08],
+      ['barrel_short','세나의 진입 단포신','near/push',36,'reload',-.08],
       ['muzzle_cone','세나의 문턱 파쇄 포구','near/nova',1.50,'width',.85],
       ['grip_guard','세나의 돌입 충격 손잡이','near','breach',3,'damage',.16]
     ],

@@ -61,7 +61,7 @@
       vortex:`중력 폭발 (반경 ${105+rank*18} · ${share})`,
       arc:`전격 연쇄 (${share})`,
       refill:`탄약 +${value}발`,crew:`뒷좌석 쿨 −${number(value)}초`,
-      mark:`집중 표식 ${number(2+value*1.5)}초`,
+      mark:`승무원 약점 표식 ${number(2.5+value*1.5)}초 (아군 피해 +${percent(.25+value*.75)})`,
       feedCrew:`뒷좌석 장전 −${number(value)}초`,
       reloadNext:statText('다음 재장전',-Math.min(.52,value)),
       push:`밀치기 ${number(value)}`,

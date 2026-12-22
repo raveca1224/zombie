@@ -1282,6 +1282,7 @@
   function pickSpriteKey(originalId, ability, p, usedSprites = null) {
     // Once locked at boot by applyScrapyardNames, always return the exact same sprite!
     if (p && p._spriteKey) return p._spriteKey;
+    if (p && p.figureSprite) return p.figureSprite;
 
     const kind = p?.kind || 'core';
     const id = String(originalId || '').toLowerCase();

@@ -4,33 +4,33 @@
   const catalogs={
     rifle:{name:'소총',parts:[
       // rare
-      'barrel_howitzer', 'barrel_ceramic', 'barrel_lumen', 'barrel_match', 'baseLatch_hopper',
-      'burst', 'casing_thermite', 'contact_frost', 'control_overclock', 'core_ember',
-      'core_induction', 'core_rime', 'critical', 'echo', 'expanding',
+      'barrel_howitzer', 'barrel_ceramic', 'barrel_lumen', 'barrel_match',
+      'burst', 'casing_thermite', 'contact_frost', 'control_overclock',
+      'core_rime', 'critical', 'echo', 'expanding',
       'fuse_arc', 'fuse_ember', 'gl_he', 'gl_incendiary', 'grip_guard',
       'grip_lamp', 'grip_sleet', 'knockback', 'latch_arc', 'latch_heat',
-      'lens_arc', 'lens_ember', 'lens_frost', 'mag_return', 'magazine_colossus',
-      'magazineBase_ricochet', 'muzzle_cone', 'muzzle_megaphone', 'pad_ember', 'pad_frost',
-      'pierce', 'propellant_titan', 'proximity', 'scope_assault', 'scope_pursuit',
-      'scopeLens_deadeye', 'stock_juggernaut', 'stun', 'trigger_hairpin',
+      'lens_arc', 'lens_ember', 'lens_frost', 'mag_return',
+      'muzzle_cone', 'muzzle_megaphone', 'pad_ember', 'pad_frost',
+      'pierce', 'proximity', 'scope_assault', 'scope_pursuit',
+      'stun',
       // epic
       'barrel_cold', 'barrel_fluted', 'barrel_railbore', 'baseLatch_foundry', 'casing_cinderwake',
-      'casing_starburst', 'chain', 'control_singularity', 'core_glacier', 'core_ignition',
+      'chain', 'control_singularity', 'core_glacier',
       'explosive', 'gl_chamber_punch', 'gl_liner_arc', 'gl_modular', 'gl_twin',
-      'grenadeAmmo_orbital', 'grenadeChamber_hail', 'grenadeFuse_cryoseed', 'grenadeSight_bluezone', 'grip_gravity',
+      'grenadeFuse_cryoseed',
       'mag_base_ram', 'mag_surge', 'multi', 'muzzle_splitfan', 'primer_supernova',
-      'scope_frost', 'scope_precision', 'scopeLens_wings', 'shatter', 'stock_kite',
-      'stockPad_moonwalk', 'trigger_staticguard', 'triggerContact_backdraft', 'triggerContact_lockstep', 'volley',
+      'scope_frost', 'scope_precision', 'shatter', 'stock_kite',
+      'trigger_staticguard', 'triggerContact_backdraft', 'volley',
       'warhead_blackhole', 'warhead_planetoid',
       // legendary
-      'baseLatch_breakout', 'casing_lattice', 'colossus', 'control_parallax', 'core_overload',
-      'deathNova', 'gl_chamber_boost', 'grenadeAmmo_snowstorm', 'grenadeBarrel_fall', 'grenadeCollar_tidal',
-      'grenadeFuse_maelstrom', 'grenadeLiner_blackice', 'grenadeLiner_storm', 'launcher_daybreak', 'mag_base_pull',
-      'magazine_stovepipe', 'magazineBase_gatecrash', 'muzzle_aurora', 'power', 'primer_tricolour',
-      'primer_whiteout', 'propellant_flashover', 'scope_halo', 'scopeLens_supernova', 'stockPad_shotput',
-      'trigger_tide', 'triggerContact_vortex'
+      'colossus', 'core_overload',
+      'deathNova', 'gl_chamber_boost',
+      'mag_base_pull',
+      'muzzle_aurora', 'power', 'primer_tricolour',
+      'scope_halo'
     ]},
-    shotgun:{name:'샷건',parts:[]}
+    shotgun:{name:'샷건',parts:[]},
+    chainsaw:{name:'전기톱',parts:[]}
   };
   const ids=new Set(Object.values(catalogs).flatMap(catalog=>catalog.parts));
   const KILLS_PER_TICKET=100;

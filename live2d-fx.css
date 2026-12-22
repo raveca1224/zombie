@@ -154,6 +154,95 @@
   filter: brightness(1.1);
 }
 
+/* ============================================================================
+ * 2B. 4-FRAME PIXEL SPRITE-SHEET LIVE2D ENGINE (Mira / Hana pilot)
+ * Exact 3:4 frame aspect lock via container-type:size, zero JS per-frame loop!
+ * ============================================================================ */
+.npc-l2d-stage.has-sheet > img.npc-l2d-img {
+  opacity: 0 !important;
+  animation: none !important;
+  pointer-events: none;
+}
+
+.npc-l2d-sheet {
+  position: absolute;
+  inset: 12px 12px 0;
+  container-type: size;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.contact-portrait .npc-l2d-sheet {
+  inset: 16px 0 0;
+  align-items: flex-end;
+  z-index: -2;
+}
+
+.merchant-portrait .npc-l2d-sheet {
+  inset: 4px 4px 0;
+  align-items: flex-end;
+  z-index: 0;
+}
+
+.npc-l2d-rig {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 0.75));
+  height: min(100cqh, calc(100cqw / 0.75));
+  transform-origin: 50% 94%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.62));
+  will-change: transform;
+  animation: npcL2dBreathe var(--breath-dur, 2.2s) ease-in-out infinite;
+}
+
+.npc-l2d-frame,
+.npc-l2d-blink {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 500% 100%;
+  image-rendering: pixelated;
+}
+
+.npc-l2d-frame {
+  background-position: 0% 0%;
+  will-change: background-position;
+  animation: npcSheetLoop var(--sheet-dur, 0.96s) steps(1, end) infinite;
+}
+
+/* Dedicated 5th frame (index 4 = 100%) layered seamlessly for periodic natural blink & click smile */
+.npc-l2d-blink {
+  background-position: 100% 0%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Continuous equal-tempo 4-frame loop (F0 -> F1 -> F2 -> F3 -> F0) — ZERO dead pause! */
+@keyframes npcSheetLoop {
+  0%   { background-position: 0% 0%; }
+  25%  { background-position: 25% 0%; }
+  50%  { background-position: 50% 0%; }
+  75%  { background-position: 75% 0%; }
+  100% { background-position: 0% 0%; }
+}
+
+.npc-l2d-stage.has-sheet.is-blink .npc-l2d-frame,
+.npc-l2d-stage.has-sheet.is-react .npc-l2d-frame {
+  opacity: 0;
+}
+
+.npc-l2d-stage.has-sheet.is-blink .npc-l2d-blink,
+.npc-l2d-stage.has-sheet.is-react .npc-l2d-blink {
+  opacity: 1;
+}
+
+.npc-l2d-stage.has-sheet.is-react .npc-l2d-rig {
+  animation: npcL2dReact 0.42s steps(4, end) 1 !important;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.62)) brightness(1.1);
+}
+
 /* Clean vertical chest-breathing (zero skew, zero card-like horizontal wobble!) */
 @keyframes npcL2dBreathe {
   0%, 100% {

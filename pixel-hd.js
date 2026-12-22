@@ -878,6 +878,61 @@
     return c.finishOutline(0.92, { rust: 0.34, grime: 0.30, scorchRight: 0.50, seed: 505 });
   }
 
+  // Heavy Metal Slug Siege Chainsaw Core (188x72 native pixels!)
+  function drawChainsawCore(skin, ksRes = null) {
+    const c = new PixelCanvas(188, 72);
+    const body = weaponBodyRamp(skin, ksRes);
+    const orange = customRamp(skin?.look?.trim || '#e88b3a');
+    const stl = RAMPS.steel, dk = RAMPS.darkSteel, rub = RAMPS.rubber, ch = RAMPS.chrome;
+
+    // 1) Rear D-Handle & Throttle Lever (cols 4..36)
+    c.box3D(6, 22, 26, 7, rub, { chamfer: 1 });
+    c.box3D(6, 46, 28, 7, rub, { chamfer: 1 });
+    c.box3D(6, 24, 7, 28, rub, { chamfer: 1 });
+    c.box3D(14, 29, 14, 4, RAMPS.crimson); // throttle trigger
+
+    // 2) Top Tubular Wrap-Around Handlebar (cols 36..82, rows 7..22)
+    c.box3D(42, 7, 34, 5, stl, { chamfer: 1 });
+    c.box3D(42, 10, 6, 16, stl);
+    c.box3D(70, 10, 6, 16, stl);
+    c.box3D(48, 6, 20, 7, rub, { chamfer: 1 }); // rubber grip sleeve
+
+    // 3) Chunky Industrial 2-Stroke Engine Housing (cols 28..88, rows 18..54)
+    c.box3D(28, 18, 58, 36, orange, { chamfer: 3, rivets: true, weather: 0 });
+    c.box3D(34, 23, 30, 26, body, { chamfer: 2 });
+    // Pull-starter ventilation louvres
+    for (let y = 26; y <= 44; y += 4) c.rect(38, y, 22, 2, [14, 18, 24]);
+    // Front hand-guard / chain-brake shield
+    c.poly([[76, 10], [86, 12], [88, 24], [80, 24]], dk, { bevel: true });
+    // Fuel cap & exhaust muffler
+    c.bolt(72, 46, 4, dk);
+    c.bolt(72, 46, 2, RAMPS.brass);
+    c.box3D(82, 34, 9, 14, dk, { chamfer: 1 });
+    c.ductTape(58, 18, 8, 36);
+
+    // 4) Massive Heavy Steel Guide Bar (cols 86..178, rows 24..46)
+    c.box3D(86, 26, 86, 18, stl, { chamfer: 3, rivets: true });
+    c.box3D(94, 30, 70, 10, dk, { bevel: false });
+    c.rect(98, 33, 62, 4, orange.at(0.75)); // hazard stripe along bar
+    // Nose sprocket circle at tip
+    c.box3D(168, 26, 12, 18, stl, { chamfer: 4 });
+    c.bolt(174, 35, 3, dk);
+    c.bolt(94, 35, 2, ch);
+
+    // 5) Razor Serrated Saw Chain Teeth wrapping top, nose, and bottom!
+    for (let x = 88; x <= 172; x += 6) {
+      // Top teeth angled forward
+      c.poly([[x, 26], [x + 3, 20], [x + 5, 26]], ch);
+      // Bottom teeth angled back
+      c.poly([[x + 1, 44], [x + 4, 50], [x + 6, 44]], ch);
+    }
+    // Nose tip teeth
+    c.poly([[178, 28], [185, 31], [179, 34]], ch);
+    c.poly([[179, 36], [185, 39], [178, 42]], ch);
+
+    return c.finishOutline(0.92, { rust: 0.34, grime: 0.32, scorchRight: 0.45, seed: 609 });
+  }
+
   /* ============================================================================
    * 2. ALL 96 SCRAPYARD KITBASHING ("고물상 마개조") ATTACHMENT BLUEPRINTS!
    *    Everyday junk & absurd contraptions crudely strapped on with silver duct tape,
@@ -2152,6 +2207,379 @@
       return c.finishOutline();
     }
 
+    // --- SCI-FI MODEL KIT & ACTION FIGURE DRONE ATTACHMENTS (Star Wars · StarCraft · Gundam!) ---
+    if (key === 'fig_xwing') {
+      // STAR WARS: Miniature White/Red X-Wing Fighter plastic kit taped onto a toy stand!
+      const c = new PixelCanvas(64, 46);
+      c.box3D(18, 37, 28, 6, rub, { chamfer: 1 }); // black plastic figure base!
+      c.cylV(30, 27, 4, 11, ch); // clear acrylic display peg
+      // Upper & lower S-foil wings spread in X shape + red squadron stripes + laser tips
+      c.poly([[14, 16], [42, 4], [48, 8], [26, 20]], RAMPS.white, { bevel: true });
+      c.poly([[14, 26], [42, 38], [48, 34], [26, 22]], RAMPS.white, { bevel: true });
+      c.line(24, 14, 42, 7, red.at(0.95), 2);
+      c.line(24, 28, 42, 35, red.at(0.95), 2);
+      c.cylH(40, 4, 14, 3, ch); c.cylH(40, 35, 14, 3, ch); // wingtip laser cannons!
+      // Long sleek X-Wing fuselage nose & tinted canopy
+      c.poly([[8, 17], [58, 19], [58, 23], [8, 25]], RAMPS.white, { bevel: true });
+      c.box3D(24, 18, 13, 6, dk, { chamfer: 1 });
+      c.rect(26, 19, 8, 3, RAMPS.cryo.at(0.9)); // tinted cockpit glass
+      c.disc(16, 19, 3, RAMPS.cryo); // mini R2 socket behind canopy!
+      c.box3D(6, 15, 6, 4, red); c.box3D(6, 23, 6, 4, red); // glowing pink/red engines
+      c.ductTape(20, 34, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_tie') {
+      // STAR WARS: Miniature TIE Fighter figure with twin hexagonal solar panels & ball cockpit!
+      const c = new PixelCanvas(58, 46);
+      c.box3D(16, 38, 26, 6, rub, { chamfer: 1 });
+      c.cylV(27, 28, 4, 11, ch);
+      // Left & Right Hexagonal TIE Solar Wing Panels (dark steel + silver ribs!)
+      c.poly([[6, 11], [15, 4], [19, 4], [19, 36], [15, 36], [6, 29]], dk, { bevel: true });
+      c.poly([[52, 11], [43, 4], [39, 4], [39, 36], [43, 36], [52, 29]], dk, { bevel: true });
+      c.rect(9, 13, 8, 14, rub.at(0.2)); c.rect(41, 13, 8, 14, rub.at(0.2));
+      c.line(6, 20, 19, 20, ch.at(0.85), 2); c.line(39, 20, 52, 20, ch.at(0.85), 2);
+      c.cylH(18, 18, 22, 5, stl); // wing struts
+      // Central iconic TIE ball cockpit + octagonal front window!
+      c.disc(29, 20, 9, stl);
+      c.disc(29, 20, 5, dk);
+      c.line(25, 20, 33, 20, RAMPS.cryo.at(0.9), 1); c.line(29, 16, 29, 24, RAMPS.cryo.at(0.9), 1);
+      c.glowLED(27, 27, RAMPS.toxic, 2); c.glowLED(31, 27, RAMPS.toxic, 2); // twin green laser emitters
+      c.ductTape(18, 35, 22, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_falcon') {
+      // STAR WARS: Miniature Millennium Falcon saucer figure + side cockpit + blue thruster bar!
+      const c = new PixelCanvas(58, 48);
+      c.box3D(16, 40, 26, 5, rub, { chamfer: 1 });
+      c.disc(28, 22, 17, RAMPS.white); // round Corellian saucer hull
+      // Iconic front notched mandibles pointing right!
+      c.poly([[36, 9], [54, 15], [54, 20], [38, 19]], RAMPS.white, { bevel: true });
+      c.poly([[36, 35], [54, 29], [54, 24], [38, 25]], RAMPS.white, { bevel: true });
+      c.rect(40, 20, 14, 4, [10, 12, 16]); // mandible gap
+      // Offset side cockpit tube + mini radar dish
+      c.cylH(32, 31, 16, 6, stl);
+      c.rect(44, 32, 4, 4, RAMPS.cryo.at(0.9));
+      c.disc(28, 22, 5, stl); // top quad turret ring
+      c.disc(22, 13, 3, ch); // sensor dish
+      c.rect(11, 17, 3, 10, RAMPS.cryo.at(0.98)); // glowing blue rear engine bar!
+      c.ductTape(16, 36, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_r2d2') {
+      // STAR WARS: Miniature R2-D2 Astromech Droid figure (white cylinder, silver/blue dome, red eye!)
+      const c = new PixelCanvas(46, 48);
+      c.box3D(11, 40, 24, 6, rub, { chamfer: 1 });
+      // Side droid legs
+      c.box3D(7, 21, 6, 19, RAMPS.white, { chamfer: 1 });
+      c.box3D(33, 21, 6, 19, RAMPS.white, { chamfer: 1 });
+      // Cylindrical white droid torso with iconic blue stripes
+      c.cylV(13, 18, 20, 20, RAMPS.white, { chamfer: 1 });
+      c.rect(16, 22, 14, 3, RAMPS.cryo.at(0.55));
+      c.rect(16, 27, 14, 3, RAMPS.cryo.at(0.55));
+      c.rect(20, 32, 6, 4, RAMPS.cryo.at(0.55));
+      // Rounded silver dome head with blue panels & glowing red photoreceptor!
+      c.disc(23, 17, 10, ch);
+      c.rect(16, 11, 14, 4, RAMPS.cryo.at(0.55));
+      c.box3D(20, 11, 6, 5, dk);
+      c.glowLED(23, 13, RAMPS.crimson, 2); // iconic glowing red/black lens
+      c.ductTape(12, 36, 22, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_deathstar') {
+      // STAR WARS: Miniature Death Star battle-station sphere figure + concave superlaser dish!
+      const c = new PixelCanvas(50, 50);
+      c.box3D(13, 41, 24, 6, rub, { chamfer: 1 });
+      c.disc(25, 22, 18, stl); // metallic grey armored sphere
+      c.line(7, 23, 43, 23, dk.at(0.2), 2); // iconic equatorial trench!
+      c.rect(14, 15, 6, 4, ch.at(0.75)); c.rect(28, 28, 8, 4, dk.at(0.35)); // armor panel greebles
+      // Upper-right concave superlaser dish + glowing toxic green laser core!
+      c.disc(31, 14, 7, dk);
+      c.disc(31, 14, 4, stl);
+      c.glowLED(31, 14, RAMPS.toxic, 3);
+      c.spark(36, 10, 4, RAMPS.toxic);
+      c.ductTape(13, 38, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_lightsaber') {
+      // STAR WARS: Toy Lightsaber Hilt taped on as a glowing kyber energy amplifier chip!
+      const c = new PixelCanvas(58, 34);
+      c.cylH(4, 12, 26, 10, ch, { chamfer: 1 }); // chrome lightsaber hilt
+      for (const gx of [6, 10, 14]) c.rect(gx, 11, 2, 12, rub.at(0.2)); // black grip ribs
+      c.box3D(18, 10, 6, 4, RAMPS.brass); // activation box
+      c.glowLED(21, 17, RAMPS.crimson, 2);
+      // Glowing cyan laser blade stub!
+      c.cylH(30, 13, 24, 8, RAMPS.cryo);
+      c.rect(31, 15, 21, 4, [240, 252, 255]);
+      c.ductTape(12, 9, 10, 16);
+      return c.finishOutline();
+    }
+    if (key === 'fig_vader') {
+      // STAR WARS: Miniature Darth Vader black helmet bust figure with glowing red targeting eyes!
+      const c = new PixelCanvas(48, 46);
+      c.box3D(12, 38, 24, 6, rub, { chamfer: 1 });
+      // Flared iconic samurai-style black Vader helmet dome & cheek flares
+      c.disc(24, 17, 13, rub);
+      c.poly([[8, 29], [14, 12], [34, 12], [40, 29], [35, 36], [13, 36]], rub, { bevel: true });
+      c.line(24, 4, 24, 19, stl.at(0.75), 2); // center helmet crest
+      // Glossy sinister lenses + triangular breathing grille!
+      c.rect(16, 18, 6, 4, red.at(0.95));
+      c.rect(26, 18, 6, 4, red.at(0.95));
+      c.poly([[20, 29], [24, 23], [28, 29]], ch); // metallic mouth vent
+      c.rect(22, 26, 4, 3, dk.at(0.2));
+      c.ductTape(12, 34, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_carrier') {
+      // STARCRAFT: Limited-Edition Golden Protoss Carrier miniature figure on acrylic stand!
+      const c = new PixelCanvas(66, 46);
+      c.box3D(19, 38, 28, 6, rub, { chamfer: 1 });
+      c.cylV(31, 29, 4, 10, ch);
+      // Iconic stepped golden Protoss Carrier hull (multi-tiered oval prow + cyan warp bays!)
+      c.poly([[6, 18], [20, 7], [52, 9], [61, 19], [52, 29], [20, 31], [6, 20]], RAMPS.brass, { bevel: true });
+      c.poly([[16, 12], [46, 13], [53, 19], [46, 25], [16, 26]], RAMPS.orange, { bevel: true });
+      c.rect(22, 10, 18, 3, RAMPS.cryo.at(0.95)); // upper glowing hangar glow
+      c.rect(22, 25, 18, 3, RAMPS.cryo.at(0.95)); // lower glowing hangar glow
+      c.glowLED(36, 19, RAMPS.cryo, 4); // Protoss Khaydarin cyan core!
+      c.spark(58, 12, 4, RAMPS.cryo);
+      c.ductTape(20, 34, 26, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_probe') {
+      // STARCRAFT: Cute Floating Golden Protoss Probe figure with huge glowing cyan optic!
+      const c = new PixelCanvas(48, 46);
+      c.box3D(12, 38, 24, 6, rub, { chamfer: 1 });
+      c.cylV(22, 29, 4, 10, ch);
+      // Rounded golden diamond-teardrop Probe body + angled lower fins
+      c.poly([[10, 18], [24, 5], [38, 18], [32, 30], [16, 30]], RAMPS.brass, { bevel: true });
+      c.poly([[6, 22], [14, 17], [14, 28]], RAMPS.orange);
+      c.poly([[42, 22], [34, 17], [34, 28]], RAMPS.orange);
+      c.disc(24, 18, 7, dk);
+      c.glowLED(24, 18, RAMPS.cryo, 5); // huge glowing cyan Probe eye!
+      c.spark(36, 10, 4, RAMPS.arc);
+      c.ductTape(13, 35, 22, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_mutalisk') {
+      // STARCRAFT: Purple Zerg Mutalisk figure with leathery flapping wings & curled tail!
+      const c = new PixelCanvas(60, 46);
+      c.box3D(18, 38, 24, 6, rub, { chamfer: 1 });
+      c.cylV(28, 29, 4, 10, ch);
+      // Wide scalloped purple Zerg wings + magenta membranes
+      c.poly([[26, 18], [6, 5], [10, 20], [22, 24]], RAMPS.arc, { bevel: true });
+      c.poly([[34, 18], [54, 5], [50, 20], [38, 24]], RAMPS.arc, { bevel: true });
+      // Armored organic carapace torso + curved tail + fang head
+      c.poly([[24, 12], [36, 12], [39, 24], [30, 34], [21, 24]], RAMPS.crimson, { bevel: true });
+      c.disc(30, 15, 5, RAMPS.arc);
+      c.glowLED(28, 14, RAMPS.orange, 2); c.glowLED(32, 14, RAMPS.orange, 2); // glowing Zerg eyes
+      c.ductTape(18, 35, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_scourge') {
+      // STARCRAFT: Twin Explosive Zerg Scourge suicide figures strapped to a firecracker!
+      const c = new PixelCanvas(56, 44);
+      c.box3D(16, 36, 24, 6, rub, { chamfer: 1 });
+      // Swept-back glowing bio-sac wings + swollen volatile orange acid abdomen!
+      c.poly([[28, 16], [6, 6], [14, 24], [26, 22]], RAMPS.arc, { bevel: true });
+      c.poly([[28, 16], [50, 6], [42, 24], [30, 22]], RAMPS.arc, { bevel: true });
+      c.disc(28, 22, 9, RAMPS.orange); // volatile glowing orange belly sac!
+      c.disc(28, 12, 5, RAMPS.crimson);
+      c.glowLED(28, 22, RAMPS.crimson, 4);
+      c.spark(28, 6, 5, RAMPS.orange);
+      c.ductTape(14, 32, 28, 6);
+      return c.finishOutline();
+    }
+    if (key === 'fig_wraith') {
+      // STARCRAFT: Terran Wraith stealth fighter figure (sharp twin-tail needle delta!)
+      const c = new PixelCanvas(64, 44);
+      c.box3D(18, 36, 26, 6, rub, { chamfer: 1 });
+      c.cylV(29, 27, 4, 10, ch);
+      // Sleek sharp Terran steel-blue Wraith dart hull + twin rear tail fins
+      c.poly([[8, 10], [26, 14], [58, 20], [26, 26], [8, 30], [16, 20]], stl, { bevel: true });
+      c.poly([[10, 6], [24, 15], [14, 16]], RAMPS.cryo); // upper angled wing fin
+      c.poly([[10, 34], [24, 25], [14, 24]], RAMPS.cryo); // lower angled wing fin
+      c.box3D(30, 17, 12, 6, dk);
+      c.rect(32, 18, 8, 4, RAMPS.orange.at(0.95)); // amber Terran canopy
+      c.flame(8, 20, 8, 7, -1); // twin jet thruster flame
+      c.ductTape(18, 33, 26, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_vessel') {
+      // STARCRAFT: Terran Science Vessel figure (spinning circular saucer ring + glowing EMP dome!)
+      const c = new PixelCanvas(56, 46);
+      c.box3D(16, 38, 24, 6, rub, { chamfer: 1 });
+      c.cylV(26, 28, 4, 10, ch);
+      // Outer rotating ring + radial struts + central sensor dome!
+      c.disc(28, 19, 17, stl, { hollow: 11 });
+      c.line(12, 19, 44, 19, ch.at(0.9), 3);
+      c.line(28, 3, 28, 35, ch.at(0.9), 3);
+      c.disc(28, 19, 8, dk);
+      c.glowLED(28, 19, RAMPS.arc, 5); // crackling violet EMP core!
+      c.spark(44, 11, 4, RAMPS.arc); c.spark(12, 27, 4, RAMPS.cryo);
+      c.ductTape(16, 34, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_arbiter') {
+      // STARCRAFT: Golden Protoss Arbiter crescent figure with swirling purple Stasis Vortex!
+      const c = new PixelCanvas(60, 46);
+      c.box3D(18, 38, 24, 6, rub, { chamfer: 1 });
+      c.cylV(28, 28, 4, 10, ch);
+      // Swept forward-curving golden crescent prongs!
+      c.poly([[10, 20], [26, 5], [52, 10], [34, 17], [34, 23], [52, 30], [26, 35]], RAMPS.brass, { bevel: true });
+      c.poly([[16, 20], [28, 10], [42, 13], [28, 20], [42, 27], [28, 30]], RAMPS.orange);
+      c.glowLED(30, 20, RAMPS.arc, 5); // stasis field vortex crystal!
+      c.spark(48, 20, 5, RAMPS.arc);
+      c.ductTape(18, 34, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_battlecruiser') {
+      // STARCRAFT: Terran Battlecruiser figure (iconic T-shaped hammerhead prow + glowing Yamato core!)
+      const c = new PixelCanvas(66, 46);
+      c.box3D(18, 38, 28, 6, rub, { chamfer: 1 });
+      c.cylV(30, 28, 4, 10, ch);
+      // Rear engine pod wings + central spine + massive wide hammerhead front bridge!
+      c.box3D(6, 10, 14, 20, stl, { chamfer: 2, rivets: true });
+      c.cylH(18, 15, 22, 10, dk); // central armored spine
+      c.box3D(38, 6, 22, 28, ch, { chamfer: 3, rivets: true }); // iconic hammerhead T-prow!
+      c.box3D(42, 10, 14, 20, stl);
+      c.glowLED(52, 20, RAMPS.cryo, 5); // charging Yamato Cannon core!
+      c.spark(60, 20, 5, RAMPS.orange);
+      c.rect(4, 13, 3, 5, RAMPS.orange.at(0.95)); c.rect(4, 22, 3, 5, RAMPS.orange.at(0.95)); // rear thrusters
+      c.ductTape(19, 34, 26, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_pylon') {
+      // STARCRAFT: Glowing Protoss Pylon miniature figure (floating blue crystal + golden cradle!)
+      const c = new PixelCanvas(44, 50);
+      c.box3D(10, 42, 24, 6, rub, { chamfer: 1 });
+      // Golden tripod base prongs cradling the floating Khaydarin crystal!
+      c.poly([[10, 38], [22, 26], [34, 38], [28, 42], [16, 42]], RAMPS.brass, { bevel: true });
+      c.poly([[14, 18], [22, 4], [30, 18], [22, 34]], RAMPS.cryo, { bevel: true }); // glowing blue crystal!
+      c.poly([[18, 18], [22, 8], [26, 18], [22, 28]], RAMPS.white);
+      c.spark(22, 6, 5, RAMPS.cryo);
+      c.ductTape(11, 37, 22, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_gundam') {
+      // GUNDAM: Iconic RX-78 Gundam Head Gunpla figure (white helmet, GOLDEN V-FIN, red chin, yellow eyes!)
+      const c = new PixelCanvas(54, 48);
+      c.box3D(14, 40, 26, 6, rub, { chamfer: 1 });
+      // White Gundam head & faceplate + top blue/red camera crest
+      c.box3D(14, 13, 26, 24, RAMPS.white, { chamfer: 3 });
+      c.box3D(23, 7, 8, 10, RAMPS.white, { chamfer: 1 });
+      c.rect(25, 9, 4, 4, RAMPS.cryo.at(0.95)); // head camera sensor
+      // Iconic DARK VISOR + twin glowing YELLOW GUNDAM EYES + RED CHIN GUARD!
+      c.rect(17, 21, 20, 5, dk.at(0.15));
+      c.rect(19, 22, 5, 3, RAMPS.brass.at(0.98));
+      c.rect(30, 22, 5, 3, RAMPS.brass.at(0.98));
+      c.box3D(23, 31, 8, 6, red, { chamfer: 1 }); // iconic red chin!
+      // Sweeping GOLDEN V-FIN ANTENNA + central red gem!
+      c.poly([[27, 17], [4, 5], [7, 10], [27, 20]], RAMPS.brass, { bevel: true });
+      c.poly([[27, 17], [50, 5], [47, 10], [27, 20]], RAMPS.brass, { bevel: true });
+      c.box3D(25, 14, 4, 5, red);
+      c.ductTape(14, 36, 26, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_zaku') {
+      // GUNDAM: Iconic Olive-Green Zeon Zaku II Head figure + GLOWING PINK MONO-EYE + power pipes!
+      const c = new PixelCanvas(52, 48);
+      c.box3D(14, 40, 24, 6, rub, { chamfer: 1 });
+      // Rounded olive-green Zaku dome helmet & snout
+      c.disc(26, 19, 14, olv);
+      c.box3D(14, 19, 24, 16, olv, { chamfer: 3 });
+      // Black mono-eye visor slit + glowing hot-pink/crimson Mono-Eye!
+      c.rect(13, 18, 26, 6, rub.at(0.12));
+      c.glowLED(30, 21, RAMPS.crimson, 3);
+      // Iconic segmented gray/olive power cables wrapping the cheeks!
+      c.coil(11, 27, 30, 7, 5, RAMPS.olive);
+      c.box3D(22, 26, 8, 10, dk, { chamfer: 1 }); // snout vent
+      c.ductTape(13, 36, 26, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_haro') {
+      // GUNDAM: Cute Bouncing Green Haro spherical mascot robot figure with flapping ears!
+      const c = new PixelCanvas(50, 46);
+      c.box3D(13, 38, 24, 6, rub, { chamfer: 1 });
+      // Flapping top-side Haro ear panels!
+      c.poly([[12, 16], [4, 7], [15, 10]], RAMPS.toxic, { bevel: true });
+      c.poly([[38, 16], [46, 7], [35, 10]], RAMPS.toxic, { bevel: true });
+      // Bright round green Haro body + glowing red/amber robot eyes!
+      c.disc(25, 22, 15, RAMPS.toxic);
+      c.line(11, 24, 39, 24, dk.at(0.25), 2);
+      c.glowLED(19, 19, RAMPS.orange, 3);
+      c.glowLED(31, 19, RAMPS.orange, 3);
+      c.ductTape(13, 34, 24, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_funnel') {
+      // GUNDAM: Nu-Gundam Twin White/Black/Gold Fin Funnels (iconic C-shaped wing bits!)
+      const c = new PixelCanvas(58, 46);
+      c.box3D(16, 38, 26, 6, rub, { chamfer: 1 });
+      // Two sleek angled Fin Funnel plates (white + black accent + golden muzzle emitters!)
+      for (const [fx, fy] of [[10, 6], [28, 10]]) {
+        c.box3D(fx, fy, 16, 26, RAMPS.white, { chamfer: 1 });
+        c.box3D(fx + 2, fy + 8, 12, 10, dk); // dark mid-joint
+        c.box3D(fx + 10, fy, 6, 7, RAMPS.brass); // gold beam emitter tip
+        c.box3D(fx + 10, fy + 19, 6, 7, RAMPS.brass);
+        c.glowLED(fx + 14, fy + 13, RAMPS.cryo, 3);
+      }
+      c.spark(48, 16, 5, RAMPS.brass);
+      c.ductTape(14, 33, 30, 6);
+      return c.finishOutline();
+    }
+    if (key === 'fig_sazabi') {
+      // GUNDAM: Char's Crimson Red Sazabi Head figure (swept red crest + glowing green mono-eye!)
+      const c = new PixelCanvas(54, 48);
+      c.box3D(14, 40, 26, 6, rub, { chamfer: 1 });
+      // Crimson flared Sazabi helmet + tall commander horn antenna!
+      c.poly([[10, 32], [15, 11], [39, 11], [44, 32], [35, 38], [19, 38]], red, { bevel: true });
+      c.poly([[25, 12], [29, 2], [32, 12]], RAMPS.brass); // golden commander horn!
+      c.rect(16, 20, 22, 6, rub.at(0.12));
+      c.glowLED(27, 23, RAMPS.toxic, 3); // iconic bright green Sazabi mono-eye!
+      c.box3D(22, 30, 10, 7, RAMPS.brass, { chamfer: 1 }); // gold chin/vent
+      c.ductTape(14, 36, 26, 5);
+      return c.finishOutline();
+    }
+    if (key === 'fig_psycho') {
+      // GUNDAM: Glowing Emerald-Green Unicorn Psycho-Frame crystal chip + translucent Gunpla runner!
+      const c = new PixelCanvas(52, 42);
+      c.box3D(6, 8, 40, 26, RAMPS.white, { chamfer: 2, rivets: true });
+      // Glowing green Psycho-Frame T-slits across white armor panel!
+      c.rect(10, 18, 32, 6, RAMPS.toxic.at(0.95));
+      c.rect(23, 10, 6, 22, RAMPS.toxic.at(0.95));
+      c.glowLED(26, 21, RAMPS.toxic, 5);
+      c.spark(10, 10, 4, RAMPS.toxic); c.spark(42, 32, 4, RAMPS.toxic);
+      c.ductTape(14, 30, 24, 6);
+      return c.finishOutline();
+    }
+    if (key === 'fig_vfin') {
+      // GUNDAM: Oversized Golden Gunpla V-Fin Antenna Crest taped onto a rail frame!
+      const c = new PixelCanvas(60, 40);
+      c.box3D(18, 26, 24, 10, dk, { chamfer: 1, rivets: true });
+      c.poly([[30, 24], [4, 6], [9, 14], [30, 30]], RAMPS.brass, { bevel: true });
+      c.poly([[30, 24], [56, 6], [51, 14], [30, 30]], RAMPS.brass, { bevel: true });
+      c.poly([[30, 24], [12, 16], [15, 21], [30, 29]], RAMPS.orange); // inner double-V fin!
+      c.poly([[30, 24], [48, 16], [45, 21], [30, 29]], RAMPS.orange);
+      c.box3D(27, 20, 6, 9, red, { chamfer: 1 }); // iconic red center jewel
+      c.ductTape(20, 29, 20, 6);
+      return c.finishOutline();
+    }
+    if (key === 'fig_freedom') {
+      // GUNDAM: Strike Freedom Spread Blue/White/Gold Wing-Rack Booster figure!
+      const c = new PixelCanvas(64, 46);
+      c.box3D(20, 38, 24, 6, rub, { chamfer: 1 });
+      // Spread triple angel wing blades left & right (deep blue + white + golden inner rails!)
+      c.poly([[28, 22], [4, 6], [14, 18], [26, 26]], RAMPS.cryo, { bevel: true });
+      c.poly([[36, 22], [60, 6], [50, 18], [38, 26]], RAMPS.cryo, { bevel: true });
+      c.poly([[28, 24], [6, 24], [16, 30], [28, 28]], RAMPS.white, { bevel: true });
+      c.poly([[36, 24], [58, 24], [48, 30], [36, 28]], RAMPS.white, { bevel: true });
+      c.line(28, 22, 10, 10, RAMPS.brass.at(0.95), 2);
+      c.line(36, 22, 54, 10, RAMPS.brass.at(0.95), 2);
+      c.box3D(26, 16, 12, 16, RAMPS.white, { chamfer: 2 });
+      c.glowLED(32, 23, RAMPS.brass, 4);
+      c.ductTape(20, 34, 24, 5);
+      return c.finishOutline();
+    }
+
     const c = new PixelCanvas(40, 28);
     c.box3D(3, 3, 34, 22, acc, { chamfer: 2 });
     c.ductTape(14, 2, 10, 24);
@@ -2391,7 +2819,7 @@
         c.glowLED(hx + sw - 4, oy + 19, RAMPS.crimson, 4);
         c.spark(hx + sw + 2, oy + 12, 5, RAMPS.orange);
       }
-    } else if (id === 'rammer' || id === 'sg_recoil') {
+    } else if (id === 'rammer' || id === 'sg_recoil' || id === 'cs_rammer' || id === 'cs_bulldozer_hull') {
       // Riveted Mad Max bulldozer ram-plow & front steel spikes welded onto the forward frame!
       const px0 = isPistol ? ox + 98 : ox + 152;
       c.box3D(px0 - 18, oy + 9, 26, 22, RAMPS.orange, { hazard: true, rivets: true });
@@ -2446,7 +2874,7 @@
         c.flame(fx + 56, oy + 19, 14, 16, 1);
         c.spark(fx + 62, oy + 10, 6, RAMPS.orange);
       }
-    } else if (id === 'sg_tesla') {
+    } else if (id === 'sg_tesla' || id === 'cs_rail_chassis' || id === 'ps_carrier_mothership') {
       // Twin copper Tesla coils + salvaged car battery strapped to receiver + crackling violet arcs!
       c.box3D(rx + 10, oy + 9, 32, 22, dk, { chamfer: 2, rivets: true });
       c.rect(rx + 14, oy + 13, 10, 5, RAMPS.crimson.at(0.9));
@@ -2511,7 +2939,7 @@
         c.cylH(hx + 6, oy + 26, isPistol ? 52 : 62, 5, RAMPS.orange);
         c.spark(hx + (isPistol ? 54 : 64), oy + 19, 6, RAMPS.arc);
       }
-    } else if (id === 'commander' || id === 'sg_squad') {
+    } else if (id === 'commander' || id === 'sg_squad' || id === 'cs_squad' || id === 'cs_fortress_hull') {
       // Field-radio command unit with glowing radar screen + tall rear whip antenna + brass command plate!
       c.box3D(rx + 2, oy + 9, 34, 20, RAMPS.olive, { chamfer: 2, rivets: true });
       c.rect(rx + 6, oy + 13, 18, 12, [12, 26, 20]); // glowing tactical radar CRT!
@@ -2577,7 +3005,7 @@
         c.line(px0 + 42, oy + 28, px0 + pw + 8, oy + 18, [225, 252, 255], 2);
         c.spark(px0 + pw + 8, oy + 18, 6, RAMPS.cryo);
       }
-    } else if (id === 'demolition') {
+    } else if (id === 'demolition' || id === 'cs_saw_chassis' || id === 'ps_drone_hive') {
       // Black-and-yellow hazard blast shield + duct-taped C4 bricks + red LED countdown timer!
       c.box3D(hx - 4, oy + 8, isPistol ? 62 : 70, 24, RAMPS.brass, { hazard: true, chamfer: 2, rivets: true });
       // Strapped C4 clay brick + digital red countdown timer on receiver
@@ -2790,12 +3218,13 @@
   // Unified Native-Pixel Metal Slug HD Weapon Assembly (~420x130 crisp native pixels!)
   function buildHDAssembly({ isPistol, weapon, slots, PARTS, SLOTS, detectAbility, COLORS, model, candidate, selectedSlot, skin, keystone, prefix, pickSpriteKey, variantTint }) {
     const isShotgun = (weapon || model?.weapon) === 'shotgun';
+    const isChainsaw = (weapon || model?.weapon) === 'chainsaw';
     const selected = candidate?.slot || selectedSlot;
-    const skinKey = skin?.id || (isPistol ? 'p08' : isShotgun ? 's12' : 'm01');
+    const skinKey = skin?.id || (isPistol ? 'p08' : isShotgun ? 's12' : isChainsaw ? 'cs09' : 'm01');
     const ksRes = globalThis.IronKeystones?.resolve?.(keystone) || null;
     const ksKey = ksRes ? `${ksRes.base.id}:${ksRes.tier}` : 'none';
-    const coreTag = isPistol ? 'p' : isShotgun ? 's' : 'r';
-    const core = getCached(`core|${coreTag}|${skinKey}|${ksKey}`, () => isPistol ? drawPistolCore(skin, ksRes) : isShotgun ? drawShotgunCore(skin, ksRes) : drawRifleCore(skin, ksRes));
+    const coreTag = isPistol ? 'p' : isShotgun ? 's' : isChainsaw ? 'c' : 'r';
+    const core = getCached(`core|${coreTag}|${skinKey}|${ksKey}`, () => isPistol ? drawPistolCore(skin, ksRes) : isShotgun ? drawShotgunCore(skin, ksRes) : isChainsaw ? drawChainsawCore(skin, ksRes) : drawRifleCore(skin, ksRes));
 
     let minX = 0, minY = 0, maxX = core.w, maxY = core.h;
     const include = (x, y, w, h) => {
@@ -2907,7 +3336,65 @@
       return { dw, dh, pL, pT, pR, pB, ow: dw - pL - pR, oh: dh - pT - pB, ocx: pL + (dw - pL - pR) / 2, ocy: pT + (dh - pT - pB) / 2, lY, rY };
     };
 
-    if (isShotgun) {
+    if (isChainsaw) {
+      // === PIXEL-EXACT SIEGE CHAINSAW DOCKING (188x72 core) ===
+      const stockInfo = getInfo('stock');
+      if (stockInfo) {
+        const s = fitScale(stockInfo, 68, 42, 0.88);
+        const m = oMetrics(stockInfo.img, s);
+        emit('stock', stockInfo, 18 - (m.dw - m.pR), 36 - m.rY, 0, s);
+        emitJoint('tape_v', 18, 36, 2.2);
+      }
+      const barrelInfo = getInfo('barrel');
+      let cOutX = 180, cOutY = 35;
+      if (barrelInfo) {
+        const s = fitScale(barrelInfo, 96, 36, 0.94);
+        const m = oMetrics(barrelInfo.img, s);
+        const bx = 132 - m.pL, by = 35 - m.lY;
+        emit('barrel', barrelInfo, bx, by, 2, s);
+        emitJoint('barrel_collar', 132, 35, 3.2);
+        cOutX = bx + (m.dw - m.pR); cOutY = by + m.rY;
+      }
+      const muzzleInfo = getInfo('muzzle');
+      if (muzzleInfo) {
+        const s = fitScale(muzzleInfo, 50, 36, 0.92);
+        const m = oMetrics(muzzleInfo.img, s);
+        emit('muzzle', muzzleInfo, cOutX - 8 - m.pL, cOutY - m.lY, 3, s);
+        emitJoint('barrel_collar', cOutX - 2, cOutY, 3.5);
+      }
+      const scopeInfo = getInfo('scope');
+      if (scopeInfo) {
+        const s = fitScale(scopeInfo, 58, 30, 0.88);
+        const m = oMetrics(scopeInfo.img, s);
+        emit('scope', scopeInfo, 62 - m.ocx, 12 - (m.dh - m.pB), 2, s);
+        emitJoint('rail_clamp', 62, 11, 2.5);
+      }
+      const magInfo = getInfo('magazine');
+      if (magInfo) {
+        const s = fitScale(magInfo, 46, 36, 0.85);
+        const m = oMetrics(magInfo.img, s);
+        emit('magazine', magInfo, 58 - m.ocx, 50 - m.pT, 2, s);
+        emitJoint('tape_h', 58, 51, 2.6);
+      }
+      const baseInfo = getInfo('magazineBase');
+      if (baseInfo) {
+        const s = fitScale(baseInfo, 44, 28, 0.84);
+        const m = oMetrics(baseInfo.img, s);
+        emit('magazineBase', baseInfo, 108 - m.ocx, 48 - m.pT, 2, s);
+      }
+      const mountC = (slotName, cx, cy, maxW, maxH, zOrd) => {
+        const info = getInfo(slotName);
+        if (!info) return;
+        const s = fitScale(info, maxW, maxH, 0.80);
+        const m = oMetrics(info.img, s);
+        emit(slotName, info, cx - m.ocx, cy - m.ocy, zOrd, s);
+      };
+      mountC('trigger',        24, 38, 22, 18, 2);
+      mountC('control',        44, 34, 26, 20, 3);
+      mountC('controlForward', 96, 22, 26, 18, 3);
+      mountC('coreRear',       42, 46, 24, 16, 3);
+      mountC('coreForward',    78, 34, 24, 16, 3);
+    } else if (isShotgun) {
       // === PIXEL-EXACT PUMP-ACTION SHOTGUN DOCKING (174x66 core) ===
       const stockInfo = getInfo('stock');
       if (stockInfo) {
@@ -3242,16 +3729,21 @@
       mountP('frame',       88, 30, 42, 20, 2);
       mountP('coreRear',    36, 16, 24, 16, 3);
       mountP('coreForward', 94, 16, 24, 16, 3);
+      // Star Wars / StarCraft / Gundam Figure Drone Hangars & Modules docked right on the Pistol!
+      mountP('droneBay',    96, 44, 34, 26, 3);
+      mountP('droneWing',   124, 36, 30, 24, 3);
+      mountP('droneCore',   72, 46, 24, 20, 4);
+      mountP('droneRig',    114, 50, 26, 20, 4);
     }
 
     // Receiver Core sits cleanly at zOrder = 1
     layers.push({ z: 1, svg: `<g class="pixel-base-weapon"><image x="0" y="0" width="${core.w}" height="${core.h}" href="${core.url}" style="image-rendering:pixelated"/></g>` });
 
     // Key Part Full-Chassis Transformation Layer (sits at z=1.6 right onto receiver/handguard so scopes/barrels/mags sit cleanly around it!)
-    const ks = keyPartImage(keystone, isPistol || isShotgun);
+    const ks = keyPartImage(keystone, isPistol || isShotgun || isChainsaw);
     if (ks) {
-      const kx = isShotgun ? 16 : -16;
-      const ky = isShotgun ? -14 : -18;
+      const kx = isShotgun || isChainsaw ? 16 : -16;
+      const ky = isShotgun || isChainsaw ? -14 : -18;
       include(kx + (ks.padL || 0), ky + (ks.padT || 0), ks.w - (ks.padL || 0) - (ks.padR || 0), ks.h - (ks.padT || 0) - (ks.padB || 0));
       layers.push({
         z: 1.6,
@@ -3264,11 +3756,11 @@
     const padX = 16, padY = 12;
     const vx = Math.floor(minX - padX);
     const vy = Math.floor(minY - padY);
-    const vw = Math.max(isPistol ? 200 : isShotgun ? 245 : 340, Math.ceil(maxX - minX + padX * 2));
-    const vh = Math.max(isPistol ? 96 : isShotgun ? 102 : 108, Math.ceil(maxY - minY + padY * 2));
-    const wName = isPistol ? 'P-08 권총' : isShotgun ? 'S-12 펌프 샷건' : 'M-01 소총';
-    const wCode = isPistol ? 'P-08' : isShotgun ? 'S-12' : 'M-01';
-    const wType = isPistol ? 'pistol' : isShotgun ? 'shotgun' : 'rifle';
+    const vw = Math.max(isPistol ? 200 : isShotgun || isChainsaw ? 245 : 340, Math.ceil(maxX - minX + padX * 2));
+    const vh = Math.max(isPistol ? 96 : isShotgun || isChainsaw ? 102 : 108, Math.ceil(maxY - minY + padY * 2));
+    const wName = isPistol ? 'P-08 권총' : isShotgun ? 'S-12 펌프 샷건' : isChainsaw ? 'CS-09 공성 전기톱' : 'M-01 소총';
+    const wCode = isPistol ? 'P-08' : isShotgun ? 'S-12' : isChainsaw ? 'CS-09' : 'M-01';
+    const wType = isPistol ? 'pistol' : isShotgun ? 'shotgun' : isChainsaw ? 'chainsaw' : 'rifle';
 
     return {
       svg: `<svg class="assembled-weapon" data-view="side" data-design="metalslug-ultra" data-weapon="${wType}" data-weapon-skin="${skinKey}" viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${skin ? skin.code + ' ' + skin.name : wName} 측면도${candidate ? ' · 장착 미리보기' : ''}"><defs><filter id="${prefix}-glow" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#ffe169" flood-opacity=".8"/></filter></defs>${layers.map(l => l.svg).join('')}<text x="${vx + 6}" y="${vy + vh - 5}" fill="#c8d4dc" font-family="monospace" font-size="8" letter-spacing="1.2" opacity=".68">${skin?.code || wCode}</text></svg>`,
@@ -3419,7 +3911,32 @@
     junk_camera:       { name: '필름 카메라 조준경',    quip: '셔터 누르는 순간 치명타가 터진다.' },
     junk_plunger:      { name: '뚫어뻥 개머리판',       quip: '어깨에 착 달라붙어 반동을 빨아들인다.' },
     junk_vacuum:       { name: '청소기 흡인 노즐',      quip: '주변 좀비들을 싹 빨아들인다.' },
-    junk_brick:        { name: '구멍 벽돌 타격 판',     quip: '공사장 벽돌만큼 묵직한 건 없다.' }
+    junk_brick:        { name: '구멍 벽돌 타격 판',     quip: '공사장 벽돌만큼 묵직한 건 없다.' },
+    // Sci-Fi Model Kit & Action Figure Drone Attachments (Star Wars · StarCraft · Gundam!)
+    fig_xwing:         { name: 'X-윙 프라모델 격납고',      quip: '날개 4장이 덕테이프로 X자 고정돼 있다.' },
+    fig_tie:           { name: '타이파이터 냉각 피규어 도크', quip: '엔진 소리가 "끼야아악!" 하고 비명을 지른다.' },
+    fig_falcon:        { name: '밀레니엄 팔콘 피규어 트리거', quip: '고물상 우주선 모형인데 생각보다 미사일이 잘 나간다.' },
+    fig_r2d2:          { name: 'R2 드로이드 피규어 슬라이드', quip: '삐빅 뽀옥 소리를 내며 좀비 약점을 찍어준다.' },
+    fig_deathstar:     { name: '데스스타 모형 궤도 조준경',  quip: '저건 달이 아니라 볼링공에 조립한 우주 요새다.' },
+    fig_lightsaber:    { name: '광선검 손잡이 출력 칩',      quip: '장난감 광선검의 카이버 크리스털(?)을 뜯어 넣었다.' },
+    fig_vader:         { name: '다스 베이더 헬멧 연산 칩',   quip: '"쿠우우... 파아아..." 숨소리와 함께 약점을 조준한다.' },
+    fig_carrier:       { name: '황금 캐리어 한정판 도크',    quip: '한정판 캐리어 모형에 건전지를 12개 쑤셔 넣었다.' },
+    fig_probe:         { name: '프로토스 프로브 피규어 도크', quip: '미네랄 대신 좀비 머리를 캐러 출격한다.' },
+    fig_mutalisk:      { name: '뮤탈리스크 피규어 포드',     quip: '고무 날개를 퍼덕이며 좀비 떼에 산탄을 뱉는다.' },
+    fig_scourge:       { name: '스커지 자폭 피규어 칩',      quip: '폭죽을 등에 업은 저그 미니 피규어 두 마리.' },
+    fig_wraith:        { name: '테란 레이스 피규어 총구',    quip: '은폐 기능은 고장 났지만 네이팜은 기가 막히다.' },
+    fig_vessel:        { name: '사이언스 베슬 피규어 탄창',  quip: '빙글빙글 도는 원반에서 EMP가 뿜어져 나온다.' },
+    fig_arbiter:       { name: '프로토스 아비터 피규어 탄두', quip: '리콜은 못 써도 좀비를 한곳에 뭉쳐놓긴 충분하다.' },
+    fig_battlecruiser: { name: '배틀크루저 야마토 피규어 코어', quip: '"배틀크루저 작전 개시!" 건전지 넣을 때마다 음성이 나온다.' },
+    fig_pylon:         { name: '미니 파일런 수정탑 프레임',  quip: '"파일런을 더 지어야 합니다!" 푸른 수정이 화력을 증폭한다.' },
+    fig_gundam:        { name: 'RX-78 건프라 저격 피규어',   quip: '황금 V자 뿔이 부러지지 않게 순접으로 보강했다.' },
+    fig_zaku:          { name: '자쿠 II 바주카 피규어 도크', quip: '분홍색 모노아이가 번쩍이면 바주카가 날아간다.' },
+    fig_haro:          { name: '하로 회전 피규어 날개',      quip: '동그란 녹색 하로에 커터칼을 양옆으로 붙였다.' },
+    fig_funnel:        { name: '뉴건담 핀 판넬 피규어 랙',   quip: 'ㄷ자 판넬 프라모델에 고출력 레이저를 우겨 넣었다.' },
+    fig_sazabi:        { name: '붉은 혜성 사자비 피규어 총열', quip: '빨간색 도색이라 일반 피규어보다 3배 빠르다.' },
+    fig_psycho:        { name: '뉴타입 사이코프레임 칩',     quip: '초록빛 투명 런너 조각을 끼웠더니 피규어들이 춤춘다.' },
+    fig_vfin:          { name: '황금 건프라 V자 뿔 프레임',  quip: '안테나 뿔만 달아줘도 관통력이 3배는 강해 보인다.' },
+    fig_freedom:       { name: '프리덤 쌍익 피규어 보강 랙', quip: '날개를 활짝 펼치면 모든 피규어가 일제히 쌍열 포화를 쏜다.' }
   };
 
   // Option 1: Apply unique Scrapyard Kitbashing Names + B-Movie Quips to all effect attachments!
@@ -3430,7 +3947,6 @@
     chill:     ['초냉각 ', '서리 ', '냉동 ', '영하 ', '빙결 '],
     burn:      ['작열 ', '소이 ', '화염 ', '과열 ', '불꽃 '],
     pierce:    ['철갑 ', '관통 ', '송곳 ', '초관통 ', '강철 '],
-    shatter:   ['파쇄 ', '절단 ', '톱날 ', '분쇄 ', '난도 '],
     impact:    ['중량 ', '강타 ', '묵직한 ', '분쇄 ', '초중량 '],
     precision: ['정밀 ', '저격 ', '표적 ', '집중 ', '조준 '],
     barrage:   ['폭주 ', '광속 ', '연사 ', '난사 ', '과속 '],
@@ -3438,6 +3954,8 @@
     ballistic: ['대구경 ', '초음속 ', '중포 ', '거포 ', '장거리 '],
     multishot: ['산탄 ', '다발 ', '확산 ', '쌍발 ', '부채꼴 '],
     sweep:     ['광역 ', '확산 ', '초장거리 ', '태풍 ', '나팔 '],
+    chassis:   ['중장갑 ', '돌격 ', '불도저 ', '공성 ', '철갑 '],
+    drone:     ['캐리어 ', '요격기 ', '편대 ', '모선 ', '자율 '],
     crew:      ['협공 ', '지원 ', '교신 ', '전술 ', '엄호 '],
     ordnance:  ['포격 ', '유탄 ', '곡사 ', '폭격 ', '중화기 '],
     reaction:  ['폭주 ', '융합 ', '연계 ', '변이 ', '혼합 ']
@@ -3458,7 +3976,7 @@
       usedSprites.set(kindKey, (usedSprites.get(kindKey) || 0) + 1);
       const meta = SCRAPYARD_META[key];
       if (!meta) continue;
-      if (p.weapon === 'shotgun') { p.quip = p.quip || meta.quip; continue; }
+      if (p.weapon === 'shotgun' || p.weapon === 'chainsaw' || p.kind === 'chassisDash' || p.kind === 'chassisSub' || p.figureSprite || p.droneData || p.droneEnhancer) { p.quip = p.quip || meta.quip; continue; }
       const origName = p.name || '';
       const npcPre = NPC_PREFIXES.find(pre => origName.startsWith(pre)) || '';
       const syns = globalThis.IronSynergy?.of?.(id) || [];

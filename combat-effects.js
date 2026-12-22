@@ -30,13 +30,37 @@
       if(this.wreckage.length>40)this.wreckage.splice(0,this.wreckage.length-40);
     }
     update(dt,player){
-      for(const item of [...this.casings,...this.gibs,...this.wreckage]){
-        item.life-=dt;item.vz-=420*dt;item.x+=item.vx*dt;item.y+=item.vy*dt;item.z+=item.vz*dt;item.angle+=item.spin*dt;
-        if(item.z<=1){item.z=1;if(item.vz<0){item.vz=item.bounces<2?-item.vz*.3:0;item.vx*=.45;item.vy*=.45;item.spin*=.35;item.bounces++;}if(item.type&&!item.metal&&!item.stained){item.stained=true;this.stain(item.x,item.y,item.type==='torso'?12:6);}}
+      const px=player?.x||0,py=player?.y||0,maxD2=2200*2200;
+      const stepPhysics=(list)=>{
+        let w=0;
+        for(let i=0;i<list.length;i++){
+          const item=list[i];
+          item.life-=dt;
+          if(item.life<=0)continue;
+          item.vz-=420*dt;item.x+=item.vx*dt;item.y+=item.vy*dt;item.z+=item.vz*dt;item.angle+=item.spin*dt;
+          if(item.z<=1){item.z=1;if(item.vz<0){item.vz=item.bounces<2?-item.vz*.3:0;item.vx*=.45;item.vy*=.45;item.spin*=.35;item.bounces++;}if(item.type&&!item.metal&&!item.stained){item.stained=true;this.stain(item.x,item.y,item.type==='torso'?12:6);}}
+          if(player){const dx=item.x-px,dy=item.y-py;if(dx*dx+dy*dy>=maxD2)continue;}
+          list[w++]=item;
+        }
+        list.length=w;
+      };
+      stepPhysics(this.casings);stepPhysics(this.gibs);stepPhysics(this.wreckage);
+      let bw=0;
+      for(let i=0;i<this.blood.length;i++){
+        const stain=this.blood[i];
+        stain.life-=dt;
+        if(stain.life<=0)continue;
+        if(player){const dx=stain.x-px,dy=stain.y-py;if(dx*dx+dy*dy>=maxD2)continue;}
+        this.blood[bw++]=stain;
       }
-      for(const stain of this.blood)stain.life-=dt;for(const blast of this.blasts)blast.time+=dt;
-      const near=item=>!player||Math.hypot(item.x-player.x,item.y-player.y)<2200;
-      this.wreckage=this.wreckage.filter(x=>x.life>0&&near(x));this.casings=this.casings.filter(x=>x.life>0&&near(x));this.gibs=this.gibs.filter(x=>x.life>0&&near(x));this.blood=this.blood.filter(x=>x.life>0&&near(x));this.blasts=this.blasts.filter(x=>x.time<1.3);
+      this.blood.length=bw;
+      let ew=0;
+      for(let i=0;i<this.blasts.length;i++){
+        const blast=this.blasts[i];
+        blast.time+=dt;
+        if(blast.time<1.3)this.blasts[ew++]=blast;
+      }
+      this.blasts.length=ew;
     }
   }
   globalThis.IronEffects={Effects};
