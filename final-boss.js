@@ -14,10 +14,10 @@
 
   function create(id,time,point,angle){
     const form=IronCampaign.enemyForm('boss',time);
-    const maxHp=Math.round(6200*form.hp);
+    const maxHp=IronCampaign.bossHp(time,true);
     return {
       id,kind:'boss',...point,z:350,r:58*form.size,tier:form.tier,angle,
-      hp:maxHp,maxHp,speed:IronProgress.UPGRADES.engine.value(0)*1.05,
+      hp:maxHp,maxHp,speed:235,
       impact:IronProgress.UPGRADES.hull.value(0)/3,
       hit:0,slow:0,slowAmount:0,vx:0,vy:0,dead:false,
       finale:{phase:'arrival',left:DROP_SECONDS,duration:DROP_SECONDS,nextAttack:0}

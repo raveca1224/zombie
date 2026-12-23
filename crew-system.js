@@ -153,8 +153,28 @@
       interval:t<60?1.05-t*(.17/60):t<240?.88-ramp*.3:Math.max(.28,.58-(t-240)*.00031)
     };
   }
-  function enemyForm(kind,time){const d=difficulty(time);return {...d,hp:kind==='roller'?1:d.hp*(kind==='boss'?.31:.5),size:kind==='boss'?1+d.tier*.06:kind==='roller'?1:d.size};}
+  function enemyHpScale(time){
+    // Steady, escalating HP curve from 0:00 -> 10:00 (600s: ~3.6x time mult on top of 14x stronger normal zombie tiers!), continuing smoothly past 10m
+    const p10=Math.max(0,Math.min(1,time/600));
+    const overtime=Math.max(0,(time-600)/600);
+    return 1+2.6*(p10**1.35)+overtime*2.2;
+  }
+  function expectedPlayerDps(time){
+    const m=Math.max(0,time)/60;
+    return 160*(1+.25*m+.075*m*m+.0115*m*m*m);
+  }
+  function bossHp(time,finale=false){
+    return Math.round(expectedPlayerDps(time)*(finale?35:30));
+  }
+  function enemyForm(kind,time){
+    const d=difficulty(time),hpMult=enemyHpScale(time);
+    return {
+      ...d,
+      hp:kind==='roller'?2:d.hp*(kind==='boss'?.46:.74*hpMult),
+      size:kind==='boss'?1+d.tier*.06:kind==='roller'?1:d.size
+    };
+  }
   const appearance=id=>APPEARANCE[id]||APPEARANCE.mira;
   globalThis.IronCrew={CHARACTERS,SEATS,MAX_LEVEL,character,appearance,playerAppearance:PLAYER_APPEARANCE,portrait,loadout,level,passive,statsFor,milestones,pose,dialog,cargoReward};
-  globalThis.IronCampaign={RUN_SECONDS,FIRST_RESCUE,RESCUE_INTERVAL,BOSS_TIMES,difficulty,enemyForm};
+  globalThis.IronCampaign={RUN_SECONDS,FIRST_RESCUE,RESCUE_INTERVAL,BOSS_TIMES,difficulty,enemyHpScale,expectedPlayerDps,bossHp,enemyForm};
 })();

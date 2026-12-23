@@ -3,7 +3,6 @@
   'use strict';
   const {PARTS,SLOTS}=IronArmory;
   const MODULES={},shared=[
-    'scope_reflex','scope_holo','scope_dual',
     'stock_skeleton','stock_light','stock_precision',
     'trigger_assist','trigger_empty','trigger_active','trigger_early'
   ];
@@ -40,21 +39,18 @@
       ['watch','초소 강타 총열','c',[['damage',.12],['crit',.16]]],
       ['hold','정차 사격 총열','c','still/force',.13],
       ['drive','분기 사격 총열','r',[['projectiles',1]]],
-      ['point','근접 돌파 총열','r','near/force',.23],
       ['cut','관통 절삭 총열','e','opening/pierce',1],
       ['watchman','거점 파수 총열','l','boss/force',.45]
     ],
     muzzle:[
       ['baffle','확장 대구경 총구','c',[['width',.85]]],
       ['taper','집속 폭압 총구','c',[['velocity',.18],['width',.55]]],
-      ['fork','쐐기 총구','r','near/splinters',.22],
       ['stamp','돌파 표식 총구','r','opening/mark',.18],
       ['ring','원형 파쇄 총구','e','crowd/nova',.48],
       ['double','이중 타격 총구','l','last/echoBlast',.95]
     ],
     scope:[
       ['dot','점표 반사 조준기','c','opening/critShot',.11],
-      ['corner','사각 근접 조준기','r','near/critShot',.20],
       ['prism','균열 프리즘 조준기','r','far/force',.25],
       ['twin','교차 배율 조준기','e','crewHit/force',.40],
       ['overlook','감시선 조준기','e','boss/mark',.34]
@@ -103,7 +99,6 @@
     warhead:[
       ['flat','평두 거포 탄두','c',[['damage',.12],['width',.85]]],
       ['bore','단층 관통 탄두','r','full/pierce',1],
-      ['wedge','쐐기 집중 탄두','r','near/force',.27],
       ['anvil','모루 타격 탄두','e','elite/force',.31],
       ['bloom','꽃잎 산개 탄두','e','critical/splinters',.37],
       ['hammer','분쇄 철퇴 탄두','l','critical/nova',.88],
@@ -134,7 +129,6 @@
     ],
     core:[
       ['sync','분대 합주 코어','r','crewHit/force',.23],
-      ['lane','사로 공유 코어','r','near/mark',.23],
       ['exchange','교환 사격 코어','r','kill/crew',.45],
       ['same','교대 급탄 코어','e','crewHit/refill',1],
       ['battery','연동 재장전 코어','e','emptyReload/feedCrew',.62],
@@ -217,78 +211,78 @@
     // 5 Drone Bays (Carrier Hangars -> unlock droneWing & droneCore)
     ['droneBay','parcel','X-윙 프라모델 격납고','c',['drone','barrage'],{
       count:2,pattern:'pulseTwin',figureSprite:'fig_xwing',figureModel:'xwing',
-      unitName:'미니 X-윙 피규어',color:'#ff7a8a',dmg:.42,rate:1.25,desc:'빠른 2연발 X-윙 펄스 레이저'
+      unitName:'미니 X-윙',color:'#ff7a8a',dmg:.44,rate:1.22,splash:56,desc:'적색 레이저 · 양자 어뢰 폭발'
     }],
     ['droneBay','rocket','자쿠 II 바주카 피규어 도크','r',['drone','explosion'],{
       count:1,pattern:'rocket',figureSprite:'fig_zaku',figureModel:'zaku',
-      unitName:'자쿠 모노아이 피규어',color:'#98c977',dmg:.88,rate:.84,splash:78,desc:'착탄 광역 자쿠 바주카 로켓'
+      unitName:'자쿠 II',color:'#98c977',dmg:.92,rate:.82,splash:84,desc:'바주카 로켓 광역 폭발'
     }],
     ['droneBay','taser','프로토스 프로브 피규어 도크','r',['drone','shock'],{
       count:2,pattern:'taser',figureSprite:'fig_probe',figureModel:'probe',
-      unitName:'프로브 피규어',color:'#7ce8ff',dmg:.50,rate:1.05,chain:3,desc:'다중 연쇄 감전 채광 빔 방전'
+      unitName:'프로브',color:'#7ce8ff',dmg:.50,rate:1.05,chain:3,desc:'연쇄 감전 채광 번개'
     }],
     ['droneBay','freezer','타이파이터 냉각 피규어 도크','e',['drone','chill'],{
       count:2,pattern:'frost',figureSprite:'fig_tie',figureModel:'tie',
-      unitName:'타이파이터 피규어',color:'#90f0a8',dmg:.52,rate:1.05,slow:.45,splash:74,desc:'광역 냉기 둔화 이온 레이저 폭발'
+      unitName:'타이파이터',color:'#90f0a8',dmg:.56,rate:1.02,slow:.48,splash:78,desc:'냉기 이온 어뢰 빙결 폭발'
     }],
     ['droneBay','carrier','황금 캐리어 한정판 도크','l',['drone','crew'],{
       count:2,pattern:'interceptor',figureSprite:'fig_carrier',figureModel:'interceptor',
-      unitName:'황금 인터셉터 피규어',color:'#ffd670',dmg:.68,rate:1.35,burst:3,desc:'고속 급강하 3연발 황금 플라즈마'
+      unitName:'황금 인터셉터',color:'#ffd670',dmg:.92,rate:1.42,burst:3,desc:'급강하 3연발 황금 플라즈마'
     }],
     // 5 Drone Wing Modules (each deploys 1-2 unique wingman figure drones!)
     ['droneWing','fan','하로 회전 피규어 날개','c',['drone','barrage'],{
       count:2,pattern:'bladeOrbit',figureSprite:'fig_haro',figureModel:'haro',
-      unitName:'하로 돌격 피규어',color:'#7ef28d',dmg:.58,rate:1.30,desc:'적 무리를 고속으로 베고 지나가는 회전 칼날 돌격'
+      unitName:'하로',color:'#7ef28d',dmg:.64,rate:1.25,splash:58,desc:'통통 튀는 회전 몸통박치기'
     }],
     ['droneWing','twin','뮤탈리스크 피규어 포드','r',['drone','multishot'],{
       count:1,pattern:'shotgun',figureSprite:'fig_mutalisk',figureModel:'mutalisk',
-      unitName:'뮤탈리스크 피규어',color:'#d18cff',dmg:.42,rate:.96,pellets:5,desc:'근접 5발 부채꼴 쐐기 산탄 일제 사격'
+      unitName:'뮤탈리스크',color:'#d18cff',dmg:.60,rate:.96,pellets:3,desc:'3단 튕김 쐐기벌레(글레이브 웜)'
     }],
     ['droneWing','kamikaze','스커지 자폭 피규어 칩','e',['drone','explosion'],{
       count:2,pattern:'kamikaze',figureSprite:'fig_scourge',figureModel:'scourge',
-      unitName:'스커지 자폭 피규어',color:'#ff7a4f',dmg:1.45,rate:1.0,splash:96,desc:'적 무리에 급강하 자폭 대폭발 후 즉시 재출격'
+      unitName:'스커지',color:'#ff7a4f',dmg:1.55,rate:1.0,splash:104,desc:'급강하 자폭 대폭발 후 재부화'
     }],
-    ['droneWing','target','RX-78 건프라 저격 피규어','e',['drone','precision'],{
+    ['droneWing','target','RX-78 건프라 저격 피규어','l',['drone','precision'],{
       count:1,pattern:'sniper',figureSprite:'fig_gundam',figureModel:'gundam',
-      unitName:'건담 빔라이플 피규어',color:'#fff0b8',dmg:1.35,rate:.72,pierce:3,crit:.25,desc:'보스·엘리트 우선 초장거리 관통 빔 라이플'
+      unitName:'RX-78 건담',color:'#ff84c8',dmg:1.88,rate:.88,pierce:4,crit:.35,desc:'근접 빔 사벨 일섬 · 원거리 빔 라이플'
     }],
     ['droneWing','armada','뉴건담 핀 판넬 피규어 랙','l',['drone','pierce'],{
       count:2,pattern:'pierceBeam',figureSprite:'fig_funnel',figureModel:'funnel',
-      unitName:'핀 판넬 피규어',color:'#ffe084',dmg:.76,rate:1.05,pierce:4,desc:'일직선 다중 관통 사이코 빔 광선'
+      unitName:'뉴건담 핀 판넬',color:'#ffe084',dmg:1.02,rate:1.18,pierce:5,desc:'사방 포위 관통 사이코 빔'
     }],
     // 8 Pistol-Body Drone Parts (every part deploys 1-2 unique sci-fi figure drones + pistol stat!)
     ['slide','radar','R2 드로이드 피규어 슬라이드','c',['drone','crew'],{
       count:1,pattern:'marker',figureSprite:'fig_r2d2',figureModel:'r2d2',
-      unitName:'R2 드로이드 피규어',color:'#80d4ff',dmg:.48,rate:1.15,focusBonus:.25,desc:'적 약점 표식 + 집중 전기 충격 사격'
+      unitName:'R2-D2',color:'#80d4ff',dmg:.54,rate:1.12,focusBonus:.25,desc:'근접 전기충격봉 + 약점 표식'
     },[['crit',.08]]],
-    ['barrel','beacon','붉은 혜성 사자비 피규어 총열','r',['drone','precision'],{
+    ['barrel','beacon','붉은 혜성 사자비 피규어 총열','l',['drone','precision'],{
       count:1,pattern:'laserSweep',figureSprite:'fig_sazabi',figureModel:'sazabi',
-      unitName:'사자비 판넬 피규어',color:'#ff5e6c',dmg:.62,rate:1.40,desc:'적에게 붉은 메가 입자포 레이저 연속 조사'
-    },[['damage',.10]]],
+      unitName:'사자비',color:'#ff5e6c',dmg:1.18,rate:1.08,splash:68,desc:'복부 확산 메가 입자포 5연발 + 화상'
+    },[['damage',.14]]],
     ['muzzle','flare','테란 레이스 피규어 총구','r',['drone','burn'],{
       count:1,pattern:'napalm',figureSprite:'fig_wraith',figureModel:'wraith',
-      unitName:'레이스 전투기 피규어',color:'#ffa45b',dmg:.56,rate:.92,splash:70,desc:'적 발밑에 불타는 화염 네이팜 장판 투하'
+      unitName:'테란 레이스',color:'#ffa45b',dmg:.60,rate:.90,splash:76,desc:'네이팜 소이 폭탄 투하'
     },[['rate',.10]]],
     ['magazine','battery','사이언스 베슬 피규어 탄창','r',['drone','feed'],{
       count:1,pattern:'empPulse',figureSprite:'fig_vessel',figureModel:'vessel',
-      unitName:'사이언스 베슬 피규어',color:'#b9a4ff',dmg:.64,rate:.88,splash:110,desc:'원형 EMP 충격파로 주변 적 감전·기절'
+      unitName:'사이언스 베슬',color:'#b9a4ff',dmg:.66,rate:.88,splash:118,desc:'광역 원형 EMP 충격파'
     },[['clip',3]]],
-    ['trigger','salvo','밀레니엄 팔콘 피규어 트리거','e',['drone','barrage'],{
+    ['trigger','salvo','밀레니엄 팔콘 피규어 트리거','l',['drone','barrage'],{
       count:2,pattern:'microMissile',figureSprite:'fig_falcon',figureModel:'falcon',
-      unitName:'미니 팔콘 피규어',color:'#9ae6ff',dmg:.46,rate:.95,missiles:3,desc:'유도 진동 미사일 3발 일제 사격'
-    },[['rate',.14]]],
-    ['scope','uplink','데스스타 모형 궤도 조준경','e',['drone','precision'],{
+      unitName:'밀레니엄 팔콘',color:'#9ae6ff',dmg:.72,rate:1.08,missiles:4,splash:72,desc:'유도 진동 미사일 일제 폭격'
+    },[['rate',.16]]],
+    ['scope','uplink','데스스타 모형 궤도 조준경','l',['drone','precision'],{
       count:1,pattern:'orbital',figureSprite:'fig_deathstar',figureModel:'deathstar',
-      unitName:'미니 데스스타 피규어',color:'#84ff8c',dmg:1.55,rate:.64,splash:112,desc:'상공에서 적 머리 위로 녹색 슈퍼레이저 궤도 폭격'
-    },[['crit',.14]]],
+      unitName:'데스스타',color:'#84ff8c',dmg:2.10,rate:.76,splash:136,desc:'녹색 슈퍼레이저 궤도 포격'
+    },[['crit',.18]]],
     ['warhead','tag','프로토스 아비터 피규어 탄두','e',['drone','impact'],{
       count:1,pattern:'vortex',figureSprite:'fig_arbiter',figureModel:'arbiter',
-      unitName:'아비터 피규어',color:'#c9a0ff',dmg:.68,rate:.85,splash:118,desc:'주변 적을 한가운데로 끌어모으는 스테이시스 중력 펄스'
+      unitName:'아비터',color:'#c9a0ff',dmg:.76,rate:.86,splash:122,desc:'스테이시스 중력 흡인 구체'
     },[['damage',.16]]],
     ['core','mothership','배틀크루저 야마토 피규어 코어','l',['drone','explosion'],{
       count:2,pattern:'prism',figureSprite:'fig_battlecruiser',figureModel:'battlecruiser',
-      unitName:'배틀크루저 피규어',color:'#98e8ff',dmg:.72,rate:1.12,splinters:5,desc:'야마토포 명중 시 사방으로 관통 파편탄 사출'
-    },[['damage',.18]]]
+      unitName:'배틀크루저',color:'#ffae52',dmg:1.08,rate:1.12,splash:92,splinters:6,desc:'거대 야마토포 폭발 + 파편 사출'
+    },[['damage',.22]]]
   ];
 
   const {percent,number}=IronArmory;
@@ -317,15 +311,7 @@
 
   function droneDetail(d,rank=1){
     const s=droneUnitStats(d,rank);
-    const extras=[];
-    if(s.splash)extras.push(`반경 ${s.splash}`);
-    if(s.chain)extras.push(`${s.chain}연쇄`);
-    if(s.pellets)extras.push(`${s.pellets}발 산탄`);
-    if(s.missiles)extras.push(`${s.missiles}발 미사일`);
-    if(s.pierce)extras.push(`관통 ${s.pierce}`);
-    if(s.splinters)extras.push(`파편 ${s.splinters}발`);
-    if(s.focusBonus)extras.push(`집중 피해 +${percent(s.focusBonus)}`);
-    return `${s.unitName} ${s.count}기 소환 (${d.desc}) · 위력 ${percent(s.dmg)} · 연사 ×${number(s.rate)}${extras.length?' · '+extras.join(' · '):''}`;
+    return `${s.unitName} ${s.count}기 소환 · ${d.desc} (위력 ${percent(s.dmg)})`;
   }
 
   DRONE_PARTS.forEach(([kind,key,name,tier,synergies,droneData,extraStats],idx)=>{

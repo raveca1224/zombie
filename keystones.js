@@ -687,17 +687,17 @@
     },
     {
       id:'cs_squad',name:'선봉 지휘 전기톱',icon:'♛',color:'#9fb8ff',
-      summary:'뒷좌석 승무원 공속 ×1.8 · 피해 ×1.5 · 자율 지원 드론 1기 상시 동행!',
-      tradeoff:'근접 선봉 + 화력 지원 편대 특화',
-      mods:{crewRateMult:1.8,crewDmgMult:1.5,escortDrones:1},
+      summary:'뒷좌석 승무원 공속 ×1.9 · 피해 ×1.6 · 전기톱 명중 시 승무원 집중 화력 지원!',
+      tradeoff:'근접 선봉 + 승무원 협공 극대화',
+      mods:{crewRateMult:1.9,crewDmgMult:1.6,hitCrewCd:.08},
       branches:[
         {
           id:'cs_vanguard_squad',name:'돌입 편대 지휘',
-          summary:'전기톱 명중마다 승무원 쿨타임 실시간 단축 + 지원 드론 화력 ×1.8!',
-          mods:{hitCrewCd:.14,droneDmgMult:1.8,crewRateMult:2.1},
+          summary:'전기톱 명중마다 승무원 쿨타임 대폭 단축 + 승무원 공속 ×2.3 · 피해 ×1.9!',
+          mods:{hitCrewCd:.16,crewRateMult:2.3,crewDmgMult:1.9},
           finals:[
-            {id:'cs_grand_salvo',name:'전원 일제 포화',summary:'4.5초마다 모든 승무원·드론 3배 피해 과충전 일제 포화!',mods:{grandSalvoEvery:4.5,grandSalvoMult:3}},
-            {id:'cs_drone_armada',name:'근접 호위 드론대',summary:'전술 드론 3기 상시 전개 + 드론 화력 ×2.2!',mods:{escortDrones:3,droneDmgMult:2.2}}
+            {id:'cs_grand_salvo',name:'전원 일제 포화',summary:'4.2초마다 모든 승무원이 3.2배 피해 과충전 일제 포화 동시 발사!',mods:{grandSalvoEvery:4.2,grandSalvoMult:3.2}},
+            {id:'cs_warhorn_charge',name:'선봉 돌격 호령',summary:'승무원 공속 ×2.8 · 피해 ×2.4 · 6초마다 돌격 호령(3.5초간 전기톱 공속 +45% · 절단 범위 +35%)!',mods:{crewRateMult:2.8,crewDmgMult:2.4,warhornEvery:6.0,nitroRate:.45,csNitroReach:.35}}
           ]
         },
         {
@@ -705,7 +705,7 @@
           summary:'승무원이 맞힌 적을 전기톱으로 베면 ×3.0 공명 치명타 폭발!',
           mods:{vanguardCritMult:3.0,vanguardBlast:true},
           finals:[
-            {id:'cs_sync_beam',name:'협동 전격 링크',summary:'승무원/드론 사격마다 플레이어에서 협동 전격 광선 동시 발사!',mods:{syncBeam:true,crewDmgMult:2.2}},
+            {id:'cs_sync_beam',name:'협동 전격 링크',summary:'승무원 사격마다 플레이어에서 협동 전격 광선 동시 발사 · 승무원 피해 ×2.3!',mods:{syncBeam:true,crewDmgMult:2.3}},
             {id:'cs_mobile_fort',name:'불침 이동 요새',summary:'최대 체력 +35 · 초당 체력 재생 +1.2 · 7초마다 자동 에너지 방벽!',mods:{fortressHp:35,fortressRegen:1.2,fortressShieldEvery:7}}
           ]
         }

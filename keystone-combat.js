@@ -14,25 +14,35 @@
     }
   }
 
-  function fireRailBeam(api,G,angle,damage,width,color='#b8f7d4',shockPath=false){
+  function fireRailBeam(api,G,angle,damage,width,color='#b8f7d4',shockPath=false,wall=false){
     const origin=api.muzzle(angle),len=760;
     const x1=origin.x+Math.cos(angle)*len,y1=origin.y+Math.sin(angle)*len;
     beamVisual(api,origin.x,origin.y,x1,y1,color,width);
+    api.vfx?.({kind:'rail',x0:origin.x,y0:origin.y,x1,y1,width,color,life:.32,max:.32});
     api.shake(3.2);
+    if(wall){
+      for(let i=1;i<=4;i++){
+        const t=i/4.5;
+        api.addField({kind:'ember',x:origin.x+(x1-origin.x)*t,y:origin.y+(y1-origin.y)*t,r:44,life:2.8,max:2.8,dps:damage*.32,owner:'player',tick:.14,color});
+      }
+    }
     for(const e of api.enemies()){
       if(e.dead||IronFinalBoss.airborne(e))continue;
       if(api.segDist(e.x,e.y,origin.x,origin.y,x1,y1)<=e.r+width*.6){
         api.damage(e,damage,'player',null,true,'blast');
-        if(shockPath&&!e.dead)IronStatus.apply(e,'shock',.45);
+        if(shockPath&&!e.dead){
+          IronStatus.apply(e,'shock',.45);
+          api.pulse(e,64,damage*.45,'#9ef59a','player');
+        }
       }
     }
   }
 
   function fireSeeker(api,G,from,damage,color='#9ef5dc',excludeId=null){
-    const target=api.nearest(from.x,from.y,480,excludeId?new Set([excludeId]):null);
+    const target=api.nearest(from.x,from.y,520,excludeId?new Set([excludeId]):null);
     if(!target)return false;
     const a=Math.atan2(target.y-from.y,target.x-from.x);
-    api.spawnBullet(from.x,from.y,a,damage,{magGlow:color,pierce:1,velocityShot:.55},true,{z:46,owner:'player'});
+    api.spawnBullet(from.x,from.y,a,damage,{magGlow:color,pierce:1,velocityShot:.55,homing:1.35},true,{z:46,owner:'player'});
     return true;
   }
 
@@ -78,39 +88,44 @@
       }
     }
 
-    // 2) Synergy: Barrage tempoShot & Bullet Storm Apex
-    if(combos.tempoShot&&G.cartridgesFired%combos.tempoShot===0){
-      api.spawnBullet(origin.x,origin.y,angle,damage*1.1,{...projectile,velocityShot:.5,magGlow:'#ffe28c'},true,{...origin,target});
+    // 2) Synergy: Barrage TFT Duelist stacks & Bullet Storm
+    if(combos.duelist){
+      G.duelistStacks=Math.min(combos.duelist.max,(G.duelistStacks||0)+1);
+      G.duelistUntil=G.time+2.8;
     }
     if(combos.bulletStorm&&G.cartridgesFired%combos.bulletStorm.every===0){
       const {count,damage:mult}=combos.bulletStorm;
       for(let i=0;i<count;i++){
-        const spreadAngle=angle+(i-(count-1)/2)*.14;
-        api.spawnBullet(origin.x,origin.y,spreadAngle,baseDamage*mult,{magGlow:'#ffdf78',pierce:1,velocityShot:.4},true,{...origin,target});
+        const spreadAngle=angle+(i-(count-1)/2)*.13;
+        api.spawnBullet(origin.x,origin.y,spreadAngle,baseDamage*mult,{magGlow:'#ffe66d',pierce:1,velocityShot:.45},true,{...origin,target});
       }
     }
 
-    // 3) Synergy: Pierce Rail Beam Apex
+    // 3) Synergy: Pierce TFT Rail Beam (Single / Tri Prismatic + Laser Wall)
     if(combos.railBeam&&G.cartridgesFired%combos.railBeam.every===0){
-      fireRailBeam(api,G,angle,baseDamage*combos.railBeam.damage,combos.railBeam.width,combos.railBeam.omega?'#c7f7ff':'#9ef5b8',combos.railBeam.omega);
+      const rb=combos.railBeam;
+      const col=rb.omega?'#82ffb0':'#9ef59a';
+      const offs=rb.tri?[-.18,0,.18]:[0];
+      for(const off of offs)fireRailBeam(api,G,angle+off,baseDamage*rb.damage,rb.width,col,rb.omega,rb.wall);
     }
 
-    // 4) Synergy: Multishot Homing Volley Apex
+    // 4) Synergy: Multishot TFT Homing Missiles
     if(combos.homingVolley&&G.cartridgesFired%combos.homingVolley.every===0){
       for(let i=0;i<combos.homingVolley.count;i++){
-        fireSeeker(api,G,origin,baseDamage*combos.homingVolley.damage,'#8fdebf');
+        fireSeeker(api,G,origin,baseDamage*combos.homingVolley.damage,'#7ef2cc');
       }
     }
 
-    // 4b) Synergy: Sweep Wide-Range Wave Apex (광역 소탕파)
+    // 4b) Synergy: Sweep TFT Crescent Tsunami Wave (Front fan or Prismatic 360°)
     if(combos.sweepWave&&G.cartridgesFired%combos.sweepWave.every===0){
-      const {count,damage:mult,rangeBoost,pierce}=combos.sweepWave;
+      const {count,damage:mult,rangeBoost,pierce,full360}=combos.sweepWave;
       const fanMult=armory.modifiers().fan||1;
-      const arc=Math.min(Math.PI*1.35,.72*Math.max(1,fanMult*.75));
-      api.ring(origin.x+Math.cos(angle)*38,origin.y+Math.sin(angle)*38,88,'#72e0d4',.32);
+      const arc=full360?TAU:Math.min(Math.PI*1.38,.78*Math.max(1,fanMult*.78));
+      api.ring(origin.x+Math.cos(angle)*32,origin.y+Math.sin(angle)*32,full360?165:95,'#5ef0e0',.36);
+      api.vfx?.({kind:'tsunami',x:G.x,y:G.y,angle,arc,full360:!!full360,r:full360?210:145,life:.34,max:.34});
       for(let i=0;i<count;i++){
-        const dir=angle+(i-(count-1)/2)*(arc/Math.max(1,count-1));
-        api.spawnBullet(origin.x,origin.y,dir,baseDamage*mult,{magGlow:'#72e0d4',pierce:pierce?3:1,velocityShot:.25},true,{...origin,target,rangeMult:1+(rangeBoost||.5),radius:8});
+        const dir=full360?(angle+i*TAU/count):(angle+(i-(count-1)/2)*(arc/Math.max(1,count-1)));
+        api.spawnBullet(origin.x,origin.y,dir,baseDamage*mult,{magGlow:'#5ef0e0',pierce:pierce?3:1,velocityShot:.25},true,{...origin,target,rangeMult:1+(rangeBoost||.5),radius:9});
       }
     }
 
@@ -203,13 +218,10 @@
     const ks=G.keystone,m=mods(G);
     let out=direct;
     // Synergy modifiers
-    if(combos.opener&&enemy.hp/enemy.maxHp>=.7)out*=1+combos.opener;
-    if(combos.execute&&enemy.hp/enemy.maxHp<=.3)out*=1+combos.execute;
-    if(critical&&combos.critDmg)out*=1+combos.critDmg;
-    if(combos.freshRounds&&G.shotsSinceReload<=combos.freshRounds.count)out*=1+combos.freshRounds.bonus;
-    if(combos.longShot&&distance>=260)out*=1+combos.longShot;
+    if(combos.lastMega&&!G.weapon?.melee&&G.ammo===0)out*=1+combos.lastMega;
+    if(combos.guillotine&&enemy.kind==='boss'&&enemy.hp/enemy.maxHp<=combos.guillotine.threshold)out*=1.45;
     if(combos.pierceRamp&&bullet.piercedCount>0)out*=1+combos.pierceRamp*bullet.piercedCount;
-    if(enemy.weakMarkUntil>G.time)out*=1+(enemy.weakMarkBonus||.2);
+    if(enemy.weakMarkUntil>G.time)out*=1+(enemy.weakMarkBonus||.22);
     if(enemy.shredUntil>G.time)out*=1.25;
     if(enemy.stasisUntil>G.time&&m?.stasisDmgBonus)out*=1+m.stasisDmgBonus;
 
@@ -262,7 +274,17 @@
       }
     }
 
-    // Impact: Heavy Slam Apex (cap to 1 trigger per melee cleave swing to prevent O(N^2) blowups)
+    // Impact: TFT Guillotine Instant Execute & Golden Cross Wave
+    if(combos.guillotine&&!enemy.dead&&enemy.kind!=='boss'&&enemy.hp/enemy.maxHp<=combos.guillotine.threshold){
+      api.damage(enemy,enemy.hp+1,'player',null,true,'blast');
+      api.vfx?.({kind:'guillotine',x:enemy.x,y:enemy.y,cross:!!combos.guillotine.cross,life:.46,max:.46});
+      api.ring(enemy.x,enemy.y,combos.guillotine.cross?84:48,'#ffd466',.32);
+      if(combos.guillotine.wave){
+        api.pulse(enemy,combos.guillotine.cross?155:115,damage*combos.guillotine.waveDmg,'#ffd466','player');
+      }
+    }
+
+    // Impact: Heavy Slam Quake (cap to 1 trigger per melee cleave swing)
     if(combos.heavySlam&&!bullet.child&&!(bullet.isMelee&&bullet.swingBudget?.slam)){
       G.synergySlam=(G.synergySlam||0)+1;
       if(G.synergySlam>=combos.heavySlam.hits){
@@ -277,18 +299,26 @@
       }
     }
 
-    // Ballistic: Wake Pull & Sonic Boom Apex
+    // Ballistic: Wake Pull & Sonic Boom / Prismatic Blackhole Collapse
     if(combos.wakePull&&!bullet.child){
       for(const t of api.neighbors(enemy,combos.wakePull)){
         const dx=enemy.x-t.x,dy=enemy.y-t.y,d=Math.hypot(dx,dy)||1;
-        api.move(t,t.x+dx/d*16,t.y+dy/d*16,t.r);
+        api.move(t,t.x+dx/d*18,t.y+dy/d*18,t.r);
       }
     }
     if(combos.sonicBoom&&!bullet.child){
       G.synergyBoom=(G.synergyBoom||0)+1;
       if(G.synergyBoom>=combos.sonicBoom.every){
         G.synergyBoom=0;
-        api.pulse(enemy,combos.sonicBoom.radius,damage*combos.sonicBoom.damage,'#9ad1eb','player');
+        const sb=combos.sonicBoom;
+        if(sb.blackhole){
+          api.vfx?.({kind:'blackhole',x:enemy.x,y:enemy.y,r:sb.radius*1.35,color:'#7ce4ff',life:.52,max:.52});
+          for(const t of api.neighbors(enemy,sb.radius*1.35)){
+            const dx=enemy.x-t.x,dy=enemy.y-t.y,d=Math.hypot(dx,dy)||1;
+            api.move(t,t.x+dx/d*Math.min(d*.75,72),t.y+dy/d*Math.min(d*.75,72),t.r);
+          }
+        }
+        api.pulse(enemy,sb.radius,damage*sb.damage,'#8ce0ff','player');
       }
     }
 
@@ -533,12 +563,15 @@
       api.pulse(enemy,radius,dmg*mult,'#ff8c47','player');
       api.addField({kind:'ember',x:enemy.x,y:enemy.y,r:radius*.8,life:3,max:3,dps:dmg*.75,owner:'player',tick:.1,color:'#ff8e47'});
     }
-    // Chill: Absolute Zero Ice Shatter Apex
-    if(combos.iceShatter&&IronStatus.has(enemy,'chill')&&now>=(G.synergyReady.iceShatter||0)){
-      G.synergyReady.iceShatter=now+combos.iceShatter.cooldown;
-      const {count,damage:mult}=combos.iceShatter;
+    // Chill: Frost Shards & Deep Freeze Shatter Nova on Kill
+    if(combos.frost&&IronStatus.has(enemy,'chill')&&now>=(G.synergyReady.iceShatter||0)){
+      G.synergyReady.iceShatter=now+(combos.frost.cooldown*.85);
+      const count=combos.frost.shards||5,mult=combos.frost.shardDmg||.95;
       for(let i=0;i<count;i++){
-        api.spawnBullet(enemy.x,enemy.y,i*TAU/count,dmg*mult,{magGlow:'#98e3f2',cryo:2,pierce:1},true,{z:36,owner:'player',exclude:[enemy.id]});
+        api.spawnBullet(enemy.x,enemy.y,i*TAU/count,dmg*mult,{magGlow:'#82ebff',cryo:2,pierce:1},true,{z:36,owner:'player',exclude:[enemy.id]});
+      }
+      if(combos.deepFreeze&&(enemy.stasisUntil>now||combos.deepFreeze.prism)){
+        api.pulse(enemy,118,dmg*combos.deepFreeze.shatterDmg,'#9ef3ff','player');
       }
     }
 
@@ -611,12 +644,18 @@
   function onReload({api,G,armory}){
     const combos=armory.synergies().bonuses;
     if(combos.reloadNova){
-      const {count,damage:mult,haste}=combos.reloadNova,dmg=api.weaponDamage()*mult;
-      api.ring(G.x,G.y,90,'#b5d2f3',.38);
+      const {count,damage:mult,haste,stasis}=combos.reloadNova,dmg=api.weaponDamage()*mult;
+      api.ring(G.x,G.y,stasis?245:110,'#a8d8ff',.45);
+      api.vfx?.({kind:'chronoNova',x:G.x,y:G.y,r:stasis?245:120,stasis:!!stasis,life:.52,max:.52});
       for(let i=0;i<count;i++){
-        api.spawnBullet(G.x,G.y,i*TAU/count,dmg,{magGlow:'#b5d2f3',pierce:2},true,{z:44,owner:'player'});
+        api.spawnBullet(G.x,G.y,i*TAU/count,dmg,{magGlow:'#a8d8ff',pierce:2},true,{z:44,owner:'player'});
       }
-      if(haste){G.activeReloadUntil=Math.max(G.activeReloadUntil||0,G.time+2.5);G.activeReloadRate=Math.max(G.activeReloadRate||0,haste);}
+      if(haste){G.activeReloadUntil=Math.max(G.activeReloadUntil||0,G.time+2.6);G.activeReloadRate=Math.max(G.activeReloadRate||0,haste);}
+      if(stasis){
+        for(const e of api.neighbors(G,260)){
+          if(!e.dead)e.stasisUntil=Math.max(e.stasisUntil||0,G.time+stasis);
+        }
+      }
     }
   }
 
@@ -768,8 +807,8 @@
       }
     }
 
-    // 5) Commander: Escort Drones, Grand Salvo, Field Fortress
-    if(m?.escortDrones&&now>=(ks.timers.drone||0)){
+    // 5) Commander: Escort Drones (never on Chainsaw), Grand Salvo, Warhorn Charge, Field Fortress
+    if(m?.escortDrones&&G.weapon?.id!=='chainsaw'&&now>=(ks.timers.drone||0)){
       ks.timers.drone=now+.85;
       const mult=m.droneDmgMult||1;
       for(let i=0;i<m.escortDrones;i++){
@@ -785,6 +824,11 @@
           }
         }
       }
+    }
+    if(m?.warhornEvery&&now>=(ks.timers.warhorn||0)){
+      ks.timers.warhorn=now+m.warhornEvery;
+      ks.nitroUntil=Math.max(ks.nitroUntil||0,now+3.5);
+      api.ring(G.x,G.y,135,'#9fb8ff',.44);
     }
     if(m?.grandSalvoEvery&&now>=(ks.timers.salvo||0)){
       ks.timers.salvo=now+m.grandSalvoEvery;
@@ -946,11 +990,177 @@
       }
     }
 
-    // Crew Synergy Barrage Apex
-    if(combos.crewBarrage&&now>=(G.synergyReady.crewBarrage||0)&&api.companions().some(c=>c.seat!=='front')){
-      G.synergyReady.crewBarrage=now+combos.crewBarrage.cooldown;
-      for(const npc of api.companions()){if(npc.seat!=='front')npc.fire=0;}
-      api.ring(G.x,G.y,85,'#9fbaf8',.36);
+    // Crew Synergy Barrage & Commander Airstrike
+    if(combos.crewBarrage&&now>=(G.synergyReady.crewBarrage||0)){
+      const hasRear=api.companions().some(c=>c.seat!=='front');
+      if(hasRear||combos.crewBarrage.airstrike){
+        G.synergyReady.crewBarrage=now+combos.crewBarrage.cooldown;
+        for(const npc of api.companions()){if(npc.seat!=='front')npc.fire=0;}
+        api.ring(G.x,G.y,110,'#90b8ff',.42);
+        if(combos.crewBarrage.airstrike){
+          const pool=api.enemies().filter(e=>!e.dead&&Math.hypot(e.x-G.x,e.y-G.y)<560).sort((a,b)=>b.maxHp-a.maxHp).slice(0,combos.crewBarrage.airstrike);
+          for(let i=0;i<pool.length;i++){
+            const t=pool[i],delay=.26+i*.11;
+            api.vfx?.({kind:'airstrike',x:t.x,y:t.y,r:105,life:delay+.12,max:delay+.12});
+            api.queuePulse({at:now+delay,x:t.x,y:t.y,radius:105,damage:dmg*(2.4+(combos.crewBarrage.bonus||0)),color:'#90b8ff',owner:'helper'});
+          }
+        }
+      }
+    }
+
+    // === NEW TFT SYNERGY ACTIVE TICK EFFECTS ===
+    // 1) Precision: Orbital Sniper Laser Lock-On & Sky Strike
+    if(combos.orbitalSniper&&now>=(G.synergyReady.orbital||0)){
+      const os=combos.orbitalSniper;
+      const targets=api.enemies().filter(e=>!e.dead&&Math.hypot(e.x-G.x,e.y-G.y)<620).sort((a,b)=>(b.kind==='boss'?1e6:b.maxHp)-(a.kind==='boss'?1e6:a.maxHp)).slice(0,os.targets);
+      if(targets.length){
+        G.synergyReady.orbital=now+os.cooldown;
+        for(const t of targets){
+          api.vfx?.({kind:'orbitalLock',x:t.x,y:t.y,r:48,life:.45,max:.45});
+          api.bolt({x:t.x,y:t.y,vertical:340,color:'#ff5470',life:.42,max:.42});
+          api.pulse(t,86,dmg*os.damage,'#7bf5cf','player');
+          if(!t.dead){t.weakMarkUntil=Math.max(t.weakMarkUntil||0,now+4);t.weakMarkBonus=Math.max(t.weakMarkBonus||0,.35);}
+        }
+      }
+    }
+
+    // 2) Barrage: Duelist stack decay & Hyper Mode golden tracers
+    if(G.duelistStacks>0&&now>(G.duelistUntil||0)){G.duelistStacks=Math.max(0,G.duelistStacks-1);G.duelistUntil=now+.35;}
+    if(combos.duelist?.hyper&&G.duelistStacks>=combos.duelist.max&&now>=(G.synergyReady.hyper||0)){
+      G.synergyReady.hyper=now+.42;
+      const near=api.neighbors(G,460).slice(0,2);
+      for(const t of near){
+        const a=Math.atan2(t.y-G.y,t.x-G.x);
+        api.spawnBullet(G.x,G.y,a,dmg*.95,{magGlow:'#ffe66d',pierce:2,velocityShot:.5},true,{z:44,owner:'player'});
+      }
+    }
+
+    // 3) Cleave Prismatic: Permanent Orbiting Flame Sawblades
+    if(combos.cleaveSpin?.orbitSaws&&now>=(G.synergyReady.cleaveOrbs||0)){
+      G.synergyReady.cleaveOrbs=now+.15;
+      const n=combos.cleaveSpin.orbitSaws,rad=132;
+      for(let i=0;i<n;i++){
+        const a=now*5.2+i*TAU/n,sx=G.x+Math.cos(a)*rad,sy=G.y+Math.sin(a)*rad;
+        for(const e of api.neighbors({x:sx,y:sy},34)){
+          if(!e.dead)api.damage(e,dmg*.85,'player',null,false,'blast');
+        }
+      }
+    }
+
+    // 4) Chassis Prismatic: 3s Steel Spike Fortress Barrage
+    if(combos.chassisCharge?.spikes&&now>=(G.synergyReady.chassisSpikes||0)){
+      G.synergyReady.chassisSpikes=now+3.0;
+      api.pulse(G,175,dmg*2.1,'#76d4ff','ram');
+      for(let i=0;i<16;i++){
+        api.spawnBullet(G.x,G.y,i*TAU/16+now*.4,dmg*1.15,{magGlow:'#76d4ff',pierce:3},true,{z:36,owner:'player'});
+      }
+    }
+
+    // 5) Explosion Prismatic: Nuclear Strike Drop
+    if(combos.nukeStrike&&now>=(G.synergyReady.nuke||0)){
+      const ns=combos.nukeStrike;
+      const t=api.nearest(G.x,G.y,540);
+      if(t){
+        G.synergyReady.nuke=now+ns.cooldown;
+        api.vfx?.({kind:'nukeTarget',x:t.x,y:t.y,r:ns.radius,life:.65,max:.65});
+        api.queuePulse({at:now+.65,x:t.x,y:t.y,radius:ns.radius,damage:dmg*ns.damage,color:'#ff5238',owner:'player'});
+      }
+    }
+
+    // 6) Ordnance: Auto Carpet-Bombing Barrage
+    if(combos.autoBarrage&&now>=(G.synergyReady.autoBarrage||0)){
+      const ab=combos.autoBarrage;
+      const targets=api.enemies().filter(e=>!e.dead&&Math.hypot(e.x-G.x,e.y-G.y)<520).slice(0,ab.count);
+      if(targets.length){
+        G.synergyReady.autoBarrage=now+ab.cooldown;
+        for(const t of targets){
+          const a=Math.atan2(t.y-G.y,t.x-G.x);
+          api.spawnAutoGrenade(a,dmg*ab.damage,96,'#f2b068');
+        }
+      }
+    }
+
+    // 7) Burn: Fire Trail, Falling Fire Meteors & Solar Corona Aura
+    if(combos.fireTrail&&moveSpeed>45&&now>=(G.synergyReady.fireTrail||0)){
+      G.synergyReady.fireTrail=now+.26;
+      const rx=G.x-Math.cos(G.hull||0)*34,ry=G.y-Math.sin(G.hull||0)*34;
+      api.addField({kind:'ember',x:rx,y:ry,r:combos.fireTrail.radius,life:2.8,max:2.8,dps:dmg*combos.fireTrail.dps,owner:'player',tick:.12,color:'#ff7a38'});
+    }
+    if(combos.fireMeteor&&now>=(G.synergyReady.meteor||0)){
+      const fm=combos.fireMeteor;
+      const pool=api.enemies().filter(e=>!e.dead&&Math.hypot(e.x-G.x,e.y-G.y)<540).slice(0,fm.count);
+      if(pool.length){
+        G.synergyReady.meteor=now+fm.cooldown;
+        for(let i=0;i<pool.length;i++){
+          const t=pool[i],delay=.45+i*.12;
+          api.vfx?.({kind:'meteor',x:t.x,y:t.y,r:fm.radius,life:delay,max:delay});
+          api.queuePulse({at:now+delay,x:t.x,y:t.y,radius:fm.radius,damage:dmg*fm.damage,color:'#ff6e30',owner:'player'});
+          api.addField({kind:'ember',x:t.x,y:t.y,r:fm.radius*.72,life:3.2,max:3.2,dps:dmg*.85,owner:'player',tick:.12,color:'#ff7c3a'});
+        }
+      }
+    }
+    if(combos.fireMeteor?.sunAura&&now>=(G.synergyReady.sunAura||0)){
+      G.synergyReady.sunAura=now+.40;
+      for(const e of api.neighbors(G,165)){
+        if(!e.dead){api.damage(e,dmg*.55,'player','burn',false,'status');IronStatus.apply(e,'burn',2.8,dmg*.5,'player');}
+      }
+    }
+
+    // 8) Chill: Blizzard Aura & Periodic Deep Freeze Petrification
+    if(combos.frostAura&&now>=(G.synergyReady.frostAura||0)){
+      G.synergyReady.frostAura=now+.42;
+      for(const e of api.neighbors(G,combos.frostAura.radius)){
+        if(!e.dead)IronStatus.apply(e,'chill',1.8,combos.frostAura.slow);
+      }
+    }
+    if(combos.deepFreeze&&now>=(G.synergyReady.deepFreeze||0)){
+      const df=combos.deepFreeze;
+      const hit=api.neighbors(G,df.radius);
+      if(hit.length){
+        G.synergyReady.deepFreeze=now+df.cooldown;
+        api.ring(G.x,G.y,df.radius,'#82ebff',.52);
+        api.vfx?.({kind:'frostBurst',x:G.x,y:G.y,r:df.radius,life:.55,max:.55});
+        for(const e of hit){
+          if(!e.dead){IronStatus.apply(e,'chill',df.duration+1,.7);e.stasisUntil=Math.max(e.stasisUntil||0,now+df.duration);}
+        }
+      }
+    }
+
+    // 9) Shock: Vehicle Tesla Coil Aura & Prismatic Sky Storm
+    if(combos.teslaAura&&now>=(G.synergyReady.teslaAura||0)){
+      const ta=combos.teslaAura;
+      const near=api.neighbors(G,275).slice(0,ta.targets);
+      if(near.length){
+        G.synergyReady.teslaAura=now+ta.cooldown;
+        for(const t of near){
+          api.bolt({x:G.x,y:G.y,tx:t.x,ty:t.y,life:.22,max:.22,color:'#caa6ff'});
+          api.damage(t,dmg*ta.damage,'player','shock',false,'status');
+          if(!t.dead)IronStatus.apply(t,'shock',.45);
+        }
+        if(ta.storm){
+          const stormTargets=api.enemies().filter(e=>!e.dead&&Math.hypot(e.x-G.x,e.y-G.y)<520).slice(0,6);
+          for(const st of stormTargets){
+            api.bolt({x:st.x,y:st.y,vertical:295,color:'#e2c4ff',life:.38,max:.38});
+            api.pulse(st,88,dmg*2.2,'#caa6ff','player');
+          }
+        }
+      }
+    }
+
+    // 10) Reaction: Orbiting Tri-Elemental Orbs (Burn / Chill / Shock)
+    if(combos.elementOrbs&&now>=(G.synergyReady.elOrbs||0)){
+      G.synergyReady.elOrbs=now+.16;
+      const {count,radius:rad,damage:mult}=combos.elementOrbs;
+      const types=['burn','chill','shock'];
+      for(let i=0;i<count;i++){
+        const a=now*3.4+i*TAU/count,ox=G.x+Math.cos(a)*rad,oy=G.y+Math.sin(a)*rad;
+        const el=types[i%3];
+        for(const e of api.neighbors({x:ox,y:oy},32)){
+          if(e.dead)continue;
+          api.damage(e,dmg*mult*.55,'player',el,false,'status');
+          if(!e.dead)IronStatus.apply(e,el,el==='shock'?.45:2.5,el==='burn'?dmg*.45:el==='chill'?.48:0,'player');
+        }
+      }
     }
 
     // 6) Vampire: Blood Saw & Auto-Shield

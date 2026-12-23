@@ -36,20 +36,13 @@
     // --- Core Shotgun Chambers, Pumps, Triggers & Chokes (16) ---
     ['magazine','buck','산탄 증량 약실','c',[['projectiles',2],['fan',.16]],['multishot','sweep']],
     ['magazine','slug','대구경 슬러그 약실','r',[['damage',.24],['width',.70]],['impact','ballistic']],
-    ['magazine','flare','용숨결 소이 약실','e','near/spreadFire',.82,['burn','sweep'],[['fan',.20]]],
     ['magazine','flechette','철갑 플레셰트 약실','e','full/pierce',2,['pierce','precision'],[['crit',.14]]],
     ['magazine','thunder','고압 뇌격 약실','l','crowd/arc',1.05,['shock','multishot'],[['projectiles',2]]],
-    ['magazineBase','heavy','강철 참호 펌프','c','near/force',.22,['impact','ballistic'],[['width',.55]]],
-    ['magazineBase','spike','못박이 파편 펌프','r','near/splinters',.46,['explosion','pierce']],
-    ['magazineBase','cryo','질소 냉각 펌프','e','near/spreadIce',.78,['chill','explosion'],[['crit',.14]]],
-    ['magazineBase','breach','공성 브리칭 펌프','l','near/echoBlast',.95,['explosion','impact'],[['damage',.22]]],
     ['trigger','heavy','헤비 해머 방아쇠','c',[['rate',.16],['crit',.12]],['barrage','precision']],
     ['trigger','hair','더블 시어 방아쇠','r',[['projectiles',1],['velocity',.18]],['multishot','ballistic']],
-    ['trigger','crit','초정밀 격발기','e','near/critShot',.28,['precision','pierce']],
     ['trigger','doom','심판의 해머 트리거','l','critical/nova',1.05,['explosion','barrage'],[['rate',.22]]],
     ['muzzle','duck','덕빌 와이드 초크','r',[['fan',.32],['projectiles',2]],['sweep','multishot']],
     ['muzzle','full','풀초크 집중 총구','e','full/pierce',2,['precision','pierce'],[['spread',-.36],['velocity',.24]]],
-    ['muzzle','breach','톱니 파편 초크','l','near/splinters',.70,['explosion','pierce'],[['damage',.22]]],
 
     // --- Sweep (광역) Elite Line (8) ---
     ['barrel','funnel','나팔관 광역 총열','r',[['fan',.32],['range',.28]],['sweep','ballistic']],
@@ -71,11 +64,9 @@
     ['grip','bullhorn','확성기 보조 손잡이','r','crowd/crew',.42,['crew','sweep'],[['fan',.24]]],
     ['core','commander12','전술 지휘 산탄 코어','l','always/crew',.56,['crew','barrage'],[['rate',.22]]],
 
-    // --- Pierce (관통) Elite Line (7) ---
+    // --- Pierce (관통) Elite Line ---
     ['barrel','railpipe','철근 레일 관통 포신','r','shock/pierceHit',2,['pierce','shock'],[['velocity',.22]]],
-    ['muzzle','drillchoke','드릴 관통 초크','r','near/pierceHit',2,['pierce','impact']],
     ['magazine','rebar12','철근 묶음 약실','r','full/pierce',2,['pierce','barrage'],[['rate',.16]]],
-    ['trigger','harpoon','작살 격발 트리거','r','near/pierceHit',2,['pierce','ballistic'],[['velocity',.18]]],
     ['scope','xray','투시 철갑 조준경','e','elite/pierceHit',2,['pierce','reaction']],
     ['warhead','tungsten12','텅스텐 못뭉치 산탄두','e','full/pierce',2,['pierce','multishot'],[['projectiles',1]]],
     ['core','lancer','창기병 초관통 코어','l','full/pierce',3,['pierce','sweep'],[['range',.40]]],
@@ -86,7 +77,6 @@
     ['magazineBase','twinfeed','이중 장전 펌프','r',[['projectiles',2]],['multishot','crew']],
     ['trigger','slamfire','슬램파이어 연사 해머','r',[['rate',.24]],['barrage','impact']],
     ['grip','ratchet','라쳇 고속 펌프 그립','e',[['rate',.28],['fan',.20]],['barrage','sweep']],
-    ['warhead','bbstorm','쇠구슬 폭풍 산탄두','e','near/fan',.55,['multishot','explosion'],[['projectiles',2]]],
     ['casing','birdshot','버드샷 초다발 탄피','e',[['projectiles',3],['range',.22]],['multishot','sweep']],
     ['core','hydra12','히드라 다발 코어','l','crewHit/fan',.68,['multishot','crew'],[['projectiles',3]]],
     ['core','overclock','오버클럭 펌프 코어','l',[['rate',.38],['projectiles',2]],['barrage','multishot']],
@@ -97,7 +87,6 @@
     ['propellant','napalm12','네이팜 겔 장약','e','fire/spreadFire',.82,['burn','sweep'],[['range',.28]]],
     ['core','hellfire12','지옥불 용광로 코어','l','crowd/spreadFire',.96,['burn','reaction'],[['fan',.26]]],
     ['barrel','frost12','냉매관 서리 포신','c','always/chill',.44,['chill','sweep'],[['range',.20]]],
-    ['muzzle','icechoke','고드름 분사 초크','c','near/spreadIce',.58,['chill','explosion']],
     ['grip','glaciergrip','빙하 흡인 그립','r','ice/pull',42,['chill','explosion']],
     ['core','zero12','절대영도 쇄빙 코어','l','ice/spreadIce',.96,['chill','reaction'],[['range',.30]]],
     ['muzzle','taserchoke','테이저 방전 초크','c','always/arc',.54,['shock','multishot'],[['projectiles',1]]],

@@ -30,12 +30,12 @@
         look:{metal:'#8a6661',trim:'#f0be86',panel:'#593435',shape:'riot'}}
     ],
     chainsaw:[
-      {id:'cs09',code:'CS-09',name:'공성 전기톱',price:0,burst:1,damage:54,capacity:0,reload:0,rate:2.6,reach:165,arc:Math.PI*.72},
-      {id:'cs24',code:'CS-24',name:'벌목 전기톱',price:220,burst:1,damage:60,capacity:0,reload:0,rate:2.8,reach:178,arc:Math.PI*.76,
+      {id:'cs09',code:'CS-09',name:'공성 전기톱',price:0,burst:1,damage:108,capacity:0,reload:0,rate:1.30,reach:165,arc:Math.PI*.72},
+      {id:'cs24',code:'CS-24',name:'벌목 전기톱',price:220,burst:1,damage:120,capacity:0,reload:0,rate:1.40,reach:178,arc:Math.PI*.76,
         look:{metal:'#996b45',trim:'#e5be75',panel:'#5c3825',shape:'timber'}},
-      {id:'cs55',code:'CS-55',name:'파쇄 톱날',price:540,burst:1,damage:66,capacity:0,reload:0,rate:3.0,reach:192,arc:Math.PI*.80,
+      {id:'cs55',code:'CS-55',name:'파쇄 톱날',price:540,burst:1,damage:132,capacity:0,reload:0,rate:1.50,reach:192,arc:Math.PI*.80,
         look:{metal:'#6d7c86',trim:'#f0a55e',panel:'#38464e',shape:'ripper'}},
-      {id:'cs99',code:'CS-99',name:'둠스데이 톱',price:980,burst:1,damage:74,capacity:0,reload:0,rate:3.2,reach:208,arc:Math.PI*.86,
+      {id:'cs99',code:'CS-99',name:'둠스데이 톱',price:980,burst:1,damage:148,capacity:0,reload:0,rate:1.60,reach:208,arc:Math.PI*.86,
         look:{metal:'#8a4b4b',trim:'#ffd07a',panel:'#4a2328',shape:'doom'}}
     ]
   };

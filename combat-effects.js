@@ -12,7 +12,7 @@
     dismember(enemy,legsOnly=false){
       const types=legsOnly?['leg','leg']:enemy.kind==='crawler'?['head','torso','arm','arm']:enemy.kind==='roller'?['head','head','arm','arm','leg','leg']:enemy.kind==='beast'?['head','torso','leg','leg','leg','leg']:['head','torso','arm','arm','leg','leg'];
       this.stain(enemy.x,enemy.y,enemy.kind==='boss'?36:legsOnly?10:18);
-      types.forEach((type,i)=>{const a=i*TAU/types.length+rand(-.3,.3),speed=rand(55,150)*(enemy.kind==='boss'?1.4:enemy.kind==='roller'?1.25:1);this.gibs.push({x:enemy.x,y:enemy.y,z:rand(12,35),vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,vz:rand(90,180),angle:rand(0,TAU),spin:rand(-9,9),life:5,max:5,type,size:type==='torso'?9:type==='head'?5:7,bounces:0,stained:false,edge:['brute','boss','splitter','crawler','bomber','roller'].includes(enemy.kind)?'#b84250':'#adadaf'});});
+      types.forEach((type,i)=>{const a=i*TAU/types.length+rand(-.3,.3),speed=rand(55,150)*(enemy.kind==='boss'?1.4:enemy.kind==='roller'?1.25:1);this.gibs.push({x:enemy.x,y:enemy.y,z:rand(12,35),vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,vz:rand(90,180),angle:rand(0,TAU),spin:rand(-9,9),life:5,max:5,type,size:type==='torso'?9:type==='head'?5:7,bounces:0,stained:false,edge:['brute','boss','splitter','crawler','bomber','roller','sniper','sniper2','sniper3','sniper4'].includes(enemy.kind)?'#b84250':'#adadaf'});});
       if(this.gibs.length>90)this.gibs.splice(0,this.gibs.length-90);
     }
     blast(x,y,r,color='#f4b46f'){this.blasts.push({x,y,r,color,time:0,seed:Math.random()});if(this.blasts.length>24)this.blasts.shift();}

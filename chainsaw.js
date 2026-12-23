@@ -342,10 +342,10 @@
   };
 
   // STRICTLY block ALL pierce-granting attachments, ammo/reload/clip/spread/multishot/bounce/split/grenade attachments!
-  const BLOCKED_ACTIONS=new Set(['pierce','pierceHit','refill','reloadNext','feedCrew','spreadShot','velocityShot','widthShot','heatShot']);
+  const BLOCKED_ACTIONS=new Set(['pierce','pierceHit','refill','reloadNext','feedCrew','spreadShot','velocityShot','widthShot','heatShot','drone']);
   const BLOCKED_WHEN=new Set(['last','lastKill','low','reloadShot','emptyReload','hot','heated','far']);
   const BLOCKED_STATS=new Set(['pierce','reload','clip','spread','heat','velocity','projectiles','width','gdmg','gvelocity','gspread','grange','cd','radius']);
-  const BLOCKED_SYNERGIES=new Set(['pierce','feed','ordnance','ballistic','multishot','sweep']);
+  const BLOCKED_SYNERGIES=new Set(['pierce','feed','ordnance','ballistic','multishot','sweep','drone']);
   const ALLOWED_SHARED_KINDS=new Set(['stock','control','core']);
 
   function grantsPierce(id,p){
@@ -363,6 +363,7 @@
 
   function isBlockedForChainsaw(id,p){
     if(grantsPierce(id,p))return true;
+    if(p.droneData||p.droneEnhancer||p.veteran?.action==='drone')return true;
     if(p.reloadStep||p.capacityStep||p.activeReload||p.dashReload||p.fragmentStep)return true;
     if(p.combatData?.hotDamage||p.ailment?.hot||p.ailment?.low||p.condition==='heated'||p.condition==='low'||p.trigger==='heated')return true;
     if(p.stockData&&(p.stockData.reload||p.stockData.spread||p.stockData.heat||p.stockData.width||p.stockData.killRecovery))return true;

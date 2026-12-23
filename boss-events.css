@@ -110,6 +110,110 @@
 .boss-event-choice .synergy-chips { margin: 2px 0 0; }
 .boss-event-choice .reward-synergy-unlocks { margin: 2px 0 0; }
 
+.boss-event-visual {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 6px;
+  padding: 9px 10px;
+  background: #1a1721;
+  border: 1px solid #483c57;
+  border-radius: 5px;
+}
+
+.boss-event-slot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 3px 8px;
+  background: #2b2336;
+  border: 1px solid #7d6299;
+  border-radius: 4px;
+  color: #e4d4f2;
+  font-size: 12px;
+}
+
+.boss-event-slot-pill b {
+  color: #f6d37b;
+}
+
+.boss-event-assembly {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 76px;
+  max-height: 112px;
+  padding: 4px 8px;
+  background: #12151d;
+  border: 1px solid #353042;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.boss-event-assembly svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  max-height: 102px;
+}
+
+.boss-event-sprites {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.boss-event-sprite-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 8px;
+  background: #231e2c;
+  border: 1px solid #463a54;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.boss-event-sprite-box.is-after {
+  border-color: #d6a95a;
+  background: #2b2430;
+}
+
+.boss-event-sprite-box small {
+  font-size: 11px;
+  color: #b7a9c4;
+}
+
+.boss-event-sprite-box b {
+  font-size: 12px;
+  color: #f4eef6;
+  line-height: 1.25;
+}
+
+.boss-event-part-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  width: 100%;
+}
+
+.boss-event-part-art svg {
+  max-width: 88px;
+  max-height: 42px;
+  width: auto;
+  height: auto;
+}
+
+.boss-event-arrow {
+  color: #f0ca78;
+  font-size: 18px;
+  font-weight: 700;
+}
+
 .boss-event-choice kbd, .boss-event-footer kbd {
   padding: 2px 5px;
   border: 1px solid #655772;

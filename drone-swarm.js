@@ -15,6 +15,8 @@
         units: new Map(), // key -> unit object (per-attachment & synergy flagships)
         temps: [],        // temporary reinforced interceptors
         beams: [],
+        orbs: [],         // visible flying missiles, bazooka rockets, Yamato spheres, Mutalisk glaive wurms, napalm bombs, stasis orbs!
+        slashes: [],      // Gundam Beam Saber arcs & Char Sazabi crimson charge slashes!
         overdriveUntil: 0,
         overdriveBonus: 0,
         focusId: null,
@@ -27,6 +29,8 @@
         synergyTier: 0
       };
     }
+    if (!G._swarm.orbs) G._swarm.orbs = [];
+    if (!G._swarm.slashes) G._swarm.slashes = [];
     return G._swarm;
   }
 
@@ -38,26 +42,126 @@
 
   function createUnit(G, spec, idx) {
     const ang = G.hull + idx * 1.15 + (Math.random() - 0.5) * 0.5;
+    const isRammer = spec.pattern === 'bladeOrbit' || spec.pattern === 'kamikaze';
     return {
       ...spec,
-      x: G.x + Math.cos(ang) * 18,
-      y: G.y + Math.sin(ang) * 18,
-      z: spec.flagshipTier === 4 && spec.isMothership ? 72 : 42 + (idx % 4) * 5,
+      x: G.x + Math.cos(ang) * 28,
+      y: G.y + Math.sin(ang) * 28,
+      z: spec.flagshipTier === 4 && spec.isMothership ? 86 : 52 + (idx % 4) * 5,
       ang,
-      speed: spec.isMothership ? 210 : (spec.pattern === 'bladeOrbit' || spec.pattern === 'kamikaze' ? 470 : 385 + (idx % 4) * 24),
+      // Calmer, highly readable flight speed so every Star Wars / StarCraft / Gundam figure shines clearly!
+      speed: spec.isMothership ? 145 : (isRammer ? 315 : 225 + (idx % 4) * 16),
       orbitSign: (idx % 2) ? 1 : -1,
-      orbitDist: spec.isMothership ? 115 : (155 + (idx % 6) * 42),
+      orbitDist: spec.isMothership ? 130 : (170 + (idx % 6) * 44),
       phase: 'swoop',
-      phaseTimer: 1.0 + Math.random() * 1.5,
-      cd: 0.14 + Math.random() * 0.25,
+      phaseTimer: 1.4 + Math.random() * 1.6,
+      cd: 0.18 + Math.random() * 0.30,
       spin: Math.random() * TAU,
       trail: []
     };
   }
 
-  function addBeam(sw, x1, y1, z1, x2, y2, color, thick = 2.1, life = 0.14) {
+  function addBeam(sw, x1, y1, z1, x2, y2, color, thick = 2.6, life = 0.16) {
     if (sw.beams.length < 85) {
       sw.beams.push({ x1, y1, z1, x2, y2, color, thick, life, max: life });
+    }
+  }
+
+  function addSlash(sw, x, y, z, angle, radius, color, life = 0.24) {
+    if (sw.slashes.length < 30) {
+      sw.slashes.push({ x, y, z, angle, radius, color, life, max: life });
+    }
+  }
+
+  function addOrb(sw, o) {
+    if (sw.orbs.length < 90) {
+      sw.orbs.push({ trail: [], life: 2.2, ...o });
+    }
+  }
+
+  function updateOrbs(api, G, sw, dt) {
+    const enemies = api.enemies();
+    for (let i = sw.orbs.length - 1; i >= 0; i--) {
+      const o = sw.orbs[i];
+      o.life -= dt;
+      if (o.life <= 0) { sw.orbs.splice(i, 1); continue; }
+
+      // Track live target if still alive, else fly toward last known destination (tx, ty)
+      if (o.target && !o.target.dead) { o.tx = o.target.x; o.ty = o.target.y; }
+      const dx = o.tx - o.x, dy = o.ty - o.y;
+      const dist = Math.hypot(dx, dy);
+      const desired = Math.atan2(dy, dx);
+      if (o.homing) {
+        const diff = wrapAngle(desired - o.ang);
+        o.ang += Math.max(-o.turn * dt, Math.min(o.turn * dt, diff));
+      } else {
+        o.ang = desired;
+      }
+      const step = o.speed * dt;
+      o.x += Math.cos(o.ang) * step;
+      o.y += Math.sin(o.ang) * step;
+      o.z = Math.max(16, (o.z || 40) + (20 - (o.z || 40)) * Math.min(1, dt * 3.8));
+      o.trail.push({ x: o.x, y: o.y, z: o.z });
+      if (o.trail.length > (o.kind === 'yamato' ? 8 : 6)) o.trail.shift();
+
+      if (dist <= step + (o.hitR || 20)) {
+        const t = (o.target && !o.target.dead) ? o.target : { x: o.tx, y: o.ty, id: -1, dead: true };
+        if (o.kind === 'bazooka' || o.kind === 'missile' || o.kind === 'torpedo') {
+          api.pulse(t, o.splash || 76, o.dmg, o.color, 'player');
+          api.ring(o.tx, o.ty, o.splash || 76, o.ringColor || '#ffe399', 0.30);
+        } else if (o.kind === 'frostTorp') {
+          api.pulse(t, o.splash || 78, o.dmg, '#8ee8ff', 'player');
+          api.ring(o.tx, o.ty, o.splash || 78, '#c8f6ff', 0.30);
+          if (!t.dead) IronStatus.apply(t, 'chill', 2.6, o.slow || 0.48);
+          for (const nb of api.neighbors(t, o.splash || 78)) IronStatus.apply(nb, 'chill', 2.2, (o.slow || 0.48) * 0.9);
+        } else if (o.kind === 'napalmBomb') {
+          api.pulse(t, o.splash || 74, o.dmg * 0.78, '#ff8e3c', 'player');
+          api.ring(o.tx, o.ty, o.splash || 74, '#ffd080', 0.32);
+          api.addField({ kind: 'ember', x: o.tx, y: o.ty, r: o.splash || 74, life: 3.0, max: 3.0, dps: o.dmg * 0.45, owner: 'player', tick: 0.12, color: '#ff8a36' });
+        } else if (o.kind === 'stasisOrb') {
+          const sr = o.splash || 122;
+          api.ring(o.tx, o.ty, sr, '#c9a0ff', 0.44);
+          for (const nb of api.neighbors(t, sr)) {
+            const d = Math.hypot(nb.x - o.tx, nb.y - o.ty);
+            const f = Math.min(0.78, 84 / Math.max(1, d)) * (nb.kind === 'boss' ? 0.22 : 1);
+            api.move(nb, nb.x + (o.tx - nb.x) * f, nb.y + (o.ty - nb.y) * f, nb.r);
+            IronStatus.apply(nb, 'chill', 1.8, 0.45);
+          }
+          api.pulse(t, sr * 0.82, o.dmg, '#c9a0ff', 'player');
+        } else if (o.kind === 'yamato') {
+          api.pulse(t, o.splash || 84, o.dmg, '#ff9d42', 'player');
+          api.ring(o.tx, o.ty, o.splash || 84, '#fff0b0', 0.36);
+          api.shake(2.6);
+          const sc = o.splinters || 5;
+          for (let k = 0; k < sc; k++) {
+            api.spawnBullet(o.tx, o.ty, k * TAU / sc + Math.random() * 0.25, o.dmg * 0.44, { pierce: 1, magGlow: '#ffd670' }, true, { z: 22, owner: 'player', exclude: t.id > 0 ? [t.id] : [] });
+          }
+        } else if (o.kind === 'glaive') {
+          // StarCraft Mutalisk bouncing Glaive Wurm! Hits target and physically bounces to nearby zombies!
+          if (!t.dead) api.damage(t, o.dmg, 'player', null, o.isCrit, 'vehicle');
+          api.ring(o.tx, o.ty, 24, '#d18cff', 0.18);
+          o.hitSet = o.hitSet || new Set();
+          if (t.id > 0) o.hitSet.add(t.id);
+          if ((o.bouncesLeft || 0) > 0) {
+            let next = null, bestD = 195;
+            for (const e of enemies) {
+              if (e.dead || o.hitSet.has(e.id)) continue;
+              const ed = Math.hypot(e.x - o.tx, e.y - o.ty);
+              if (ed < bestD) { bestD = ed; next = e; }
+            }
+            if (next) {
+              o.bouncesLeft--;
+              o.dmg *= 0.78;
+              o.target = next;
+              o.tx = next.x; o.ty = next.y;
+              o.ang = Math.atan2(next.y - o.y, next.x - o.x);
+              o.life = 1.2;
+              continue; // keep flying to next bounce target!
+            }
+          }
+        }
+        sw.orbs.splice(i, 1);
+      }
     }
   }
 
@@ -98,142 +202,198 @@
     const col = armadaBoost > 1 ? '#ffd670' : (u.color || '#7ce8ff');
     const pat = u.pattern || 'pulseTwin';
 
-    if (pat === 'pulseTwin' || pat === 'interceptor') {
-      const n = pat === 'interceptor' ? (u.burst || 3) : 2;
+    if (pat === 'pulseTwin') {
+      // STAR WARS X-WING: Twin crimson S-foil laser bolts + glowing cyan-white explosive Proton Torpedo!
+      const perp = u.ang + Math.PI / 2;
+      for (const off of [-10, 10]) {
+        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x + (Math.random() - 0.5) * 8, target.y + (Math.random() - 0.5) * 8, '#ff5c6c', 2.4, 0.15);
+      }
+      api.damage(target, dmg * 0.45, 'player', null, isCrit, 'vehicle');
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      addOrb(sw, { kind: 'torpedo', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 470, homing: true, turn: 7, dmg: dmg * 0.65, splash: Math.round((u.splash || 56) * splashScale), color: '#88f4ff', ringColor: '#ffffff', r: 6.5 });
+    } else if (pat === 'interceptor') {
+      // STARCRAFT GOLDEN INTERCEPTOR: Tight Carrier dive-strafe + 3-burst golden plasma!
+      const n = u.burst || 3;
       const per = dmg / (n * 0.72);
       const perp = u.ang + Math.PI / 2;
       for (let k = 0; k < n && !target.dead; k++) {
-        const off = (k - (n - 1) / 2) * 5;
-        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x + (Math.random() - 0.5) * 8, target.y + (Math.random() - 0.5) * 8, col, pat === 'interceptor' ? 2.5 : 2.0);
+        const off = (k - (n - 1) / 2) * 7;
+        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x + (Math.random() - 0.5) * 8, target.y + (Math.random() - 0.5) * 8, '#ffd670', 2.8, 0.16);
         api.damage(target, per, 'player', null, isCrit, 'vehicle');
       }
     } else if (pat === 'rocket') {
-      const sr = Math.round((u.splash || 80) * splashScale);
-      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#ff9d5c', 3.4, 0.18);
-      api.pulse(target, sr, dmg, '#ff9d5c', 'player');
-      api.ring(target.x, target.y, sr, '#ffd28e', 0.28);
+      // GUNDAM ZAKU II: Fires a chunky visible smoking Zaku Bazooka rocket that explodes on impact!
+      const sr = Math.round((u.splash || 84) * splashScale);
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      addOrb(sw, { kind: 'bazooka', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 410, homing: true, turn: 5.5, dmg, splash: sr, color: '#ff8a3d', ringColor: '#ffe090', r: 8.5 });
     } else if (pat === 'taser') {
-      api.bolt({ x: u.x, y: u.y, tx: target.x, ty: target.y, life: 0.18, max: 0.18, color: '#c79dff' });
+      // STARCRAFT PROTOSS PROBE: Jagged cyan-violet mineral harvest electric arcs chaining across enemies!
+      api.bolt({ x: u.x, y: u.y, tx: target.x, ty: target.y, life: 0.22, max: 0.22, color: '#7ce8ff' });
       api.damage(target, dmg * 0.85, 'player', null, isCrit, 'vehicle');
       if (!target.dead) IronStatus.apply(target, 'shock', 0.35);
       let hits = 0, prev = target;
       const used = new Set([target.id]);
-      for (const nb of api.neighbors(target, 150)) {
+      for (const nb of api.neighbors(target, 165)) {
         if (hits >= (u.chain || 3) || used.has(nb.id)) continue;
         used.add(nb.id);
-        api.bolt({ x: prev.x, y: prev.y, tx: nb.x, ty: nb.y, life: 0.18, max: 0.18, color: '#d8bfff' });
-        api.damage(nb, dmg * 0.65, 'player', null, false, 'vehicle');
-        IronStatus.apply(nb, 'shock', 0.32);
+        api.bolt({ x: prev.x, y: prev.y, tx: nb.x, ty: nb.y, life: 0.22, max: 0.22, color: '#c79dff' });
+        api.damage(nb, dmg * 0.68, 'player', null, false, 'vehicle');
+        IronStatus.apply(nb, 'shock', 0.35);
         prev = nb; hits++;
       }
     } else if (pat === 'frost') {
-      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#8ee8ff', 2.6, 0.16);
-      api.pulse(target, u.splash || 76, dmg * 0.82, '#8ee8ff', 'player');
-      if (!target.dead) IronStatus.apply(target, 'chill', 2.4, u.slow || 0.48);
-      for (const nb of api.neighbors(target, u.splash || 76)) IronStatus.apply(nb, 'chill', 2.1, (u.slow || 0.48) * 0.9);
+      // STAR WARS TIE FIGHTER: Twin emerald-cyan Ion Freeze Torpedoes that fly visibly and freeze-burst!
+      const sr = Math.round((u.splash || 78) * splashScale);
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      addOrb(sw, { kind: 'frostTorp', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang: ang - 0.16, speed: 460, homing: true, turn: 8, dmg: dmg * 0.55, splash: sr, slow: u.slow || 0.48, color: '#84ff9e', r: 6.5 });
+      addOrb(sw, { kind: 'frostTorp', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang: ang + 0.16, speed: 460, homing: true, turn: 8, dmg: dmg * 0.55, splash: sr, slow: u.slow || 0.48, color: '#8ee8ff', r: 6.5 });
     } else if (pat === 'shotgun') {
+      // STARCRAFT ZERG MUTALISK: Spits bouncing organic purple-green Glaive Wurms (hits & bounces 3x)!
       const ang = Math.atan2(target.y - u.y, target.x - u.x);
-      const n = u.pellets || 5;
-      for (let i = 0; i < n; i++) {
-        const a = ang + (i / (n - 1) - 0.5) * 0.72;
-        api.spawnBullet(u.x, u.y, a, dmg * 0.42, { magGlow: '#f4c47a' }, true, { z: u.z, owner: 'player' });
+      const bounces = Math.max(2, u.pellets || 3);
+      for (const off of [-0.22, 0.22]) {
+        addOrb(sw, { kind: 'glaive', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang: ang + off, speed: 470, homing: true, turn: 10, dmg: dmg * 0.72, bouncesLeft: bounces, isCrit, color: '#d87cff', r: 7.5 });
       }
-    } else if (pat === 'sniper' || pat === 'pierceBeam') {
+    } else if (pat === 'sniper') {
+      // GUNDAM RX-78: Giant sweeping Pink Beam Saber slash up close (<185), piercing pink Beam Rifle lance at range!
+      const dist = Math.hypot(target.x - u.x, target.y - u.y);
       const ang = Math.atan2(target.y - u.y, target.x - u.x);
-      const len = pat === 'sniper' ? 380 : 250;
-      const ex = u.x + Math.cos(ang) * len, ey = u.y + Math.sin(ang) * len;
-      addBeam(sw, u.x, u.y, u.z, ex, ey, col, pat === 'sniper' ? 3.8 : 2.8, 0.22);
+      if (dist < 185) {
+        const sr = Math.round(115 * splashScale);
+        addSlash(sw, u.x, u.y, u.z, ang, sr, '#ff6ec7', 0.28);
+        api.pulse(target, sr * 0.78, dmg * 1.15, '#ff6ec7', 'player');
+        api.ring(u.x, u.y, sr * 0.7, '#ffd6f2', 0.24);
+      } else {
+        const ex = u.x + Math.cos(ang) * 410, ey = u.y + Math.sin(ang) * 410;
+        addBeam(sw, u.x, u.y, u.z, ex, ey, '#ff74cc', 4.6, 0.24);
+        api.damage(target, dmg, 'player', null, isCrit, 'vehicle');
+        let pierced = 0;
+        for (const nb of api.neighbors(target, 240)) {
+          if (pierced >= (u.pierce || 3) + extraPierce) break;
+          if (api.segDist(nb.x, nb.y, u.x, u.y, ex, ey) <= nb.r + 22) {
+            api.damage(nb, dmg * 0.85, 'player', null, isCrit, 'vehicle');
+            pierced++;
+          }
+        }
+      }
+    } else if (pat === 'pierceBeam') {
+      // GUNDAM NU FIN FUNNEL: Flanking psycho mega-particle piercing beam cross!
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      const ex = u.x + Math.cos(ang) * 280, ey = u.y + Math.sin(ang) * 280;
+      addBeam(sw, u.x, u.y, u.z, ex, ey, '#ffe084', 3.4, 0.22);
       api.damage(target, dmg, 'player', null, isCrit, 'vehicle');
       let pierced = 0;
-      for (const nb of api.neighbors(target, 220)) {
-        if (pierced >= (u.pierce || 3) + extraPierce) break;
-        if (api.segDist(nb.x, nb.y, u.x, u.y, ex, ey) <= nb.r + 18) {
+      for (const nb of api.neighbors(target, 230)) {
+        if (pierced >= (u.pierce || 4) + extraPierce) break;
+        if (api.segDist(nb.x, nb.y, u.x, u.y, ex, ey) <= nb.r + 20) {
           api.damage(nb, dmg * 0.82, 'player', null, isCrit, 'vehicle');
           pierced++;
         }
       }
     } else if (pat === 'marker') {
+      // STAR WARS R2-D2: Zips in close and zaps zombie with blue Astromech Electric Shock-Prod + holo mark!
       sw.focusId = target.id;
-      sw.focusUntil = G.time + 3.0;
-      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#9fbaf8', 2.0, 0.16);
-      api.ring(target.x, target.y, 28, '#9fbaf8', 0.32);
-      api.damage(target, dmg * 0.9, 'player', null, isCrit, 'vehicle');
+      sw.focusUntil = G.time + 3.2;
+      api.bolt({ x: u.x, y: u.y, tx: target.x, ty: target.y, life: 0.22, max: 0.22, color: '#64d2ff' });
+      api.ring(target.x, target.y, 38, '#80d4ff', 0.36);
+      api.damage(target, dmg * 0.95, 'player', null, isCrit, 'vehicle');
+      if (!target.dead) IronStatus.apply(target, 'shock', 0.28);
     } else if (pat === 'laserSweep') {
-      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#ff6868', 3.0, 0.18);
-      api.damage(target, dmg, 'player', null, isCrit, 'vehicle');
-      if (!target.dead) IronStatus.apply(target, 'burn', 2.5, dmg * 0.28, 'player');
+      // GUNDAM MSN-04 SAZABI: Authentic Belly Scattering Mega Particle Cannon (5-beam blazing crimson-gold fan + burn!)
+      const baseAng = Math.atan2(target.y - u.y, target.x - u.x);
+      const beamLen = 285;
+      const fanAngles = [-0.40, -0.20, 0, 0.20, 0.40];
+      const hitOnce = new Set();
+      for (const off of fanAngles) {
+        const a = baseAng + off;
+        const ex = u.x + Math.cos(a) * beamLen, ey = u.y + Math.sin(a) * beamLen;
+        addBeam(sw, u.x, u.y, u.z, ex, ey, off === 0 ? '#ffd870' : '#ff4d5a', off === 0 ? 4.4 : 3.2, 0.24);
+        for (const e of api.enemies()) {
+          if (e.dead || hitOnce.has(e.id)) continue;
+          if (api.segDist(e.x, e.y, u.x, u.y, ex, ey) <= e.r + 22) {
+            hitOnce.add(e.id);
+            api.damage(e, dmg * 0.92, 'player', null, isCrit, 'vehicle');
+            if (!e.dead) IronStatus.apply(e, 'burn', 3.0, dmg * 0.34, 'player');
+          }
+        }
+      }
+      api.ring(u.x + Math.cos(baseAng) * 34, u.y + Math.sin(baseAng) * 34, 42, '#ff6870', 0.24);
     } else if (pat === 'napalm') {
-      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#ffa45b', 2.4, 0.16);
-      api.pulse(target, u.splash || 68, dmg * 0.72, '#ffa45b', 'player');
-      api.addField({ kind: 'ember', x: target.x, y: target.y, r: u.splash || 68, life: 2.8, max: 2.8, dps: dmg * 0.42, owner: 'player', tick: 0.12, color: '#ff9642' });
+      // STARCRAFT TERRAN WRAITH: Drops glowing visible Napalm Bomb that bursts into burning fire pool!
+      const sr = Math.round((u.splash || 76) * splashScale);
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      addOrb(sw, { kind: 'napalmBomb', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 360, homing: false, dmg, splash: sr, color: '#ff8a36', r: 8.0 });
     } else if (pat === 'empPulse') {
-      const r = u.splash || 112;
+      // STARCRAFT SCIENCE VESSEL: Huge expanding violet-cyan EMP shockwave ring around itself!
+      const r = Math.round((u.splash || 118) * splashScale);
       api.pulse(u, r, dmg, '#b9a4ff', 'player');
-      api.ring(u.x, u.y, r, '#d8bfff', 0.34);
-      for (const nb of api.neighbors(u, r)) IronStatus.apply(nb, 'shock', 0.45);
+      api.ring(u.x, u.y, r, '#7ce8ff', 0.38);
+      api.ring(u.x, u.y, r * 0.65, '#d8bfff', 0.30);
+      for (const nb of api.neighbors(u, r)) IronStatus.apply(nb, 'shock', 0.50);
     } else if (pat === 'microMissile') {
+      // STAR WARS MILLENNIUM FALCON: Launches 3 curving smoky homing Concussion Missiles!
       const n = u.missiles || 3;
-      const list = [target, ...api.neighbors(target, 180).slice(0, n - 1)];
+      const sr = Math.round((u.splash || 56) * splashScale);
+      const list = [target, ...api.neighbors(target, 200).slice(0, n - 1)];
+      const baseAng = Math.atan2(target.y - u.y, target.x - u.x);
       for (let i = 0; i < n; i++) {
         const t = list[i % list.length];
         if (!t || t.dead) continue;
-        addBeam(sw, u.x, u.y, u.z, t.x, t.y, '#f6b26b', 2.4, 0.16);
-        api.pulse(t, 44, dmg * 0.56, '#f6b26b', 'player');
+        const spread = (i - (n - 1) / 2) * 0.62;
+        addOrb(sw, { kind: 'missile', x: u.x, y: u.y, z: u.z, tx: t.x, ty: t.y, target: t, ang: baseAng + spread, speed: 440, homing: true, turn: 8.5, dmg: dmg * 0.60, splash: sr, color: '#ffad54', ringColor: '#88e8ff', r: 6.5 });
       }
     } else if (pat === 'orbital') {
-      const r = u.splash || 114;
-      const oc = u.color || '#ffd670';
-      api.bolt({ x: target.x, y: target.y, vertical: 290, color: oc, life: 0.34, max: 0.34 });
-      api.pulse(target, r, dmg, oc, 'player');
-      api.ring(target.x, target.y, r, '#e8ffe8', 0.38);
-      api.shake(3.2);
+      // STAR WARS DEATH STAR: Thick green Superlaser beam down from orbit + planet-buster shockwave!
+      const r = Math.round((u.splash || 118) * splashScale);
+      api.bolt({ x: target.x, y: target.y, vertical: 340, color: '#7dff86', life: 0.40, max: 0.40 });
+      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#7dff86', 5.2, 0.28);
+      api.pulse(target, r, dmg, '#7dff86', 'player');
+      api.ring(target.x, target.y, r, '#d8ffdc', 0.42);
+      api.shake(3.8);
     } else if (pat === 'vortex') {
-      const r = u.splash || 118;
-      api.ring(target.x, target.y, r, '#b898ff', 0.40);
-      for (const nb of api.neighbors(target, r)) {
-        const d = Math.hypot(nb.x - target.x, nb.y - target.y);
-        const f = Math.min(0.75, 76 / Math.max(1, d)) * (nb.kind === 'boss' ? 0.2 : 1);
-        api.move(nb, nb.x + (target.x - nb.x) * f, nb.y + (target.y - nb.y) * f, nb.r);
-      }
-      api.pulse(target, r * 0.8, dmg, '#b898ff', 'player');
+      // STARCRAFT PROTOSS ARBITER: Fires a swirling violet Stasis Gravity Orb that pulls & freezes zombies!
+      const r = Math.round((u.splash || 122) * splashScale);
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      addOrb(sw, { kind: 'stasisOrb', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 380, homing: true, turn: 6, dmg, splash: r, color: '#c9a0ff', r: 9.0 });
     } else if (pat === 'prism') {
-      addBeam(sw, u.x, u.y, u.z, target.x, target.y, '#98f5e1', 2.5, 0.16);
-      api.damage(target, dmg * 0.85, 'player', null, isCrit, 'vehicle');
-      const sc = u.splinters || 5;
-      for (let i = 0; i < sc; i++) {
-        api.spawnBullet(target.x, target.y, i * TAU / sc + Math.random() * 0.25, dmg * 0.42, { pierce: 1, magGlow: '#98f5e1' }, true, { z: 22, owner: 'player', exclude: [target.id] });
-      }
+      // STARCRAFT TERRAN BATTLECRUISER: Charges & launches a HUGE glowing Yamato Cannon plasma sphere!
+      const sr = Math.round((u.splash || 84) * splashScale);
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      addOrb(sw, { kind: 'yamato', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 420, homing: true, turn: 5, dmg: dmg * 1.05, splash: sr, splinters: u.splinters || 5, color: '#ff9d42', r: 11.5 });
     } else if (pat === 'flagship1') {
-      // Mk.I Scout Interceptor: crisp twin cyan pulse
+      // Mk.I PROTOSS INTERCEPTOR: Twin golden-cyan plasma pulse
       const perp = u.ang + Math.PI / 2;
-      for (const off of [-5, 5]) {
-        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x, target.y, '#7ce8ff', 2.2, 0.14);
+      for (const off of [-8, 8]) {
+        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x, target.y, '#7ce8ff', 2.8, 0.16);
       }
       api.damage(target, dmg, 'player', null, isCrit, 'vehicle');
     } else if (pat === 'flagship2') {
-      // Mk.II Heavy Gunship: 3-round plasma + micro-rocket blast
+      // Mk.II X-WING SQUADRON LEADER: Twin red wing lasers + explosive glowing Proton Torpedo!
       const perp = u.ang + Math.PI / 2;
-      for (const off of [-8, 0, 8]) {
-        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x + (Math.random() - 0.5) * 10, target.y + (Math.random() - 0.5) * 10, '#8fefff', 2.5, 0.16);
+      for (const off of [-14, 14]) {
+        addBeam(sw, u.x + Math.cos(perp) * off, u.y + Math.sin(perp) * off, u.z, target.x, target.y, '#ff5c6c', 2.8, 0.16);
       }
-      api.pulse(target, 64, dmg * 1.15, '#7ce8ff', 'player');
-    } else if (pat === 'flagship3') {
-      // Mk.III Golden Tempest Flagship: piercing golden lance + golden shockwave!
       const ang = Math.atan2(target.y - u.y, target.x - u.x);
-      const ex = u.x + Math.cos(ang) * 320, ey = u.y + Math.sin(ang) * 320;
-      addBeam(sw, u.x, u.y, u.z, ex, ey, '#ffd670', 4.0, 0.22);
-      api.pulse(target, 86, dmg * 1.35, '#ffd670', 'player');
-      for (const nb of api.neighbors(target, 200)) {
-        if (api.segDist(nb.x, nb.y, u.x, u.y, ex, ey) <= nb.r + 22) api.damage(nb, dmg * 0.9, 'player', null, isCrit, 'vehicle');
+      addOrb(sw, { kind: 'torpedo', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 480, homing: true, turn: 8, dmg: dmg * 1.15, splash: Math.round(74 * splashScale), color: '#88f4ff', ringColor: '#ff8a96', r: 8.0 });
+    } else if (pat === 'flagship3') {
+      // Mk.III NU-GUNDAM COMMANDER: Giant golden Hyper Beam Saber slash when near + 3 converging Fin Funnel beams!
+      const dist = Math.hypot(target.x - u.x, target.y - u.y);
+      const ang = Math.atan2(target.y - u.y, target.x - u.x);
+      if (dist < 175) {
+        addSlash(sw, u.x, u.y, u.z, ang, Math.round(125 * splashScale), '#ff74cc', 0.30);
       }
+      for (let k = 0; k < 3; k++) {
+        const fa = u.spin + k * TAU / 3;
+        addBeam(sw, u.x + Math.cos(fa) * 28, u.y + Math.sin(fa) * 28, u.z, target.x + (Math.random() - 0.5) * 14, target.y + (Math.random() - 0.5) * 14, '#ffd670', 3.4, 0.22);
+      }
+      api.pulse(target, Math.round(92 * splashScale), dmg * 1.35, '#ffd670', 'player');
     } else if (pat === 'flagship4') {
-      // Mk.IV Giant Ancient Armada Mothership: dual broadside golden lances + orbital storm!
-      const targets = [target, ...api.neighbors(target, 240).slice(0, 2)];
+      // Mk.IV GIANT GOLDEN PROTOSS CARRIER MOTHERSHIP: Launches 3 massive golden Armada Plasma Orbs!
+      const targets = [target, ...api.neighbors(target, 280).slice(0, 2)];
       for (const t of targets) {
         if (!t || t.dead) continue;
-        addBeam(sw, u.x, u.y, u.z, t.x, t.y, '#ffd670', 4.8, 0.24);
-        api.pulse(t, 108, dmg * 1.6, '#ffd670', 'player');
-        api.ring(t.x, t.y, 108, '#7ce8ff', 0.34);
+        const ang = Math.atan2(t.y - u.y, t.x - u.x);
+        addOrb(sw, { kind: 'yamato', x: u.x, y: u.y, z: u.z, tx: t.x, ty: t.y, target: t, ang, speed: 430, homing: true, turn: 6.5, dmg: dmg * 1.55, splash: Math.round(112 * splashScale), splinters: 4, color: '#ffd670', r: 12.5 });
       }
     }
 
@@ -349,63 +509,65 @@
     const opRange = Math.round((u.pattern === 'sniper' ? 680 : 480) * (st.rangeMult || 1));
     const target = pickTarget(api, G, u, sw, opRange, u.pattern === 'sniper' || u.isMothership);
 
-    // Dive-bomb Kamikaze & Blade-Slash Contact Patterns!
+    // Dive-bomb Scourge Kamikaze & Bouncing Haro Body-Slam Tackle! (Sazabi orbits and fires Belly Scattering Mega Particle Cannon!)
     if ((u.pattern === 'kamikaze' || u.pattern === 'bladeOrbit') && target && !target.dead) {
       const toT = Math.atan2(target.y - u.y, target.x - u.x);
       const diff = wrapAngle(toT - u.ang);
-      u.ang += Math.max(-dt * 10, Math.min(dt * 10, diff));
-      const spd = u.speed * effSpeed * (u.pattern === 'kamikaze' ? 1.25 : 1.15);
+      u.ang += Math.max(-dt * 7.5, Math.min(dt * 7.5, diff));
+      const spd = u.speed * effSpeed * (u.pattern === 'kamikaze' ? 1.18 : 1.08);
       u.x += Math.cos(u.ang) * spd * dt;
       u.y += Math.sin(u.ang) * spd * dt;
       const dT = Math.hypot(target.x - u.x, target.y - u.y);
-      if (u.pattern === 'kamikaze' && dT < target.r + 22) {
-        const sr = Math.round((u.splash || 96) * (st.splashMult || 1) * (1 + (km?.ksDroneSplash || 0)));
-        const kDmg = api.weaponDamage() * (u.dmg || 1.45) * st.dmgMult * (1 + (km?.ksDroneDmg || 0));
+      if (u.pattern === 'kamikaze' && dT < target.r + 28) {
+        const sr = Math.round((u.splash || 102) * (st.splashMult || 1) * (1 + (km?.ksDroneSplash || 0)));
+        const kDmg = api.weaponDamage() * (u.dmg || 1.50) * st.dmgMult * (1 + (km?.ksDroneDmg || 0));
         api.pulse(target, sr, kDmg, '#ff6e4a', 'player');
-        api.ring(target.x, target.y, sr, '#ffd670', 0.32);
-        // Immediately re-launch fresh from armored vehicle hangar!
-        u.x = G.x; u.y = G.y; u.trail.length = 0; u.cd = 0.6;
-      } else if (u.pattern === 'bladeOrbit' && dT < target.r + 28 && u.cd <= 0) {
-        u.cd = 0.34;
-        const bDmg = api.weaponDamage() * (u.dmg || 0.58) * st.dmgMult * (1 + (km?.ksDroneDmg || 0));
-        api.pulse(u, Math.round(48 * (st.splashMult || 1)), bDmg, u.color || '#9cf2c2', 'player');
+        api.ring(target.x, target.y, sr, '#ffd670', 0.36);
+        u.x = G.x; u.y = G.y; u.trail.length = 0; u.cd = 0.65;
+      } else if (u.pattern === 'bladeOrbit' && dT < target.r + 32 && u.cd <= 0) {
+        // Haro spinning body-slam tackle! Bounces back slightly with a green shockwave slam!
+        u.cd = 0.42;
+        const bDmg = api.weaponDamage() * (u.dmg || 0.64) * st.dmgMult * (1 + (km?.ksDroneDmg || 0));
+        const sr = Math.round((u.splash || 58) * (st.splashMult || 1));
+        api.pulse(u, sr, bDmg, '#7ef28d', 'player');
+        api.ring(u.x, u.y, sr, '#c8ffd0', 0.24);
+        u.ang += Math.PI * 0.72 * u.orbitSign;
       }
       u.trail.push({ x: u.x, y: u.y });
-      if (u.trail.length > 5) u.trail.shift();
+      if (u.trail.length > 6) u.trail.shift();
       return;
     }
 
-    // StarCraft Carrier sweeping elliptical flight arcs
+    // StarCraft Carrier sweeping elliptical flight arcs (calmer & readable!)
     let goalX, goalY;
     if (u.isMothership) {
-      // Giant Mothership orbits majestically right over the armored vehicle
-      const mAng = G.time * 0.72;
-      goalX = G.x + Math.cos(mAng) * 95;
-      goalY = G.y + Math.sin(mAng) * 72;
+      const mAng = G.time * 0.52;
+      goalX = G.x + Math.cos(mAng) * 115;
+      goalY = G.y + Math.sin(mAng) * 86;
     } else if (u.phase === 'return') {
-      goalX = G.x + Math.cos(G.hull + u.orbitSign * 1.1) * 34;
-      goalY = G.y + Math.sin(G.hull + u.orbitSign * 1.1) * 34;
-      if (Math.hypot(goalX - u.x, goalY - u.y) < 44 || u.phaseTimer <= 0) {
+      goalX = G.x + Math.cos(G.hull + u.orbitSign * 1.1) * 48;
+      goalY = G.y + Math.sin(G.hull + u.orbitSign * 1.1) * 48;
+      if (Math.hypot(goalX - u.x, goalY - u.y) < 52 || u.phaseTimer <= 0) {
         u.phase = 'swoop';
-        u.phaseTimer = 2.6 + (i % 5) * 0.45;
+        u.phaseTimer = 3.0 + (i % 5) * 0.5;
         u.orbitSign = -u.orbitSign;
       }
     } else if (target) {
       const toCar = Math.atan2(u.y - target.y, u.x - target.x);
       const tangent = toCar + u.orbitSign * 1.15;
-      const strafeR = u.pattern === 'sniper' ? 210 : u.pattern === 'shotgun' || u.pattern === 'empPulse' ? 62 : (96 + (i % 4) * 28);
+      const strafeR = u.pattern === 'sniper' ? 145 : (u.pattern === 'empPulse' || u.pattern === 'marker') ? 54 : (112 + (i % 4) * 32);
       goalX = target.x + Math.cos(tangent) * strafeR;
       goalY = target.y + Math.sin(tangent) * strafeR;
-      if (u.phaseTimer <= 0) { u.phase = 'return'; u.phaseTimer = 0.82; }
+      if (u.phaseTimer <= 0) { u.phase = 'return'; u.phaseTimer = 0.85; }
     } else {
-      const pAng = G.time * (1.1 + (i % 4) * 0.14) * u.orbitSign + i * 0.7;
+      const pAng = G.time * (0.72 + (i % 4) * 0.10) * u.orbitSign + i * 0.7;
       goalX = G.x + Math.cos(pAng) * u.orbitDist * 1.15;
       goalY = G.y + Math.sin(pAng) * u.orbitDist * 0.85;
     }
 
     const desired = Math.atan2(goalY - u.y, goalX - u.x);
     const diff = wrapAngle(desired - u.ang);
-    const turn = (u.isMothership ? 3.2 : 5.6) * effSpeed;
+    const turn = (u.isMothership ? 2.2 : 3.6) * effSpeed;
     u.ang += Math.max(-turn * dt, Math.min(turn * dt, diff));
     const spd = u.speed * effSpeed;
     u.x += Math.cos(u.ang) * spd * dt;
@@ -434,7 +596,7 @@
 
   function onTick({ api, G, armory, dt }) {
     if (!G || !armory || armory.weapon !== 'pistol') {
-      if (G?._swarm) { G._swarm.units.clear(); G._swarm.temps.length = 0; G._swarm.beams.length = 0; G._swarm.activeCount = 0; }
+      if (G?._swarm) { G._swarm.units.clear(); G._swarm.temps.length = 0; G._swarm.beams.length = 0; if (G._swarm.orbs) G._swarm.orbs.length = 0; if (G._swarm.slashes) G._swarm.slashes.length = 0; G._swarm.activeCount = 0; }
       return;
     }
     const st = globalThis.IronPistol?.droneStats?.(armory);
@@ -442,6 +604,9 @@
     const sw = ensureState(G);
     for (const b of sw.beams) b.life -= dt;
     sw.beams = sw.beams.filter(b => b.life > 0);
+    for (const sl of sw.slashes) sl.life -= dt;
+    sw.slashes = sw.slashes.filter(sl => sl.life > 0);
+    if (sw.orbs.length) updateOrbs(api, G, sw, dt);
 
     const hasKsDrone = !!(km?.ksCarrierShip || km?.ksHiveRoof || km?.ksBladeSwarm);
     if (!st || (st.units.length === 0 && !st.synergyDrone && !hasKsDrone)) {
@@ -606,17 +771,18 @@
     ctx.translate(q.x, q.y);
     ctx.globalAlpha = 1;
 
-    // 1) TIER 4 GIANT STARCRAFT GOLDEN PROTOSS CARRIER MOTHERSHIP FIGURE!
+    // 1) TIER 4 GIANT STARCRAFT GOLDEN PROTOSS CARRIER MOTHERSHIP FIGURE! (1.85x majestic capital ship!)
     if (u.isMothership) {
+      ctx.scale(1.85, 1.85);
       ctx.save();
-      ctx.rotate(time * 1.4);
+      ctx.rotate(time * 1.1);
       ctx.strokeStyle = '#7ce8ff';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.0;
       ctx.setLineDash([10, 6]);
       ctx.beginPath(); ctx.arc(0, 0, 28, 0, TAU); ctx.stroke();
       ctx.setLineDash([]);
       ctx.strokeStyle = '#ffd670';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(0, 0, 21, 0, TAU); ctx.stroke();
       ctx.restore();
 
@@ -643,9 +809,9 @@
       return;
     }
 
-    // 2) TIER 3 GUNDAM NU-FIN-FUNNEL COMMANDER FLAGSHIP (white/gold V-fin Gundam + 3 orbiting Fin Funnels!)
+    // 2) TIER 3 GUNDAM NU-FIN-FUNNEL COMMANDER FLAGSHIP (2.15x large white/gold V-fin Gundam + 3 orbiting Fin Funnels!)
     if (u.flagshipTier === 3) {
-      // Orbiting white-gold Nu-Gundam Fin Funnel bits!
+      ctx.scale(2.15, 2.15);
       for (let k = 0; k < 3; k++) {
         const a = u.spin + k * TAU / 3;
         const fx = Math.cos(a) * 19, fy = Math.sin(a) * 19;
@@ -657,7 +823,6 @@
         ctx.fillStyle = '#ffd670'; ctx.fillRect(1, -2.5, 3, 5);
         ctx.restore();
       }
-      // Iconic white RX-93 Gundam Head bust + huge golden V-fin + glowing yellow eyes!
       ctx.fillStyle = '#101520';
       ctx.fillRect(-10, -10, 20, 20);
       ctx.fillStyle = '#eef2f6';
@@ -668,7 +833,6 @@
       ctx.fillRect(-5, -1, 4, 2.5); ctx.fillRect(1, -1, 4, 2.5);
       ctx.fillStyle = '#e04248';
       ctx.fillRect(-3, 4.5, 6, 4);
-      // Giant Golden V-Fin Antenna!
       ctx.fillStyle = '#ffd670';
       ctx.beginPath();
       ctx.moveTo(0, -5); ctx.lineTo(-16, -15); ctx.lineTo(-14, -10); ctx.lineTo(0, -1);
@@ -678,9 +842,9 @@
       return;
     }
 
-    // 3) TIER 2 STAR WARS X-WING SQUADRON LEADER FLAGSHIP (larger white/red 4-wing X-Wing!)
+    // 3) 2.3x-2.75x LARGE READABLE STAR WARS / STARCRAFT / GUNDAM FIGURE SILHOUETTES!
     const model = u.figureModel || (u.flagshipTier === 2 ? 'xwing' : 'interceptor');
-    const s = u.flagshipTier === 2 ? 1.32 : (u.tempLife > 0 ? 0.85 : (u.flagshipTier === 1 ? 1.15 : 1.05));
+    const s = u.flagshipTier === 2 ? 2.75 : (u.tempLife > 0 ? 1.95 : (u.flagshipTier === 1 ? 2.45 : 2.35));
 
     // Non-rotating front-facing character head / spherical figures (Gundam, Zaku, Haro, R2-D2, Death Star, Probe, Vessel)
     if (model === 'gundam') {
@@ -905,11 +1069,30 @@
 
   function drawPostFog(view, G) {
     const sw = G?._swarm;
-    if (!sw || (!sw.units.size && !sw.temps.length && !sw.beams.length)) return;
+    if (!sw || (!sw.units.size && !sw.temps.length && !sw.beams.length && !sw.orbs?.length && !sw.slashes?.length)) return;
     const ctx = view.ctx;
     ctx.save();
 
-    // 1. High-contrast twin-layer plasma / laser beams
+    // 1. Gundam Beam Saber & Sazabi Crimson Charge Slash Arcs!
+    for (const sl of sw.slashes || []) {
+      const p = 1 - sl.life / sl.max;
+      const fade = Math.max(0, 1 - p * p);
+      const q = view.at(sl.x, sl.y, sl.z);
+      ctx.save();
+      ctx.translate(q.x, q.y);
+      ctx.scale(1, 0.62);
+      ctx.globalAlpha = fade * 0.42;
+      ctx.strokeStyle = sl.color;
+      ctx.lineWidth = 22 * (1 - p * 0.35);
+      ctx.beginPath(); ctx.arc(0, 0, sl.radius * 0.68, sl.angle - 1.05, sl.angle + 1.05); ctx.stroke();
+      ctx.globalAlpha = fade * 0.96;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 6 * (1 - p * 0.3);
+      ctx.beginPath(); ctx.arc(0, 0, sl.radius * 0.72, sl.angle - 1.0, sl.angle + 1.0); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. High-contrast twin-layer plasma / laser / superlaser beams
     for (const b of sw.beams) {
       const fade = Math.max(0, b.life / b.max);
       const p1 = view.at(b.x1, b.y1, b.z1);
@@ -920,27 +1103,71 @@
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
       ctx.globalAlpha = fade * 0.98;
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.1, b.thick * 0.72);
+      ctx.lineWidth = Math.max(1.2, b.thick * 0.75);
       ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
     }
 
-    // 2. Render all specialized per-attachment drones + evolving Synergy Flagship Drones!
+    // 3. Visible Franchise Parody Projectiles (Zaku Bazooka Rockets, Falcon Missiles, Yamato Spheres, Mutalisk Glaive Wurms, Napalm Bombs, Stasis Orbs!)
+    for (const o of sw.orbs || []) {
+      if (o.trail.length >= 2) {
+        for (let k = 1; k < o.trail.length; k++) {
+          const a = view.at(o.trail[k - 1].x, o.trail[k - 1].y, o.trail[k - 1].z);
+          const b = view.at(o.trail[k].x, o.trail[k].y, o.trail[k].z);
+          ctx.globalAlpha = (k / o.trail.length) * 0.65;
+          ctx.strokeStyle = (o.kind === 'bazooka' || o.kind === 'missile') ? '#d8dce2' : o.color;
+          ctx.lineWidth = o.kind === 'yamato' ? 8 : (o.kind === 'bazooka' ? 6 : 4);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      const q = view.at(o.x, o.y, o.z);
+      ctx.save();
+      ctx.translate(q.x, q.y);
+      ctx.globalAlpha = 1;
+      const r = o.r || 7;
+      if (o.kind === 'bazooka' || o.kind === 'missile') {
+        ctx.rotate(o.ang);
+        ctx.fillStyle = '#11161e'; ctx.fillRect(-r * 1.4, -r * 0.65, r * 2.8, r * 1.3);
+        ctx.fillStyle = o.kind === 'bazooka' ? '#7a945e' : '#e6edf4';
+        ctx.fillRect(-r * 1.1, -r * 0.45, r * 1.8, r * 0.9);
+        ctx.fillStyle = '#ff5c38';
+        ctx.beginPath(); ctx.moveTo(r * 1.5, 0); ctx.lineTo(r * 0.5, -r * 0.55); ctx.lineTo(r * 0.5, r * 0.55); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe878'; ctx.beginPath(); ctx.arc(-r * 1.2, 0, r * 0.48, 0, TAU); ctx.fill();
+      } else if (o.kind === 'glaive') {
+        // Spinning organic Zerg Glaive Wurm crescent!
+        ctx.rotate((G.time || 0) * 18);
+        ctx.fillStyle = '#1a0a24'; ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#c864ff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#88ff78'; ctx.beginPath(); ctx.arc(2, 0, r * 0.55, 0, TAU); ctx.fill();
+      } else {
+        // Yamato Cannon fireball / Proton Torpedo / Napalm Bomb / Stasis Gravity Orb!
+        ctx.fillStyle = o.color;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.65, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#111622'; ctx.beginPath(); ctx.arc(0, 0, r + 1.5, 0, TAU); ctx.fill();
+        ctx.fillStyle = o.color; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 4. Render all large, readable sci-fi figure drones + evolving Synergy Flagship Figures!
     const allUnits = [...sw.units.values(), ...sw.temps];
     for (const u of allUnits) {
       if (u.trail.length >= 2) {
         ctx.strokeStyle = u.color || '#7ce8ff';
-        ctx.lineWidth = u.isMothership ? 4.0 : (u.flagshipTier >= 2 ? 2.8 : 2.0);
+        ctx.lineWidth = u.isMothership ? 5.5 : (u.flagshipTier >= 2 ? 3.8 : 2.8);
         for (let k = 1; k < u.trail.length; k++) {
           const a = view.at(u.trail[k - 1].x, u.trail[k - 1].y, u.z);
           const b = view.at(u.trail[k].x, u.trail[k].y, u.z);
-          ctx.globalAlpha = (k / u.trail.length) * 0.52;
+          ctx.globalAlpha = (k / u.trail.length) * 0.46;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
         }
       }
       const gnd = view.at(u.x, u.y, 2);
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.30;
       ctx.fillStyle = '#070a0f';
-      const shR = u.isMothership ? 18 : (u.flagshipTier >= 2 ? 10 : 7);
+      const shR = u.isMothership ? 34 : (u.flagshipTier >= 2 ? 22 : 16);
       ctx.beginPath(); ctx.ellipse(gnd.x, gnd.y, shR, shR * 0.55, 0, 0, TAU); ctx.fill();
 
       drawDroneBody(ctx, u, view.at(u.x, u.y, u.z), G.time || 0);

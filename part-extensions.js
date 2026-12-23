@@ -5,7 +5,6 @@
   const LENS_CRIT_STEP=.15;
   const TYPES_OF_MOUNT={
     scopeLens:{name:'조준경 보조 렌즈',code:'21',parent:'scope',depth:1,groups:{
-      'LENS-CLOSE':['scope_reflex','scope_holo','scope_pursuit'],
       'LENS-LONG':['scope_assault','scope_precision'],
       'LENS-ELEMENT':['scope_ember','scope_frost','scope_arc']
     }},
@@ -29,12 +28,12 @@
   const families=Object.entries(TYPES_OF_MOUNT);
   for(const [slot,{name,code,parent,depth,groups}] of families){
     SLOTS[slot]={name,code,parent,depth,kinds:[slot],tags:Object.keys(groups),branch:slot==='grenadeFuse'?'grenade':'extension'};
-    for(const [tag,parents] of Object.entries(groups))for(const id of parents)PARTS[id].tags.push(tag);
+    for(const [tag,parents] of Object.entries(groups))for(const id of parents)if(PARTS[id])PARTS[id].tags.push(tag);
   }
   const parts=[
-    ['lens_ember','OR 화염 주기 렌즈','화염 주기','scopeLens',['LENS-CLOSE','LENS-ELEMENT'],'burn','일정 격발마다 화상탄을 쏩니다.','cycle'],
+    ['lens_ember','OR 화염 주기 렌즈','화염 주기','scopeLens',['LENS-LONG','LENS-ELEMENT'],'burn','일정 격발마다 화상탄을 쏩니다.','cycle'],
     ['lens_frost','BL 원거리 쇄빙 렌즈','원거리 쇄빙','scopeLens',['LENS-LONG','LENS-ELEMENT'],'chill','멀리 있는 냉기 상태의 적에게 추가 피해를 줍니다.','bonus'],
-    ['lens_arc','VR 자색 프리즘','치명 감전','scopeLens',['LENS-CLOSE','LENS-LONG','LENS-ELEMENT'],'shock','치명타 확률을 높이며 치명타 직격에 감전을 더합니다.','critical'],
+    ['lens_arc','VR 자색 프리즘','치명 감전','scopeLens',['LENS-LONG','LENS-ELEMENT'],'shock','치명타 확률을 높이며 치명타 직격에 감전을 더합니다.','critical'],
     ['pad_ember','TP 열응축 패드','과열 발화','stockPad',['PAD-BRACED'],'burn','연사로 분산이 쌓인 상태에서 발사한 탄이 적을 태웁니다.','heated'],
     ['pad_frost','FP 정지 냉각 패드','정차 냉기','stockPad',['PAD-LIGHT'],'chill','정차하거나 아주 느린 상태에서 쏜 탄이 적을 둔화시킵니다.','still'],
     ['pad_arc','CP 다발 견착 패드','다발 견착','stockPad',['PAD-LIGHT','PAD-BRACED'],null,IronArmory.projectileText(1),'multishot'],

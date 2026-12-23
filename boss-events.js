@@ -90,52 +90,38 @@
   function options(event,armory,vehicle,companions,random=Math.random){
     const usedParts=new Set(),usedTuning=new Set();
     const exchanges=Object.keys(armory.layout).flatMap(slot=>armory.exchangeOptions(slot));
-    const upgrades=armory.rewardEntries(Object.values(armory.slots).filter(Boolean))
-      .filter(({id,slot})=>armory.slots[slot]===id)
-      .map(({id,slot})=>({id,slot,rank:armory.level(id,slot)+1}));
     const roll=pool=>IronRarity.draw(pool.filter(entry=>!usedParts.has(entry.id)),1,{luck:vehicle.career.luck,random})[0];
     const forWeapon=key=>key==='spread'&&armory.weapon==='pistol'?'width':armory.weapon==='shotgun'&&(key==='capacity'||key==='reload')?(key==='capacity'?'damage':'velocity'):armory.weapon==='chainsaw'&&['spread','capacity','reload','velocity'].includes(key)?({spread:'damage',capacity:'rate',reload:'hull',velocity:'rate'}[key]):key;
-    const reserved=event.choices.filter(key=>TUNING[key]).map(forWeapon);
     const tuning=key=>{
       const {title,detail,quip,apply}=TUNING[key];
       usedTuning.add(key);
       return {kind:'tuning',key,title,detail:typeof detail==='function'?detail(vehicle):detail,quip,apply};
     };
-    return event.choices.map(kind=>{
-      if(TUNING[kind])return tuning(forWeapon(kind));
-      if(kind==='crew'){
-        const npc=companions.filter(npc=>IronCrew.level(npc)<IronCrew.MAX_LEVEL)
-          .sort((a,b)=>IronCrew.level(a)-IronCrew.level(b))[0];
-        if(npc){
-          const rank=IronCrew.level(npc)+1;
-          const perk=IronCrew.milestones(npc).find(stage=>stage.level===rank);
-          const name=IronCrew.character(npc.characterId).name;
-          return {
-            kind:'crew',title:'승무원 현장 훈련',npc,
-            detail:`${name} Lv.${rank-1} → Lv.${rank}${perk?' · '+perk.name+' 해금':''}`,
-            quip:'"교본은 버려! 쏘고, 또 쏘고, 움직이는 건 다 쏴!"'
-          };
-        }
-      }else{
-        const offered=exchanges.filter(entry=>!usedParts.has(entry.id));
-        let part;
-        if(kind==='upgrade')part=roll(upgrades);
-        else if(kind==='ammo')part=roll(offered.filter(entry=>ammoSlots.has(entry.slot)))||
-          roll(upgrades.filter(entry=>ammoSlots.has(entry.slot)));
-        else if(kind==='precision')part=roll(offered.filter(entry=>IronSynergy.of(entry.id).includes('precision')));
-        else if(kind==='synergy')part=roll(synergyExchanges(armory,offered));
-        else part=roll(offered);
-        if(part){
-          usedParts.add(part.id);
-          const syn=IronSynergy.of(part.id)[0];
-          const quip=globalThis.IronRambo?`"${IronRambo.synergyQuip(syn)}"`:'"현장 즉석 마개조 완료. 보증 기간은 지금 만료됐다."';
-          return {...part,kind:'part',title:IronArmory.PARTS[part.id].name,quip};
-        }
+    // Strictly ONE of the two event types per encounter: either Attachment Swap OR Base Stat Boost!
+    const wantExchange=exchanges.length>0&&random()<.5;
+    if(wantExchange){
+      const picked=[];
+      const count=Math.min(2,exchanges.length);
+      for(let i=0;i<count;i++){
+        const pool=exchanges.filter(entry=>!usedParts.has(entry.id));
+        const part=roll(pool);
+        if(!part)break;
+        usedParts.add(part.id);
+        const syn=IronSynergy.of(part.id)[0];
+        const quip=IronArmory.PARTS[part.id]?.quip||(globalThis.IronRambo?`"${IronRambo.synergyQuip(syn)}"`:'"현장 즉석 마개조 완료. 보증 기간은 지금 만료됐다."');
+        picked.push({...part,kind:'part',title:IronArmory.PARTS[part.id].name,quip});
       }
-      const key=[...fallback[kind],...Object.keys(TUNING)].map(forWeapon)
-        .find(key=>!usedTuning.has(key)&&!reserved.includes(key));
-      return tuning(key);
-    });
+      if(picked.length)return picked;
+    }
+    const statPool=[...new Set(Object.keys(TUNING).map(forWeapon))];
+    const picked=[];
+    while(picked.length<2&&statPool.length){
+      const idx=Math.floor(random()*statPool.length);
+      const key=statPool.splice(idx,1)[0];
+      if(usedTuning.has(key))continue;
+      picked.push(tuning(key));
+    }
+    return picked;
   }
   globalThis.IronBossEvents={draw,options};
 })();

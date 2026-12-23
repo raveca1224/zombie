@@ -9,7 +9,7 @@
   ];
   const UPGRADES={
     hull:{name:'증설 장갑',icon:'▱',perTier:3,cost:30,value:n=>30+n*4.5,display:n=>`${30+n*4.5} HP`,desc:'최대 내구도 +4.5'},
-    engine:{name:'엔진 튜닝',icon:'»',perTier:2,cost:40,value:n=>180*(1+n*.06),display:n=>`${Math.round(180*(1+n*.06))} SPD`,desc:'기본 이동 속도의 6% 증가'},
+    engine:{name:'엔진 튜닝',icon:'»',perTier:2,cost:40,value:n=>450*(1+n*.06),display:n=>`${Math.round(450*(1+n*.06))} SPD`,desc:'기본 이동 속도의 6% 증가'},
     magnet:{name:'회수 장치',icon:'◎',perTier:2,cost:25,value:n=>110+n*20,display:n=>`${110+n*20} 범위`,desc:'크레딧 회수 반경 +20'},
     boost:{name:'부스터 냉각',icon:'≋',perTier:2,cost:50,value:n=>2.6-n*.16,display:n=>`${(2.6-n*.16).toFixed(2)}초`,desc:'부스터 재사용 대기시간 −0.16초'},
     plating:{name:'충격 흡수 장갑',icon:'◇',perTier:2,cost:70,value:n=>n*.04,display:n=>`${n*4}% 감소`,desc:'받는 피해 감소율 +4%p'},
@@ -20,8 +20,8 @@
   const legacyCaps={hull:8,engine:5,magnet:6,boost:5,plating:5};
   const price=(base,level)=>Math.ceil(base*1.65**level);
   const upgradesPerTier=Object.values(UPGRADES).reduce((sum,u)=>sum+u.perTier,0);
-  const BOUNTIES={walker:1,runner:2,roller:2,shambler:3,brute:5,beast:3,splitter:4,crawler:4,bomber:3,boss:75};
-  const XP_REWARDS={walker:.45,runner:.45,roller:.45,shambler:.45,crawler:1.5,beast:2.2,splitter:2.4,bomber:2.6,brute:4.5,boss:55};
+  const BOUNTIES={walker:1,runner:1,roller:1,shambler:1,brute:1,beast:1,splitter:1,crawler:1,bomber:1,sniper:1,sniper2:1,sniper3:1,sniper4:1,boss:1};
+  const XP_REWARDS={walker:.45,runner:.45,roller:.45,shambler:.90,crawler:1.5,beast:2.2,splitter:2.4,bomber:2.6,sniper:1.8,sniper2:2.6,sniper3:3.8,sniper4:5.5,brute:4.5,boss:55};
   const integer=(x,max)=>Number.isFinite(x)?Math.min(max,Math.max(0,Math.floor(x))):0;
   function clean(data){
     const current=data?.version===2;

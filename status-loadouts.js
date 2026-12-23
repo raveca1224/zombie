@@ -7,7 +7,7 @@
   const title={burn:'화상',chill:'냉기',shock:'감전',random:'무작위 상태이상',cycle:'화상·냉기·감전'};
   const catalog=[
     ['muzzle_cinders','CS 불씨 분사 소염기','rare','multi','burn',{mode:'splash',extra:1,radius:102,power:.085,demerit:{damage:-.07}}],
-    ['grip_sleet','SL 진눈깨비 손잡이','rare','grip_guard','chill',{mode:'burst',extra:0,radius:105,power:.33,demerit:{rate:-.07}}],
+    ['grip_sleet','SL 진눈깨비 손잡이','rare','grip_salvage','chill',{mode:'burst',extra:0,radius:105,power:.33,demerit:{rate:-.07}}],
     ['casing_thermite','TM 축열 탄피','rare','bounce','burn',{mode:'direct',power:.13,hot:true}],
     ['baseLatch_foundry','FO 용광로 급탄 래치','epic','latch_heat','burn',{mode:'scatter',extra:2,radius:420,power:.22,event:'reload',demerit:{reload:.08}}],
     ['trigger_staticguard','SG 낙뢰 격발기','epic','trigger_early','shock',{mode:'splash',extra:2,radius:175,event:'kill',demerit:{rate:-.07}}],
@@ -16,7 +16,6 @@
     ['muzzle_aurora','AU 극광 분산 소염기','legendary','multi','random',{mode:'burst',extra:3,radius:185,demerit:{damage:-.10}}]
   ];
   const revised={
-    scope_pursuit:['chill',{mode:'direct',every:4,power:.33,maxRange:260}],
     scope_ember:['burn',{mode:'splash',extra:0,radius:110,power:.14,demerit:{damage:-.07}}],
     scope_frost:['chill',{mode:'burst',extra:0,radius:140,power:.42,event:'kill',demerit:{damage:-.07}}],
     scope_arc:['shock',{mode:'scatter',extra:2,radius:425,demerit:{damage:-.08}}],

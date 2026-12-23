@@ -32,7 +32,7 @@
       ['mag_base_pull','미라의 생명선 밑판','emptyReload','triage',7,'reload',-.09]
     ],
     leon:[
-      ['barrel_match','레온의 진동 절삭 포신','near/fan',.50,'projectiles',1],
+      ['barrel_match','레온의 진동 절삭 포신','crowd/fan',.50,'projectiles',1],
       ['stock_hydraulic','레온의 유압 거포 견착대','projectiles',1,'width',.85],
       ['trigger_assist','레온의 과부하 점화 트리거','critical/fan',.65,'projectiles',1]
     ],
@@ -66,9 +66,9 @@
       ['pistol_scope_dot','오토의 망루 조준기','far','rail','crit',.18]
     ],
     sena:[
-      ['barrel_short','세나의 진입 단포신','near/push',36,'reload',-.08],
-      ['muzzle_cone','세나의 문턱 파쇄 포구','near/nova',1.50,'width',.85],
-      ['grip_guard','세나의 돌입 충격 손잡이','near','breach',3,'damage',.16]
+      ['barrel_short','세나의 진입 단포신','crowd/push',36,'reload',-.08],
+      ['muzzle_cone','세나의 문턱 파쇄 포구','crowd/nova',1.50,'width',.85],
+      ['grip_salvage','세나의 돌입 충격 손잡이','crowd','breach',3,'damage',.16]
     ],
     iris:[
       ['gl_he','아이리스의 신호 파편 유탄','crowd/echoBlast',.58,'radius',.16],
@@ -98,7 +98,7 @@
     rin:[
       ['stock_precision','린의 교신 개머리판','kill/crew',.82,'crit',.15],
       ['trigger_assist','린의 드론 엄호 트리거','kill/fan',.56,'rate',.10],
-      ['grip_lamp','린의 순찰 드론 접속 손잡이','kill','drone',3.6,'damage',.14]
+      ['grip_salvage','린의 순찰 드론 접속 손잡이','kill','drone',3.6,'damage',.14]
     ],
     kane:[
       ['range','케인의 저전압 장약','cycle/arc',.62,'damage',.12],
@@ -116,13 +116,13 @@
       ['case_standard','소라의 백야 냉각 탄피','chill','whiteout',3.9,'damage',.15]
     ],
     jin:[
-      ['scope_reflex','진의 흔적 판독 조준경','opening/critShot',.32,'crit',.16],
+      ['scope_assault','진의 흔적 판독 조준경','opening/critShot',.32,'crit',.16],
       ['control_overclock','진의 경로 인계 제어기','critical/fan',.56,'crit',.17],
       ['scope_assault','진의 이중 추적 조준경','farCrit','trail',4.8,'crit',.18]
     ],
     yuna:[
       ['stock_buffer','유나의 방벽 거포 개머리판','still/widthShot',1.05,'heat',-.12],
-      ['pad_frost','유나의 구조 엄호 패드','near/vortex',.66,'recovery',.16],
+      ['pad_frost','유나의 구조 엄호 패드','crowd/vortex',.66,'recovery',.16],
       ['stock_buffer','유나의 최후 방벽 개머리판','hurt','bulwark',9,'width',.80]
     ],
     rowan:[
@@ -138,7 +138,7 @@
     reserve:'빈 탄창 장전 시 초반 무소모 · 뒷좌석 즉시 장전',
     salvo:'연속 명중 시 추가 피해 · 파편 폭발',
     rail:'원거리 직격 시 관통 레일탄 추가 발사',
-    breach:'근거리 직격 시 폭발 + 보호막',
+    breach:'밀집 적 직격 시 폭발 + 보호막',
     cluster:'유탄 폭발 시 주변 3회 연쇄 폭발',
     siege:'강한 적·보스 유탄 직격 시 대폭발 추가 피해',
     gravity:'유탄 폭발 시 적 흡인 후 2차 폭발',

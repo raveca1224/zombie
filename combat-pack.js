@@ -15,20 +15,13 @@
     ['barrel_lumen','LMN 전도 총열','전도 총열',{conduction:true,velocity:.12},'일정 간격마다 감전탄 발사']
   ];
   const scopes=[
-    ['scope_reflex','RX 근접 반사 조준경','근접 반사',{near:220,damage:.16,spread:.85},'근거리 피해 +16% · 탄 퍼짐 −15%'],
-    ['scope_holo','HX 근접 홀로 조준경','근접 홀로',{near:180,damage:.2,crit:.15},'근거리 피해 +20% · 치명타 확률 +15%p'],
     ['scope_assault','AR 돌격 배율 조준경','돌격 배율',{far:280,damage:.18,spread:.9},'원거리 피해 +18% · 탄 퍼짐 −10%'],
     ['scope_precision','LR 원거리 정밀 조준경','원거리 정밀',{far:380,damage:.25,crit:.15},'원거리 피해 +25% · 치명타 확률 +15%p'],
-    ['scope_dual','DV 이중 거리 조준경','이중 거리',{near:160,far:400,damage:.14,recovery:.15},'근거리·원거리 피해 +14% · 집탄 회복 +15%'],
-    ['scope_pursuit','TX 서리 반사 조준경','서리 반사',{element:'chill'},'근거리에서 일정 격발마다 냉기를 겁니다.'],
     ['scope_ember','TH 열점 조준경','열점 조준경',{element:'burn'},'적을 맞히면 이웃한 적에게 화상을 입힙니다.'],
     ['scope_frost','FC 빙결 파편 조준경','빙결 파편',{element:'chill'},'직격으로 처치하면 주변 적에게 냉기를 겁니다.'],
     ['scope_arc','OX 방전 탐지 조준경','방전 탐지',{element:'shock'},'적을 맞히면 근처 무작위 적을 감전시킵니다.']
   ];
-  const pistolScopes={
-    scope_reflex:{near:220,damage:.16,width:.45},
-    scope_dual:{near:160,far:400,damage:.14,velocity:.14,width:.32}
-  };
+  const pistolScopes={};
   for(const [kind,list] of [['barrel',barrels],['scope',scopes]])list.forEach(([id,name,short,data,description],variant)=>{
     const mount=kind==='barrel'?'M01-B':`TOP-${name.split(' ')[0]}`;
     PARTS[id]={name,short,code:(kind==='barrel'?'BARREL':'OPTIC')+' / '+id.split('_')[1].toUpperCase(),kind,mount:[mount],tags:kind==='barrel'?['M20','M28','UB-40']:[],icon:kind==='barrel'?'barrel':'optic',effect:id,variant,combatData:data,demerit:data.demerit,element:data.element,desc:description};
@@ -75,17 +68,57 @@
       recovery:1+(d.recovery||0)*r,crit:(d.crit||0)*r,width:IronArmory.bulletWidth(d.width||0,r),velocity:1+(d.velocity||0)*r};
   }
   const hitMultiplier=(scope,distance)=>1+(scope&&((scope.near&&distance<=scope.near)||(scope.far&&distance>=scope.far))?scope.damage:0);
-  const ENEMIES={walker:[12,24,73],runner:[9.7,13,145],roller:[11.5,1,228],brute:[18,145,43],shambler:[12,48,62],beast:[14,38,155],splitter:[14,82,64],crawler:[11,35,108],bomber:[13,36,96]};
+  const ENEMIES={
+    walker:[12,24,73],runner:[9.7,14,145],roller:[11.5,1,228],brute:[18,145,43],shambler:[13.2,48,66],beast:[14,38,155],splitter:[14,82,64],crawler:[11,35,108],bomber:[13,36,96],
+    sniper:[12.5,36,50],sniper2:[14,72,44],sniper3:[15.5,135,38],sniper4:[17.2,230,32]
+  };
+  const SNIPERS={
+    sniper:{tier:1,name:'스포어 저격수',aimTime:2.25,lockTime:.28,cooldown:2.3,damage:10,projSpeed:740,range:560,projRadius:7.2},
+    sniper2:{tier:2,name:'장갑 사수',aimTime:1.80,lockTime:.24,cooldown:2.0,damage:15,projSpeed:830,range:620,projRadius:8.4},
+    sniper3:{tier:3,name:'광학 포병',aimTime:1.40,lockTime:.21,cooldown:1.75,damage:21,projSpeed:930,range:680,projRadius:9.6},
+    sniper4:{tier:4,name:'심연의 선고자',aimTime:1.05,lockTime:.18,cooldown:1.50,damage:28,projSpeed:1040,range:750,projRadius:11.0}
+  };
+  function chooseSniperTier(time,roll){
+    const t=Math.max(0,time),r=Math.max(0,Math.min(.9999,roll));
+    if(t<240)return 'sniper';
+    if(t<360)return r<(t-240)/120?'sniper2':'sniper';
+    if(t<540)return 'sniper2';
+    if(t<660)return r<(t-540)/120?'sniper3':'sniper2';
+    if(t<840)return 'sniper3';
+    if(t<960)return r<(t-840)/120?'sniper4':'sniper3';
+    return 'sniper4';
+  }
+  function chooseNormalZombie(time,nr){
+    // Normal horde: runner (fast normal) + walker -> shambler (0% at 0:00 -> 100% shambler at 10:00+!)
+    const t=Math.max(0,time);
+    const runnerShare=t<8?0:.22;
+    if(nr<runnerShare)return 'runner';
+    const u=(nr-runnerShare)/Math.max(.001,1-runnerShare);
+    const shamblerRate=Math.min(1,t/600);
+    return u<shamblerRate?'shambler':'walker';
+  }
   function chooseEnemy(time,roll){
-    if(time<40)return time>=24&&roll<.16?'beast':time>=8&&roll>=.82?'runner':'walker';
-    if(time>=130&&roll<.11)return 'bomber';
-    if(time>=95&&roll>=.11&&roll<.23)return 'splitter';
-    if(roll>=.23&&roll<.35)return 'roller';
-    if(roll>=.35&&roll<.47)return 'beast';
-    if(time>=110&&roll>=.47&&roll<.59)return 'brute';
-    if(time>=65&&roll>=.59&&roll<.71)return 'shambler';
-    return roll>=.85?'runner':'walker';
+    // Keep special zombies at ~10% relative to normal zombies (~8% here + ~1.2% elite = ~9.1% special vs ~90.9% normal!)
+    if(time<40){
+      if(roll<.03)return chooseSniperTier(time,roll/.03);
+      if(time>=24&&roll<.06)return 'beast';
+      const nr=(roll-(time>=24?.06:.03))/(time>=24?.94:.97);
+      return chooseNormalZombie(time,nr);
+    }
+    const specialChance=.08;
+    if(roll<specialChance){
+      const specials=['sniper','roller','beast'];
+      if(time>=95)specials.push('splitter');
+      if(time>=110)specials.push('brute');
+      if(time>=130)specials.push('bomber');
+      const scaled=(roll/specialChance)*specials.length;
+      const idx=Math.min(specials.length-1,Math.floor(scaled));
+      const pick=specials[idx];
+      return pick==='sniper'?chooseSniperTier(time,scaled-idx):pick;
+    }
+    const nr=(roll-specialChance)/(1-specialChance);
+    return chooseNormalZombie(time,nr);
   }
   function companionPose(vehicle,side){if(globalThis.IronCrew)return IronCrew.pose(vehicle,side===-1?'rearLeft':'rearRight');const h=vehicle.hull;return {x:vehicle.x-27*Math.cos(h)-side*18*Math.sin(h),y:vehicle.y-27*Math.sin(h)+side*18*Math.cos(h)};}
-  globalThis.IronCombat={MODULES,COLORS,barrels,scopes,partDetail,barrelStats,scopeStats,hitMultiplier,ENEMIES,chooseEnemy,companionPose};
+  globalThis.IronCombat={MODULES,COLORS,barrels,scopes,partDetail,barrelStats,scopeStats,hitMultiplier,ENEMIES,SNIPERS,chooseSniperTier,chooseEnemy,companionPose};
 })();

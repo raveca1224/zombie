@@ -218,15 +218,7 @@
     return trees;
   }
   function forestTrees(left,top,right,bottom){
-    const trees=[];
-    for(let col=Math.floor(left/TREE_TILE);col<=Math.floor(right/TREE_TILE);col++){
-      for(let row=Math.floor(top/TREE_TILE);row<=Math.floor(bottom/TREE_TILE);row++){
-        for(const tree of treeTile(col,row)){
-          if(tree.x>=left&&tree.x<=right&&tree.y>=top&&tree.y<=bottom)trees.push(tree);
-        }
-      }
-    }
-    return trees;
+    return [];
   }
   function clearTreeAxis(start,end,cross,trees,axis,radius){
     const other=axis==='x'?'y':'x';

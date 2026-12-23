@@ -146,31 +146,35 @@
       const context = this.context;
       if (context.state !== 'running') return;
       const t0 = Math.max(when, context.currentTime);
-      // Throttle rapid overlapping swings so multi-cleaves stay punchy and never stack harshly
-      if (this._lastChainsawAt && t0 - this._lastChainsawAt < .095) return;
+      // Throttle rapid overlapping swings so multi-cleaves stay heavy and never stack harshly
+      if (this._lastChainsawAt && t0 - this._lastChainsawAt < .16) return;
       this._lastChainsawAt = t0;
-      // Deep, throaty low-pitched 2-stroke bass rev (zero high-frequency ear-piercing whine)
+      // Heavy, slow-sweeping low-RPM 2-stroke bass saw grind (zero harsh high-frequency whine)
       const saw = context.createOscillator(), sub = context.createOscillator();
       const filter = context.createBiquadFilter(), g = context.createGain();
       saw.type = 'sawtooth';
       sub.type = 'triangle';
-      const pitchJitter = (Math.random() - .5) * 6;
-      saw.frequency.setValueAtTime(56 + pitchJitter, t0);
-      saw.frequency.exponentialRampToValueAtTime(82 + pitchJitter, t0 + .055);
-      saw.frequency.exponentialRampToValueAtTime(42 + pitchJitter, t0 + .19);
-      sub.frequency.setValueAtTime(46, t0);
-      sub.frequency.exponentialRampToValueAtTime(26, t0 + .18);
+      const pitchJitter = (Math.random() - .5) * 4;
+      saw.frequency.setValueAtTime(48 + pitchJitter, t0);
+      saw.frequency.exponentialRampToValueAtTime(74 + pitchJitter, t0 + .12);
+      saw.frequency.exponentialRampToValueAtTime(58 + pitchJitter, t0 + .28);
+      saw.frequency.exponentialRampToValueAtTime(34 + pitchJitter, t0 + .38);
+      sub.frequency.setValueAtTime(42, t0);
+      sub.frequency.exponentialRampToValueAtTime(52, t0 + .12);
+      sub.frequency.exponentialRampToValueAtTime(24, t0 + .37);
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(260, t0);
-      filter.frequency.exponentialRampToValueAtTime(430, t0 + .055);
-      filter.frequency.exponentialRampToValueAtTime(165, t0 + .19);
-      filter.Q.value = .65;
+      filter.frequency.setValueAtTime(210, t0);
+      filter.frequency.exponentialRampToValueAtTime(390, t0 + .12);
+      filter.frequency.exponentialRampToValueAtTime(290, t0 + .27);
+      filter.frequency.exponentialRampToValueAtTime(145, t0 + .38);
+      filter.Q.value = .72;
       g.gain.setValueAtTime(.001, t0);
-      g.gain.linearRampToValueAtTime(.13, t0 + .024);
-      g.gain.exponentialRampToValueAtTime(.001, t0 + .20);
+      g.gain.linearRampToValueAtTime(.145, t0 + .045);
+      g.gain.setValueAtTime(.125, t0 + .25);
+      g.gain.exponentialRampToValueAtTime(.001, t0 + .39);
       saw.connect(filter); sub.connect(filter); filter.connect(g); g.connect(this.bus);
       saw.start(t0); sub.start(t0);
-      saw.stop(t0 + .21); sub.stop(t0 + .21);
+      saw.stop(t0 + .40); sub.stop(t0 + .40);
     }
 
     stop() {

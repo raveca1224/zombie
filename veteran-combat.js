@@ -57,7 +57,7 @@
       if(!target.dead)a.damage(target,damage*1.1*amp(r),owner);
       a.ray(target,bullet,damage*1.4*amp(r),color);
     }},
-    breach:{event:'hit',test:({distance})=>distance<=205,run(a,g,{target,damage},r,color){
+    breach:{event:'hit',test:({crowd})=>crowd,run(a,g,{target,damage},r,color){
       pulse(a,target,112+24*r,damage*1.4*amp(r),color,{push:54+14*r,explosive:true});
       a.shield(2+r*1.5,2.1);
     }},
@@ -125,7 +125,7 @@
       reserve:`빈 탄창 장전 시 첫 ${6+3*(r-1)}발 탄약 면제 · 뒷좌석 즉시 장전`,
       salvo:`3연타 시 추가 피해 ${damage(2.2)} · 파편 폭발 (${damage(.65)})`,
       rail:`원거리 직격 시 추가 피해 ${damage(1.1)} · 관통 레일 (${damage(1.4)})`,
-      breach:`근거리 명중 시 충격파 (${damage(1.4)}) · 보호막 +${number(2+r*1.5)}`,
+      breach:`밀집 적 명중 시 충격파 (${damage(1.4)}) · 보호막 +${number(2+r*1.5)}`,
       cluster:`유탄 폭발 후 3연쇄 추가 폭발 (${damage(.68)})`,
       siege:`보스·강한 적 유탄 직격 시 공성 추가 피해 ${damage(1.35)}`,
       gravity:`유탄 폭발 시 흡인 + 2차 폭발 (${damage(.75)})`,

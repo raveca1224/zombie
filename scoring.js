@@ -17,7 +17,8 @@
   const CHANNEL_IDS=CHANNELS.map(c=>c.id);
 
   const ZOMBIE_POINTS={
-    walker:100,runner:120,roller:140,crawler:120,shambler:160,bomber:160,splitter:180,brute:250,beast:250
+    walker:100,runner:120,roller:140,crawler:120,shambler:160,bomber:160,splitter:180,brute:250,beast:250,
+    sniper:180,sniper2:260,sniper3:360,sniper4:500
   };
   const SCORE_RULES={
     tierBonus:35,

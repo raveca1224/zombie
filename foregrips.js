@@ -4,18 +4,6 @@
   const {PARTS,SLOTS,number,percent}=IronArmory;
   const MODULES={},COLORS={};
   const GRIPS={
-    grip_guard:{
-      name:'VG 제압 수직 손잡이',short:'근접 제압',color:'#e5b887',demerit:{rate:-.08},
-      desc:'근거리 명중 시 주변 밀치기·둔화',
-      stats:rank=>({distance:180,radius:64+rank*10,push:12+rank*6,cooldown:0}),
-      detail(r){const s=this.stats(r);return `근거리 명중 시 주변 밀치기 ${s.push} (반경 ${s.radius}) · 둔화 1초 · ${IronArmory.demeritText(this.demerit)}`;}
-    },
-    grip_lamp:{
-      name:'FL 발열 손잡이',short:'근접 발화',color:'#f5a77b',demerit:{spread:.12},
-      desc:'근거리 명중 시 주변 화상',
-      stats:rank=>({distance:195,radius:50+rank*12,heatBurn:.14+rank*.08,cooldown:0}),
-      detail(r){const s=this.stats(r);return `근거리 명중 시 반경 ${s.radius} ${IronStatus.describe('burn',3,s.heatBurn)} · ${IronArmory.demeritText(this.demerit)}`;}
-    },
     grip_salvage:{
       name:'RC 회수 손잡이',short:'처치 급탄',color:'#9edcb9',demerit:{reload:.15},
       desc:'직격 처치 시 탄약 회복',
