@@ -202,7 +202,7 @@
   /* =========================================================================
    * SCI-FI MODEL KIT & FIGURE DRONE SWARM — 18 Elite Pistol-Exclusive Drone Parts
    * Motifs: Star Wars (X-Wing, TIE, Falcon, R2-D2, Death Star),
-   *         StarCraft (Carrier, Probe, Mutalisk, Scourge, Wraith, Vessel, Arbiter, Battlecruiser),
+   *         StarCraft (Carrier, Mutalisk, Scourge, Wraith, Vessel, Arbiter, Battlecruiser),
    *         Gundam (RX-78 Gundam, Zaku II, Haro, Fin Funnel, Sazabi)!
    * Each attachment deploys 1-2 unique figure drones with its own attack pattern;
    * attachment level (Lv.1-5) scales THAT figure drone's own combat specs directly!
@@ -217,11 +217,7 @@
       count:1,pattern:'rocket',figureSprite:'fig_zaku',figureModel:'zaku',
       unitName:'자쿠 II',color:'#98c977',dmg:.92,rate:.82,splash:84,desc:'바주카 로켓 광역 폭발'
     }],
-    ['droneBay','taser','프로토스 프로브 피규어 도크','r',['drone','shock'],{
-      count:2,pattern:'taser',figureSprite:'fig_probe',figureModel:'probe',
-      unitName:'프로브',color:'#7ce8ff',dmg:.50,rate:1.05,chain:3,desc:'연쇄 감전 채광 번개'
-    }],
-    ['droneBay','freezer','타이파이터 냉각 피규어 도크','e',['drone','chill'],{
+    ['droneBay','freezer','타이파이터 냉각 피규어 도크','e',['drone','explosion'],{
       count:2,pattern:'frost',figureSprite:'fig_tie',figureModel:'tie',
       unitName:'타이파이터',color:'#90f0a8',dmg:.56,rate:1.02,slow:.48,splash:78,desc:'냉기 이온 어뢰 빙결 폭발'
     }],
@@ -259,7 +255,7 @@
       count:1,pattern:'laserSweep',figureSprite:'fig_sazabi',figureModel:'sazabi',
       unitName:'사자비',color:'#ff5e6c',dmg:1.18,rate:1.08,splash:68,desc:'복부 확산 메가 입자포 5연발 + 화상'
     },[['damage',.14]]],
-    ['muzzle','flare','테란 레이스 피규어 총구','r',['drone','burn'],{
+    ['muzzle','flare','테란 레이스 피규어 총구','r',['drone','explosion'],{
       count:1,pattern:'napalm',figureSprite:'fig_wraith',figureModel:'wraith',
       unitName:'테란 레이스',color:'#ffa45b',dmg:.60,rate:.90,splash:76,desc:'네이팜 소이 폭탄 투하'
     },[['rate',.10]]],

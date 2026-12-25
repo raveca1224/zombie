@@ -226,21 +226,6 @@
       const sr = Math.round((u.splash || 84) * splashScale);
       const ang = Math.atan2(target.y - u.y, target.x - u.x);
       addOrb(sw, { kind: 'bazooka', x: u.x, y: u.y, z: u.z, tx: target.x, ty: target.y, target, ang, speed: 410, homing: true, turn: 5.5, dmg, splash: sr, color: '#ff8a3d', ringColor: '#ffe090', r: 8.5 });
-    } else if (pat === 'taser') {
-      // STARCRAFT PROTOSS PROBE: Jagged cyan-violet mineral harvest electric arcs chaining across enemies!
-      api.bolt({ x: u.x, y: u.y, tx: target.x, ty: target.y, life: 0.22, max: 0.22, color: '#7ce8ff' });
-      api.damage(target, dmg * 0.85, 'player', null, isCrit, 'vehicle');
-      if (!target.dead) IronStatus.apply(target, 'shock', 0.35);
-      let hits = 0, prev = target;
-      const used = new Set([target.id]);
-      for (const nb of api.neighbors(target, 165)) {
-        if (hits >= (u.chain || 3) || used.has(nb.id)) continue;
-        used.add(nb.id);
-        api.bolt({ x: prev.x, y: prev.y, tx: nb.x, ty: nb.y, life: 0.22, max: 0.22, color: '#c79dff' });
-        api.damage(nb, dmg * 0.68, 'player', null, false, 'vehicle');
-        IronStatus.apply(nb, 'shock', 0.35);
-        prev = nb; hits++;
-      }
     } else if (pat === 'frost') {
       // STAR WARS TIE FIGHTER: Twin emerald-cyan Ion Freeze Torpedoes that fly visibly and freeze-burst!
       const sr = Math.round((u.splash || 78) * splashScale);
@@ -702,7 +687,7 @@
   function spawnTemp(G, armory, count, life = 6, pattern = 'pulseTwin', color = '#7ce8ff', figureModel = null) {
     if (!G || !armory || armory.weapon !== 'pistol' || count <= 0) return;
     const sw = ensureState(G);
-    const autoModel = figureModel || (pattern === 'kamikaze' ? 'scourge' : pattern === 'bladeOrbit' ? 'haro' : pattern === 'rocket' ? 'zaku' : pattern === 'taser' ? 'probe' : pattern === 'frost' ? 'tie' : pattern === 'interceptor' ? 'interceptor' : 'xwing');
+    const autoModel = figureModel || (pattern === 'kamikaze' ? 'scourge' : pattern === 'bladeOrbit' ? 'haro' : pattern === 'rocket' ? 'zaku' : pattern === 'frost' ? 'tie' : pattern === 'interceptor' ? 'interceptor' : 'xwing');
     for (let i = 0; i < count && sw.temps.length < MAX_TEMP + 4; i++) {
       const u = createUnit(G, { pattern, figureModel: autoModel, color, dmg: pattern === 'kamikaze' ? 1.4 : 0.65, rate: 1.35, crit: 0.14, splash: 88, flagshipTier: 0, isMothership: false }, sw.temps.length + i);
       u.tempLife = life;
@@ -917,17 +902,6 @@
       ctx.fillStyle = '#ffffff'; ctx.fillRect(2.8, -4.7, 1.4, 1.4);
       ctx.restore(); return;
     }
-    if (model === 'probe') {
-      ctx.scale(s, s);
-      ctx.fillStyle = '#121822';
-      ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(9.5, 0); ctx.lineTo(5.5, 9); ctx.lineTo(-5.5, 9); ctx.lineTo(-9.5, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#f0be52';
-      ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(7.5, 0); ctx.lineTo(4, 7); ctx.lineTo(-4, 7); ctx.lineTo(-7.5, 0); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#0e1828'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#7ce8ff'; ctx.beginPath(); ctx.arc(0, 0, 3.0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(-1, -1, 2, 2);
-      ctx.restore(); return;
-    }
     if (model === 'vessel') {
       ctx.rotate(u.spin * 0.7);
       ctx.scale(s, s);
@@ -1067,7 +1041,8 @@
     ctx.restore();
   }
 
-  function drawPostFog(view, G) {
+  function drawPostFog(view, G, armory) {
+    if (armory?.weapon && armory.weapon !== 'pistol') return;
     const sw = G?._swarm;
     if (!sw || (!sw.units.size && !sw.temps.length && !sw.beams.length && !sw.orbs?.length && !sw.slashes?.length)) return;
     const ctx = view.ctx;

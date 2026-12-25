@@ -479,16 +479,16 @@
   const CHAINSAW_TREE=[
     {
       id:'cs_colossus',name:'거신 대검 톱날',icon:'◔',color:'#ff9e64',
-      summary:'전기톱 공격 범위 ×1.38 · 휘두름 각도 ×1.28 · 근접 피해 +30%!',
+      summary:'전기톱 공격 범위 +38% · 휘두름 각도 +28% · 근접 피해 +30%!',
       tradeoff:'공격 속도 −12% / 초대형 광역 절단 특화',
       mods:{csReachMult:1.38,csArcMult:1.28,damageMult:1.30,rateMult:.88},
       branches:[
         {
           id:'cs_worldsplitter',name:'지평선 대절단',
-          summary:'공격 범위 ×1.65 · 매 2타마다 전방 초장거리 검기 파동(범위 ×1.8) 발사!',
+          summary:'공격 범위 +65% · 매 2타마다 전방 초장거리 검기 파동(범위 +80%) 발사!',
           mods:{csReachMult:1.65,csWaveEvery:2,csWaveMult:1.8,csWaveDmg:1.35},
           finals:[
-            {id:'cs_horizon_cleave',name:'천지 가르기',summary:'공격 범위 ×2.0 · 매 타격마다 전방 초광역 충격파 + 보스 피해 +65%!',mods:{csReachMult:2.0,csWaveEvery:1,csWaveMult:2.0,csWaveDmg:1.65,gcBossMult:1.65}},
+            {id:'cs_horizon_cleave',name:'천지 가르기',summary:'공격 범위 +100% · 매 타격마다 전방 초광역 충격파 + 보스 피해 +65%!',mods:{csReachMult:2.0,csWaveEvery:1,csWaveMult:2.0,csWaveDmg:1.65,gcBossMult:1.65}},
             {id:'cs_vortex_blade',name:'흡인 대톱날',summary:'절단 시 범위 외곽의 적까지 안쪽으로 끌어당겨 한 번에 분쇄!',mods:{csPull:125,csReachMult:1.8,damageMult:1.55}}
           ]
         },
@@ -498,7 +498,7 @@
           mods:{csFull360:true,moveBonus:.18,rateMult:1.05},
           finals:[
             {id:'cs_blender_storm',name:'폭풍 분쇄기',summary:'360° 회전 절단 속도 +45% · 3타마다 주변 반경 210 대폭발 충격파!',mods:{csFull360:true,rateMult:1.45,csNovaEvery:3,csNovaRadius:210,csNovaDmg:2.2}},
-            {id:'cs_orbital_saws',name:'위성 톱날 회전진',summary:'차량 주위를 고속 공전하는 회전 톱날 6개 상시 전개 + 범위 ×1.5!',mods:{csFull360:true,csReachMult:1.5,csOrbitSaws:6}}
+            {id:'cs_orbital_saws',name:'위성 톱날 회전진',summary:'차량 주위를 고속 공전하는 회전 톱날 6개 상시 전개 + 범위 +50%!',mods:{csFull360:true,csReachMult:1.5,csOrbitSaws:6}}
           ]
         }
       ]
@@ -601,7 +601,7 @@
           summary:'차량 반경 220 상시 감속(−38%) + 공격 속도 +28%!',
           mods:{chronoAuraRadius:220,chronoAuraSlow:.38,rateMult:1.28},
           finals:[
-            {id:'cs_zero_ring',name:'절대영도 충격환',summary:'2타마다 전방 빙결 충격파 + 범위 ×1.45!',mods:{csWaveEvery:2,csWaveMult:1.55,csWaveDmg:1.5,csReachMult:1.45}},
+            {id:'cs_zero_ring',name:'절대영도 충격환',summary:'2타마다 전방 빙결 충격파 + 범위 +45%!',mods:{csWaveEvery:2,csWaveMult:1.55,csWaveDmg:1.5,csReachMult:1.45}},
             {id:'cs_frozen_exec',name:'빙결 처형톱',summary:'냉기 걸린 체력 40% 이하 적 즉시 분쇄 처형 + 빙결 폭발!',mods:{reaperThreshold:.40,sgCryoNova:165}}
           ]
         }
@@ -627,7 +627,7 @@
           summary:'주변 상태이상 적에게 1.0초마다 자동 낙뢰·원소 폭풍 낙하!',
           mods:{autoStormEvery:1.0,autoStormDmg:2.1,ailmentDurMult:1.4},
           finals:[
-            {id:'cs_tempest_domain',name:'영구 뇌전 영역',summary:'차량 주위 상시 원소 오라 + 공격 범위 ×1.35!',mods:{tempestAura:true,tempestRadius:165,csReachMult:1.35}},
+            {id:'cs_tempest_domain',name:'영구 뇌전 영역',summary:'차량 주위 상시 원소 오라 + 공격 범위 +35%!',mods:{tempestAura:true,tempestRadius:165,csReachMult:1.35}},
             {id:'cs_arc_slash',name:'플라즈마 아크 참격',summary:'매 절단마다 전방 3갈래 관통 번개 광선 동시 방출!',mods:{sgArcBeams:3,sgRailDmg:1.75}}
           ]
         }

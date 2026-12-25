@@ -11,6 +11,7 @@
     }
     clear(){this.items=[];}
     add(item){
+      if(item?.kind==='drone'&&this.api.vehicle?.()?.weapon?.id==='chainsaw')return false;
       if(this.items.length>=MAX_ITEMS)return false;
       this.items.push(item);
       return true;
@@ -135,6 +136,7 @@
       }
     }
     syncDrones(npc,pose,w,owner,persistent){
+      if(this.api.vehicle?.()?.weapon?.id==='chainsaw')return 0;
       const fleet=this.items.filter(item=>item.roaming&&item.actorId===npc.id&&item.owner===owner&&!item.dead);
       const count=owner==='helper'?w.count:1;
       for(const drone of fleet){
@@ -151,6 +153,7 @@
       return launched;
     }
     boostDrones(npc,tech,pose,w){
+      if(this.api.vehicle?.()?.weapon?.id==='chainsaw')return;
       this.syncDrones(npc,pose,w,'helper',npc.seat!=='front');
       for(const drone of this.items){
         if(!drone.roaming||drone.actorId!==npc.id||drone.owner!=='helper'||drone.dead)continue;

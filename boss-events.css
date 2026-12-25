@@ -1,10 +1,11 @@
 .combat:has(.overlay:not([hidden]) .boss-event-modal) #toast { visibility: hidden; }
 
 .modal.boss-event-modal {
-  --event-pad: clamp(15px, 3vw, 27px);
+  --event-pad: clamp(14px, 2.2vw, 22px);
   display: flex;
   flex-direction: column;
-  max-width: 650px;
+  max-width: 960px;
+  width: 100%;
   max-height: 100%;
   overflow: hidden;
   padding: 0;
@@ -16,7 +17,7 @@
 
 .boss-event-heading {
   flex: none;
-  padding: var(--event-pad) var(--event-pad) 12px;
+  padding: 10px var(--event-pad) 8px;
   border-bottom: 1px solid #483e52;
 }
 
@@ -34,25 +35,26 @@
 }
 
 .boss-event-heading .modal-title {
-  margin: 10px 0 6px;
-  font-size: clamp(22px, 4vw, 30px);
+  margin: 4px 0 3px;
+  font-size: clamp(18px, 2.2vw, 22px);
 }
 
 .boss-event-heading .modal-title:focus { outline: none; }
 
 .boss-event-heading p, .boss-event-footer p {
   margin: 0;
-  font-size: 14px;
+  font-size: 12.5px;
   color: #c9bfcf;
-  line-height: 1.55;
+  line-height: 1.4;
 }
 
 .boss-event-choices {
   display: grid;
-  grid-auto-rows: max-content;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
   min-height: 0;
-  padding: 12px var(--event-pad);
+  padding: 9px var(--event-pad);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -60,12 +62,15 @@
 .boss-event-choice {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 10px;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 3px 8px;
   align-items: start;
-  min-height: 62px;
+  min-height: 58px;
+  height: 100%;
   width: 100%;
   text-align: left;
-  padding: 11px 13px;
+  padding: 9px 11px;
   color: inherit;
   background: #2d2736;
   border: 1px solid #5d4d6b;
@@ -83,7 +88,7 @@
 }
 
 .boss-event-choice strong {
-  font-size: 16px;
+  font-size: 14.5px;
 }
 
 .boss-event-choice .boss-event-meta {
@@ -113,9 +118,9 @@
 .boss-event-visual {
   grid-column: 1 / -1;
   display: grid;
-  gap: 8px;
-  margin: 4px 0 6px;
-  padding: 9px 10px;
+  gap: 4px;
+  margin: 1px 0 2px;
+  padding: 5px 7px;
   background: #1a1721;
   border: 1px solid #483c57;
   border-radius: 5px;
@@ -126,12 +131,12 @@
   align-items: center;
   gap: 5px;
   width: fit-content;
-  padding: 3px 8px;
+  padding: 1px 6px;
   background: #2b2336;
   border: 1px solid #7d6299;
   border-radius: 4px;
   color: #e4d4f2;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .boss-event-slot-pill b {
@@ -142,9 +147,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 76px;
-  max-height: 112px;
-  padding: 4px 8px;
+  min-height: 46px;
+  max-height: 64px;
+  padding: 2px 6px;
   background: #12151d;
   border: 1px solid #353042;
   border-radius: 4px;
@@ -153,24 +158,24 @@
 
 .boss-event-assembly svg {
   width: 100%;
-  max-width: 340px;
+  max-width: 245px;
   height: auto;
-  max-height: 102px;
+  max-height: 58px;
 }
 
 .boss-event-sprites {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .boss-event-sprite-box {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 6px 8px;
+  gap: 1px;
+  padding: 3px 5px;
   background: #231e2c;
   border: 1px solid #463a54;
   border-radius: 4px;
@@ -183,27 +188,27 @@
 }
 
 .boss-event-sprite-box small {
-  font-size: 11px;
+  font-size: 10px;
   color: #b7a9c4;
 }
 
 .boss-event-sprite-box b {
-  font-size: 12px;
+  font-size: 11px;
   color: #f4eef6;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .boss-event-part-art {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
+  height: 28px;
   width: 100%;
 }
 
 .boss-event-part-art svg {
-  max-width: 88px;
-  max-height: 42px;
+  max-width: 68px;
+  max-height: 26px;
   width: auto;
   height: auto;
 }
@@ -231,9 +236,9 @@
   display: flex;
   flex: none;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
-  padding: 10px var(--event-pad) 12px;
+  padding: 7px var(--event-pad) 8px;
   border-top: 1px solid #483e52;
 }
 
@@ -242,9 +247,14 @@
   align-items: center;
   flex-shrink: 0;
   gap: 8px;
+  padding: 8px 13px;
   background: #24212c;
   border-color: #685876;
   color: #e6daed;
+}
+
+@media (max-width: 720px) {
+  .boss-event-choices { grid-template-columns: 1fr; }
 }
 
 @media (pointer: coarse) {
@@ -254,17 +264,17 @@
 .boss-event-quip {
   display: block;
   grid-column: 1 / -1;
-  margin-top: 5px;
-  font-size: 12px;
+  margin-top: 2px;
+  font-size: 11.5px;
   font-style: italic;
   color: #f0c987;
-  line-height: 1.45;
+  line-height: 1.35;
   opacity: .92;
 }
 .boss-event-heading .boss-event-quip {
-  margin-top: 8px;
-  padding-left: 9px;
+  margin-top: 4px;
+  padding-left: 8px;
   border-left: 2px solid #e5b869;
   color: #f4d292;
-  font-size: 13px;
+  font-size: 12px;
 }

@@ -32,7 +32,7 @@
 
   // Full-resolution 5-frame AI-drawn pixel sprite sheets (4 continuous loop frames + 1 dedicated blink frame, each 864x1152)
   const SPRITE_SHEETS = {
-    mira: { src: 'assets/crew/sheets/mira_sheet.png?v=3', dur: '1.04s', breath: '2.08s', blinkMin: 2800, blinkMax: 4400 },
+    mira: { src: 'assets/crew/sheets/mira_sheet.png?v=4', dur: '1.04s', breath: '2.08s', blinkMin: 2800, blinkMax: 4400 },
     hana: { src: 'assets/crew/sheets/hana_sheet.png?v=3', dur: '0.72s', breath: '2.16s', blinkMin: 3000, blinkMax: 4600 }
   };
 

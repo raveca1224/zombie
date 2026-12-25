@@ -40,7 +40,7 @@
     // 9) 거대 참격 — TFT 검성 / 톱날 검기
     cleaveRange:n=>`절단 사거리 +${percent(n)}`,
     cleaveArc:n=>`휘두름 각도 +${percent(n)}`,
-    cleaveWave:p=>`${p.every}회마다 사거리 ×${number(p.reachMult)} 거대 검기 파동 투사 (${percent(p.damage)})`,
+    cleaveWave:p=>`${p.every}회마다 사거리 +${percent(p.reachMult-1)} 거대 검기 파동 투사 (${percent(p.damage)})`,
     cleaveSpin:p=>`${p.prism?'✦ 프리즘 [천하무쌍 검기폭풍]: ':''}${p.every}회마다 ${p.double?'2연속 ':''}360° 초광역 대절단 (${percent(p.damage)})${p.orbitSaws?` + 상시 회전 검기 톱날 ${p.orbitSaws}기!`:''}`,
     // 10) 돌격 차체 — TFT 저거너트 / 공성 전차
     hullMove:n=>`차체 이동속도 +${percent(n)}`,
@@ -203,7 +203,7 @@
         {duelist:{max:22,perRate:.045,perMove:.02,hyper:true},bulletStorm:{every:3,count:5,damage:.95}},
         {duelist:{max:30,perRate:.05,perMove:.022,hyper:true},bulletStorm:{every:3,count:7,damage:1.20,prism:true}}
       ])}
-  }).filter(([id])=>id!=='cleave'&&id!=='chassis'));
+  }).filter(([id])=>!['cleave','chassis','shock','reaction','burn','chill','sweep','ordnance'].includes(id)));
   const shotgunTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>id!=='feed'&&id!=='ordnance'&&id!=='cleave'&&id!=='chassis'&&id!=='drone'));
   const chainsawTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>!['pierce','feed','ordnance','ballistic','multishot','sweep','drone'].includes(id)));
   chainsawTags.precision={...TAGS.precision,description:'TFT 저격수 컨셉: 절단 치명타 표식·유도 검기탄·하늘에서 내리꽂히는 궤도 레이저 포격!',

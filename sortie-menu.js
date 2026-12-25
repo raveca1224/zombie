@@ -114,23 +114,27 @@
       <p class="modal-copy sortie-note">이 슬롯의 기지 진행도, 차량 강화, 크레딧과 최고 기록이 삭제됩니다. 삭제한 데이터는 복구할 수 없습니다.</p>
       <div class="action-row"><button class="secondary-btn" id="keepSave">취소</button><button class="sortie-delete confirm" id="confirmSaveDelete">세이브 ${slot} 삭제</button></div>`;
   }
-  function crewBoard(base,plan){
+  function crewBoard(base,plan,weapon='pistol'){
     const campaign=IronBaseCampaign;
+    const isChainsaw=weapon==='chainsaw';
     const roster=IronCrew.CHARACTERS.filter(person=>campaign.crewUnlocked(base,person.id));
     const seats=['front','rearLeft','rearRight'].map(id=>IronCrew.SEATS.find(seat=>seat.id===id));
-    const filled=seats.filter(seat=>plan[seat.id]).length;
+    const filled=seats.filter(seat=>{const id=plan[seat.id];return id&&!(isChainsaw&&IronCrew.character(id)?.gear==='drone');}).length;
     return `<div class="sortie-crew-heading"><h3 id="sortieCrewHeading">출격 승무원</h3><span>${filled} / 3석 배치</span></div>
-      <p class="sortie-crew-note">${roster.length?'배치한 승무원은 전투 Lv.1부터 함께 출격합니다.':'개인 의뢰를 통해 배치 권한을 해금한 승무원이 여기에 나타납니다.'}</p>
+      <p class="sortie-crew-note">${roster.length?(isChainsaw?'전기톱 출격 시 드론 장비 승무원은 출격에서 제외됩니다.':'배치한 승무원은 전투 Lv.1부터 함께 출격합니다.'):'개인 의뢰를 통해 배치 권한을 해금한 승무원이 여기에 나타납니다.'}</p>
       <div class="sortie-crew-grid">${seats.map(seat=>{
-        const person=roster.find(candidate=>candidate.id===plan[seat.id]);
+        const rawPerson=roster.find(candidate=>candidate.id===plan[seat.id]);
+        const blockedDrone=isChainsaw&&rawPerson?.gear==='drone';
+        const person=blockedDrone?null:rawPerson;
         const front=seat.id==='front',gear=person?IronCrew.loadout(person.id):null;
         return `<div class="sortie-seat" data-occupied="${!!person}">
           <label for="plan-${seat.id}"><strong>${seat.name}</strong><small>${front?'패시브 지원':'자동 공격'}</small></label>
           <select id="plan-${seat.id}" data-plan-seat="${seat.id}" ${roster.length?'':'disabled'}>
             <option value="">빈 좌석</option>
             ${roster.map(candidate=>{
-              const assigned=seats.some(other=>other.id!==seat.id&&plan[other.id]===candidate.id);
-              return `<option value="${candidate.id}" ${person===candidate?'selected':assigned?'disabled':''}>${candidate.name} · NPC Lv.${campaign.contactLevel(base,candidate.id)}${assigned?' (배치됨)':''}</option>`;
+              const droneBlocked=isChainsaw&&candidate.gear==='drone';
+              const assigned=seats.some(other=>other.id!==seat.id&&plan[other.id]===candidate.id&&!(isChainsaw&&candidate.gear==='drone'));
+              return `<option value="${candidate.id}" ${person===candidate?'selected':(assigned||droneBlocked)?'disabled':''}>${candidate.name} · NPC Lv.${campaign.contactLevel(base,candidate.id)}${droneBlocked?' (전기톱 제외)':assigned?' (배치됨)':''}</option>`;
             }).join('')}
           </select>
           ${person?`<div class="sortie-seat-effect"><img src="${IronCrew.portrait(person.id)}" alt=""><div><strong>${front?person.passive:gear.name}</strong><p>${front?person.effect:gear.desc||'전용 장비로 주변 적을 공격합니다.'}</p></div></div>`:''}
@@ -176,7 +180,7 @@
         }).join('')}
       </div></section>
       <div id="sortieExclusions">${exclusionControls(selectedWeapon,excluded)}</div>
-      <section class="sortie-section sortie-crew" id="sortieCrew" aria-labelledby="sortieCrewHeading">${crewBoard(base,plan)}</section>
+      <section class="sortie-section sortie-crew" id="sortieCrew" aria-labelledby="sortieCrewHeading">${crewBoard(base,plan,selectedWeapon)}</section>
       <div class="action-row"><button class="primary-btn" id="confirmSortie">출격</button><button class="secondary-btn" id="practiceSortie">무적 연습</button><button class="secondary-btn" id="cancelSortieButton">기지로 돌아가기</button></div>`;
   }
   globalThis.IronSortie={slots,weapons,storageFor,record,recordKey,mark,slotStatus,erase,createUnlockedSave,title,settings,saves,deleteConfirmation,deployment,crewBoard,exclusionControls,canDeploy,canUseWeapon};

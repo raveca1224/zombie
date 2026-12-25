@@ -71,8 +71,9 @@
     const bomber=kind==='bomber';
     const sniper=kind==='sniper'||kind==='sniper2'||kind==='sniper3'||kind==='sniper4';
     const strong=tier>0||sniper||['shambler','brute','boss','splitter','crawler','bomber','roller'].includes(kind);
-    const sniperEdge={sniper:'#ff5e7e',sniper2:'#ff446b',sniper3:'#ff2e58',sniper4:'#ff1e4c'}[kind];
-    return {strong,fill:'#080b0e',edge:sniperEdge||(kind==='roller'?'#ff3b5c':bomber?'#b8ff70':strong?'#ffa2b0':'#e4f5f0')};
+    const sniperColors={sniper:'#ff5e7e',sniper2:'#ff446b',sniper3:'#ff2e58',sniper4:'#ff1e4c'};
+    const edge=bomber?'#b8ff70':sniper?sniperColors[kind]:kind==='roller'?'#ff3b5c':(strong?'#ffa2b0':'#e4f5f0');
+    return {strong,fill:'#080b0e',edge};
   };
   const fogRadius=(width,height,bonus=0)=>Math.max(260,Math.min(720,Math.min(width,height)*.72))*(1+bonus);
   function gunnerPose(pivot,angle,scale=1,recoil=0,reload=0,weapon=null,foregrip=false,baseZ=0){
@@ -322,9 +323,23 @@
       c.strokeText(text.label,x,q.y);c.fillText(text.label,x,q.y);c.restore();
     }
     ground(){
-      const c=this.ctx,b=groundBounds(this.camera,this.width,this.height),tile=240;this.props=[];this.roadWrecks=[];this.shops=[];this.trees=[];
-      if(this.battleMap==='coast'){c.fillStyle='#0a0b0e';c.fillRect(0,0,this.width,this.height);IronBattleMaps.drawGround(this);return;}
-      // Seamless dark-night grass meadow floor (NO trees, NO square tiles!)
+      const c=this.ctx,b=groundBounds(this.camera,this.width,this.height),tile=240;this.props=[];this.roadWrecks=[];this.shops=[];this.trees=[];this.fireProps=[];
+      if(this.battleMap==='coast'){
+        c.fillStyle='#0a0b0e';c.fillRect(0,0,this.width,this.height);IronBattleMaps.drawGround(this);
+        // Sparse burning barrels & crimson road flares along the coastal highway!
+        const cTile=540,gx0=Math.floor(b.minX/cTile)-1,gx1=Math.ceil(b.maxX/cTile)+1,gy0=Math.floor(b.minY/cTile)-1,gy1=Math.ceil(b.maxY/cTile)+1;
+        for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){
+          const n=hash(gx*3.1+19,gy*5.7-11);
+          if(n<.76)continue;
+          const fx=gx*cTile+hash(gx+4.3,gy+8.1)*cTile,fy=gy*cTile+hash(gy+2.7,gx+6.9)*cTile;
+          if(Math.hypot(fx,fy)<155)continue;
+          if(!visible(fx,fy,this.camera,this.width,this.height,260))continue;
+          const kind=n>.92?'brazier':n>.84?'flare':'barrel';
+          this.fireProps.push({x:fx,y:fy,kind,seed:n,r:kind==='brazier'?250:kind==='barrel'?230:195});
+        }
+        return;
+      }
+      // Dark-night seamless grassy field (NO trees, NO rocks!) + sparse burning blood/fire light props!
       c.fillStyle='#1b2b20';c.fillRect(0,0,this.width,this.height);
       this.floor(c=>{
         const gx0=Math.floor(b.minX/tile),gx1=Math.ceil(b.maxX/tile),gy0=Math.floor(b.minY/tile),gy1=Math.ceil(b.maxY/tile);
@@ -332,26 +347,40 @@
           const x=gx*tile,y=gy*tile;
           if(!visible(x+120,y+120,this.camera,this.width,this.height,240))continue;
           const n=hash(gx,gy);
-          // Subtle soft darker meadow shadow patch
-          if(n>.45){
-            c.fillStyle='#152319';
+          if(n>.42){
+            c.fillStyle=n>.72?'#223527':'#17251b';
             c.beginPath();
-            c.ellipse(x+60+n*110,y+60+hash(gy,gx)*110,55+n*38,38+n*26,n*3,0,TAU);
+            c.ellipse(x+55+n*120,y+55+hash(gy,gx)*120,56+n*40,38+n*26,n*3,0,TAU);
             c.fill();
           }
-          // Organic grass blade tufts across the meadow
           for(let i=0;i<7;i++){
             const q=hash(gx+i*3.7,gy-i*2.3),rx=x+hash(gx+i*1.9,gy+7.1)*tile,ry=y+q*tile;
-            c.strokeStyle=q>.55?'#2f4b34':'#243b29';
-            c.lineWidth=1.8;
+            c.strokeStyle=q>.52?'#2f4b34':'#243b29';
+            c.lineWidth=1.7;
             c.beginPath();
-            c.moveTo(rx,ry);c.lineTo(rx-4.5,ry-7-q*3);
-            c.moveTo(rx+1,ry);c.lineTo(rx+1,ry-9-q*3);
-            c.moveTo(rx+2,ry);c.lineTo(rx+6,ry-6.5-q*2.5);
+            c.moveTo(rx,ry);c.lineTo(rx-4.5,ry-7.5-q*3);
+            c.moveTo(rx+1,ry);c.lineTo(rx+1,ry-9.5-q*3);
+            c.moveTo(rx+2,ry);c.lineTo(rx+6,ry-7-q*2.5);
             c.stroke();
           }
         }
       });
+      // Sparse non-blocking burning oil drums, flaming tire pyres & crimson-amber blood-stained road flares!
+      const fTile=520,fgx0=Math.floor(b.minX/fTile)-1,fgx1=Math.ceil(b.maxX/fTile)+1,fgy0=Math.floor(b.minY/fTile)-1,fgy1=Math.ceil(b.maxY/fTile)+1;
+      for(let gx=fgx0;gx<=fgx1;gx++)for(let gy=fgy0;gy<=fgy1;gy++){
+        const n=hash(gx*4.13+7.1,gy*6.37-3.9);
+        if(n<.73)continue;
+        const fx=gx*fTile+70+hash(gx+9.1,gy+1.7)*(fTile-140);
+        const fy=gy*fTile+70+hash(gy+5.3,gx+2.9)*(fTile-140);
+        if(Math.hypot(fx,fy)<150)continue;
+        if(!visible(fx,fy,this.camera,this.width,this.height,270))continue;
+        const kind=n>.91?'brazier':n>.81?'flare':'barrel';
+        this.fireProps.push({x:fx,y:fy,kind,seed:n,r:kind==='brazier'?250:kind==='barrel'?230:200});
+      }
+      // Guarantee two atmospheric starter light landmarks near spawn so the dark night opens with fire & blood glow!
+      for(const starter of [{x:210,y:-155,kind:'barrel',seed:.31,r:235},{x:-225,y:140,kind:'flare',seed:.67,r:205}]){
+        if(visible(starter.x,starter.y,this.camera,this.width,this.height,270))this.fireProps.push(starter);
+      }
     }
     stone(p){const {x,y,n}=p;this.prism([[x-17,y-7],[x-3,y-18],[x+18,y-9],[x+22,y+9],[x-9,y+12]],0,7+n*5,'#55575d','#303239','#70727a');this.line([[x-12,y-5,12],[x+2,y,12],[x+9,y-7,12]],'#272a30',1);}
     crewHead(head,angle,scale,look){
@@ -594,6 +623,15 @@
         if(model?.slots.control)rifleBox(18,6,7,4,75,81,'#acb6bd','#4b5664');if(model?.slots.controlForward)rifleBox(32,6,7,4,75,81,'#b3c6d0','#425c6b');if(model?.slots.grenadeSightForward)rifleBox(34,0,8,6,84,91,'#a4cdd4','#2d4759');
         const tuned=globalThis.IronArmory?.AMMO_SLOTS.some(slot=>model?.active(slot)&&globalThis.IronArmory.PARTS[model.slots[slot]]?.effect);
         if(tuned){rifleBox(13,4.8,6,1.2,65,74,'#25424c','#182f38');const q=this.at(...R(16,6,70));c.fillStyle='#c2d6bf';c.fillRect(q.x-1.5*scale,q.y-2*scale,3*scale,4*scale);}
+      }
+      if(!model&&look){
+        // Top-mounted tactical weapon flashlight on every NPC (both field rescues & vehicle crew!)
+        const fx=weapon?.action&&weapon.action!=='gun'?Math.max(10,Math.min(20,reach-13)):Math.max(18,reach-16);
+        rifleBox(fx,1.1,9.5,3.8,83.2,88.2,'#3c4957','#1c242d');
+        rifleBox(fx+8.8,0.8,2.6,4.4,82.6,88.8,'#d7e7f2','#6d8090');
+        const lens=this.at(...R(fx+11.6,3,85.7));
+        c.fillStyle='#ffffff';
+        c.beginPath();c.arc(lens.x,lens.y,2.3*scale,0,TAU);c.fill();
       }
       drawArm(pose.arms.find(a=>a.side!==farSide));
       c.restore();
@@ -1898,7 +1936,7 @@
       // roller -> Fast-rolling 1-hit tangled human wheel, splitter -> Centaur-posture swarm, crawler -> 3-headed scuttling swarm, brute/boss -> Minotaur-posture human swarm
       const isColonyMonster=!elite&&(e.kind==='brute'||e.kind==='splitter'||e.kind==='crawler'||e.kind==='roller'||boss);
       if(isColonyMonster){
-        const edgeCol=style.edge,coreCol=e.slow>0?'#236a99':'#16080e',seamCol=e.slow>0?'#52b4ed':'#dc4c66';
+        const edgeCol=style.edge,coreCol=e.slow>0?'#236a99':'#16080e',seamCol=e.slow>0?'#7dd8ff':'#dc4c66';
         const eyeCol='#ffd4dc';
         const P=(x,y,z)=>this.at(...L(x,y,z));
         const wriggle=this.reducedMotion?0:Math.sin(time*7+(e.phase||0));
@@ -2387,12 +2425,13 @@
       if(!stains?.length)return;
       this.floor(c=>{
         let drawn=0;
-        for(let idx=stains.length-1;idx>=0&&drawn<42;idx--){
+        for(let idx=stains.length-1;idx>=0&&drawn<44;idx--){
           const b=stains[idx];
-          if(!visible(b.x,b.y,this.camera,this.width,this.height,70))continue;
+          if(!visible(b.x,b.y,this.camera,this.width,this.height,85))continue;
           drawn++;
-          c.globalAlpha=Math.min(1,b.life/12)*.8;
-          c.fillStyle='#681724';c.beginPath();c.ellipse(b.x,b.y,b.r,b.r*.56,b.angle,0,TAU);c.fill();
+          c.globalAlpha=Math.min(.82,b.life/12*.78);
+          c.fillStyle=b.seed>.5?'#58111e':'#701626';
+          c.beginPath();c.ellipse(b.x,b.y,b.r,b.r*.62,b.angle,0,TAU);c.fill();
         }
         c.globalAlpha=1;
       });
@@ -2712,7 +2751,7 @@
         lights.push({...p,radius,strength});
       };
       for(const blast of this.effects?.blasts||[]){
-        if(blast.time<.68)add(blast.x,blast.y,26,Math.max(85,blast.r*1.25),Math.min(1,1.15-blast.time));
+        if(blast.time<.76)add(blast.x,blast.y,26,Math.max(125,blast.r*1.58),Math.min(1,1.2-blast.time));
       }
       for(const item of this.supplyDrops||[]){
         if(!item.dead)add(item.x,item.y,22,58,1);
@@ -2721,7 +2760,7 @@
         if(!box.dead)add(box.x,box.y,28,box.boss?74:54,.92);
       }
       for(const field of this.fields||[]){
-        add(field.x,field.y,18,Math.max(76,(field.r||50)*1.32),Math.min(.96,field.life/.3));
+        add(field.x,field.y,18,Math.max(105,(field.r||50)*1.55),Math.min(1,field.life/.28));
       }
       for(const bolt of this.bolts||[]){
         if(bolt.vertical)add(bolt.x,bolt.y,26,145,Math.min(1,bolt.life/.28));
@@ -2744,57 +2783,341 @@
       gx.fillStyle=gr;gx.fillRect(0,0,64,64);
       return cv;
     }
+    drawFireProp(prop,time){
+      const {x,y,kind,seed}=prop,c=this.ctx;
+      const flick=Math.sin(time*11+seed*23)*.5+.5;
+      // Scorched dark base & crimson blood puddle around flare/brazier so props feel grounded in the combat zone!
+      this.floor(fc=>{
+        fc.save();
+        if(kind==='flare'){
+          fc.fillStyle='rgba(128,18,38,.78)';
+          fc.beginPath();fc.ellipse(x+9,y+5,28,17,seed*3,0,TAU);fc.fill();
+          fc.fillStyle='rgba(198,32,62,.62)';
+          fc.beginPath();fc.ellipse(x+5,y+3,16,10,seed*3,0,TAU);fc.fill();
+        }else{
+          fc.fillStyle='rgba(8,6,6,.56)';
+          fc.beginPath();fc.ellipse(x,y,kind==='brazier'?29:22,kind==='brazier'?19:15,0,0,TAU);fc.fill();
+          fc.fillStyle='rgba(140,22,38,.44)';
+          fc.beginPath();fc.ellipse(x+14,y+10,16,10,seed*4,0,TAU);fc.fill();
+        }
+        fc.restore();
+      });
+      if(kind==='barrel'){
+        const base=[[x-11,y-9],[x+11,y-9],[x+13,y+9],[x-13,y+9]];
+        this.prism(base,0,28,'#2c1b18','#3e2824','#140d0c');
+        const top=this.at(x,y,28),mid=this.at(x,y,14);
+        c.save();
+        c.strokeStyle='#5c3f36';c.lineWidth=1.5;
+        c.beginPath();c.ellipse(mid.x,mid.y,12.5,6.2,0,0,Math.PI);c.stroke();
+        c.fillStyle=flick>.5?'#ffae42':'#ff6b26';
+        c.fillRect(mid.x-5,mid.y-3,3.5,5);
+        c.fillRect(mid.x+2,mid.y-1,3.5,5);
+        c.fillStyle='#ff7c2b';
+        c.beginPath();c.ellipse(top.x,top.y,10.5,5.5,0,0,TAU);c.fill();
+        c.fillStyle='#ffe680';
+        c.beginPath();c.ellipse(top.x,top.y,6.8,3.4,0,0,TAU);c.fill();
+        c.restore();
+      }else if(kind==='brazier'){
+        const q0=this.at(x,y,4),q1=this.at(x,y,12),q2=this.at(x+2,y-2,19);
+        c.save();
+        for(const [pt,rx,ry] of [[q0,20,10.5],[q1,17.5,9.2],[q2,13.5,7.2]]){
+          c.fillStyle='#19171b';c.strokeStyle='#342a2d';c.lineWidth=1.6;
+          c.beginPath();c.ellipse(pt.x,pt.y,rx,ry,0,0,TAU);c.fill();c.stroke();
+        }
+        c.fillStyle='#ff5824';
+        c.beginPath();c.ellipse(q2.x,q2.y,9.5,5,0,0,TAU);c.fill();
+        c.fillStyle='#ffd86b';
+        c.beginPath();c.ellipse(q2.x,q2.y,5.5,3,0,0,TAU);c.fill();
+        c.restore();
+      }else{
+        const a=this.at(x-8,y-3,3),b=this.at(x+6,y+3,5);
+        c.save();
+        c.strokeStyle='#1c090e';c.lineWidth=6.5;c.lineCap='round';
+        c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+        c.strokeStyle='#c92c46';c.lineWidth=3.8;
+        c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+        c.fillStyle='#fff6d6';
+        c.beginPath();c.arc(b.x,b.y,3.4+flick*1.4,0,TAU);c.fill();
+        c.restore();
+      }
+    }
+    _npcFlashlights(g,demo=false){
+      const list=[];
+      // 1) Field rescue NPCs aiming in the dark
+      for(const npc of this.rescues||[]){
+        if(npc.dead||!visible(npc.x,npc.y,this.camera,this.width,this.height,420))continue;
+        const a=npc.turret??npc.direction??0;
+        const m=rescueMuzzle(npc);
+        list.push({x:m[0],y:m[1],z:(m[2]||52)+5,angle:a,beamLen:345,spreadOut:108,spreadIn:56});
+      }
+      // 2) Boarded vehicle crew NPCs aiming from the rear hatches
+      if(!demo&&g&&!(typeof g.deathTime==='number'&&g.deathTime>=.12)){
+        for(const npc of this.companions||[]){
+          if(npc.seat==='front')continue;
+          const pos=IronCrew.pose(g,npc.seat);
+          const a=npc.turret??g.turret??0;
+          const m=crewMuzzle(pos,a,npc.weapon);
+          list.push({x:m[0],y:m[1],z:(m[2]||56)+5,angle:a,beamLen:380,spreadOut:118,spreadIn:62});
+        }
+      }
+      return list;
+    }
+    drawNpcFlashlightsPostFog(g,demo=false){
+      const lights=this._npcFlashlights(g,demo);
+      if(!lights.length)return;
+      this.floor(fc=>{
+        fc.save();
+        fc.globalCompositeOperation='lighter';
+        for(const fl of lights){
+          fc.save();
+          fc.translate(fl.x,fl.y);
+          fc.rotate(fl.angle);
+          const outer=fc.createLinearGradient(0,0,fl.beamLen,0);
+          outer.addColorStop(0,'rgba(240,250,255,.20)');
+          outer.addColorStop(.40,'rgba(225,244,255,.105)');
+          outer.addColorStop(.78,'rgba(210,238,255,.038)');
+          outer.addColorStop(1,'rgba(200,232,255,0)');
+          fc.fillStyle=outer;
+          fc.beginPath();
+          fc.moveTo(-2,-7);
+          fc.lineTo(fl.beamLen,-fl.spreadOut);
+          fc.quadraticCurveTo(fl.beamLen+32,0,fl.beamLen,fl.spreadOut);
+          fc.lineTo(-2,7);
+          fc.closePath();fc.fill();
+          const inner=fc.createLinearGradient(0,0,fl.beamLen*.88,0);
+          inner.addColorStop(0,'rgba(255,255,246,.26)');
+          inner.addColorStop(.45,'rgba(240,250,255,.12)');
+          inner.addColorStop(1,'rgba(220,244,255,0)');
+          fc.fillStyle=inner;
+          fc.beginPath();
+          fc.moveTo(-1,-4);
+          fc.lineTo(fl.beamLen*.88,-fl.spreadIn);
+          fc.quadraticCurveTo(fl.beamLen*.96,0,fl.beamLen*.88,fl.spreadIn);
+          fc.lineTo(-1,4);
+          fc.closePath();fc.fill();
+          fc.restore();
+        }
+        fc.restore();
+      });
+      // Bright tactical LED lens bloom right on top of each NPC's gun!
+      const c=this.ctx;
+      c.save();
+      for(const fl of lights){
+        const pt=this.at(fl.x,fl.y,fl.z);
+        const lg=c.createRadialGradient(pt.x,pt.y,1,pt.x,pt.y,11);
+        lg.addColorStop(0,'rgba(255,255,252,.94)');
+        lg.addColorStop(.38,'rgba(222,246,255,.46)');
+        lg.addColorStop(1,'rgba(195,235,255,0)');
+        c.fillStyle=lg;
+        c.beginPath();c.arc(pt.x,pt.y,11,0,TAU);c.fill();
+      }
+      c.restore();
+    }
+    drawFireAndBloodGlowPostFog(time){
+      const c=this.ctx;
+      const hasProps=!!this.fireProps?.length;
+      const hasFields=!!this.fields?.length;
+      const hasBolts=!!this.bolts?.length;
+      const hasTech=!!this.crewTech?.length;
+      if(hasProps||hasFields||hasBolts||hasTech){
+        this.floor(fc=>{
+          fc.save();
+          fc.globalCompositeOperation='lighter';
+          // 1) Burning field props (barrels, tire pyres, road flares)
+          for(const prop of this.fireProps||[]){
+            const flick=Math.sin(time*11+prop.seed*23)*.5+.5;
+            const rad=prop.r*(.86+flick*.14);
+            const g=fc.createRadialGradient(prop.x,prop.y,4,prop.x,prop.y,rad);
+            if(prop.kind==='flare'){
+              g.addColorStop(0,'rgba(255,90,108,.44)');
+              g.addColorStop(.32,'rgba(255,62,76,.22)');
+              g.addColorStop(.68,'rgba(195,28,54,.08)');
+              g.addColorStop(1,'rgba(140,12,32,0)');
+            }else{
+              g.addColorStop(0,'rgba(255,212,118,.38)');
+              g.addColorStop(.30,'rgba(255,126,46,.22)');
+              g.addColorStop(.68,'rgba(210,56,24,.07)');
+              g.addColorStop(1,'rgba(160,24,10,0)');
+            }
+            fc.fillStyle=g;
+            fc.beginPath();fc.arc(prop.x,prop.y,rad,0,TAU);fc.fill();
+          }
+          // 2) Fire fields (불장판) illuminate surrounding ground with warm flickering firelight!
+          for(const field of this.fields||[]){
+            if(!(field.groundDamage||field.kind==='ember'||field.kind==='fire'))continue;
+            if(!visible(field.x,field.y,this.camera,this.width,this.height,(field.r||60)*2))continue;
+            const fade=Math.min(1,field.life/.3);
+            const flick=Math.sin(time*13+field.x*.07+field.y*.05)*.5+.5;
+            const rad=Math.max(125,(field.r||60)*1.95)*(.90+flick*.12);
+            const fg=fc.createRadialGradient(field.x,field.y,6,field.x,field.y,rad);
+            fg.addColorStop(0,`rgba(255,204,104,${(.38*fade).toFixed(3)})`);
+            fg.addColorStop(.36,`rgba(255,108,36,${(.22*fade).toFixed(3)})`);
+            fg.addColorStop(.72,`rgba(210,48,18,${(.07*fade).toFixed(3)})`);
+            fg.addColorStop(1,'rgba(160,20,8,0)');
+            fc.fillStyle=fg;
+            fc.beginPath();fc.arc(field.x,field.y,rad,0,TAU);fc.fill();
+          }
+          // 3) Electric lightning bolts (전기 이펙트) flash-illuminate the ground around strikes & arcs!
+          for(const b of this.bolts||[]){
+            const alpha=Math.min(1,(b.life/Math.max(.01,b.max))*1.25);
+            const bx=b.vertical?b.x:(b.tx??b.x),by=b.vertical?b.y:(b.ty??b.y);
+            const rad=b.vertical?215:145;
+            const eg=fc.createRadialGradient(bx,by,4,bx,by,rad);
+            eg.addColorStop(0,`rgba(215,240,255,${(.44*alpha).toFixed(3)})`);
+            eg.addColorStop(.34,`rgba(154,108,255,${(.24*alpha).toFixed(3)})`);
+            eg.addColorStop(.72,`rgba(110,64,235,${(.08*alpha).toFixed(3)})`);
+            eg.addColorStop(1,'rgba(80,36,200,0)');
+            fc.fillStyle=eg;
+            fc.beginPath();fc.arc(bx,by,rad,0,TAU);fc.fill();
+            if(!b.vertical&&b.tx!=null){
+              const mx=(b.x+b.tx)*.5,my=(b.y+b.ty)*.5,mr=115;
+              const mg=fc.createRadialGradient(mx,my,3,mx,my,mr);
+              mg.addColorStop(0,`rgba(195,226,255,${(.30*alpha).toFixed(3)})`);
+              mg.addColorStop(.45,`rgba(148,100,255,${(.15*alpha).toFixed(3)})`);
+              mg.addColorStop(1,'rgba(90,44,210,0)');
+              fc.fillStyle=mg;
+              fc.beginPath();fc.arc(mx,my,mr,0,TAU);fc.fill();
+            }
+          }
+          // 4) Crew tactic electric & fire zones illuminate surrounding ground!
+          for(const tech of this.crewTech||[]){
+            if(!tech.p)continue;
+            if(tech.kind==='zone'&&(tech.mode==='electric'||tech.mode==='fire')){
+              const rad=(tech.radius||80)*1.75;
+              const tg=fc.createRadialGradient(tech.p.x,tech.p.y,6,tech.p.x,tech.p.y,rad);
+              if(tech.mode==='fire'){
+                tg.addColorStop(0,'rgba(255,194,96,.34)');
+                tg.addColorStop(.45,'rgba(255,104,34,.16)');
+                tg.addColorStop(1,'rgba(180,30,10,0)');
+              }else{
+                tg.addColorStop(0,'rgba(200,234,255,.34)');
+                tg.addColorStop(.45,'rgba(148,102,255,.18)');
+                tg.addColorStop(1,'rgba(90,46,210,0)');
+              }
+              fc.fillStyle=tg;
+              fc.beginPath();fc.arc(tech.p.x,tech.p.y,rad,0,TAU);fc.fill();
+            }
+          }
+          fc.restore();
+        });
+      }
+      if(!hasProps)return;
+      c.save();
+      for(const prop of this.fireProps){
+        const zBase=prop.kind==='barrel'?28:prop.kind==='brazier'?20:6;
+        const p=this.at(prop.x,prop.y,zBase);
+        const flick=Math.sin(time*14+prop.seed*29)*.5+.5;
+        const sway=Math.sin(time*8.5+prop.seed*17)*3.6;
+        if(prop.kind==='flare'){
+          const rg=c.createRadialGradient(p.x,p.y-2,2,p.x,p.y-2,36+flick*10);
+          rg.addColorStop(0,'rgba(255,245,220,.95)');
+          rg.addColorStop(.28,'rgba(255,78,104,.72)');
+          rg.addColorStop(.68,'rgba(220,28,58,.24)');
+          rg.addColorStop(1,'rgba(180,10,36,0)');
+          c.fillStyle=rg;c.beginPath();c.arc(p.x,p.y-2,36+flick*10,0,TAU);c.fill();
+          c.fillStyle='#ffffff';
+          c.beginPath();c.arc(p.x,p.y-1,4.2+flick*1.5,0,TAU);c.fill();
+          for(let i=0;i<5;i++){
+            const ph=(time*2.6+prop.seed*7+i*.2)%1;
+            const sx=p.x+(Math.sin(i*4.1+prop.seed*11)*14+sway)*ph;
+            const sy=p.y-4-ph*34;
+            c.globalAlpha=(1-ph)*.92;
+            c.fillStyle=i%2?'#ffd2a6':'#ff5c7a';
+            c.fillRect(sx-1.5,sy-1.5,3,3);
+          }
+          c.globalAlpha=1;
+          continue;
+        }
+        const scale=prop.kind==='brazier'?1.22:1.0;
+        const h=28*scale+flick*10*scale,w=14*scale;
+        const hg=c.createRadialGradient(p.x,p.y-h*.42,3,p.x,p.y-h*.42,42*scale);
+        hg.addColorStop(0,'rgba(255,196,92,.58)');
+        hg.addColorStop(.48,'rgba(255,96,34,.24)');
+        hg.addColorStop(1,'rgba(200,36,12,0)');
+        c.fillStyle=hg;c.beginPath();c.arc(p.x,p.y-h*.42,42*scale,0,TAU);c.fill();
+        c.fillStyle='#ff4d1f';
+        c.beginPath();
+        c.moveTo(p.x-w,p.y+2);
+        c.quadraticCurveTo(p.x-w*.85,p.y-h*.55,p.x+sway,p.y-h*1.12);
+        c.quadraticCurveTo(p.x+w*.85,p.y-h*.52,p.x+w,p.y+2);
+        c.closePath();c.fill();
+        c.fillStyle='#ff7e26';
+        for(const sgn of [-1,1]){
+          const sh=h*(.68+.16*Math.sin(time*17+prop.seed*13+sgn));
+          c.beginPath();
+          c.moveTo(p.x+sgn*w*.15,p.y+2);
+          c.quadraticCurveTo(p.x+sgn*w*.95,p.y-sh*.45,p.x+sgn*w*.58+sway*.6,p.y-sh);
+          c.quadraticCurveTo(p.x+sgn*w*.2,p.y-sh*.55,p.x+sgn*w*.75,p.y+2);
+          c.closePath();c.fill();
+        }
+        c.fillStyle='#ffcb47';
+        c.beginPath();
+        c.moveTo(p.x-w*.58,p.y+1);
+        c.quadraticCurveTo(p.x-w*.45,p.y-h*.42,p.x+sway*.55,p.y-h*.78);
+        c.quadraticCurveTo(p.x+w*.45,p.y-h*.40,p.x+w*.58,p.y+1);
+        c.closePath();c.fill();
+        c.fillStyle='#fff7d2';
+        c.beginPath();
+        c.moveTo(p.x-w*.28,p.y+1);
+        c.quadraticCurveTo(p.x,p.y-h*.48,p.x+w*.28,p.y+1);
+        c.closePath();c.fill();
+        for(let i=0;i<5;i++){
+          const ph=(time*1.45+prop.seed*9+i*.21)%1;
+          const sx=p.x+Math.sin(time*5+i*3.7+prop.seed*19)*11*ph+sway*ph*.8;
+          const sy=p.y-h*.55-ph*44*scale;
+          c.globalAlpha=(1-ph)*.9;
+          c.fillStyle=i%2?'#ffe68a':'#ff7d38';
+          c.fillRect(sx-1.4,sy-1.4,2.8,2.8);
+        }
+        c.globalAlpha=1;
+      }
+      c.restore();
+    }
     vehicleHeadlightsFloor(g){
       const heavy=g.skin==='bastion',frontX=heavy?63:g.skin==='apc'?51:57,lampZ=heavy?26:g.skin==='apc'?22:21;
-      const beamLen=450,spreadOut=178,spreadIn=98;
-      // Smooth full-resolution volumetric headlight cones (drawn post-pixel-shader so gradients are silky smooth!)
+      const beamLen=640,spreadOut=218,spreadIn=124;
       this.floor(fc=>{
         fc.save();
         fc.translate(g.x,g.y);
         fc.rotate(g.hull);
         fc.globalCompositeOperation='lighter';
         const outerGrad=fc.createLinearGradient(frontX,0,frontX+beamLen,0);
-        outerGrad.addColorStop(0,'rgba(255,248,214,.14)');
-        outerGrad.addColorStop(.38,'rgba(255,242,196,.075)');
-        outerGrad.addColorStop(.78,'rgba(255,236,178,.025)');
-        outerGrad.addColorStop(1,'rgba(255,230,160,0)');
+        outerGrad.addColorStop(0,'rgba(255,250,220,.20)');
+        outerGrad.addColorStop(.38,'rgba(255,244,200,.115)');
+        outerGrad.addColorStop(.74,'rgba(255,238,182,.045)');
+        outerGrad.addColorStop(1,'rgba(255,232,164,0)');
         fc.fillStyle=outerGrad;
         fc.beginPath();
-        fc.moveTo(frontX,-17);
+        fc.moveTo(frontX-4,-24);
         fc.lineTo(frontX+beamLen,-spreadOut);
-        fc.quadraticCurveTo(frontX+beamLen+38,0,frontX+beamLen,spreadOut);
-        fc.lineTo(frontX,17);
-        fc.closePath();
-        fc.fill();
-        const lampGrad=fc.createLinearGradient(frontX,0,frontX+beamLen*.84,0);
-        lampGrad.addColorStop(0,'rgba(255,253,238,.20)');
-        lampGrad.addColorStop(.30,'rgba(255,248,216,.09)');
-        lampGrad.addColorStop(.72,'rgba(255,242,192,.025)');
-        lampGrad.addColorStop(1,'rgba(255,236,178,0)');
-        fc.fillStyle=lampGrad;
-        for(const y of [-12.5,12.5]){
-          fc.beginPath();
-          fc.moveTo(frontX,y-3.5);
-          fc.lineTo(frontX+beamLen*.84,y-spreadIn*.58);
-          fc.quadraticCurveTo(frontX+beamLen*.84+20,y,frontX+beamLen*.84,y+spreadIn*.58);
-          fc.lineTo(frontX,y+3.5);
-          fc.closePath();
-          fc.fill();
-        }
+        fc.quadraticCurveTo(frontX+beamLen+48,0,frontX+beamLen,spreadOut);
+        fc.lineTo(frontX-4,24);
+        fc.closePath();fc.fill();
+        const innerGrad=fc.createLinearGradient(frontX,0,frontX+beamLen*.90,0);
+        innerGrad.addColorStop(0,'rgba(255,254,238,.28)');
+        innerGrad.addColorStop(.45,'rgba(255,248,216,.145)');
+        innerGrad.addColorStop(.82,'rgba(255,242,196,.048)');
+        innerGrad.addColorStop(1,'rgba(255,240,192,0)');
+        fc.fillStyle=innerGrad;
+        fc.beginPath();
+        fc.moveTo(frontX-2,-16);
+        fc.lineTo(frontX+beamLen*.90,-spreadIn);
+        fc.quadraticCurveTo(frontX+beamLen*.98,0,frontX+beamLen*.90,spreadIn);
+        fc.lineTo(frontX-2,16);
+        fc.closePath();fc.fill();
         fc.restore();
       });
-      // Soft glowing lens blooms right at the two front headlight pods
       const cos=Math.cos(g.hull),sin=Math.sin(g.hull),c=this.ctx;
       if(cos+sin>=-.15){
         c.save();
         for(const y of [-12.5,12.5]){
           const hl=this.at(g.x+(frontX+1)*cos-y*sin,g.y+(frontX+1)*sin+y*cos,lampZ);
-          const lg=c.createRadialGradient(hl.x,hl.y,1,hl.x,hl.y,13);
-          lg.addColorStop(0,'rgba(255,255,244,.88)');
-          lg.addColorStop(.35,'rgba(255,246,198,.38)');
+          const lg=c.createRadialGradient(hl.x,hl.y,1,hl.x,hl.y,16);
+          lg.addColorStop(0,'rgba(255,255,246,.95)');
+          lg.addColorStop(.38,'rgba(255,248,204,.48)');
           lg.addColorStop(1,'rgba(255,240,175,0)');
           c.fillStyle=lg;
-          c.beginPath();c.arc(hl.x,hl.y,13,0,TAU);c.fill();
+          c.beginPath();c.arc(hl.x,hl.y,16,0,TAU);c.fill();
         }
         c.restore();
       }
@@ -2805,10 +3128,9 @@
       const resized=layer&&(layer.width!==fw||layer.height!==fh);
       if(resized){layer.width=fw;layer.height=fh;}
       const hullMoved=Math.abs((g.hull||0)-(this._lastFogHull||0))>.025;
-      const hasMelee=(this.meleeSwings?.length||0)>0;
-      // Throttle fog recomposition to 30Hz during steady driving; update immediately when turning headlights or swinging chainsaw!
+      const hasDynamic=(this.meleeSwings?.length||0)>0||(this.bolts?.length||0)>0||(this.fields?.length||0)>0||(this.companions?.length||0)>0||(this.rescues?.length||0)>0;
       this._fogTick=(this._fogTick||0)+1;
-      if(layer&&!resized&&this.state==='playing'&&!hullMoved&&!hasMelee&&(this._fogTick&1)===0&&this._fogReady){
+      if(layer&&!resized&&this.state==='playing'&&!hullMoved&&!hasDynamic&&(this._fogTick&1)===0&&this._fogReady){
         c.save();c.imageSmoothingEnabled=true;
         c.drawImage(layer,0,0,this.width,this.height);
         c.restore();
@@ -2836,34 +3158,108 @@
       fog.addColorStop(1,'rgba(0,0,0,.995)');
       f.fillStyle=fog;f.fillRect(0,0,this.width,this.height);
       if(layer){
-        const stamp=this._lightStamp;
+        const stamp=this._lightStamp,nowT=this.vehicleState?.time||this.idleTime||0;
         f.globalCompositeOperation='destination-out';
-        // 1) Forward vehicle headlights cone cutting clearly through night fog!
         if(!(typeof g.deathTime==='number'&&g.deathTime>=.12)){
           const h=g.hull||0,cos=Math.cos(h),sin=Math.sin(h),frontX=g.skin==='bastion'?60:g.skin==='apc'?48:54;
-          const beamLen=475;
+          const beamLen=680;
           const pt=(lx,ly,lz=10)=>this.at(g.x+lx*cos-ly*sin,g.y+lx*sin+ly*cos,lz);
           const pStart=pt(frontX-8,0,18),pEnd=pt(frontX+beamLen,0,8);
           const drawCone=(wNear,wFar,s0,s1,s2)=>{
             const grad=f.createLinearGradient(pStart.x,pStart.y,pEnd.x,pEnd.y);
             grad.addColorStop(0,`rgba(0,0,0,${s0})`);
-            grad.addColorStop(.42,`rgba(0,0,0,${s1})`);
-            grad.addColorStop(.76,`rgba(0,0,0,${s2})`);
+            grad.addColorStop(.45,`rgba(0,0,0,${s1})`);
+            grad.addColorStop(.80,`rgba(0,0,0,${s2})`);
             grad.addColorStop(1,'rgba(0,0,0,0)');
-            const nL=pt(frontX,-wNear,18),nR=pt(frontX,wNear,18),fL=pt(frontX+beamLen,-wFar,8),fR=pt(frontX+beamLen,wFar,8),fM=pt(frontX+beamLen+44,0,8);
+            const nL=pt(frontX,-wNear,18),nR=pt(frontX,wNear,18),fL=pt(frontX+beamLen,-wFar,8),fR=pt(frontX+beamLen,wFar,8),fM=pt(frontX+beamLen+56,0,8);
             f.fillStyle=grad;
             f.beginPath();
             f.moveTo(nL.x,nL.y);f.lineTo(fL.x,fL.y);f.quadraticCurveTo(fM.x,fM.y,fR.x,fR.y);f.lineTo(nR.x,nR.y);
             f.closePath();f.fill();
           };
           f.globalAlpha=1;
-          drawCone(22,225,.70,.48,.18);
-          drawCone(14,132,.92,.78,.36);
-          const mid1=pt(frontX+155,0,12),mid2=pt(frontX+295,0,10);
-          f.globalAlpha=.62;f.drawImage(stamp,mid1.x-175,mid1.y-175,350,350);
-          f.globalAlpha=.46;f.drawImage(stamp,mid2.x-210,mid2.y-210,420,420);
+          drawCone(26,265,.88,.68,.30);
+          drawCone(16,168,1.0,.94,.56);
+          const mid1=pt(frontX+170,0,12),mid2=pt(frontX+345,0,10),mid3=pt(frontX+520,0,8);
+          f.globalAlpha=.86;f.drawImage(stamp,mid1.x-195,mid1.y-195,390,390);
+          f.globalAlpha=.74;f.drawImage(stamp,mid2.x-235,mid2.y-235,470,470);
+          f.globalAlpha=.50;f.drawImage(stamp,mid3.x-250,mid3.y-250,500,500);
         }
-        // 2) Chainsaw attack flashes illuminate the entire surrounding swing zone!
+        // 1b) NPC gun-mounted tactical flashlights (field rescues & vehicle crew!) carve aimed light cones through night fog!
+        for(const fl of this._npcFlashlights(g,this.state==='briefing')){
+          const cos=Math.cos(fl.angle),sin=Math.sin(fl.angle);
+          const pt=(lx,ly,lz=12)=>this.at(fl.x+lx*cos-ly*sin,fl.y+lx*sin+ly*cos,lz);
+          const pS=pt(-4,0,fl.z),pE=pt(fl.beamLen,0,10);
+          const drawNpcCone=(wNear,wFar,s0,s1,s2)=>{
+            const grad=f.createLinearGradient(pS.x,pS.y,pE.x,pE.y);
+            grad.addColorStop(0,`rgba(0,0,0,${s0})`);
+            grad.addColorStop(.45,`rgba(0,0,0,${s1})`);
+            grad.addColorStop(.82,`rgba(0,0,0,${s2})`);
+            grad.addColorStop(1,'rgba(0,0,0,0)');
+            const nL=pt(0,-wNear,fl.z),nR=pt(0,wNear,fl.z),fL=pt(fl.beamLen,-wFar,10),fR=pt(fl.beamLen,wFar,10),fM=pt(fl.beamLen+36,0,10);
+            f.fillStyle=grad;
+            f.beginPath();
+            f.moveTo(nL.x,nL.y);f.lineTo(fL.x,fL.y);f.quadraticCurveTo(fM.x,fM.y,fR.x,fR.y);f.lineTo(nR.x,nR.y);
+            f.closePath();f.fill();
+          };
+          f.globalAlpha=1;
+          drawNpcCone(10,fl.spreadOut*1.12,.84,.64,.26);
+          drawNpcCone(6,fl.spreadIn*1.15,.98,.88,.48);
+          const m1=pt(fl.beamLen*.34,0,14),m2=pt(fl.beamLen*.68,0,12);
+          f.globalAlpha=.76;f.drawImage(stamp,m1.x-135,m1.y-135,270,270);
+          f.globalAlpha=.56;f.drawImage(stamp,m2.x-165,m2.y-165,330,330);
+        }
+        // 1c) Sparse burning field objects (barrels, tire pyres, crimson road flares) cut flickering firelight through night fog!
+        for(const prop of this.fireProps||[]){
+          const p=this.at(prop.x,prop.y,18);
+          const rad=prop.r+Math.sin(nowT*11+prop.seed*23)*12;
+          f.globalAlpha=.96;
+          f.drawImage(stamp,p.x-rad,p.y-rad,rad*2,rad*2);
+        }
+        // 1d) Fire fields (불장판) brightly illuminate the night fog!
+        for(const field of this.fields||[]){
+          if(!(field.groundDamage||field.kind==='ember'||field.kind==='fire'))continue;
+          if(!visible(field.x,field.y,this.camera,this.width,this.height,(field.r||60)*2))continue;
+          const fade=Math.min(1,field.life/.3);
+          const p=this.at(field.x,field.y,14);
+          const rad=Math.max(150,(field.r||60)*2.05)+Math.sin(nowT*13+field.x*.07)*9;
+          f.globalAlpha=.96*fade;
+          f.drawImage(stamp,p.x-rad,p.y-rad,rad*2,rad*2);
+        }
+        // 1e) Electric lightning bolts (전기 이펙트) cut vivid flash light through the night fog!
+        for(const b of this.bolts||[]){
+          const alpha=Math.min(1,(b.life/Math.max(.01,b.max))*1.35);
+          if(b.vertical){
+            const p=this.at(b.x,b.y,18),rad=225;
+            f.globalAlpha=alpha;f.drawImage(stamp,p.x-rad,p.y-rad,rad*2,rad*2);
+          }else{
+            const p1=this.at(b.x,b.y,26),p2=this.at(b.tx??b.x,b.ty??b.y,26);
+            const pm={x:(p1.x+p2.x)*.5,y:(p1.y+p2.y)*.5},rad=145;
+            f.globalAlpha=alpha*.88;f.drawImage(stamp,p1.x-rad*.85,p1.y-rad*.85,rad*1.7,rad*1.7);
+            f.globalAlpha=alpha*.92;f.drawImage(stamp,pm.x-rad,pm.y-rad,rad*2,rad*2);
+            f.globalAlpha=alpha;f.drawImage(stamp,p2.x-rad,p2.y-rad,rad*2,rad*2);
+          }
+        }
+        // 1f) Burning & shocked zombies + tesla aura illuminate the surrounding night fog!
+        let litBurn=0,litShock=0;
+        for(const e of this._visibleActors||[]){
+          if(e.burn>0&&litBurn<16){
+            litBurn++;
+            const p=this.at(e.x,e.y,24);
+            f.globalAlpha=.82;
+            f.drawImage(stamp,p.x-115,p.y-115,230,230);
+          }
+          if(e.shock>0&&litShock<16){
+            litShock++;
+            const p=this.at(e.x,e.y,24);
+            f.globalAlpha=.82;
+            f.drawImage(stamp,p.x-115,p.y-115,230,230);
+          }
+        }
+        if(this.armory?.synergies?.().bonuses?.teslaAura){
+          const tp=this.at(g.x,g.y,20),tr=185+Math.sin(nowT*16)*12;
+          f.globalAlpha=.72;f.drawImage(stamp,tp.x-tr,tp.y-tr,tr*2,tr*2);
+        }
         for(const sw of this.meleeSwings||[]){
           const p=Math.max(0,Math.min(1,1-Math.max(0,sw.life)/sw.max));
           const ease=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
@@ -2911,8 +3307,9 @@
             }
             continue;
           }
-          const p=this.at(center.x,center.y,16),radius=(tech.radius||44)*1.12;
-          f.globalAlpha=tech.kind==='zone'?.65:.9;f.drawImage(stamp,p.x-radius,p.y-radius,radius*2,radius*2);
+          const isLitZone=tech.kind==='zone'&&(tech.mode==='electric'||tech.mode==='fire');
+          const p=this.at(center.x,center.y,16),radius=(tech.radius||44)*(isLitZone?1.85:1.18);
+          f.globalAlpha=isLitZone?.95:(tech.kind==='zone'?.65:.92);f.drawImage(stamp,p.x-radius,p.y-radius,radius*2,radius*2);
         }
         f.globalAlpha=1;f.globalCompositeOperation='source-over';
         this._fogReady=true;
@@ -3185,7 +3582,8 @@
       if(!demo){for(const item of this.supplyDrops||[])if(!item.dead)this.supplyPickup(item);for(const trail of this.goldTrails||[]){const p=1-trail.life/trail.max,x=trail.x+(g.x-trail.x)*p*p,y=trail.y+(g.y-trail.y)*p*p;this.line([[x,y,15],[x+(g.x-x)*.12,y+(g.y-y)*.12,15]],'#f0d08b',2);}this.grenadePreview(g);}
       const gibList=actors.length>65?(this.effects?.gibs||[]).slice(-26):(this.effects?.gibs||[]);
       const casingList=actors.length>65?(this.effects?.casings||[]).slice(-22):(this.effects?.casings||[]);
-      const queue=[...(this.rescues||[]).filter(npc=>!npc.dead).map(npc=>({x:npc.x,y:npc.y,draw:()=>this.rescueNpc(npc)})),...(this.effects?.wreckage||[]).filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,50)).map(item=>({x:item.x,y:item.y,draw:()=>this.vehicleDebris(item)})),...gibList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,40)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item)})),...casingList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,30)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item,true)})),...(this.supplies||[]).filter(box=>!box.dead&&visible(box.x,box.y,this.camera,this.width,this.height,80)).map(box=>({x:box.x,y:box.y,draw:()=>this.supplyCrate(box)})),...this.props.map(p=>({x:p.x,y:p.y,draw:()=>this.stone(p)})),...this.roadWrecks.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawWreck(this,p)})),...this.shops.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawStorefront(this,p)})),...this.trees.filter(tree=>visible(tree.x,tree.y,this.camera,this.width,this.height,150)).map(tree=>({x:tree.x,y:tree.y,draw:()=>IronBattleMaps.drawTree(this,tree)})),...actors.map(e=>({x:e.x,y:e.y,draw:()=>this.zombie(e,demo?this.idleTime:this.vehicleState.time)})),{x:g.x,y:g.y,draw:()=>this.vehicle(g,this.armory,demo?1.5:1,demo)}];
+      const propTime=demo?this.idleTime:(this.vehicleState?.time||0);
+      const queue=[...(this.rescues||[]).filter(npc=>!npc.dead).map(npc=>({x:npc.x,y:npc.y,draw:()=>this.rescueNpc(npc)})),...(this.effects?.wreckage||[]).filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,50)).map(item=>({x:item.x,y:item.y,draw:()=>this.vehicleDebris(item)})),...gibList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,40)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item)})),...casingList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,30)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item,true)})),...(this.supplies||[]).filter(box=>!box.dead&&visible(box.x,box.y,this.camera,this.width,this.height,80)).map(box=>({x:box.x,y:box.y,draw:()=>this.supplyCrate(box)})),...this.props.map(p=>({x:p.x,y:p.y,draw:()=>this.stone(p)})),...(this.fireProps||[]).map(p=>({x:p.x,y:p.y,draw:()=>this.drawFireProp(p,propTime)})),...this.roadWrecks.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawWreck(this,p)})),...this.shops.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawStorefront(this,p)})),...this.trees.filter(tree=>visible(tree.x,tree.y,this.camera,this.width,this.height,150)).map(tree=>({x:tree.x,y:tree.y,draw:()=>IronBattleMaps.drawTree(this,tree)})),...actors.map(e=>({x:e.x,y:e.y,draw:()=>this.zombie(e,propTime)})),{x:g.x,y:g.y,draw:()=>this.vehicle(g,this.armory,demo?1.5:1,demo)}];
       if(!demo){
         for(const site of this.questSites||[]){
           const {x,y}=site.world;
@@ -3229,6 +3627,8 @@
       }
       this.fog(g);
       if(!demo&&!(typeof g.deathTime==='number'&&g.deathTime>=.12))this.vehicleHeadlightsFloor(g);
+      this.drawNpcFlashlightsPostFog(g,demo);
+      this.drawFireAndBloodGlowPostFog(propTime);
       // Luminous elemental effects rendered crisp ABOVE night fog so fire, lightning, frost, explosions & status glow vividly!
       this.floor(fc=>{for(const field of this.fields||[])this.fieldEffect(fc,field);fc.globalAlpha=1;for(const sw of this.meleeSwings||[]){
         const p=Math.max(0,Math.min(1,1-Math.max(0,sw.life)/sw.max));

@@ -325,8 +325,8 @@ function weaponReadout(model=armory,vehicle=G){
  return {
   melee:!!weapon.melee,
   damage:weaponDamage(model,vehicle,crew)*scale*initial.damage*(1+IronVariants.bonus(always,'force')),
-  reach:(weapon.reach||weapon.range||165)*(mods.range||1)*(kmR?.csReachMult||1),
-  arc:kmR?.csFull360?360:Math.min(360,((weapon.arc||Math.PI*.72)*(mods.fan||1)*(kmR?.csArcMult||1))*180/Math.PI),
+  reach:(weapon.reach||weapon.range||165)*Math.max(.45,(mods.range||1)+((kmR?.csReachMult||1)-1)),
+  arc:kmR?.csFull360?360:Math.min(360,((weapon.arc||Math.PI*.72)*Math.max(.45,(mods.fan||1)+((kmR?.csArcMult||1)-1)))*180/Math.PI),
   capacity:handling.capacity,projectiles:kmR?.sgSlug?1:kmR?.sgNukeShell?kmR.sgNukeShell:kmR?.sg360?kmR.sg360:(weapon.pellets||1)+(kmR?.sgPellets||0)+(s.multi||0)+mods.projectiles,size:(width+initial.radius)*100,maxSize:(width+full.radius)*100,
   crit:100*crit.chance,critDamage:crit.critDamage*100,
   reload:handling.reloadDuration,rate:vehicle.rate*mods.rate*crew.fireRate*(1+(bonuses.rateShot||0))*(kmR?.rateMult||1),
@@ -433,7 +433,7 @@ function planCrewSeat(e){
  if(select.value&&!IronBaseCampaign.crewUnlocked(profile.data.base,select.value))return;
  if(select.value&&Object.entries(crewDraft).some(([place,id])=>place!==seat&&id===select.value))return;
  crewDraft=IronBaseCampaign.crewPlan(profile.data.base,picks);
- $('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft);
+ $('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft,selectedWeapon);
  $('sortieCrew').querySelector(`[data-plan-seat="${seat}"]`)?.focus({preventScroll:true});
 }
 function refreshSortieExclusions(focus=null){
@@ -482,7 +482,7 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  const plan=IronBaseCampaign.crewPlan(profile.data.base,crew);
  for(const seat of IronCrew.SEATS){
   const id=plan[seat.id];
-  if(id)companions.push(makeCompanion(id,seat));
+  if(id&&!(G.weapon.id==='chainsaw'&&IronCrew.character(id)?.gear==='drone'))companions.push(makeCompanion(id,seat));
  }
  inventory={};armory=new IronArmory.Armory(inventory,IronBaseCampaign.unlocks(profile.data.base),G.weapon.id,exclusions);
  G.synergyReady={};G.synergyImpacts=0;
@@ -498,7 +498,7 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  }
  recordQuestBuild();
   
- syncMagazine(true);hideModal();$('synergyPopupStack').innerHTML='';$('workshopBanner').hidden=true;$('sidebar').classList.remove('mobile-open');for(let i=0;i<6;i++)spawnEnemy();$('objective').textContent=sandbox?'무적 연습 · 부품 선택과 좌석별 승무원 강화':operation().duration/60+'분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';$('timeGoal').textContent=sandbox?' / TEST RANGE':'/ '+formatTime(operation().duration);updateBoard();updateHUD();banner(G.weapon.id==='chainsaw'?G.weapon.code+' 전기톱 · 무탄약 근접 광역 절단 · 좌클릭':G.weapon.id==='pistol'?G.weapon.code+' 권총 · '+IronGuns.mode(G.weapon)+' · 좌클릭 사격':sandbox?'무적 연습 · 레벨업에서 부품 선택':'작전 개시 · '+IronBattleMaps.maps[battleMap].name);if(sound)initAudio();if(G.pendingLevels>0){toast('출격 준비 · 시작 레벨업 '+G.pendingLevels+'회!');showPendingChoice();}
+ syncMagazine(true);hideModal();$('synergyPopupStack').innerHTML='';$('workshopBanner').hidden=true;$('sidebar').classList.remove('mobile-open');for(let i=0;i<12;i++)spawnEnemy();$('objective').textContent=sandbox?'무적 연습 · 부품 선택과 좌석별 승무원 강화':operation().duration/60+'분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';$('timeGoal').textContent=sandbox?' / TEST RANGE':'/ '+formatTime(operation().duration);updateBoard();updateHUD();banner(G.weapon.id==='chainsaw'?G.weapon.code+' 전기톱 · 무탄약 근접 광역 절단 · 좌클릭':G.weapon.id==='pistol'?G.weapon.code+' 권총 · '+IronGuns.mode(G.weapon)+' · 좌클릭 사격':sandbox?'무적 연습 · 레벨업에서 부품 선택':'작전 개시 · '+IronBattleMaps.maps[battleMap].name);if(sound)initAudio();if(G.pendingLevels>0){toast('출격 준비 · 시작 레벨업 '+G.pendingLevels+'회!');showPendingChoice();}
 }
 function pause(returnTo=null){if(state!=='playing'&&state!=='levelup')return;pauseReturn=returnTo||(state==='levelup'?'levelup':'playing');if(state==='levelup'){globalThis.IronRewardFX?.stopAll($('modal'));state='playing';}
  if(state!=='playing')return;
@@ -1228,6 +1228,7 @@ document.addEventListener('click',e=>{
    synergyDraft=IronSynergy.exclusions(synergyDraft,selectedWeapon);
    for(const button of $('modal').querySelectorAll('[data-sortie-weapon]'))button.setAttribute('aria-pressed',String(button===b));
    refreshSortieExclusions();
+   if($('sortieCrew'))$('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft,selectedWeapon);
   }
   return;
  }
@@ -1550,7 +1551,7 @@ function addEnemy(kind,angle,point=null){
  return e;
 }
 function spawnEnemy(kind=null,boss=false){
- if(G.finalBoss||enemies.length>=280&&!boss)return;
+ if(G.finalBoss||enemies.length>=560&&!boss)return;
  const angle=rnd(0,TAU),roll=kind===null?Math.random():1;
  const chance=G.time>=45&&!boss?ELITE_CHANCE:0;
  const pattern=roll<chance?(roll<chance/2?'rush':'pulse'):null;
@@ -1816,13 +1817,17 @@ function fireCartridge(angle,target,s,extra=0){
  effects.casing(origin,angle,false,G.weapon.id==='shotgun');G.muzzle=G.weapon.id==='shotgun'?.11:.07;weaponSound('shot');ammoHudDirty=true;if(G.weapon.id==='shotgun'&&G.ammo===0&&G.reload===0&&!kmFire?.infiniteAmmo)reloadWeapon();return true;
 }
 function angleDiff(a,b){return ((b-a+Math.PI*3)%TAU)-Math.PI;}
-function chainsawReach(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G)){
- const nitro=km?.csNitroReach&&G.time<(G.keystone?.nitroUntil||0)?1+km.csNitroReach:1;
- return (G.weapon.reach||G.weapon.range||165)*(modifiers.range||1)*(km?.csReachMult||1)*nitro;
+function chainsawReach(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G),extraReachMult=1){
+ const ksBonus=(km?.csReachMult||1)-1;
+ const nitroBonus=km?.csNitroReach&&G.time<(G.keystone?.nitroUntil||0)?km.csNitroReach:0;
+ const extraBonus=(extraReachMult||1)-1;
+ return (G.weapon.reach||G.weapon.range||165)*Math.max(.45,(modifiers.range||1)+ksBonus+nitroBonus+extraBonus);
 }
-function chainsawArc(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G)){
+function chainsawArc(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G),extraArcMult=1){
  if(km?.csFull360)return TAU;
- return Math.min(TAU,(G.weapon.arc||Math.PI*.72)*(modifiers.fan||1)*(km?.csArcMult||1));
+ const ksBonus=(km?.csArcMult||1)-1;
+ const extraBonus=(extraArcMult||1)-1;
+ return Math.min(TAU,(G.weapon.arc||Math.PI*.72)*Math.max(.45,(modifiers.fan||1)+ksBonus+extraBonus));
 }
 function dashSiphonHeal(amount,overShield=false,sourcePt=G){
  if(!(amount>0))return;
@@ -1843,8 +1848,8 @@ function dashSiphonHeal(amount,overShield=false,sourcePt=G){
 }
 function performChainsawCleave(angle,s,opts={}){
  const km=IronKeystoneCombat.mods(G),modifiers=armory.modifiers();
- const reach=chainsawReach(modifiers,km)*(opts.reachMult||1);
- const arc=opts.full360?TAU:Math.min(TAU,chainsawArc(modifiers,km)*(opts.arcMult||1));
+ const reach=chainsawReach(modifiers,km,opts.reachMult||1);
+ const arc=opts.full360?TAU:chainsawArc(modifiers,km,opts.arcMult||1);
  const halfArc=arc*.5;
  const dir=opts.dir||((G.swingDir=(G.swingDir||1)*-1));
  const idle=G.time-G.lastShot,shot=variantShot(idle,reach*.65);
@@ -2159,12 +2164,12 @@ const crewTactics=new IronCrewTactics.Tactics({
  acquire:(...args)=>crewSupport.acquire(...args),heal:crewSupport.api.heal,
  status:IronStatus.apply,push:crewSupport.api.push,
  shield:(...args)=>crewSupport.shield(...args),
- boostDrones:(npc,tech)=>crewSupport.boostDrones(npc,tech,IronCrew.pose(G,npc.seat),IronCrewGear.ranked(npc.weapon,IronCrew.level(npc))),
- deploy:(npc,tech,p,phase,power,color)=>crewSupport.add({
+ boostDrones:(npc,tech)=>{if(G.weapon?.id==='chainsaw')return;crewSupport.boostDrones(npc,tech,IronCrew.pose(G,npc.seat),IronCrewGear.ranked(npc.weapon,IronCrew.level(npc)));},
+ deploy:(npc,tech,p,phase,power,color)=>{if(tech.device==='drone'&&G.weapon?.id==='chainsaw')return false;return crewSupport.add({
   kind:tech.device,...p,z:tech.device==='drone'?83:16,
   age:0,life:tech.duration,fire:0,owner:'helper',actorId:npc.id,phase,signature:tech.level,
   weapon:{range:470,damage:power*(tech.rank===2?.31:.28),cadence:tech.rank===2?.36:.5,pierce:tech.pierce||0,color}
- }),
+ });},
  notice:(npc,tech,color)=>{
   const c=IronCrew.character(npc.characterId);
   npc.techFlash={name:tech.name,until:G.time+1.9,level:tech.level};
@@ -2190,7 +2195,7 @@ function spawnRescue(x,y,characterId=null){
  if(crewFull())return null;
  const live=rescues.filter(n=>!n.dead);
  const used=new Set([...cargoRescues,...[...companions,...live].map(n=>n.characterId)]);
- const available=IronCrew.CHARACTERS.filter(c=>!used.has(c.id)&&IronBaseCampaign.canMeet(profile.data.base,c.id)&&(characterId||G.weapon?.id!=='chainsaw'||c.gear!=='drone'));
+ const available=IronCrew.CHARACTERS.filter(c=>!used.has(c.id)&&IronBaseCampaign.canMeet(profile.data.base,c.id)&&(G.weapon?.id!=='chainsaw'||c.gear!=='drone'));
  const character=characterId?available.find(c=>c.id===characterId):pick(available);
  if(!character)return null;
  const weapon=IronCrew.loadout(character.id),direction=Math.atan2(G.y-y,G.x-x);
@@ -2279,6 +2284,7 @@ function fireAlly(npc,pose,dt,owner){
  if(target)npc.turret=Math.atan2(target.y-pose.y,target.x-pose.x);
  else if(owner==='rescue')npc.turret=npc.direction;
  if(weapon.action==='drone'&&owner==='helper'){
+  if(G.weapon?.id==='chainsaw')return;
   crewSupport.syncDrones(npc,pose,base,owner,true);
   if(target){
    if(cover){
@@ -3375,7 +3381,7 @@ function update(dt){
    if(spawnClock<=0){for(let i=0;i<stage.waves;i++)spawnEnemy();spawnClock=stage.interval;}
    const nextBoss=bossTimes.find(time=>time>lastBoss);
    if(nextBoss&&G.time>=nextBoss){lastBoss=nextBoss;spawnEnemy('boss',true);}
-   if(mode==='sandbox'&&enemies.length<Math.round(10+22*Math.max(0,Math.min(1,(G.time-60)/180)))&&G.time>1)for(let i=0;i<2;i++)spawnEnemy();
+   if(mode==='sandbox'&&enemies.length<Math.round(20+44*Math.max(0,Math.min(1,(G.time-60)/180)))&&G.time>1)for(let i=0;i<4;i++)spawnEnemy();
   }
  }
  for(const e of enemies){

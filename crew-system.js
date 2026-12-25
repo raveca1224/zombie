@@ -76,7 +76,7 @@
   const character=id=>CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];
   const portrait=id=>{
     const person=character(id);
-    return 'assets/crew/'+person.id+'.png?v=7';
+    return 'assets/crew/'+person.id+'.png?v=8';
   };
   const loadout=id=>IronCrewGear.GEAR[character(id).gear];
   const basePassives={
@@ -149,7 +149,7 @@
       tier,name:['격리 구역','진화 개체','장갑 변이','최종 포위'][tier],
       hp:(1+t/420)*factor*(1+.64*late**1.5),
       size:[1,1.1,1.23,1.38][tier],speed:1+.26*t/RUN_SECONDS,
-      waves:t<60?2:t<240?3+Math.floor(ramp*3):6+Math.floor(Math.min(t,1199)/300),
+      waves:2*(t<60?2:t<240?3+Math.floor(ramp*3):6+Math.floor(Math.min(t,1199)/300)),
       interval:t<60?1.05-t*(.17/60):t<240?.88-ramp*.3:Math.max(.28,.58-(t-240)*.00031)
     };
   }

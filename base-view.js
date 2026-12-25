@@ -259,7 +259,6 @@
         // Main slum roads: patched steel plates & worn compacted earth
         c.fillStyle='#3f342d';c.fillRect(-74,-345,164,735);
         c.fillStyle='#3d332c';c.fillRect(-360,-94,740,92);
-        // Riveted iron floor plates along the central street & market plaza
         const plates=[
           [-68,145,150,96],[-68,244,150,98],[-68,42,150,98],[-68,-58,150,96],
           [86,-102,226,92],[86,98,145,92],[-210,104,138,78],[-256,-195,148,74]
@@ -272,7 +271,7 @@
           for(const rx of [px+7,px+pw-9])for(const ry of [py+7,py+pd-9])c.fillRect(rx,ry,2.5,2.5);
         }
 
-        // Wooden plank boardwalks in front of Weapon Shop, Parts Stall, and Comms Shack (FF7 Sector 7 feel!)
+        // Wooden plank boardwalks in front of Weapon Shop, Parts Stall, and Comms Shack
         const decks=[
           [110,-128,204,48],[146,96,170,40],[-336,-204,186,44]
         ];

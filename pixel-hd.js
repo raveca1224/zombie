@@ -2344,21 +2344,6 @@
       c.ductTape(20, 34, 26, 5);
       return c.finishOutline();
     }
-    if (key === 'fig_probe') {
-      // STARCRAFT: Cute Floating Golden Protoss Probe figure with huge glowing cyan optic!
-      const c = new PixelCanvas(48, 46);
-      c.box3D(12, 38, 24, 6, rub, { chamfer: 1 });
-      c.cylV(22, 29, 4, 10, ch);
-      // Rounded golden diamond-teardrop Probe body + angled lower fins
-      c.poly([[10, 18], [24, 5], [38, 18], [32, 30], [16, 30]], RAMPS.brass, { bevel: true });
-      c.poly([[6, 22], [14, 17], [14, 28]], RAMPS.orange);
-      c.poly([[42, 22], [34, 17], [34, 28]], RAMPS.orange);
-      c.disc(24, 18, 7, dk);
-      c.glowLED(24, 18, RAMPS.cryo, 5); // huge glowing cyan Probe eye!
-      c.spark(36, 10, 4, RAMPS.arc);
-      c.ductTape(13, 35, 22, 5);
-      return c.finishOutline();
-    }
     if (key === 'fig_mutalisk') {
       // STARCRAFT: Purple Zerg Mutalisk figure with leathery flapping wings & curled tail!
       const c = new PixelCanvas(60, 46);
@@ -3921,7 +3906,6 @@
     fig_lightsaber:    { name: '광선검 손잡이 출력 칩',      quip: '장난감 광선검의 카이버 크리스털(?)을 뜯어 넣었다.' },
     fig_vader:         { name: '다스 베이더 헬멧 연산 칩',   quip: '"쿠우우... 파아아..." 숨소리와 함께 약점을 조준한다.' },
     fig_carrier:       { name: '황금 캐리어 한정판 도크',    quip: '한정판 캐리어 모형에 건전지를 12개 쑤셔 넣었다.' },
-    fig_probe:         { name: '프로토스 프로브 피규어 도크', quip: '미네랄 대신 좀비 머리를 캐러 출격한다.' },
     fig_mutalisk:      { name: '뮤탈리스크 피규어 포드',     quip: '고무 날개를 퍼덕이며 좀비 떼에 산탄을 뱉는다.' },
     fig_scourge:       { name: '스커지 자폭 피규어 칩',      quip: '폭죽을 등에 업은 저그 미니 피규어 두 마리.' },
     fig_wraith:        { name: '테란 레이스 피규어 총구',    quip: '은폐 기능은 고장 났지만 네이팜은 기가 막히다.' },

@@ -36,7 +36,6 @@
       this.filter.connect(this.master);
       this.master.connect(audioCtx.destination);
 
-      // Short white-noise buffer for crisp snare/hi-hat/brush percussion
       const len = Math.floor(audioCtx.sampleRate * 0.25);
       const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
       const data = buf.getChannelData(0);
@@ -107,7 +106,6 @@
     }
 
     stepDuration() {
-      // 16th-note step duration in seconds
       const bpm = this.track === 'base' ? 84 : this.track === 'coast' ? 148 : 134;
       return 60 / bpm / 4;
     }
@@ -121,12 +119,11 @@
         if (this.track === 'base') this.playBaseStep(this.step, this.nextTime, dur);
         else if (this.track === 'forest') this.playForestStep(this.step, this.nextTime, dur);
         else this.playCoastStep(this.step, this.nextTime, dur);
-        this.step = (this.step + 1) % 256; // 16-bar infinite seamless loop!
+        this.step = (this.step + 1) % 256;
         this.nextTime += dur;
       }
     }
 
-    // --- Synth Voices ---
     note(midi, t, dur, type, vol, detune = 0, attack = 0.012) {
       const ctx = this.ctx;
       const osc = ctx.createOscillator();
@@ -199,21 +196,15 @@
       src.start(t); src.stop(t + d + 0.02);
     }
 
-    // =========================================================================
-    // 1) BASE / TITLE TRACK — Warm cozy lo-fi camp Rhodes & acoustic bell (84 BPM)
-    // =========================================================================
     playBaseStep(step, t, d) {
-      const bar = Math.floor(step / 16) % 8; // 8-bar cozy chord cycle
+      const bar = Math.floor(step / 16) % 8;
       const s = step % 16;
-      // Fmaj7 -> Dm9 -> Bbmaj7 -> C6 -> Am7 -> Dm7 -> Gm7 -> C9
       const chords = [
         [53, 57, 60, 64], [50, 53, 57, 64], [46, 50, 53, 57], [48, 52, 55, 57],
         [45, 48, 52, 55], [50, 53, 57, 60], [43, 46, 50, 53], [48, 52, 55, 62]
       ];
       const bassNotes = [41, 38, 34, 36, 33, 38, 31, 36];
       const chord = chords[bar];
-
-      // Soft Rhodes electric piano pad on beat 1 & gentle syncopation on beat 3.5
       if (s === 0) {
         for (const m of chord) {
           this.note(m, t, d * 14, 'sine', 0.075, 0, 0.06);
@@ -225,8 +216,6 @@
         this.note(chord[1], t, d * 5, 'sine', 0.05, 0, 0.04);
         this.note(chord[3], t, d * 5, 'sine', 0.045, 0, 0.04);
       }
-
-      // Gentle melodic camp bell / music-box motifs (2 alternating 4-bar phrases)
       const melA = [
         [69, 0, 0, 72, 0, 0, 69, 0, 67, 0, 65, 0, 64, 0, 0, 0],
         [64, 0, 0, 67, 0, 0, 65, 0, 62, 0, 0, 0, 60, 0, 0, 0],
@@ -244,36 +233,22 @@
         this.note(mel, t, d * 3.8, 'triangle', 0.09, 0, 0.015);
         this.note(mel + 12, t, d * 2.2, 'sine', 0.025, 0, 0.02);
       }
-
-      // Soft lo-fi brush rhythm
       if (s === 0 || s === 10) this.kick(t, 0.14, 92);
       if (s === 4 || s === 12) this.hat(t, 0.032, false);
       if (s === 8) this.snare(t, 0.055, 160);
     }
 
-    // =========================================================================
-    // 2) FOREST IN-GAME TRACK — Energetic Retro Arcade Synth Action (134 BPM)
-    // =========================================================================
     playForestStep(step, t, d) {
-      const section = Math.floor(step / 64) % 4; // 4 rotating sections over 16 bars
+      const section = Math.floor(step / 64) % 4;
       const bar = Math.floor(step / 16) % 4;
       const s = step % 16;
-
-      // D minor heroic arcade progression: Dm -> Bb -> C -> A7 (or F -> C -> Gm -> A7 in section B)
       const roots = section === 2 ? [41, 48, 43, 45] : [38, 46, 48, 45];
       const root = roots[bar];
-
-      // Driving 16th-note octave synth bass
       const bassPat = [0, 0, 12, 0, 0, 12, 0, 7, 0, 0, 12, 0, 7, 12, 10, 7];
-      const bNote = root + bassPat[s];
-      this.note(bNote, t, d * 0.85, 'sawtooth', s % 4 === 0 ? 0.14 : 0.10, 0, 0.005);
-
-      // Energetic arcade drum groove
+      this.note(root + bassPat[s], t, d * 0.85, 'sawtooth', s % 4 === 0 ? 0.14 : 0.10, 0, 0.005);
       if (s === 0 || s === 6 || s === 8 || (bar === 3 && s === 14)) this.kick(t, 0.36, 145);
       if (s === 4 || s === 12) this.snare(t, 0.22, 205);
       if (s % 2 === 0) this.hat(t, s % 4 === 2 ? 0.09 : 0.045, s === 14);
-
-      // Punchy square-wave chiptune-action lead melody (varies across sections 0..3)
       const leads0 = [
         [74, 0, 77, 0, 81, 0, 79, 77, 74, 0, 72, 0, 74, 0, 77, 0],
         [70, 0, 74, 0, 77, 0, 79, 0, 81, 0, 77, 0, 74, 0, 0, 0],
@@ -298,50 +273,35 @@
         this.note(lead, t, d * 1.75, 'square', 0.085, 4, 0.006);
         this.note(lead - 12, t, d * 1.4, 'triangle', 0.06, -4, 0.008);
       }
-
-      // Shimmering 16th-note background arpeggio in sections 1 & 3
       if ((section === 1 || section === 3) && s % 2 === 1) {
         const arpOffsets = [12, 15, 19, 24];
         this.note(root + 12 + arpOffsets[(s >> 1) % 4], t, d * 0.9, 'triangle', 0.045, 0, 0.005);
       }
     }
 
-    // =========================================================================
-    // 3) COAST IN-GAME TRACK — Turbo Coastal Highway Synthwave (148 BPM)
-    // =========================================================================
     playCoastStep(step, t, d) {
       const section = Math.floor(step / 64) % 4;
       const bar = Math.floor(step / 16) % 4;
       const s = step % 16;
-
-      // Bright uplifting E minor / G major highway synthwave: Em -> C -> G -> D (Section B: Am -> Em -> C -> B7)
       const roots = section === 2 ? [45, 40, 48, 47] : [40, 48, 43, 50];
       const chords = section === 2
         ? [[57, 60, 64], [52, 55, 59], [60, 64, 67], [59, 63, 66]]
         : [[52, 55, 59], [60, 64, 67], [55, 59, 62], [50, 54, 57]];
       const root = roots[bar];
       const ch = chords[bar];
-
-      // Pumping 8th-note synthwave bassline with octave leaps
       if (s % 2 === 0) {
         const oct = (s % 4 === 2) ? 12 : 0;
         this.note(root + oct, t, d * 1.5, 'sawtooth', 0.14, 0, 0.006);
       }
-
-      // Four-on-the-floor turbo arcade percussion
       if (s % 4 === 0) this.kick(t, 0.38, 155);
       if (s === 4 || s === 12) this.snare(t, 0.24, 220);
       this.hat(t, s % 4 === 2 ? 0.10 : 0.038, s % 4 === 2);
-
-      // Bright synthwave brass chord stabs
       if (s === 0 || s === 6 || s === 12) {
         for (const m of ch) {
           this.note(m, t, d * 2.6, 'sawtooth', 0.042, 6, 0.01);
           this.note(m, t, d * 2.6, 'triangle', 0.038, -6, 0.01);
         }
       }
-
-      // Soaring highway synthwave lead melody
       const coastA = [
         [76, 0, 79, 0, 83, 0, 0, 81, 79, 0, 76, 0, 74, 0, 76, 0],
         [79, 0, 83, 0, 84, 0, 0, 83, 79, 0, 76, 0, 0, 0, 79, 0],
@@ -359,8 +319,6 @@
         this.note(lead, t, d * 2.1, 'sawtooth', 0.072, 5, 0.008);
         this.note(lead, t, d * 2.1, 'square', 0.045, -5, 0.008);
       }
-
-      // Sparkling 16th coastal arpeggio
       const arp = ch[s % 3] + (s >= 8 ? 24 : 12);
       this.note(arp, t, d * 0.75, 'triangle', 0.036, 0, 0.004);
     }

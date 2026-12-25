@@ -363,7 +363,8 @@
 
   function isBlockedForChainsaw(id,p){
     if(grantsPierce(id,p))return true;
-    if(p.droneData||p.droneEnhancer||p.veteran?.action==='drone')return true;
+    if(p.kind==='droneBay'||p.kind==='droneWing'||p.kind==='droneCore'||p.kind==='droneRig')return true;
+    if(p.droneData||p.droneEnhancer||p.veteran?.action==='drone'||/drone/i.test(id))return true;
     if(p.reloadStep||p.capacityStep||p.activeReload||p.dashReload||p.fragmentStep)return true;
     if(p.combatData?.hotDamage||p.ailment?.hot||p.ailment?.low||p.condition==='heated'||p.condition==='low'||p.trigger==='heated')return true;
     if(p.stockData&&(p.stockData.reload||p.stockData.spread||p.stockData.heat||p.stockData.width||p.stockData.killRecovery))return true;
@@ -389,7 +390,7 @@
     if(p.weapon==='chainsaw')return true;
     if(p.weapon==='pistol'||p.weapon==='shotgun')return false;
     if(!ALLOWED_SHARED_KINDS.has(p.kind))return false;
-    if(p.effect&&isBlockedForChainsaw(id,p))return false;
+    if(isBlockedForChainsaw(id,p))return false;
     return true;
   }
 
