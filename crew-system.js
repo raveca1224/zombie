@@ -76,7 +76,7 @@
   const character=id=>CHARACTERS.find(c=>c.id===id)||CHARACTERS[0];
   const portrait=id=>{
     const person=character(id);
-    return 'assets/crew/'+person.id+'.png?v=8';
+    return 'assets/crew/'+person.id+'.png?v=12';
   };
   const loadout=id=>IronCrewGear.GEAR[character(id).gear];
   const basePassives={

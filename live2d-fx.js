@@ -30,10 +30,19 @@
     luca: 'dust', jaemin: 'dust', nari: 'dust', sena: 'dust'
   };
 
-  // Full-resolution 5-frame AI-drawn pixel sprite sheets (4 continuous loop frames + 1 dedicated blink frame, each 864x1152)
+  // Full-resolution 5-frame AI-drawn pixel sprite sheets (4 continuous loop frames + 1 dedicated blink/glint frame, each 864x1152)
   const SPRITE_SHEETS = {
-    mira: { src: 'assets/crew/sheets/mira_sheet.png?v=4', dur: '1.04s', breath: '2.08s', blinkMin: 2800, blinkMax: 4400 },
-    hana: { src: 'assets/crew/sheets/hana_sheet.png?v=3', dur: '0.72s', breath: '2.16s', blinkMin: 3000, blinkMax: 4600 }
+    mira:   { src: 'assets/crew/sheets/mira_sheet.png?v=4',   dur: '1.04s', breath: '2.08s', blinkMin: 2800, blinkMax: 4400 },
+    hana:   { src: 'assets/crew/sheets/hana_sheet.png?v=8',   dur: '0.86s', breath: '2.08s', blinkMin: 2900, blinkMax: 4600 },
+    leon:   { src: 'assets/crew/sheets/leon_sheet.png?v=8',   dur: '1.06s', breath: '2.12s', blinkMin: 2800, blinkMax: 4500 },
+    luca:   { src: 'assets/crew/sheets/luca_sheet.png?v=8',   dur: '1.04s', breath: '2.08s', blinkMin: 999999, blinkMax: 999999 },
+    jaemin: { src: 'assets/crew/sheets/jaemin_sheet.png?v=5', dur: '0.96s', breath: '1.96s', blinkMin: 3000, blinkMax: 4700 },
+    nari:   { src: 'assets/crew/sheets/nari_sheet.png?v=5',   dur: '0.82s', breath: '1.84s', blinkMin: 2400, blinkMax: 4000 },
+    otto:   { src: 'assets/crew/sheets/otto_sheet.png?v=5',   dur: '1.16s', breath: '2.32s', blinkMin: 3200, blinkMax: 5000 },
+    sena:   { src: 'assets/crew/sheets/sena_sheet.png?v=7',   dur: '1.02s', breath: '2.04s', blinkMin: 2700, blinkMax: 4400 },
+    dante:  { src: 'assets/crew/sheets/dante_sheet.png?v=7',  dur: '1.06s', breath: '2.12s', blinkMin: 2900, blinkMax: 4600 },
+    boris:  { src: 'assets/crew/sheets/boris_sheet.png?v=8',  dur: '1.12s', breath: '2.24s', blinkMin: 3000, blinkMax: 4800 },
+    yuna:   { src: 'assets/crew/sheets/yuna_sheet.png?v=7',   dur: '0.94s', breath: '1.96s', blinkMin: 2600, blinkMax: 4300 }
   };
 
   function clearBlinkTimer(stage) {
