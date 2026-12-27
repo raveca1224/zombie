@@ -55,7 +55,8 @@ body.front-screen .overlay {
 .sortie-note { margin: 7px 0 21px; }
 .sortie-section { margin: 16px 0; }
 .sortie-section h3 { margin: 0 0 9px; font-size: 13px; color: #bec5d0; }
-.sortie-map-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.sortie-map-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+@media (max-width: 640px) { .sortie-map-grid { grid-template-columns: 1fr; } }
 .sortie-map {
   min-height: 106px; border: 1px solid #52535b; padding: 12px;
   display: grid; gap: 5px; align-content: end; text-align: left;
@@ -65,6 +66,11 @@ body.front-screen .overlay {
 .sortie-map.coast {
   background: linear-gradient(0deg,#11141a 2%,#14191def 26%,#0e15202b 87%),
     repeating-linear-gradient(163deg,#334651 0 10px,#40515a 10px 12px,#333940 12px 20px,#7b715c 20px 21px,#30323a 21px 36px);
+}
+.sortie-map.city {
+  background: linear-gradient(0deg,#12141cf7 8%,#161a26c0 54%,#1b223445 100%),
+    repeating-linear-gradient(90deg,#252b38 0 22px,#38445c 22px 24px,#1c202a 24px 54px),
+    repeating-linear-gradient(0deg,#262a35 0 18px,#524838 18px 20px,#181b24 20px 44px);
 }
 .sortie-map small,.sortie-weapon small { color: #c3c8d1; line-height: 1.4; }
 .sortie-map:disabled { cursor: default; border-color: #414750; }

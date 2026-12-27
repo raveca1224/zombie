@@ -302,19 +302,28 @@
     barrel:'═',muzzle:'✺',magazine:'⬡',magazineBase:'▰',trigger:'⊕',
     stock:'⊏',scope:'⌖',control:'◈',core:'✦'
   };
+  const csStatScale={range:.62,fan:.62,rate:.65,damage:.72,crit:.78};
+  const csActionDemerit={
+    meteor:{rate:-.08},vortex:{rate:-.06},echoBlast:{rate:-.06},nova:{damage:-.07},
+    splinters:{damage:-.06},arc:{damage:-.07},
+    spreadFire:{damage:-.07},spreadIce:{damage:-.07},spreadShock:{damage:-.07},
+    pull:{rate:-.05},push:{rate:-.04},crew:{damage:-.06},mark:{damage:-.05}
+  };
   exclusiveSpecs.forEach((row,index)=>{
     const [kind,key,name,tier,spec,arg5,arg6,arg7]=row;
     const isAction=typeof spec==='string';
     const [when,action]=isAction?spec.split('/'):[];
     const power=isAction?arg5:0;
     const synergies=isAction?arg6:arg5;
-    const stats=isAction?(arg7?arg7.slice():[]):spec.slice();
+    const rawStats=isAction?(arg7?arg7.slice():[]):spec.slice();
+    const stats=rawStats.map(([k,v])=>[k,+(v*(csStatScale[k]||1)).toFixed(3)]);
     const id='chainsaw_'+kind+'_'+key,rarity=rarities[tier],color=colors[tier];
     const mount=kind==='barrel'?['CS-BAR']:kind==='muzzle'?['CS-CHAIN']:kind==='magazine'?['CS-MOTOR']:kind==='magazineBase'?['CS-GUARD']:kind==='trigger'?['CS-THROTTLE']:kind==='stock'?['CS-HANDLE']:kind==='scope'?['CS-RAIL']:kind==='control'?['CS-CTRL']:['CS-CORE'];
     const tags=kind==='barrel'?['CS-CHAIN']:kind==='magazine'?['CS-GUARD']:[];
+    const demerit=action&&csActionDemerit[action]?{...csActionDemerit[action]}:undefined;
     const p={
       name,short:name,code:'CS-09 / '+key.toUpperCase(),kind,weapon:'chainsaw',effect:id,rarity,color,
-      icon:kind==='scope'?'optic':kind,mount,tags,variant:index,finish:index,synergies,
+      icon:kind==='scope'?'optic':kind,mount,tags,variant:index,finish:index,synergies,demerit,
       forge:{grenade:false,stats,when:IronVariants.firingWindow(when),tagWhen:when,action,power}
     };
     if(kind==='barrel'||kind==='scope')p.combatData={};

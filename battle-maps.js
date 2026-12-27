@@ -4,8 +4,8 @@
   const S=Math.SQRT1_2, CHUNK=960, EPS=.01;
   const COAST_DEPTH_SCALE=2, LANE=132*COAST_DEPTH_SCALE, EDGE=4*LANE, LIMIT=598*COAST_DEPTH_SCALE;
   const maps={
-    forest:{name:'숲 (Forest)',detail:'마른 나무 사이로 달리는 무한 지형',duration:1200,salvage:{cell:20,coil:24,data:14,metal:14,filter:28}},
-    coast:{name:'해안 대로',detail:'해안선을 따라 이어지는 8차선 도로',duration:600,salvage:{cell:20,coil:14,data:23,metal:29,filter:14}}
+    forest:{name:'숲 (Forest)',detail:'마른 나무 사이로 달리는 무한 지형',duration:1200,salvage:{car_battery:20,radio:24,ssd:14,plate_u:14,ifak:28}},
+    coast:{name:'해안 대로',detail:'해안선을 따라 이어지는 8차선 도로',duration:600,salvage:{car_battery:20,radio:14,ssd:23,plate_u:29,ifak:14}}
   };
   const local=(x,y)=>({u:(x-y)*S,v:(x+y)*S});
   const world=(u,v)=>({x:(v+u)*S,y:(v-u)*S});

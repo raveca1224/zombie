@@ -53,7 +53,10 @@
       [3,2,1].find(s=>!slotStatus(storageFor(storage,s)))??3;
     const store=storageFor(storage,slot);
     const levels=Object.fromEntries(Object.entries(IronProgress.UPGRADES).map(([id,u])=>[id,u.max]));
-    const items=Object.fromEntries(Object.keys(IronBaseCampaign.ITEMS).map(id=>[id,99]));
+    const stash=IronLoot.createStash(1);
+    const seedIds=['plate_u','plate_u','plate_r','plate_r','car_battery','toolbox','tac_core','armor_plate','armor_plate','ssd','ssd','radio','ifak','ifak','cms_kit','duct_tape','duct_tape','spark_plug','fuel_can','flare_extract','flare_strike','randbox_l','megaphone_r','frag_e','molotov_e','nitro_e','emp_e','ledx','bitcoin','gold_bar','gpu','blackbox','rifle_case'];
+    for(const defId of seedIds)IronLoot.autoPlace(stash,{defId});
+    const items=IronLoot.countsInGrid(stash);
     const quests={};
     for(const q of [...IronBaseCampaign.MAIN,...IronBaseCampaign.SIDE,...IronBaseCampaign.PERSONAL])quests[q.id]='done';
     const memory={},rewardStages={};
@@ -75,7 +78,7 @@
       version:2,credits:999999,earned:999999,
       levels,garage:{tier:IronProgress.CHASSIS.length,skin:IronProgress.CHASSIS.at(-1).id},
       base:{
-        items,quests,memory,career,questProgress:{},rewardStages,
+        stash,items,quests,memory,career,questProgress:{},rewardStages,
         merchant:{tickets:99,unlocked:unlockedMerchant,unclaimedKills:0},
         guns:{owned:ownedGuns,loadouts:{pistol:{model:'p21',skin:null},shotgun:{model:'s99',skin:null},chainsaw:{model:'cs99',skin:null},rifle:{model:'m36',skin:null}}},
         forestCleared:true,
@@ -85,6 +88,33 @@
     try{
       store.setItem(IronProgress.KEY,JSON.stringify(saveData));
       store.setItem(recordKey,JSON.stringify({kills:2500,time:1200,wins:1,score:0,forestCleared:true}));
+      mark(store);
+      return slot;
+    }catch{return null;}
+  }
+  function createWeaponsOnlySave(storage,preferredSlot=null){
+    if(!storage||typeof storage.setItem!=='function')return null;
+    const slot=preferredSlot&&slots.includes(preferredSlot)?preferredSlot:
+      [2,3,1].find(s=>!slotStatus(storageFor(storage,s)))??2;
+    const store=storageFor(storage,slot);
+    const levels=Object.fromEntries(Object.keys(IronProgress.UPGRADES).map(id=>[id,0]));
+    const stash=IronLoot.createStash(1);
+    const ownedGuns=Object.values(IronGuns.models).flat().filter(m=>m.price>0).map(m=>m.id);
+    const saveData={
+      version:2,credits:0,earned:0,
+      levels,garage:{tier:1,skin:IronProgress.CHASSIS[0].id},
+      base:{
+        stash,items:{},quests:{},memory:{},career:{xp:0,ranks:{}},questProgress:{},rewardStages:{},
+        merchant:{tickets:0,unlocked:[],unclaimedKills:0},
+        guns:{owned:ownedGuns,loadouts:{pistol:{model:'p08',skin:null},shotgun:{model:'s12',skin:null},chainsaw:{model:'cs09',skin:null},rifle:{model:'m01',skin:null}}},
+        forestCleared:false,
+        weaponsOnlyUnlock:true,
+        crewPlan:{}
+      }
+    };
+    try{
+      store.setItem(IronProgress.KEY,JSON.stringify(saveData));
+      store.setItem(recordKey,JSON.stringify({kills:0,time:0,wins:0,score:0,forestCleared:false}));
       mark(store);
       return slot;
     }catch{return null;}
@@ -105,9 +135,10 @@
       <div class="sortie-saves">${slots.map(slot=>{
         const store=storageFor(storage,slot),data=new IronProgress.Profile(store).data,best=record(store),active=slotStatus(store);
         const full=active&&data.base?.forestCleared&&IronBaseCampaign.rifleUnlocked(data.base)&&data.garage?.tier>=IronProgress.CHASSIS.length&&data.credits>=500000;
-        return `<div class="sortie-save-row"><button class="sortie-save" data-save-slot="${slot}"><strong>세이브 ${slot}${full?' · 올해금':''}</strong><span>${active?`<b>${data.credits.toLocaleString()} C</b>${best.score?` · 최고 ${best.score.toLocaleString()} PTS`:''} · 최장 ${formatTime(best.time)}`:'새 게임'}</span></button>
+        const weaponsOnly=active&&!full&&data.base?.weaponsOnlyUnlock===true;
+        return `<div class="sortie-save-row"><button class="sortie-save" data-save-slot="${slot}"><strong>세이브 ${slot}${full?' · 올해금':weaponsOnly?' · 무기만 해금':''}</strong><span>${active?`<b>${data.credits.toLocaleString()} C</b>${best.score?` · 최고 ${best.score.toLocaleString()} PTS`:''} · 최장 ${formatTime(best.time)}`:'새 게임'}</span></button>
           ${active?`<button class="sortie-delete" data-delete-slot="${slot}" aria-label="세이브 ${slot} 삭제">삭제</button>`:''}</div>`;
-      }).join('')}</div><div class="action-row"><button class="secondary-btn" id="createTestSave">테스트용 올해금 세이브 생성</button><button class="secondary-btn" id="menuDone">돌아가기</button></div>`;
+      }).join('')}</div><div class="action-row"><button class="secondary-btn" id="createWeaponsSave">무기만 해금 세이브 생성</button><button class="secondary-btn" id="createTestSave">테스트용 올해금 세이브 생성</button><button class="secondary-btn" id="menuDone">돌아가기</button></div>`;
   }
   function deleteConfirmation(slot){
     return `${close('cancelSaveDelete','삭제 취소')}<h2 class="modal-title" id="modalTitle">세이브 ${slot} 삭제</h2>
@@ -183,5 +214,5 @@
       <section class="sortie-section sortie-crew" id="sortieCrew" aria-labelledby="sortieCrewHeading">${crewBoard(base,plan,selectedWeapon)}</section>
       <div class="action-row"><button class="primary-btn" id="confirmSortie">출격</button><button class="secondary-btn" id="practiceSortie">무적 연습</button><button class="secondary-btn" id="cancelSortieButton">기지로 돌아가기</button></div>`;
   }
-  globalThis.IronSortie={slots,weapons,storageFor,record,recordKey,mark,slotStatus,erase,createUnlockedSave,title,settings,saves,deleteConfirmation,deployment,crewBoard,exclusionControls,canDeploy,canUseWeapon};
+  globalThis.IronSortie={slots,weapons,storageFor,record,recordKey,mark,slotStatus,erase,createUnlockedSave,createWeaponsOnlySave,title,settings,saves,deleteConfirmation,deployment,crewBoard,exclusionControls,canDeploy,canUseWeapon};
 })();

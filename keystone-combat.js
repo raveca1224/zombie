@@ -57,6 +57,7 @@
   function onFire({api,G,armory,angle,origin,baseDamage,damage,projectile,target}){
     const combos=armory.synergies().bonuses;
     const ks=G.keystone,m=mods(G);
+    const procBase=baseDamage*(G.weapon?.melee?.56:1);
     ks.shotCount++;
 
     // 1) Overheat Keystone
@@ -159,7 +160,7 @@
       }
     }
     if(m?.csNovaEvery&&ks.shotCount%m.csNovaEvery===0){
-      api.pulse(G,m.csNovaRadius||210,baseDamage*(m.csNovaDmg||2.2),'#ff9e64','player');
+      api.pulse(G,m.csNovaRadius||210,procBase*(m.csNovaDmg||2.2),'#ff9e64','player');
       api.shake(6);
     }
 
@@ -170,30 +171,30 @@
     }
     if(m?.sgDragon){
       const fx=origin.x+Math.cos(angle)*76,fy=origin.y+Math.sin(angle)*76;
-      api.pulse({x:fx,y:fy},78*(m.sgFireConeMult||1),baseDamage*1.15,'#ff7842','player');
+      api.pulse({x:fx,y:fy},78*(m.sgFireConeMult||1),procBase*1.15,'#ff7842','player');
       for(const e of api.neighbors({x:fx,y:fy},88*(m.sgFireConeMult||1))){
-        if(!e.dead)IronStatus.apply(e,'burn',3,baseDamage*.55,'player');
+        if(!e.dead)IronStatus.apply(e,'burn',3,procBase*.55,'player');
       }
     }
     if(m?.sgVolcanoEvery&&ks.shotCount%m.sgVolcanoEvery===0){
       const vc=m.sgVolcanoCount||16;
       for(let i=0;i<vc;i++){
-        api.spawnBullet(G.x,G.y,i*TAU/vc,baseDamage*1.25,{magGlow:'#ff8242',burn:2,pierce:1},true,{z:42,owner:'player'});
+        api.spawnBullet(G.x,G.y,i*TAU/vc,procBase*1.25,{magGlow:'#ff8242',burn:2,pierce:1},true,{z:42,owner:'player'});
       }
       api.shake(6);
     }
     if(m?.sgFireShockwave){
       const sx=origin.x+Math.cos(angle)*72,sy=origin.y+Math.sin(angle)*72;
-      api.pulse({x:sx,y:sy},m.sgFireShockwave,baseDamage*(m.sgFireShockwaveDmg||2.2),'#f2cf84','player');
+      api.pulse({x:sx,y:sy},m.sgFireShockwave,procBase*(m.sgFireShockwaveDmg||2.2),'#f2cf84','player');
       api.shake(6);
     }
     if(m?.sgEmpEvery&&ks.shotCount%m.sgEmpEvery===0){
-      api.pulse(G,m.sgEmpRadius||210,baseDamage*(m.sgEmpDmg||2.8),'#c59bff','player');
+      api.pulse(G,m.sgEmpRadius||210,procBase*(m.sgEmpDmg||2.8),'#c59bff','player');
       for(const e of api.neighbors(G,m.sgEmpRadius||210))if(!e.dead)IronStatus.apply(e,'shock',.85);
       api.shake(5.5);
     }
     if(m?.sgArcBeams){
-      for(const off of [-.20,0,.20])fireRailBeam(api,G,angle+off,baseDamage*(m.sgRailDmg||1.65),22,'#c59bff',true);
+      for(const off of [-.20,0,.20])fireRailBeam(api,G,angle+off,procBase*(m.sgRailDmg||1.65),22,'#c59bff',true);
     }
     if(m?.sgCryoField){
       const cx=origin.x+Math.cos(angle)*115,cy=origin.y+Math.sin(angle)*115;
@@ -261,6 +262,14 @@
     const combos=armory.synergies().bonuses;
     const ks=G.keystone,m=mods(G);
     const now=G.time;
+    const procDmg=damage*(bullet?.isMelee?.52:1);
+    const canMeleeProc=(key,max=2)=>{
+      if(!bullet?.isMelee||!bullet.swingBudget)return true;
+      const cur=bullet.swingBudget[key]||0;
+      if(cur>=max)return false;
+      bullet.swingBudget[key]=cur+1;
+      return true;
+    };
 
     // Precision: Weak Mark & Crit Seeker Apex
     if(critical&&combos.weakMark&&!enemy.dead){
@@ -270,7 +279,7 @@
     if(critical&&combos.critSeeker&&now>=(G.synergyReady.critSeeker||0)){
       G.synergyReady.critSeeker=now+combos.critSeeker.cooldown;
       for(let i=0;i<combos.critSeeker.count;i++){
-        fireSeeker(api,G,enemy,damage*combos.critSeeker.damage,'#a9e0c9',enemy.id);
+        fireSeeker(api,G,enemy,procDmg*combos.critSeeker.damage,'#a9e0c9',enemy.id);
       }
     }
 
@@ -279,8 +288,8 @@
       api.damage(enemy,enemy.hp+1,'player',null,true,'blast');
       api.vfx?.({kind:'guillotine',x:enemy.x,y:enemy.y,cross:!!combos.guillotine.cross,life:.46,max:.46});
       api.ring(enemy.x,enemy.y,combos.guillotine.cross?84:48,'#ffd466',.32);
-      if(combos.guillotine.wave){
-        api.pulse(enemy,combos.guillotine.cross?155:115,damage*combos.guillotine.waveDmg,'#ffd466','player');
+      if(combos.guillotine.wave&&canMeleeProc('guilWave',2)){
+        api.pulse(enemy,combos.guillotine.cross?155:115,procDmg*combos.guillotine.waveDmg,'#ffd466','player');
       }
     }
 
@@ -291,7 +300,7 @@
         G.synergySlam=0;
         if(bullet.isMelee&&bullet.swingBudget)bullet.swingBudget.slam=true;
         const {radius,damage:mult,shred}=combos.heavySlam;
-        api.pulse(enemy,radius,damage*mult,'#f5c478','player');
+        api.pulse(enemy,radius,procDmg*mult,'#f5c478','player');
         for(const t of api.neighbors(enemy,radius)){
           api.push(t,enemy.x,enemy.y,38);
           if(shred)t.shredUntil=now+4;
@@ -337,7 +346,7 @@
       if(!targets.length&&!enemy.dead)targets.push(enemy);
       for(const t of targets){
         api.bolt({x:t.x,y:t.y,vertical:265,color:'#d8bfff',life:.38,max:.38});
-        api.pulse(t,combos.thunderDrop.radius,damage*combos.thunderDrop.damage,'#c9b3f6','player');
+        api.pulse(t,combos.thunderDrop.radius,procDmg*combos.thunderDrop.damage,'#c9b3f6','player');
         if(!t.dead)IronStatus.apply(t,'shock',.4);
       }
     }
@@ -351,8 +360,8 @@
       for(const t of api.neighbors(enemy,radius)){
         const dx=enemy.x-t.x,dy=enemy.y-t.y,d=Math.hypot(dx,dy)||1;
         api.move(t,t.x+dx/d*Math.min(d*.75,65),t.y+dy/d*Math.min(d*.75,65),t.r);
-        api.damage(t,damage*mult,'player',null,false,'status');
-        if(tri&&!t.dead){IronStatus.apply(t,'burn',3,damage*.45,'player');IronStatus.apply(t,'chill',2,.45);IronStatus.apply(t,'shock',.35);}
+        api.damage(t,procDmg*mult,'player',null,false,'status');
+        if(tri&&!t.dead){IronStatus.apply(t,'burn',3,procDmg*.45,'player');IronStatus.apply(t,'chill',2,.45);IronStatus.apply(t,'shock',.35);}
       }
     }
 
@@ -379,10 +388,10 @@
     }
 
     // Keystone: Commander Vanguard Blast
-    if(m?.vanguardBlast&&G.time-(enemy.crewHitAt??-Infinity)<=2.2&&!bullet.child){
-      api.pulse(enemy,78,damage*.9,'#9fb8ff','player');
+    if(m?.vanguardBlast&&G.time-(enemy.crewHitAt??-Infinity)<=2.2&&!bullet.child&&canMeleeProc('vanguard',2)){
+      api.pulse(enemy,78,procDmg*.9,'#9fb8ff','player');
     }
-    if(m?.hitCrewCd){
+    if(m?.hitCrewCd&&canMeleeProc('crewCd',2)){
       for(const npc of api.companions()){
         if(npc.seat!=='front')npc.fire=Math.max(0,(npc.fire||0)-m.hitCrewCd);
       }
@@ -391,7 +400,7 @@
     // Keystone: Vampire Crimson Reaper Execute
     if(m?.reaperThreshold&&!enemy.dead&&enemy.kind!=='boss'&&enemy.hp/enemy.maxHp<=m.reaperThreshold){
       api.damage(enemy,enemy.hp+1,'player',null,true,'blast');
-      api.pulse(enemy,m.bloodNovaRadius||140,damage*1.5,'#f06c7a','player');
+      if(canMeleeProc('reaper',2))api.pulse(enemy,m.bloodNovaRadius||140,procDmg*1.5,'#f06c7a','player');
     }
 
     // Keystone: Chrono Echo Collapse & Crit Freeze & Void Stasis damage accumulation
@@ -434,13 +443,13 @@
       }
     }
     if(m?.sgDragon&&!enemy.dead){
-      IronStatus.apply(enemy,'burn',3,damage*.55,'player');
+      IronStatus.apply(enemy,'burn',3,procDmg*.55,'player');
       if(m.sgBurnField&&now>=(ks.timers.sgField||0)){
         ks.timers.sgField=now+.32;
-        api.addField({kind:'ember',x:enemy.x,y:enemy.y,r:62,life:m.sgNapalmDur||2.6,max:m.sgNapalmDur||2.6,dps:damage*.48,owner:'player',tick:.12,color:'#ff7842'});
+        api.addField({kind:'ember',x:enemy.x,y:enemy.y,r:62,life:m.sgNapalmDur||2.6,max:m.sgNapalmDur||2.6,dps:procDmg*.48,owner:'player',tick:.12,color:'#ff7842'});
       }
-      if(m.sgFireBlastChance&&Math.random()<m.sgFireBlastChance){
-        api.pulse(enemy,m.sgFireBlastRadius||110,damage*(m.sgFireBlastDmg||1.2),'#ff7842','player');
+      if(m.sgFireBlastChance&&Math.random()<m.sgFireBlastChance&&canMeleeProc('fireBlast',2)){
+        api.pulse(enemy,m.sgFireBlastRadius||110,procDmg*(m.sgFireBlastDmg||1.2),'#ff7842','player');
       }
     }
     if(m?.sgHitSplinters&&!bullet.child&&now>=(ks.timers.sgSplinter||0)){
@@ -482,24 +491,24 @@
       }
     }
     if(m?.sgTeslaChain&&!bullet.child&&now>=(ks.timers.sgTesla||0)){
-      ks.timers.sgTesla=now+.06;
+      ks.timers.sgTesla=now+(bullet?.isMelee?.22:.06);
       if(!enemy.dead)IronStatus.apply(enemy,'shock',.45);
       const targets=api.neighbors(enemy,175).filter(t=>t.id!==enemy.id).slice(0,m.sgTeslaChain);
       let prev=enemy;
       for(const t of targets){
         api.bolt({x:prev.x,y:prev.y,tx:t.x,ty:t.y,life:.18,max:.18,color:'#c59bff'});
-        api.damage(t,damage*(m.sgTeslaDmg||.62),'player','shock',false,'status');
+        api.damage(t,procDmg*(m.sgTeslaDmg||.62),'player','shock',false,'status');
         IronStatus.apply(t,'shock',.45);
         prev=t;
       }
       if(m.sgThunderDrop&&now>=(ks.timers.sgThunder||0)){
-        ks.timers.sgThunder=now+.12;
+        ks.timers.sgThunder=now+(bullet?.isMelee?.34:.12);
         const dropTargets=api.neighbors(enemy,195).slice(0,m.sgThunderDrop);
         if(!dropTargets.length&&!enemy.dead)dropTargets.push(enemy);
         else if(!enemy.dead&&enemy.kind==='boss'&&!dropTargets.includes(enemy))dropTargets[0]=enemy;
         for(const t of dropTargets){
           api.bolt({x:t.x,y:t.y,vertical:true,life:.28,max:.28,color:'#d8b8ff'});
-          api.pulse(t,76,damage*(m.sgThunderDmg||2.2),'#c59bff','player');
+          api.pulse(t,76,procDmg*(m.sgThunderDmg||2.2),'#c59bff','player');
         }
       }
     }
@@ -546,7 +555,7 @@
     if(source==='rescue')return;
     const combos=armory.synergies().bonuses;
     const ks=G.keystone,m=mods(G);
-    const now=G.time,dmg=api.weaponDamage();
+    const now=G.time,dmg=api.weaponDamage()*(G.weapon?.melee?.56:1);
 
     // Feed: Kill Refill
     if(combos.killRefill&&G.reload===0&&Math.random()<combos.killRefill){
@@ -721,7 +730,7 @@
   }
 
   function onTick({api,G,armory,dt,firing}){
-    const combos=armory.synergies().bonuses,ks=G.keystone,m=mods(G),now=G.time,dmg=api.weaponDamage();
+    const combos=armory.synergies().bonuses,ks=G.keystone,m=mods(G),now=G.time,dmg=api.weaponDamage()*(G.weapon?.melee?.56:1);
     if(ks.frenzy>0&&now>=ks.frenzyUntil)ks.frenzy=0;
 
     // 1) Overheat cooling, frost vent, magma trail
@@ -1253,16 +1262,17 @@
   function onHurt({api,G,damage}){
     const ks=G.keystone,m=mods(G);
     if(!m)return damage;
+    const wDmg=api.weaponDamage()*(G.weapon?.melee?.56:1);
     let rem=damage*(m.hullReduction?Math.max(.35,1-m.hullReduction):1);
     if(m.thornBurstRadius){
-      api.pulse(G,m.thornBurstRadius,api.weaponDamage()*(m.thornBurstDmg||2.6),'#89c9e8','ram');
+      api.pulse(G,m.thornBurstRadius,wDmg*(m.thornBurstDmg||2.6),'#89c9e8','ram');
       if(m.thornLeech)api.heal(m.thornLeech);
     }
     if(ks.shield>0){
       const abs=Math.min(ks.shield,rem);
       ks.shield-=abs;rem-=abs;
       api.ring(G.x,G.y,68,'#89d8ff',.35);
-      if(m.shieldBurst)api.pulse(G,m.shieldBurstRadius||210,api.weaponDamage()*(m.shieldBurstDmg||3.5),'#89d8ff','ram');
+      if(m.shieldBurst)api.pulse(G,m.shieldBurstRadius||210,wDmg*(m.shieldBurstDmg||3.5),'#89d8ff','ram');
     }
     return rem;
   }

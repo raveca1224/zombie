@@ -4,6 +4,7 @@
   const {MAIN,SIDE,ITEMS,have,requirement,currentStory}=IronBaseCampaign;
   const icons={
     wrench:'m15 5 4 4m-1-6a5 5 0 0 1 3 6l-5 3-7 8a2 2 0 0 1-3-3l8-7 3-5',
+    stash:'M3 7h18v12H3zM3 11h18M9 11v8M15 11v8M7 4h10l2 3H5z',
     radio:'M6 9h12v11H6zM9 9l8-6M8 13h4m-4 3h3m3 0h2',
     merchant:'M4 8h16v11H4zM9 8V5h6v3M4 12h16m-13 0v3m10-3v3',
     gunsmith:'M3 19h18M5 14V7h14v7M2 14h20M9 14l-1 5m8-5 1 5M8 10h8',
@@ -24,7 +25,12 @@
         `<button class="primary-btn" data-accept-quest="${quest.id}">퀘스트 받기</button>`}</div>
     </article>`;
   }
-  const itemCount=base=>Object.values(base.items).reduce((sum,count)=>sum+count,0);
+  const itemCount=base=>base?.stash?base.stash.items.length:Object.values(base?.items||{}).reduce((sum,count)=>sum+count,0);
+  const stashBadge=base=>{
+    if(!base?.stash||!globalThis.IronLoot)return String(itemCount(base));
+    const st=IronLoot.gridStats(base.stash);
+    return `${st.used}/${st.total}`;
+  };
   function inventory(base){
     const total=itemCount(base);
     const slots=Object.entries(ITEMS).map(([id,item])=>{
@@ -66,7 +72,7 @@
     if(kind==='help'){
       return `${close}<div class="overline">기지 탐색</div><h2 class="modal-title" id="modalTitle">러스트벨트 길 안내</h2>
         <p class="modal-copy">WASD나 방향키로 걸어가세요. 시설이나 생존자에 다가가 E를 누르세요.</p>
-        <p class="modal-copy">생존자를 좌석이나 짐칸에 태우면 구조 회수품을 받습니다. I키로 인벤토리를 열어 확인하고 통신소에 납품하세요. 좀비를 100마리 처치할 때마다 수현에게서 공용 뽑기권 한 장을 받을 수 있습니다. 새 의뢰나 완료 보고가 있는 생존자의 위치는 지도에서 확인하세요.</p>`;
+        <p class="modal-copy">작전에서 회수한 전리품은 기지의 200칸 전술 창고에 보관됩니다. I키로 창고를 열거나 보관 창고 앞에서 E를 눌러 정리·판매하고, 차량 교체·기지 의뢰·창고 확장 재료로 활용하세요. 새 의뢰나 완료 보고가 있는 생존자의 위치는 지도에서 확인하세요.</p>`;
     }
     return `${close}<div class="overline">출격문</div><h2 class="modal-title" id="modalTitle">차량에 탑승합니다.</h2>
       <p class="modal-copy">격리 구역에서 생존자를 구조해 기지에 필요한 물품을 확보하세요.</p>
@@ -106,5 +112,5 @@
       return `<span class="base-map-alert" data-base-alert="${npc.id}" role="img" aria-label="${name}" title="${name}" style="--alert-fill:${fill}">!</span>`;
     }).join('');
   }
-  globalThis.IronBaseInterface={icon,panel,agenda,mapMarkup,mapAlertMarkup,mapPosition,careerStatus,itemCount,fieldHUD,fieldResults};
+  globalThis.IronBaseInterface={icon,panel,agenda,mapMarkup,mapAlertMarkup,mapPosition,careerStatus,itemCount,stashBadge,fieldHUD,fieldResults};
 })();

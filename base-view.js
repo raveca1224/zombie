@@ -18,6 +18,7 @@
   const stations=[
     {id:'garage',name:'정비소',prompt:'차량 영구 강화',x:-156,y:122,color:'#78cbc0',type:'wrench',direction:.7,
       look:{fit:1.08,gear:'goggles',coat:'#44595c',vest:'#334144',trim:'#78cbc0',hair:'#38302b',shade:'#615147',skin:'#cfa082',pants:'#3b4245'}},
+    {id:'stash',name:'보관 창고',prompt:'200칸 창고 정리 · 업그레이드 재료',x:-52,y:128,color:'#f2c66d',type:'stash',locker:true},
     {id:'story',name:'통신소',prompt:'메인 스토리 · 기지 의뢰',x:-224,y:-162,color:'#c1b9ef',type:'radio',direction:.95,
       look:{fit:.94,gear:'headset',coat:'#4c4e70',vest:'#343652',trim:'#c1b9ef',hair:'#252638',shade:'#55587a',skin:'#e6c2b0',pants:'#35384d'}},
     {id:'gunsmith',name:'무기점 · 총기 상인',prompt:'총기 제작 · 외형 변경',x:208,y:-88,color:'#93c9b0',type:'gunsmith',direction:1.35,
@@ -700,7 +701,9 @@
         ...barriers.map(o=>propBox(o,()=>this.box(o.x,o.y,o.w,o.d,o.h,'#5a4c42','#342e2c'))),
         {minX:parked.x-62,maxX:parked.x+60,minY:parked.y-31,maxY:parked.y+32,
           draw:()=>{s.shadow(parked.x,parked.y,68,35,.6);s.parkedVehicle({...parked,upgrades,skin});}},
-        ...stations.filter(station=>station.id!=='gate').map(o=>propActor(o,11,()=>this.person(o))),
+        ...stations.filter(station=>station.id!=='gate').map(o=>o.locker
+          ?propBox({x:o.x-22,y:o.y-16,w:44,d:32},()=>{this.box(o.x-22,o.y-16,44,32,36,'#596678','#2b3442');this.box(o.x-20,o.y-14,40,28,5,'#f2c66d','#9a7a3a',36);this.glow(o.x,o.y+12,26,'#f2c66d',14);})
+          :propActor(o,11,()=>this.person(o))),
         ...this.contacts.map(npc=>propActor(npc,11,()=>this.person(npc))),
         propActor(this.player,11,()=>this.person(this.player,true))
       ]);

@@ -485,11 +485,11 @@
       branches:[
         {
           id:'cs_worldsplitter',name:'지평선 대절단',
-          summary:'공격 범위 +65% · 매 2타마다 전방 초장거리 검기 파동(범위 +80%) 발사!',
-          mods:{csReachMult:1.65,csWaveEvery:2,csWaveMult:1.8,csWaveDmg:1.35},
+          summary:'공격 범위 +45% · 매 3타마다 전방 장거리 검기 파동(범위 +45%) 발사!',
+          mods:{csReachMult:1.45,csWaveEvery:3,csWaveMult:1.45,csWaveDmg:1.05},
           finals:[
-            {id:'cs_horizon_cleave',name:'천지 가르기',summary:'공격 범위 +100% · 매 타격마다 전방 초광역 충격파 + 보스 피해 +65%!',mods:{csReachMult:2.0,csWaveEvery:1,csWaveMult:2.0,csWaveDmg:1.65,gcBossMult:1.65}},
-            {id:'cs_vortex_blade',name:'흡인 대톱날',summary:'절단 시 범위 외곽의 적까지 안쪽으로 끌어당겨 한 번에 분쇄!',mods:{csPull:125,csReachMult:1.8,damageMult:1.55}}
+            {id:'cs_horizon_cleave',name:'천지 가르기',summary:'공격 범위 +62% · 매 2타마다 전방 초광역 검기 파동 + 보스 피해 +50%!',mods:{csReachMult:1.62,csWaveEvery:2,csWaveMult:1.55,csWaveDmg:1.25,gcBossMult:1.50}},
+            {id:'cs_vortex_blade',name:'흡인 대톱날',summary:'절단 시 범위 외곽의 적까지 안쪽으로 끌어당겨 한 번에 분쇄!',mods:{csPull:105,csReachMult:1.52,damageMult:1.35}}
           ]
         },
         {

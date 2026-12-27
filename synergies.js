@@ -125,10 +125,10 @@
       {fan:.78,range:.72,sweepWave:{every:2,count:11,rangeBoost:.75,damage:1.70,pierce:true}},
       {fan:1.10,range:1.05,sweepWave:{every:2,count:16,rangeBoost:1.05,damage:2.20,pierce:true,full360:true,prism:true}}],
     ['cleave','거대 참격','#ff9e54','TFT 검성 컨셉: 화염 검기 투사, 360° 대절단, 차량 주위 상시 회전 검기 톱날!',
-      {cleaveRange:.25,cleaveArc:.20,cleaveWave:{every:4,reachMult:1.45,damage:1.25}},
-      {cleaveRange:.50,cleaveArc:.38,cleaveWave:{every:3,reachMult:1.65,damage:1.65}},
-      {cleaveRange:.80,cleaveArc:.58,cleaveSpin:{every:2,reachMult:1.35,damage:1.90}},
-      {cleaveRange:1.15,cleaveArc:.85,cleaveSpin:{every:2,reachMult:1.55,damage:2.45,double:true,orbitSaws:3,prism:true}}],
+      {cleaveRange:.18,cleaveArc:.16,cleaveWave:{every:5,reachMult:1.30,damage:.85}},
+      {cleaveRange:.36,cleaveArc:.30,cleaveWave:{every:4,reachMult:1.40,damage:1.05}},
+      {cleaveRange:.56,cleaveArc:.46,cleaveSpin:{every:3,reachMult:1.22,damage:1.20}},
+      {cleaveRange:.78,cleaveArc:.64,cleaveSpin:{every:3,reachMult:1.32,damage:1.45,orbitSaws:3,prism:true}}],
     ['chassis','돌격 차체','#76d4ff','TFT 공성 전차 컨셉: 강철 방벽 오라, 돌진 충격파, 주행만으로 적을 압사하는 이동 요새!',
       {hullMove:.12,hullDashCd:.16,chassisCharge:{radius:110,damage:1.20,shield:8,omega:false}},
       {hullMove:.22,hullDashCd:.28,hullArmor:.15,chassisCharge:{radius:140,damage:1.65,shield:14,omega:false}},
@@ -213,12 +213,12 @@
       {weakMark:{duration:4,bonus:.38},critSeeker:{count:2,damage:1.68,cooldown:.36},orbitalSniper:{cooldown:2.6,targets:2,damage:4.4}},
       {weakMark:{duration:5,bonus:.48},critSeeker:{count:3,damage:2.05,cooldown:.28},orbitalSniper:{cooldown:1.6,targets:4,damage:5.6,prism:true}}
     ])};
-  chainsawTags.barrage={...TAGS.barrage,description:'TFT 결투가 컨셉: 휘두를수록 황금 가속 링 중첩 + 광속 추가 연참 폭풍!',
+  chainsawTags.barrage={...TAGS.barrage,description:'TFT 결투가 컨셉: 휘두를수록 황금 가속 링 중첩 + 고속 추가 연참!',
     steps:compileSteps([
-      {duelist:{max:10,perRate:.04,perMove:.018}},
-      {duelist:{max:16,perRate:.045,perMove:.02},meleeFlurry:{every:4,damage:.75,hits:1}},
-      {duelist:{max:22,perRate:.05,perMove:.022,hyper:true},meleeFlurry:{every:3,damage:.95,hits:1}},
-      {duelist:{max:30,perRate:.055,perMove:.025,hyper:true},meleeFlurry:{every:2,damage:1.15,hits:2,prism:true}}
+      {duelist:{max:10,perRate:.032,perMove:.015}},
+      {duelist:{max:16,perRate:.036,perMove:.018},meleeFlurry:{every:5,damage:.58,hits:1}},
+      {duelist:{max:22,perRate:.040,perMove:.020,hyper:true},meleeFlurry:{every:4,damage:.72,hits:1}},
+      {duelist:{max:28,perRate:.044,perMove:.022,hyper:true},meleeFlurry:{every:3,damage:.85,hits:1,prism:true}}
     ])};
   const rifleTags=Object.fromEntries(Object.entries(TAGS).filter(([id])=>id!=='cleave'&&id!=='chassis'&&id!=='drone'));
   const rawTagsForWeapon=weapon=>weapon==='pistol'?pistolTags:weapon==='shotgun'?shotgunTags:weapon==='chainsaw'?chainsawTags:rifleTags;

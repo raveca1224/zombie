@@ -4,8 +4,8 @@
   const KEY='iron-circuit-garage-v1';
   const CHASSIS=[
     {id:'scout',name:'스카우트 경장갑차',code:'RCV-04',materials:{}},
-    {id:'apc',name:'APC-07 장갑차',code:'APC-07',materials:{metal:3,cell:2,filter:1}},
-    {id:'bastion',name:'배스천 중장갑차',code:'HAC-12',materials:{metal:6,cell:4,coil:2}}
+    {id:'apc',name:'APC-07 장갑차',code:'APC-07',materials:{plate_u:2,car_battery:1,ifak:1}},
+    {id:'bastion',name:'배스천 중장갑차',code:'HAC-12',materials:{plate_r:2,tac_core:1,armor_plate:2,ssd:2}}
   ];
   const UPGRADES={
     hull:{name:'증설 장갑',icon:'▱',perTier:3,cost:30,value:n=>30+n*4.5,display:n=>`${30+n*4.5} HP`,desc:'최대 내구도 +4.5'},
@@ -82,13 +82,15 @@
       const {base,garage:{tier}}=this.data,chassis=CHASSIS[tier];
       if(!chassis||chassis.id!==id)return {ok:false,reason:'다음 단계 차량만 해금할 수 있습니다.'};
       if(!this.tierProgress().complete)return {ok:false,reason:'현재 차량의 강화를 모두 완료하세요.'};
-      const items={...base.items};
+      const stash=globalThis.IronLoot?IronLoot.cloneStash(base.stash||IronLoot.createStash(1)):null;
+      const items=stash?IronLoot.countsInGrid(stash):{...base.items};
       for(const [material,need] of Object.entries(chassis.materials)){
-        if((items[material]||0)<need)return {ok:false,reason:'차량 교체에 필요한 회수품이 부족합니다.'};
-        items[material]-=need;
-        if(!items[material])delete items[material];
+        if((items[material]||0)<need)return {ok:false,reason:'차량 교체에 필요한 창고 재료가 부족합니다.'};
+        if(stash)IronLoot.removeByDefId(stash,material,need);
+        else{items[material]-=need;if(!items[material])delete items[material];}
       }
-      const next={...this.data,base:{...base,items},garage:{tier:tier+1,skin:chassis.id}};
+      const nextBase=stash?{...base,stash,items:IronLoot.countsInGrid(stash)}:{...base,items};
+      const next={...this.data,base:nextBase,garage:{tier:tier+1,skin:chassis.id}};
       if(!this.commit(next,{requireSave:true}))return {ok:false,reason:'차량 교체를 저장하지 못했습니다. 다시 시도하세요.'};
       return {ok:true,chassis};
     }

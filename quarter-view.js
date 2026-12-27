@@ -323,7 +323,11 @@
       c.strokeText(text.label,x,q.y);c.fillText(text.label,x,q.y);c.restore();
     }
     ground(){
-      const c=this.ctx,b=groundBounds(this.camera,this.width,this.height),tile=240;this.props=[];this.roadWrecks=[];this.shops=[];this.trees=[];this.fireProps=[];
+      const c=this.ctx,b=groundBounds(this.camera,this.width,this.height),tile=240;this.props=[];this.roadWrecks=[];this.shops=[];this.trees=[];this.fireProps=[];this.cityStructures=[];this.cityLamps=[];
+      if(this.battleMap==='city'&&IronBattleMaps.city){
+        c.fillStyle='#0d1015';c.fillRect(0,0,this.width,this.height);IronBattleMaps.city.drawGround(this);
+        return;
+      }
       if(this.battleMap==='coast'){
         c.fillStyle='#0a0b0e';c.fillRect(0,0,this.width,this.height);IronBattleMaps.drawGround(this);
         // Sparse burning barrels & crimson road flares along the coastal highway!
@@ -1613,6 +1617,350 @@
       }
       c.restore();
     }
+    drawCargoTrailer(tr,vehicle=null){
+      if(!tr?.spec)return;
+      const c=this.ctx,sp=tr.spec,ca=Math.cos(tr.angle),sa=Math.sin(tr.angle);
+      const L=(lx,ly,lz)=>[tr.x+lx*ca-ly*sa,tr.y+lx*sa+ly*ca,lz];
+      const box=(x0,x1,y0,y1,z0,z1,topCol,sideCol,edgeCol)=>{
+        const pts=[L(x0,y0,0),L(x1,y0,0),L(x1,y1,0),L(x0,y1,0)].map(p=>[p[0],p[1]]);
+        this.prism(pts,z0,z1,topCol,sideCol,edgeCol);
+      };
+      const halfL=sp.len*.5,halfW=sp.wid*.5,h=sp.height;
+      const rarCol=globalThis.IronLoot?.RARITIES?.[sp.rarity]?.color||sp.trim;
+      this.shadow(tr.x,tr.y,halfL*1.12,halfW*1.32,.48);
+
+      // Articulated steel A-frame tongue & hitch bar connected to armored vehicle rear bumper!
+      const tongueTip=L(halfL+11,0,12);
+      this.line([L(halfL,-halfW*.46,11),tongueTip,L(halfL,halfW*.46,11)],'#252c35',4.2);
+      this.line([L(halfL,-halfW*.46,11),tongueTip,L(halfL,halfW*.46,11)],'#7f8e9e',1.8);
+      if(vehicle){
+        const pin=[vehicle.x-Math.cos(vehicle.hull)*49,vehicle.y-Math.sin(vehicle.hull)*49,13];
+        this.line([tongueTip,pin],'#151a22',5.6);
+        this.line([tongueTip,pin],'#a9b6c4',2.4);
+        const pq=this.at(...pin);
+        c.fillStyle='#ffe084';c.beginPath();c.arc(pq.x,pq.y,3.2,0,TAU);c.fill();
+      }else{
+        // Parked stabilizer jack stand
+        this.line([tongueTip,L(halfL+11,0,1)],'#7f8e9e',2.4);
+      }
+
+      // Axle wheels (1, 2, or 3 axles depending on trailer tier!)
+      const axleXs=sp.axles===3?[-halfL*.54,-halfL*.04,halfL*.44]:sp.axles===2?[-halfL*.34,halfL*.28]:[-halfL*.08];
+      const wheelSpin=(tr.odometer||0)*.08;
+      for(const ax of axleXs){
+        for(const side of [-1,1]){
+          const wq=this.at(...L(ax,side*(halfW+3),7.5));
+          c.save();c.translate(wq.x,wq.y);
+          c.fillStyle='#10141a';c.strokeStyle='#39434f';c.lineWidth=1.3;
+          c.beginPath();c.ellipse(0,0,7.2,5.6,0,0,TAU);c.fill();c.stroke();
+          c.fillStyle='#788796';c.beginPath();c.ellipse(0,0,3.1,2.4,0,0,TAU);c.fill();
+          c.fillStyle='#dce6f0';
+          c.fillRect(Math.cos(wheelSpin)*1.8-1,Math.sin(wheelSpin)*1.3-1,2,2);
+          c.restore();
+        }
+      }
+
+      // Heavy steel flatbed chassis frame
+      box(-halfL,halfL,-halfW,halfW,7,13,'#3b424d','#21262e','#626e7d');
+
+      // Type-specific 3D Cargo Superstructure!
+      const count=tr.grid?.items?.length||0;
+      if(sp.id==='utility'){
+        // Open flatbed with wooden deck, steel side rails, and visible dynamic cargo crates!
+        box(-halfL+2,halfL-2,-halfW+2,halfW-2,13,14.5,'#7d674d','#544331','#a68d6c');
+        // Side rail posts & horizontal bars
+        for(const side of [-1,1]){
+          this.line([L(-halfL+2,side*(halfW-1.5),21),L(halfL-2,side*(halfW-1.5),21)],'#8f9aa6',2.2);
+          for(const px of [-halfL+4,0,halfL-4])this.line([L(px,side*(halfW-1.5),13),L(px,side*(halfW-1.5),21)],'#6c7682',2);
+        }
+        this.line([L(halfL-2,-halfW+1.5,21),L(halfL-2,halfW-1.5,21)],'#8f9aa6',2.2);
+        // Visible cargo boxes inside the open cart!
+        const crates=Math.min(4,Math.max(count>0?1:0,Math.ceil(count/2)));
+        const slots=[[-halfL*.5,-halfW*.4,12,10,9],[halfL*.1,-halfW*.35,13,11,11],[-halfL*.35,halfW*.1,14,10,10],[halfL*.15,halfW*.15,11,9,8]];
+        for(let i=0;i<crates;i++){
+          const [cx0,cy0,cl,cw,ch]=slots[i];
+          box(cx0,cx0+cl,cy0,cy0+cw,14.5,14.5+ch,i%2?'#b58b4e':'#627d60',i%2?'#75562b':'#3e523d','#e0c78d');
+        }
+      }else if(sp.id==='covered'){
+        // Military olive arched canvas tarp with structural ribs!
+        box(-halfL+1,halfL-1,-halfW+1,halfW-1,13,13+h*.72,sp.body,sp.side,'#394534');
+        box(-halfL+2,halfL-2,-halfW*.76,halfW*.76,13+h*.72,13+h,sp.top,sp.body,sp.trim);
+        for(const rx of [-halfL*.62,0,halfL*.62]){
+          this.line([L(rx,-halfW+1,14),L(rx,-halfW*.76,13+h),L(rx,halfW*.76,13+h),L(rx,halfW-1,14)],'#344030',1.8);
+        }
+      }else if(sp.id==='van'){
+        // Tall corrugated box cargo van with logistics blue stripe & roof vent!
+        box(-halfL+1,halfL-1,-halfW+1,halfW-1,13,13+h,sp.top,sp.side,'#ced7e0');
+        // Logistics racing stripe along top edge & sides
+        box(-halfL+3,halfL-3,-halfW*.35,halfW*.35,13+h,13+h+3,'#5c6672','#3a424d','#95a4b5');
+        for(const side of [-1,1]){
+          this.line([L(-halfL+3,side*halfW,13+h*.52),L(halfL-3,side*halfW,13+h*.52)],sp.trim,3.2);
+        }
+        // Rear cargo door center seam
+        this.line([L(-halfL,0,14),L(-halfL,0,13+h-1)],'#252c35',1.8);
+      }else if(sp.id==='military'){
+        // Sloped armored tactical carrier with side armor skirts, roof rack & flashing beacons!
+        box(-halfL+1,halfL-1,-halfW+1,halfW-1,13,13+h*.62,sp.body,sp.side,'#7e9491');
+        box(-halfL+4,halfL-4,-halfW*.84,halfW*.84,13+h*.62,13+h,sp.top,sp.body,sp.trim);
+        // Rooftop spare fuel/gear rack + twin beacons
+        box(-halfL*.55,halfL*.35,-halfW*.58,halfW*.58,13+h,13+h+4.5,'#354242','#222b2b',sp.trim);
+        const blink=Math.sin((this.vehicleState?.time||this.idleTime||0)*8)>0;
+        for(const side of [-1,1]){
+          const bq=this.at(...L(halfL-6,side*(halfW*.62),13+h+3));
+          c.fillStyle=blink?sp.trim:'#ffbf5e';
+          c.beginPath();c.arc(bq.x,bq.y,2.8,0,TAU);c.fill();
+        }
+      }else{
+        // heavy_rig: Massive 3-axle armored twin-container convoy rig with gold hazard striping!
+        box(-halfL+1,-2,-halfW+1,halfW-1,13,13+h,sp.top,sp.side,sp.trim);
+        box(2,halfL-1,-halfW+1,halfW-1,13,13+h*.92,'#555c6b','#2d323d',sp.trim);
+        // Gold armored top vault lid & twin flashing convoy beacons!
+        box(-halfL+5,-5,-halfW*.68,halfW*.68,13+h,13+h+5,'#3b3f4a','#23262e','#ffd970');
+        for(const side of [-1,1]){
+          this.line([L(-halfL+3,side*(halfW+.4),22),L(halfL-3,side*(halfW+.4),22)],'#ffc64a',3.4);
+          this.line([L(-halfL+3,side*(halfW+.4),22),L(halfL-3,side*(halfW+.4),22)],'#161920',1.1);
+        }
+        const blink=Math.sin((this.vehicleState?.time||this.idleTime||0)*9)>0;
+        for(const lx of [-halfL+7,halfL-7]){
+          const bq=this.at(...L(lx,0,13+h+6));
+          c.fillStyle=blink?'#ffe884':'#ff9d3b';
+          c.beginPath();c.arc(bq.x,bq.y,3.6,0,TAU);c.fill();
+        }
+      }
+
+      // Rear red tail lights (brake lamps) + rarity rear trim bar
+      for(const side of [-1,1]){
+        const tq=this.at(...L(-halfL-1,side*(halfW-4),11.5));
+        c.fillStyle=vehicle?'#ff2e4c':'#962d3c';
+        c.fillRect(tq.x-2.2,tq.y-1.6,4.4,3.2);
+      }
+      this.line([L(-halfL-1,-halfW+2,13),L(-halfL-1,halfW-2,13)],rarCol,2);
+    }
+    drawWorldLootPostFog(g,time){
+      if(!globalThis.IronLoot)return;
+      const c=this.ctx;
+      const inv=g.extraction?.inv;
+      let nearestItem=null,nearItemD=175;
+      let nearestTr=null,nearTrD=175;
+      c.save();
+      // 1) Parked Cargo Trailer beacon highlights above night fog!
+      for(const tr of this.worldTrailers||[]){
+        if(!visible(tr.x,tr.y,this.camera,this.width,this.height,95))continue;
+        const rar=IronLoot.RARITIES[tr.spec.rarity];
+        const q=this.at(tr.x,tr.y,10);
+        const pulse=.6+.4*Math.sin(time*4.5+tr.tid);
+        const rx=tr.spec.len*.64,ry=tr.spec.wid*.78;
+        c.globalAlpha=.22+.16*pulse;
+        c.fillStyle=rar.color;
+        c.beginPath();c.ellipse(q.x,q.y+6,rx,ry,0,0,TAU);c.fill();
+        c.globalAlpha=.82;
+        c.strokeStyle=rar.color;c.lineWidth=tr.spec.rarity==='legendary'?2.4:1.7;
+        c.setLineDash([7,5]);
+        c.beginPath();c.ellipse(q.x,q.y+6,rx,ry,0,0,TAU);c.stroke();
+        c.setLineDash([]);
+        // Compact floating tier tag above parked trailer
+        const tagQ=this.at(tr.x,tr.y,tr.spec.height+24);
+        const tagText=`${tr.spec.short} ${tr.spec.cols}×${tr.spec.rows}`;
+        c.globalAlpha=.92;
+        c.font='700 10px "Malgun Gothic", Arial, sans-serif';
+        c.textAlign='center';
+        const tw=c.measureText(tagText).width+10;
+        c.fillStyle='rgba(10,14,22,.82)';
+        c.fillRect(tagQ.x-tw/2,tagQ.y-10,tw,15);
+        c.fillStyle=rar.color;
+        c.fillText(tagText,tagQ.x,tagQ.y+1);
+        const d=Math.hypot(tr.x-g.x,tr.y-g.y);
+        if(d<nearTrD){nearTrD=d;nearestTr=tr;}
+      }
+      // 2) Ground Loot items above night fog!
+      for(const it of this.worldLoot||[]){
+        if(it.dead||!visible(it.x,it.y,this.camera,this.width,this.height,50))continue;
+        const def=IronLoot.ITEMS[it.defId];
+        if(!def)continue;
+        const rar=IronLoot.RARITIES[def.rarity];
+        const bob=Math.sin(time*4.2+it.phase)*2.4;
+        const q=this.at(it.x,it.y,10+bob);
+        const pulse=.65+.35*Math.sin(time*5.5+it.phase);
+        const rad=def.rarity==='legendary'?22:def.rarity==='epic'?18:14;
+        c.globalAlpha=.32+.22*pulse;
+        c.fillStyle=rar.color;
+        c.beginPath();c.ellipse(q.x,q.y+6,rad,rad*.62,0,0,TAU);c.fill();
+        c.globalAlpha=.92;
+        c.strokeStyle=rar.color;c.lineWidth=def.rarity==='legendary'?2.2:1.5;
+        c.beginPath();c.ellipse(q.x,q.y+6,rad*.82,rad*.5,0,0,TAU);c.stroke();
+        const bw=Math.min(24,12+def.w*4),bh=Math.min(20,10+def.h*3.5);
+        c.globalAlpha=1;
+        c.fillStyle='#0a0d13';c.fillRect(q.x-bw/2-1.5,q.y-bh/2-1.5,bw+3,bh+3);
+        c.fillStyle=rar.bg;c.fillRect(q.x-bw/2,q.y-bh/2,bw,bh);
+        c.strokeStyle=rar.color;c.lineWidth=1.5;c.strokeRect(q.x-bw/2,q.y-bh/2,bw,bh);
+        c.fillStyle=rar.color;c.fillRect(q.x-bw/2+2,q.y-bh/2+2,bw-4,2.5);
+        if(def.rarity==='legendary'||def.rarity==='epic'){
+          const sp=4+pulse*4;
+          c.fillStyle='#ffffff';
+          c.beginPath();c.moveTo(q.x,q.y-bh/2-sp);c.lineTo(q.x+1.5,q.y-bh/2-1.5);c.lineTo(q.x+sp,q.y-bh/2);c.lineTo(q.x+1.5,q.y-bh/2+1.5);c.lineTo(q.x,q.y-bh/2+sp);c.lineTo(q.x-1.5,q.y-bh/2+1.5);c.lineTo(q.x-sp,q.y-bh/2);c.lineTo(q.x-1.5,q.y-bh/2-1.5);c.closePath();c.fill();
+        }
+        const d=Math.hypot(it.x-g.x,it.y-g.y);
+        if(d<nearItemD){nearItemD=d;nearestItem=it;}
+      }
+      // 3) Unified Tarkov [E] interaction prompt (Trailer hitch/swap OR instant item pickup!)
+      if(this.state==='playing'){
+        if(nearestTr&&(!nearestItem||nearTrD<=nearItemD+42)){
+          const sp=nearestTr.spec,rar=IronLoot.RARITIES[sp.rarity];
+          const hasTr=!!inv?.trailer;
+          const mystery=nearestTr.inspected?`화물 ${nearestTr.grid.items.length}개`:'화물 ???';
+          const label=hasTr
+            ?`[E] ${sp.name} 화물 확인 / 교체 (${sp.cols}×${sp.rows} · 감속 −${Math.round(sp.speedPenalty*100)}%)`
+            :`[E] ${sp.name} 즉시 연결 (${sp.cols}×${sp.rows} · ${mystery})`;
+          const q=this.at(nearestTr.x,nearestTr.y,sp.height+42);
+          c.globalAlpha=1;
+          c.font='800 12px "Malgun Gothic", Arial, sans-serif';
+          c.textAlign='center';
+          const tw=c.measureText(label).width+18;
+          c.fillStyle='rgba(10,15,24,.94)';
+          c.strokeStyle=rar.color;
+          c.lineWidth=1.8;
+          c.fillRect(q.x-tw/2,q.y-16,tw,22);
+          c.strokeRect(q.x-tw/2,q.y-16,tw,22);
+          c.fillStyle=rar.color;
+          c.fillText(label,q.x,q.y);
+        }else if(nearestItem){
+          const def=IronLoot.ITEMS[nearestItem.defId],rar=IronLoot.RARITIES[def.rarity];
+          const bag=IronLoot.activeBagGrid(inv);
+          const canFit=!inv||!!((bag&&IronLoot.findFirstFit(bag,def.id))||IronLoot.findFirstFit(inv.safe,def.id));
+          const q=this.at(nearestItem.x,nearestItem.y,30);
+          const label=canFit
+            ?`[E] ${def.name} (${def.w}×${def.h} · ${def.weight}kg · ${def.price}C)`
+            :`[E] 공간 부족 · 정리 (${def.name} ${def.w}×${def.h})`;
+          c.globalAlpha=1;
+          c.font='800 11.5px "Malgun Gothic", Arial, sans-serif';
+          c.textAlign='center';
+          const tw=c.measureText(label).width+16;
+          c.fillStyle=canFit?'rgba(10,14,22,.92)':'rgba(46,16,20,.94)';
+          c.strokeStyle=canFit?rar.color:'#ff6874';
+          c.lineWidth=1.6;
+          c.fillRect(q.x-tw/2,q.y-15,tw,21);
+          c.strokeRect(q.x-tw/2,q.y-15,tw,21);
+          c.fillStyle=canFit?rar.color:'#ffd0d6';
+          c.fillText(label,q.x,q.y);
+        }
+      }
+      c.restore();
+    }
+    drawExtractionOverlays(g,time){
+      const ext=g?.extraction;
+      if(!ext)return;
+      const c=this.ctx;
+      // 1) 30s Extraction Flare Holdout Zone & Emerald Sky Beam!
+      if(ext.flare){
+        const fl=ext.flare,frac=Math.max(0,Math.min(1,1-fl.left/Math.max(1,fl.total)));
+        const pulse=.7+.3*Math.sin(time*7);
+        this.floor(fc=>{
+          fc.save();
+          fc.fillStyle=fl.inside?'rgba(82,255,168,.13)':'rgba(255,180,72,.12)';
+          fc.beginPath();fc.arc(fl.x,fl.y,fl.r,0,TAU);fc.fill();
+          fc.strokeStyle=fl.inside?'#52ffa8':'#ffbf5e';
+          fc.lineWidth=3.6;
+          fc.beginPath();fc.arc(fl.x,fl.y,fl.r,0,TAU);fc.stroke();
+          fc.strokeStyle='#ffffff';
+          fc.lineWidth=5;
+          fc.beginPath();fc.arc(fl.x,fl.y,fl.r-7,-Math.PI/2,-Math.PI/2+TAU*frac);fc.stroke();
+          fc.restore();
+        });
+        // Tall vertical emerald flare smoke & light beam!
+        const base=this.at(fl.x,fl.y,6),top=this.at(fl.x,fl.y,420);
+        c.save();
+        const beamG=c.createLinearGradient(base.x,base.y,top.x,top.y);
+        beamG.addColorStop(0,'rgba(82,255,168,.78)');
+        beamG.addColorStop(.5,'rgba(82,255,168,.30)');
+        beamG.addColorStop(1,'rgba(82,255,168,0)');
+        c.strokeStyle=beamG;c.lineWidth=18+6*pulse;
+        c.beginPath();c.moveTo(base.x,base.y);c.lineTo(top.x,top.y);c.stroke();
+        c.strokeStyle='rgba(235,255,244,.85)';c.lineWidth=4;
+        c.beginPath();c.moveTo(base.x,base.y);c.lineTo(top.x,top.y);c.stroke();
+        c.fillStyle='#ffffff';c.beginPath();c.arc(base.x,base.y,6+2*pulse,0,TAU);c.fill();
+        // Top-center live flare countdown HUD strip (cleanly below keystone badge & sandbox toolbar!)
+        const cx=this.width*.5,by=178;
+        const msg=fl.inside
+          ?`▶ 탈출 신호탄 방어 중 · 남은 시간 ${fl.left.toFixed(1)}초 (초록 구역 유지)`
+          :`⚠ 탈출 신호탄 구역 이탈! 초록 구역으로 복귀하세요 (${fl.left.toFixed(1)}초 남음)`;
+        c.font='800 13px "Malgun Gothic", Arial, sans-serif';
+        c.textAlign='center';
+        const bw=Math.max(330,c.measureText(msg).width+28);
+        c.fillStyle=fl.inside?'rgba(10,36,24,.92)':'rgba(54,26,12,.94)';
+        c.strokeStyle=fl.inside?'#52ffa8':'#ffae42';
+        c.lineWidth=2;
+        c.fillRect(cx-bw/2,by,bw,32);
+        c.strokeRect(cx-bw/2,by,bw,32);
+        c.fillStyle=fl.inside?'#8cffc8':'#ffd58c';
+        c.fillText(msg,cx,by+20);
+        c.fillStyle=fl.inside?'#52ffa8':'#ffae42';
+        c.fillRect(cx-bw/2+2,by+27,(bw-4)*frac,3);
+        c.restore();
+      }
+      // 2) Active Megaphone / Nitro status pill at top-center
+      const pills=[];
+      if(ext.megaphone&&ext.megaphone.until>time){
+        pills.push({text:`📢 확성기 작동 중 · ${Math.ceil(ext.megaphone.until-time)}초 (스폰 ×${ext.megaphone.mult})`,col:'#ffba66',bg:'rgba(46,24,10,.9)'});
+      }
+      if((ext.buffs?.ignoreWeightUntil||0)>time){
+        pills.push({text:`⚡ 니트로 과적 무시 · ${Math.ceil(ext.buffs.ignoreWeightUntil-time)}초`,col:'#7ceeff',bg:'rgba(10,32,46,.9)'});
+      }
+      if(pills.length){
+        c.save();
+        c.font='800 11.5px "Malgun Gothic", Arial, sans-serif';
+        c.textAlign='center';
+        let py=ext.flare?216:178;
+        for(const p of pills){
+          const bw=c.measureText(p.text).width+22;
+          c.fillStyle=p.bg;c.strokeStyle=p.col;c.lineWidth=1.4;
+          c.fillRect(this.width*.5-bw/2,py,bw,22);
+          c.strokeRect(this.width*.5-bw/2,py,bw,22);
+          c.fillStyle=p.col;c.fillText(p.text,this.width*.5,py+15);
+          py+=26;
+        }
+        c.restore();
+      }
+    }
+    drawQuickConsumablesHud(g){
+      if(this.battleMap!=='city'||this.state!=='playing'||!globalThis.IronLoot||!g?.extraction?.inv)return;
+      const list=IronLoot.quickConsumables(g.extraction.inv);
+      const c=this.ctx;
+      const slotW=78,slotH=44,gap=6,totalW=slotW*4+gap*3;
+      const x0=Math.round(this.width*.5-totalW*.5);
+      const y0=this.height-114;
+      c.save();
+      for(let i=0;i<4;i++){
+        const sx=x0+i*(slotW+gap),entry=list[i];
+        const rar=entry?IronLoot.RARITIES[entry.def.rarity]:null;
+        c.fillStyle=entry?'rgba(14,20,30,.92)':'rgba(10,14,20,.62)';
+        c.strokeStyle=entry?rar.border:'rgba(120,140,166,.32)';
+        c.lineWidth=entry?1.6:1;
+        c.fillRect(sx,y0,slotW,slotH);
+        c.strokeRect(sx,y0,slotW,slotH);
+        // Keycap badge [1]~[4]
+        c.fillStyle='rgba(255,255,255,.12)';
+        c.fillRect(sx+3,y0+3,14,14);
+        c.font='800 10px Arial, sans-serif';
+        c.fillStyle='#dce6f2';c.textAlign='center';
+        c.fillText(String(i+1),sx+10,y0+13);
+        if(entry){
+          c.fillStyle=rar.color;
+          c.fillRect(sx+2,y0+slotH-3,slotW-4,2);
+          c.font='800 10.5px "Malgun Gothic", Arial, sans-serif';
+          c.fillStyle='#f4f8ff';c.textAlign='left';
+          c.fillText(entry.def.short,sx+21,y0+15);
+          c.font='600 9px "Malgun Gothic", Arial, sans-serif';
+          c.fillStyle=rar.color;
+          const sub=entry.def.use.extractFlare?'30초 탈출':entry.def.use.strikeFlare?'공중 폭격':entry.def.use.randomBox?'랜덤 부착물':entry.def.use.megaphone?'스폰 폭증':entry.def.use.fragBlast?'대형 폭파':entry.def.use.molotov?'화염 장판':entry.def.use.empRadius?'광역 기절':entry.def.use.ignoreWeightSec?'과적 무시':entry.def.use.repairPlate?'차체 수리':'즉시 사용';
+          c.fillText(sub,sx+6,y0+33);
+        }else{
+          c.font='600 9.5px "Malgun Gothic", Arial, sans-serif';
+          c.fillStyle='#5c6a7d';c.textAlign='center';
+          c.fillText('소모품 없음',sx+slotW*.5+4,y0+28);
+        }
+      }
+      c.restore();
+    }
     drawTopmostHostileThreats(time){
       const c=this.ctx,w=this.width,h=this.height;
       c.save();c.lineCap='round';c.lineJoin='round';
@@ -2785,6 +3133,7 @@
     }
     drawFireProp(prop,time){
       const {x,y,kind,seed}=prop,c=this.ctx;
+      if(kind==='burningCar')return;
       const flick=Math.sin(time*11+seed*23)*.5+.5;
       // Scorched dark base & crimson blood puddle around flare/brazier so props feel grounded in the combat zone!
       this.floor(fc=>{
@@ -2916,13 +3265,23 @@
     drawFireAndBloodGlowPostFog(time){
       const c=this.ctx;
       const hasProps=!!this.fireProps?.length;
+      const hasExitLamps=!!this.cityLamps?.some(l=>l.exit);
       const hasFields=!!this.fields?.length;
       const hasBolts=!!this.bolts?.length;
       const hasTech=!!this.crewTech?.length;
-      if(hasProps||hasFields||hasBolts||hasTech){
+      if(hasProps||hasExitLamps||hasFields||hasBolts||hasTech){
         this.floor(fc=>{
           fc.save();
           fc.globalCompositeOperation='lighter';
+          for(const lamp of this.cityLamps||[]){
+            if(!lamp.exit)continue;
+            const pulse=.78+.22*Math.sin(time*5.5),rad=310*pulse;
+            const eg=fc.createRadialGradient(lamp.x,lamp.y,10,lamp.x,lamp.y,rad);
+            eg.addColorStop(0,'rgba(92,255,178,.42)');
+            eg.addColorStop(.45,'rgba(44,218,136,.18)');
+            eg.addColorStop(1,'rgba(16,120,70,0)');
+            fc.fillStyle=eg;fc.beginPath();fc.arc(lamp.x,lamp.y,rad,0,TAU);fc.fill();
+          }
           // 1) Burning field props (barrels, tire pyres, road flares)
           for(const prop of this.fireProps||[]){
             const flick=Math.sin(time*11+prop.seed*23)*.5+.5;
@@ -3004,7 +3363,7 @@
       if(!hasProps)return;
       c.save();
       for(const prop of this.fireProps){
-        const zBase=prop.kind==='barrel'?28:prop.kind==='brazier'?20:6;
+        const zBase=prop.kind==='burningCar'?26:prop.kind==='barrel'?28:prop.kind==='brazier'?20:6;
         const p=this.at(prop.x,prop.y,zBase);
         const flick=Math.sin(time*14+prop.seed*29)*.5+.5;
         const sway=Math.sin(time*8.5+prop.seed*17)*3.6;
@@ -3028,7 +3387,7 @@
           c.globalAlpha=1;
           continue;
         }
-        const scale=prop.kind==='brazier'?1.22:1.0;
+        const scale=prop.kind==='burningCar'?1.42:prop.kind==='brazier'?1.22:1.0;
         const h=28*scale+flick*10*scale,w=14*scale;
         const hg=c.createRadialGradient(p.x,p.y-h*.42,3,p.x,p.y-h*.42,42*scale);
         hg.addColorStop(0,'rgba(255,196,92,.58)');
@@ -3208,6 +3567,12 @@
           const m1=pt(fl.beamLen*.34,0,14),m2=pt(fl.beamLen*.68,0,12);
           f.globalAlpha=.76;f.drawImage(stamp,m1.x-135,m1.y-135,270,270);
           f.globalAlpha=.56;f.drawImage(stamp,m2.x-165,m2.y-165,330,330);
+        }
+        // 1c-city) Soft urban intersection streetlight pools & glowing extraction gate floodlights!
+        for(const lamp of this.cityLamps||[]){
+          const p=this.at(lamp.x,lamp.y,22),rad=lamp.radius||135;
+          f.globalAlpha=lamp.exit?.96:.56;
+          f.drawImage(stamp,p.x-rad,p.y-rad,rad*2,rad*2);
         }
         // 1c) Sparse burning field objects (barrels, tire pyres, crimson road flares) cut flickering firelight through night fog!
         for(const prop of this.fireProps||[]){
@@ -3583,7 +3948,7 @@
       const gibList=actors.length>65?(this.effects?.gibs||[]).slice(-26):(this.effects?.gibs||[]);
       const casingList=actors.length>65?(this.effects?.casings||[]).slice(-22):(this.effects?.casings||[]);
       const propTime=demo?this.idleTime:(this.vehicleState?.time||0);
-      const queue=[...(this.rescues||[]).filter(npc=>!npc.dead).map(npc=>({x:npc.x,y:npc.y,draw:()=>this.rescueNpc(npc)})),...(this.effects?.wreckage||[]).filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,50)).map(item=>({x:item.x,y:item.y,draw:()=>this.vehicleDebris(item)})),...gibList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,40)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item)})),...casingList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,30)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item,true)})),...(this.supplies||[]).filter(box=>!box.dead&&visible(box.x,box.y,this.camera,this.width,this.height,80)).map(box=>({x:box.x,y:box.y,draw:()=>this.supplyCrate(box)})),...this.props.map(p=>({x:p.x,y:p.y,draw:()=>this.stone(p)})),...(this.fireProps||[]).map(p=>({x:p.x,y:p.y,draw:()=>this.drawFireProp(p,propTime)})),...this.roadWrecks.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawWreck(this,p)})),...this.shops.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawStorefront(this,p)})),...this.trees.filter(tree=>visible(tree.x,tree.y,this.camera,this.width,this.height,150)).map(tree=>({x:tree.x,y:tree.y,draw:()=>IronBattleMaps.drawTree(this,tree)})),...actors.map(e=>({x:e.x,y:e.y,draw:()=>this.zombie(e,propTime)})),{x:g.x,y:g.y,draw:()=>this.vehicle(g,this.armory,demo?1.5:1,demo)}];
+      const queue=[...(this.rescues||[]).filter(npc=>!npc.dead).map(npc=>({x:npc.x,y:npc.y,draw:()=>this.rescueNpc(npc)})),...(this.effects?.wreckage||[]).filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,50)).map(item=>({x:item.x,y:item.y,draw:()=>this.vehicleDebris(item)})),...gibList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,40)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item)})),...casingList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,30)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item,true)})),...(this.supplies||[]).filter(box=>!box.dead&&visible(box.x,box.y,this.camera,this.width,this.height,80)).map(box=>({x:box.x,y:box.y,draw:()=>this.supplyCrate(box)})),...(!demo?(this.worldTrailers||[]).filter(tr=>visible(tr.x,tr.y,this.camera,this.width,this.height,130)).map(tr=>({x:tr.x,y:tr.y,draw:()=>this.drawCargoTrailer(tr,null)})):[]),...(!demo&&g.extraction?.inv?.trailer?[{x:g.extraction.inv.trailer.x,y:g.extraction.inv.trailer.y,draw:()=>this.drawCargoTrailer(g.extraction.inv.trailer,g)}]:[]),...this.props.map(p=>({x:p.x,y:p.y,draw:()=>this.stone(p)})),...(this.fireProps||[]).map(p=>({x:p.x,y:p.y,draw:()=>this.drawFireProp(p,propTime)})),...this.roadWrecks.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawWreck(this,p)})),...(this.cityStructures||[]).map(b=>({x:b.x,y:b.y,draw:()=>IronBattleMaps.city.drawStructure(this,b,propTime)})),...this.shops.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawStorefront(this,p)})),...this.trees.filter(tree=>visible(tree.x,tree.y,this.camera,this.width,this.height,150)).map(tree=>({x:tree.x,y:tree.y,draw:()=>IronBattleMaps.drawTree(this,tree)})),...actors.map(e=>({x:e.x,y:e.y,draw:()=>this.zombie(e,propTime)})),{x:g.x,y:g.y,draw:()=>this.vehicle(g,this.armory,demo?1.5:1,demo)}];
       if(!demo){
         for(const site of this.questSites||[]){
           const {x,y}=site.world;
@@ -3838,11 +4203,13 @@
         }
         pc.globalAlpha=1;
       }
+      if(!demo)this.drawWorldLootPostFog(g,this.vehicleState.time||0);
+      if(!demo)this.drawExtractionOverlays(g,this.vehicleState.time||0);
       if(!demo)this.drawTopmostHostileThreats(this.vehicleState.time||0);
       this.damageFeedback();
       if(this.textLayer){for(const fn of this.textLayer)fn(mainCtx);this.textLayer=null;}
       for(const text of this.texts)this.floatingText(text);
-      if(this.state==='playing'){this.boostMeter(g);this.drawQuestTargets();this.drawDirectionIndicators();}
+      if(this.state==='playing'){this.boostMeter(g);this.drawQuestTargets();this.drawDirectionIndicators();if(this.battleMap==='city'){IronBattleMaps.city?.drawMinimap?.(this,g);this.drawQuickConsumablesHud(g);}}
     }
     drawSynergyFloor(fc,g,armory){
       if(!g||!armory?.synergies)return;

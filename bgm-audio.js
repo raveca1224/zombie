@@ -81,7 +81,7 @@
     }
 
     setTrack(name, audioCtx = null) {
-      const next = (name === 'forest' || name === 'coast') ? name : 'base';
+      const next = (name === 'forest' || name === 'coast' || name === 'city') ? name : 'base';
       if (audioCtx) this.ensureContext(audioCtx);
       const changed = this.track !== next;
       this.track = next;
@@ -89,7 +89,7 @@
         this.step = 0;
         if (this.ctx) {
           this.nextTime = this.ctx.currentTime + 0.06;
-          this.filter.frequency.setTargetAtTime(next === 'base' ? 2500 : next === 'coast' ? 5200 : 4400, this.ctx.currentTime, 0.25);
+          this.filter.frequency.setTargetAtTime(next === 'base' ? 2500 : next === 'coast' ? 5200 : next === 'city' ? 4800 : 4400, this.ctx.currentTime, 0.25);
         }
       }
       if (this.enabled && this.ctx) {
@@ -106,7 +106,7 @@
     }
 
     stepDuration() {
-      const bpm = this.track === 'base' ? 84 : this.track === 'coast' ? 148 : 134;
+      const bpm = this.track === 'base' ? 84 : this.track === 'coast' ? 148 : this.track === 'city' ? 140 : 134;
       return 60 / bpm / 4;
     }
 
@@ -118,6 +118,7 @@
       while (this.nextTime < this.ctx.currentTime + ahead) {
         if (this.track === 'base') this.playBaseStep(this.step, this.nextTime, dur);
         else if (this.track === 'forest') this.playForestStep(this.step, this.nextTime, dur);
+        else if (this.track === 'city') this.playCityStep(this.step, this.nextTime, dur);
         else this.playCoastStep(this.step, this.nextTime, dur);
         this.step = (this.step + 1) % 256;
         this.nextTime += dur;
@@ -321,6 +322,52 @@
       }
       const arp = ch[s % 3] + (s >= 8 ? 24 : 12);
       this.note(arp, t, d * 0.75, 'triangle', 0.036, 0, 0.004);
+    }
+
+    playCityStep(step, t, d) {
+      const section = Math.floor(step / 64) % 4;
+      const bar = Math.floor(step / 16) % 4;
+      const s = step % 16;
+      // Nocturnal downtown synth-action progression (D minor -> Bb -> C -> A7)
+      const roots = section === 2 ? [46, 48, 45, 50] : [38, 46, 48, 45];
+      const chords = section === 2
+        ? [[58, 62, 65], [60, 64, 67], [57, 61, 64], [62, 65, 69]]
+        : [[50, 53, 57], [58, 62, 65], [60, 64, 67], [57, 61, 64]];
+      const root = roots[bar];
+      const ch = chords[bar];
+      if (s % 2 === 0) {
+        const oct = (s === 6 || s === 14) ? 12 : 0;
+        this.note(root + oct, t, d * 1.45, 'sawtooth', 0.135, 0, 0.005);
+      }
+      if (s === 0 || s === 6 || s === 8 || (s === 14 && bar === 3)) this.kick(t, 0.36, 140);
+      if (s === 4 || s === 12) this.snare(t, 0.25, 210);
+      this.hat(t, s % 2 === 1 ? 0.075 : 0.032, s === 10);
+      if (s === 0 || s === 8 || s === 11) {
+        for (const m of ch) {
+          this.note(m, t, d * 2.2, 'triangle', 0.044, 5, 0.009);
+          this.note(m, t, d * 2.2, 'sawtooth', 0.032, -5, 0.009);
+        }
+      }
+      const cityA = [
+        [74, 0, 77, 0, 81, 0, 79, 0, 77, 0, 74, 0, 72, 0, 74, 0],
+        [77, 0, 81, 0, 82, 0, 81, 0, 77, 0, 74, 0, 70, 0, 74, 0],
+        [79, 0, 84, 0, 82, 0, 79, 0, 76, 0, 79, 0, 81, 0, 79, 0],
+        [76, 0, 79, 0, 81, 0, 85, 0, 81, 0, 79, 0, 76, 0, 0, 0]
+      ];
+      const cityB = [
+        [86, 0, 84, 0, 81, 0, 84, 86, 81, 0, 77, 0, 81, 0, 0, 0],
+        [82, 0, 81, 0, 77, 0, 81, 82, 77, 0, 74, 0, 77, 0, 0, 0],
+        [84, 0, 81, 0, 79, 0, 81, 84, 86, 0, 84, 0, 81, 0, 79, 0],
+        [85, 0, 81, 0, 79, 0, 76, 0, 81, 0, 85, 0, 88, 0, 0, 0]
+      ];
+      const lead = (section % 2 === 0 ? cityA : cityB)[bar][s];
+      if (lead) {
+        this.note(lead, t, d * 2.0, 'square', 0.056, 4, 0.006);
+        this.note(lead, t, d * 2.0, 'sawtooth', 0.052, -4, 0.006);
+      }
+      if (s % 2 === 1) {
+        this.note(ch[(s >> 1) % 3] + 12, t, d * 0.7, 'triangle', 0.032, 0, 0.004);
+      }
     }
   }
 

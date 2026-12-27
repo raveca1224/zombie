@@ -1,0 +1,507 @@
+/* Tarkov-inspired Grid Inventory & Split-Pane Loot Organizer UI */
+.loot-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(6, 9, 14, 0.84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.loot-modal-backdrop[hidden] { display: none; }
+.loot-modal-card {
+  width: min(1140px, 100%);
+  max-height: min(94dvh, 820px);
+  background: #121721;
+  border: 1px solid #3c485c;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #e8eef6;
+}
+.loot-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #181f2d;
+  border-bottom: 1px solid #2f3a4d;
+  flex-wrap: wrap;
+}
+.loot-modal-header small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #8ea6c4;
+}
+.loot-modal-header h2 {
+  margin: 2px 0 0;
+  font-size: 17px;
+  color: #f6eedc;
+}
+.loot-header-totals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #b5c3d6;
+  flex-wrap: wrap;
+}
+.loot-header-totals b { color: #f2cf7e; }
+.loot-header-totals b.gold { color: #7dffbe; }
+.wt-chip {
+  background: #1d2636;
+  border: 1px solid #445670;
+  padding: 2px 8px;
+  color: #cfe0f5;
+  font-weight: 700;
+}
+.wt-chip.heavy { background: #3b1d24; border-color: #c95968; color: #ffacb5; }
+.loot-close-btn {
+  padding: 6px 12px;
+  border: 1px solid #526178;
+  background: #232c3d;
+  color: #eef4fc;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+}
+.loot-close-btn:hover { background: #313d54; border-color: #f0bc65; }
+
+.loot-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  background: #161c28;
+  border-bottom: 1px solid #2b3547;
+  min-height: 44px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.loot-action-bar.is-empty { color: #95a5ba; justify-content: center; }
+.loot-sel-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.loot-sel-info strong { color: #ffffff; font-size: 13px; }
+.loot-sel-info span { color: #bac8db; }
+.loot-rar-pill {
+  font-size: 10px;
+  padding: 2px 6px;
+  border: 1px solid;
+  border-radius: 2px;
+}
+.loot-sel-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.loot-sel-btns button {
+  padding: 5px 10px;
+  border: 1px solid #4c5a70;
+  background: #222b3a;
+  color: #edf3fa;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.loot-sel-btns button:hover { border-color: #eab763; background: #2d384c; }
+.loot-sel-btns button.primary { border-color: #4db884; background: #1c4234; color: #c7ffe0; }
+.loot-sel-btns button.primary:hover { background: #265946; }
+.loot-sel-btns button.use-btn { border-color: #5caeff; background: #193552; color: #cde8ff; }
+.loot-sel-btns button.danger { border-color: #a84f58; background: #421f25; color: #ffc7cd; }
+
+.loot-split {
+  display: grid;
+  gap: 14px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+.loot-split.pickup-mode { grid-template-columns: auto minmax(280px, 1fr); }
+.loot-split.loadout-mode { grid-template-columns: minmax(290px, 1fr) auto; }
+.loot-split.trailer-mode { grid-template-columns: auto auto; justify-content: center; }
+@media (max-width: 880px) {
+  .loot-split.pickup-mode, .loot-split.loadout-mode, .loot-split.trailer-mode { grid-template-columns: 1fr; }
+}
+
+.loot-inv-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.loot-grid-section {
+  background: #171d29;
+  border: 1px solid #303b4f;
+  padding: 10px;
+}
+.loot-grid-section.safe {
+  border-color: #3f7d60;
+  background: #14221d;
+}
+.loot-grid-section.other {
+  border-color: #4f78a8;
+  background: #141e2e;
+}
+.loot-grid-section.empty-trailer {
+  min-width: 280px;
+  border-style: dashed;
+  border-color: #6b5a3c;
+  background: #1b1814;
+}
+.no-trailer-note { margin: 8px 0 2px; font-size: 12px; color: #d8c8a8; line-height: 1.65; }
+.loot-grid-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: #a6b7cc;
+  margin-bottom: 8px;
+}
+.other-tag {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: #1d395c;
+  color: #9ed4ff;
+  border: 1px solid #4c8cd6;
+}
+.danger-mini { border-color: #9e4b56 !important; background: #3b1c22 !important; color: #ffc7ce !important; }
+.trailer-swap-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  background: #161f2e;
+  border: 1px solid #3c5475;
+  padding: 10px;
+}
+.trailer-swap-btn {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #52ffa8;
+  background: #174534;
+  color: #d4ffea;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.trailer-swap-btn:hover { background: #216149; }
+.trailer-bulk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.loot-wt-badge {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 8.5px;
+  color: #9db2cc;
+  background: rgba(8, 11, 16, 0.72);
+  padding: 0 3px;
+  pointer-events: none;
+}
+.loot-grid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.loot-grid-head strong { color: #f3ead8; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.loot-grid-head span { color: #a7b6c9; }
+.loot-grid-head b { color: #f2cf7e; }
+.safe-tag, .risk-tag {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.safe-tag { background: #1c4734; color: #7dffbe; border: 1px solid #43a374; }
+.risk-tag { background: #3b2327; color: #ffa6ad; border: 1px solid #8a474f; }
+
+.loot-grid-board {
+  position: relative;
+  display: grid;
+  background: #0d1118;
+  border: 1px solid #2b3446;
+}
+.loot-cell {
+  border: 1px solid rgba(92, 112, 140, 0.22);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.loot-cell:hover { background: rgba(242, 204, 120, 0.14); }
+
+.loot-placed {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--rar-bg);
+  border: 1.5px solid var(--rar-b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  cursor: grab;
+  user-select: none;
+  overflow: hidden;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.loot-placed:hover { border-color: var(--rar); box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.1); }
+.loot-placed.is-selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--rar), inset 0 0 14px rgba(255, 255, 255, 0.18);
+  z-index: 3;
+}
+.stash-modal-card {
+  width: min(920px, 100%);
+  max-height: min(92dvh, 780px);
+}
+.stash-body {
+  display: grid;
+  grid-template-columns: auto minmax(280px, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  overflow: hidden;
+  flex: 1;
+  min-height: 0;
+}
+.stash-grid-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  max-height: min(74dvh, 640px);
+  padding: 8px;
+  background: #0d121a;
+  border: 1px solid #2e3b52;
+}
+.stash-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  min-height: 0;
+}
+.stash-inspector, .stash-upgrade-card {
+  background: #171e2b;
+  border: 1px solid #303d54;
+  padding: 12px;
+  font-size: 12px;
+}
+.stash-inspector.is-empty { color: #9db0c8; line-height: 1.55; }
+.stash-inspector.is-empty small { color: #7e92ad; display: block; margin-top: 6px; }
+.stash-insp-top { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.stash-insp-icon {
+  width: 58px; height: 58px; flex: 0 0 58px;
+  border: 1.5px solid; display: flex; align-items: center; justify-content: center;
+}
+.stash-insp-icon .loot-item-svg { width: 46px; height: 46px; }
+.stash-insp-top h3 { margin: 4px 0 2px; font-size: 15px; color: #ffffff; }
+.stash-insp-top p { margin: 0; color: #b8c7db; font-size: 11.5px; }
+.stash-insp-top b { color: #f2cf7e; }
+.stash-insp-desc { margin: 0 0 10px; color: #a8bbd1; font-size: 11.5px; line-height: 1.45; }
+.stash-insp-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.stash-insp-actions button {
+  padding: 6px 10px; border: 1px solid #4c5a70; background: #222b3a; color: #eef4fc;
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.stash-insp-actions button.primary { border-color: #4db884; background: #1c4234; color: #c7ffe0; }
+.stash-insp-actions button.danger { border-color: #a84f58; background: #421f25; color: #ffc7cd; }
+.stash-upg-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; font-size: 12.5px; color: #f4ebd8;
+}
+.stash-upg-head span { color: #f2cf7e; font-weight: 700; }
+.stash-mat-list { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.stash-mat-list li {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 5px 8px; background: #121822; border: 1px solid #2a3447; color: #c6d3e3; font-size: 11.5px;
+}
+.stash-mat-list li.ok { border-color: #3d8c65; background: #142b22; color: #c9ffe2; }
+.stash-mat-list li small { color: #8da0b8; }
+.stash-mat-list li b { color: #f2cf7e; }
+.stash-mat-list li.ok b { color: #7dffbe; }
+.stash-upgrade-card .trailer-swap-btn:disabled {
+  opacity: 0.48; cursor: not-allowed; border-color: #475569; background: #1d2430; color: #8f9eb3;
+}
+@media (max-width: 820px) {
+  .stash-body { grid-template-columns: 1fr; }
+}
+.loot-placed .loot-item-svg { width: 72%; height: 64%; max-width: 58px; max-height: 58px; pointer-events: none; }
+.loot-size-badge {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 9px;
+  color: #b7c5d8;
+  background: rgba(8, 11, 16, 0.72);
+  padding: 0 3px;
+  pointer-events: none;
+}
+.loot-placed-name {
+  position: absolute;
+  bottom: 2px;
+  left: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f4f7fb;
+  text-shadow: 0 1px 2px #000;
+  max-width: calc(100% - 26px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.loot-placed-price {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #f5d380;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.loot-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #9cb0c7;
+}
+.loot-pane-head strong { color: #f4ebd8; font-size: 13.5px; }
+
+.loot-ground-pane, .loot-weapon-pane {
+  background: #171d29;
+  border: 1px solid #303b4f;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.loot-ground-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  max-height: 460px;
+  padding-right: 4px;
+}
+.loot-ground-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--rar-bg);
+  border: 1.5px solid var(--rar-b);
+  cursor: pointer;
+}
+.loot-ground-card.is-target {
+  box-shadow: inset 0 0 0 1px #ffcf6b, 0 0 14px rgba(255, 198, 74, 0.25);
+}
+.loot-ground-card.is-selected { border-color: #ffffff; }
+.loot-ground-icon { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: rgba(10, 14, 20, 0.55); border-radius: 3px; }
+.loot-ground-icon .loot-item-svg { width: 40px; height: 40px; }
+.loot-ground-top { display: flex; align-items: center; gap: 6px; font-size: 10.5px; margin-bottom: 2px; }
+.target-tag {
+  font-style: normal;
+  background: #614417;
+  color: #ffe399;
+  border: 1px solid #f0bc5e;
+  padding: 0 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.loot-dim-text { color: #b8c6d8; background: rgba(10, 14, 20, 0.7); padding: 0 4px; }
+.loot-ground-copy strong { display: block; font-size: 13px; color: #f6f9fc; }
+.loot-ground-copy small { display: block; font-size: 11px; color: #c4d0df; margin-top: 2px; }
+.loot-pick-btn {
+  padding: 6px 11px;
+  border: 1px solid #4eb585;
+  background: #1b4232;
+  color: #c8ffe4;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.loot-pick-btn:hover { background: #265d47; }
+.loot-ground-empty { color: #8c9db3; font-size: 12px; text-align: center; padding: 24px 8px; }
+
+.loot-weapon-hero {
+  background: #111620;
+  border: 1px solid #2b3648;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.loot-weapon-art {
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.loot-weapon-art svg { width: 100%; height: 100%; max-height: 90px; }
+.loot-weapon-meta h3 { margin: 0 0 8px; font-size: 15px; color: #f7eedc; }
+.loot-weapon-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.loot-weapon-stats div {
+  background: #18202d;
+  border: 1px solid #2c384b;
+  padding: 5px 7px;
+}
+.loot-weapon-stats small { display: block; font-size: 10px; color: #95a7bd; }
+.loot-weapon-stats strong { font-size: 13px; color: #f5d380; }
+.loot-syn-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.loot-syn-row span {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border: 1px solid;
+  background: rgba(14, 18, 26, 0.8);
+}
+.loot-parts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b4c3d6;
+  margin-bottom: 6px;
+}
+.secondary-mini {
+  padding: 4px 8px;
+  border: 1px solid #4e5e75;
+  background: #212a39;
+  color: #dce6f2;
+  font-size: 11px;
+  cursor: pointer;
+}
+.secondary-mini:hover { border-color: #f0bc65; }
+.loot-parts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+  max-height: 215px;
+}
+.loot-parts-list li {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 8px;
+  background: #121722;
+  border-left: 3px solid var(--pcol, #8da2ba);
+  font-size: 11.5px;
+}
+.loot-parts-list li span { color: #91a2b8; font-size: 10.5px; }
+.loot-parts-list li strong { color: #eef3fa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loot-parts-list li em { font-style: normal; color: #f2cc7b; font-weight: 700; }
+.loot-parts-list li.empty { display: block; border-left: 0; color: #8b9bb0; text-align: center; padding: 14px; }

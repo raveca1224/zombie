@@ -33,6 +33,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <link rel="stylesheet" href="career.css">
 <link rel="stylesheet" href="contact-dialog.css">
 <link rel="stylesheet" href="sortie-menu.css">
+<link rel="stylesheet" href="extraction-loot.css">
 <link rel="stylesheet" href="synergies.css">
 <link rel="stylesheet" href="boss-events.css">
 <link rel="stylesheet" href="merchant.css">
@@ -57,10 +58,10 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
     <aside id="fieldQuestHud" class="field-quest-hud" aria-label="작전 중 의뢰" hidden></aside>
     <aside id="dpsHud" class="dps-hud" aria-label="실시간 DPS 및 피해 분석" hidden></aside>
     <aside id="keystoneHud" class="keystone-hud" aria-label="활성 키 파츠" hidden></aside>
-    <div id="sandboxTools" class="sandbox-tools" aria-label="무적 연습 도구" hidden><button type="button" id="sandboxBoss">보스 소환</button><button type="button" id="sandboxFinalBoss">최종 보스</button><button type="button" id="sandboxKeystone">키 파츠 진화</button><button type="button" id="sandboxBanter">1000킬 대사</button><button type="button" id="sandboxEvent">이벤트 테스트</button></div>
+    <div id="sandboxTools" class="sandbox-tools" aria-label="무적 연습 도구" hidden><button type="button" id="sandboxBoss">보스 소환</button><button type="button" id="sandboxFinalBoss">최종 보스</button><button type="button" id="sandboxKeystone">키 파츠 진화</button><button type="button" id="sandboxBanter">1000킬 대사</button><button type="button" id="sandboxEvent">이벤트 테스트</button><button type="button" id="sandboxLoot">전리품 드롭</button><button type="button" id="sandboxTrailer">트레일러 스폰</button></div>
     <div class="arena-coordinate" id="coordinates">SECTOR 07 / X 0000 · Y 0000</div>
     <div class="vignette-warning"></div>
-    <div class="hud-bottom"><div class="vehicle-health"><div class="health-title"><span>HULL INTEGRITY</span><b id="healthText">30 / 30</b></div><div class="bar"><span id="healthBar"></span></div><div class="boost-row"><span>BOOST</span><div class="boost-bar"><span id="boostBar" style="width:100%"></span></div><span id="boostLabel">READY</span></div></div><div class="key-guide"><span id="grenadeKeyGuide" hidden></span><kbd>W A S D</kbd> 이동 <kbd>LMB</kbd> 발사 <kbd>R</kbd> 재장전 <kbd>SPACE</kbd> 부스터 <kbd>F</kbd> 배속 <kbd>G</kbd> AI</div></div>
+    <div class="hud-bottom"><div class="vehicle-health"><div class="health-title"><span>HULL INTEGRITY</span><b id="healthText">30 / 30</b></div><div class="bar"><span id="healthBar"></span></div><div class="boost-row"><span>BOOST</span><div class="boost-bar"><span id="boostBar" style="width:100%"></span></div><span id="boostLabel">READY</span></div></div><div class="key-guide"><span id="grenadeKeyGuide" hidden></span><kbd>W A S D</kbd> 이동 <kbd>LMB</kbd> 발사 <kbd>R</kbd> 재장전 <kbd>SPACE</kbd> 부스터 <kbd>E</kbd> 줍기/연결 <kbd>F</kbd> 무기·가방 <kbd>1~4</kbd> 소모품 <kbd>M</kbd> 지도 <kbd>V</kbd> 배속</div></div>
     <div class="ammo-hud" id="ammoHud" aria-label="세로 잔탄 표시"><svg class="ammo-definitions" width="0" height="0" aria-hidden="true"><defs><linearGradient id="hud-brass" x2="0" y2="100%"><stop stop-color="#f4d491"/><stop offset=".48" stop-color="#ba853d"/><stop offset="1" stop-color="#664324"/></linearGradient><linearGradient id="hud-copper" x2="0" y2="100%"><stop stop-color="#e7af86"/><stop offset="1" stop-color="#91553d"/></linearGradient></defs></svg><span class="ammo-heading">잔탄</span><div class="ammo-rounds" id="ammoRounds" role="img" aria-label="남은 탄약"></div><div class="ammo-count"><strong id="ammoCount">30</strong><span>/ <b id="ammoCapacity">30</b></span></div><button id="reloadWeapon" class="ammo-reload" title="재장전 / R" aria-label="총기 재장전"><kbd>R</kbd><span>재장전</span></button></div><div class="weapon-status" id="weaponStatus"><div class="spread-readout"><span id="spreadStatusName">탄환 크기</span><b id="spreadLabel">100%</b></div><div class="spread-track" id="spreadTrack"><span id="spreadBar"></span></div><div class="reload-track"><span id="reloadProgress"></span></div><div class="reload-spec" id="reloadSpec">재장전 1.80s</div><div class="ammo-status" id="ammoStatus" role="status">좌클릭을 누르면 발사</div><div id="weaponProcs" class="weapon-procs" hidden></div></div>
     <div class="active-reload-hud" id="activeReloadHud" aria-label="급속 재장전 타이밍" hidden>
       <div class="active-reload-caption"><strong>급속 재장전</strong><span id="activeReloadPrompt" role="status">표시 구간에서 R</span><kbd>R</kbd></div>
@@ -79,7 +80,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
     <section id="baseHud" class="base-hud" aria-label="기지 탐색" hidden>
       <button id="baseGateDeploy" class="base-gate-deploy" aria-label="출격문에서 출격 준비" hidden><span>출격문 · 출격 준비</span></button>
       <div class="base-hud-left">
-        <div class="base-nameplate"><h1>러스트벨트 기지</h1><p>정비소 · 통신소 · 무기점 · 수현 · 출격문</p></div>
+        <div class="base-nameplate"><h1>러스트벨트 기지</h1><p>정비소 · 보관 창고 · 통신소 · 무기점 · 수현 · 출격문</p></div>
         <div id="baseCareer" class="base-career"></div>
         <div id="baseAgenda" class="base-agenda"></div>
       </div>
@@ -90,7 +91,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
         <button id="baseReturn" class="base-hud-button">돌아가기 <kbd>ESC</kbd></button>
         <div class="base-map" aria-label="기지 위치도"><div id="baseMapStations"></div><div id="baseMapAlerts"></div><b id="baseMapPlayer" title="현재 위치"></b></div>
         <button id="baseSkills" class="base-hud-button">플레이어 스킬트리</button>
-        <button id="baseInventory" class="base-hud-button base-inventory-button" aria-keyshortcuts="I">인벤토리 <b id="baseInventoryCount">0</b><kbd>I</kbd></button>
+        <button id="baseInventory" class="base-hud-button base-inventory-button" aria-keyshortcuts="I">창고 <b id="baseInventoryCount">0/200</b><kbd>I</kbd></button>
       </div>
       <div class="base-action"><button id="baseInteract" class="base-interact" hidden></button></div>
       <div class="base-control-hint"><span class="base-key-help"><kbd>WASD</kbd> 이동 · <kbd>E</kbd> 대화 및 사용</span><span class="base-touch-help">바닥을 드래그해 이동</span></div>
@@ -121,6 +122,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 </section>
 <script src="career.js"></script>
 <script src="career-view.js"></script>
+<script src="extraction-loot.js"></script>
 <script src="base-contacts.js"></script>
 <script src="contact-jobs.js"></script>
 <script src="base-campaign.js"></script>
@@ -160,6 +162,7 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="codex.js"></script>
 <script src="armory-view.js"></script>
 <script src="battle-maps.js"></script>
+<script src="city-map.js"></script>
 <script src="quest-landmarks.js"></script>
 <script src="sortie-menu.js"></script>
 <script src="quarter-view.js"></script>
@@ -256,7 +259,7 @@ function setGameSpeed(next,announce=false){
 }
 try{sound=profileStorage?.getItem('iron-circuit-sound')!=='0'}catch{sound=true}
 const menuState=()=>['title','saves','saveDelete','settings'].includes(state);
-const onCoast=()=>battleMap==='coast';
+const onCoast=()=>battleMap==='coast',onCity=()=>battleMap==='city',isExtractionRun=()=>onCity()&&mode==='survival';let cityFullMap=false,worldLoot=[],worldTrailers=[],sandboxTrailerIdx=0,sandboxLootIdx=0,lootUI=null,stashUI=null;
 const operation=()=>IronBattleMaps.maps[battleMap];
 let bossTimes=IronCampaign.BOSS_TIMES;
 function freshVehicle(weaponId='pistol'){const v=profile.vehicle(),career=IronCareer.sortie(profile.data.base.career,v.cargo),maxHp=v.maxHp+career.hull,weapon=IronGuns.configure(weaponId,profile.data.base.guns);return {career,weapon,keystone:IronKeystones.freshState(),pendingKeystones:[],keystoneRerolls:career.keystoneRerolls||0,nextReloadBonus:0,dashRebates:0,dashInvulUntil:0,postDashLeechUntil:0,swingDir:1,swingAnim:0,swingAnimAngle:-Math.PI/2,swingAnimDir:1,cleaveCount:0,meleeFlurryQueue:[],duelistStacks:0,duelistUntil:0,synergyVfx:[],emergencyHullUsed:false,upgrades:profile.data.levels,chassisTier:v.tier,skin:v.skin,rerolls:career.rerolls,veteranReady:{},veteranQueue:[],reserveRounds:0,variantReady:{},variantEchoes:[],variantRate:1,x:0,y:0,vx:0,vy:0,hull:-Math.PI/2,turret:-Math.PI/2,hp:maxHp,maxHp,damage:weapon.damage,rate:weapon.rate,bloom:0,feed:0,beltStreak:0,crewFocus:null,magazineProcAt:0,basePulseAt:0,cartridgesFired:0,shotsSinceReload:Infinity,coverReadyAt:0,comboReady:{},ailmentReady:{},gunKick:0,gripReadyAt:0,lastShot:-99,speed:v.speed,magnet:v.magnet+career.magnet,boostCooldown:v.boostCooldown,boostCycle:v.boostCooldown,reduction:Math.min(.75,v.reduction+(career.armorReduction||0)),velocity:1,earned:0,rescuedThisRun:new Set(),runLoot:{items:{},supplies:{}},salvos:0,time:0,kills:0,level:1,xp:0,xpNeed:32,pendingLevels:0,pendingEvents:[],seenEvents:new Set(),eventSpread:1,eventWidth:0,eventReload:1,eventCapacity:0,ammo:weapon.capacity,magazineSize:weapon.capacity,reload:0,reloadDuration:weapon.reload,reloadTiming:null,reloadBeganEmpty:false,activeReloadReadyAt:0,activeReloadUntil:0,activeReloadRate:0,fire:0,grenadeCd:0,grenadeCycle:3,grenadeMuzzle:0,boost:0,boostCd:0,boostHeading:0,boostTrail:[],hurt:0,finalBoss:null,healed:0,damageDealt:0,crewShield:0,crewShieldUntil:0,evolutionTier:0,deathTime:null,deathStage:0}}
@@ -269,7 +272,7 @@ function banner(s){$('waveLabel').textContent=s;$('waveLabel').classList.add('sh
 function effect(branch,key){return armory.settings(branch)[key]||0}
 function settings(branch){return armory.settings(branch)}
 function weaponDamage(model=armory,vehicle=G,crew=crewStats()){
- return vehicle.damage*vehicle.career.damage*model.modifiers().damage*crew.damage;
+ return vehicle.damage*vehicle.career.damage*model.modifiers().damage*crew.damage*(vehicle?.extraction?.buffs?.dmgUntil>vehicle?.time?1.25:1);
 }
 function weaponRate(){
  const crew=crewStats(),assist=G.bossAssist;
@@ -292,9 +295,9 @@ function dashCooldown(model=armory,vehicle=G,crew=crewStats()){
  const trigger=model.slots.trigger,part=model.active('trigger')?IronArmory.PARTS[trigger]:null;
  const reload=part?.dashReload?IronArmory.dashReloadMultiplier(model.level(trigger,'trigger')):1;
  const km=IronKeystoneCombat.mods(vehicle),dash=model.dashStats();
- return Math.max(.45,vehicle.boostCooldown*crew.dash*reload*(dash.cooldownMult||1)*(1-(model.synergies().bonuses.hullDashCd||0))*(vehicle.career?.dashCd||1)*(km?.dashCdMult||1)*(km?.allCdMult||1));
+ return Math.max(.45,vehicle.boostCooldown*crew.dash*reload*(dash.cooldownMult||1)*(1-(model.synergies().bonuses.hullDashCd||0))*(vehicle.career?.dashCd||1)*(km?.dashCdMult||1)*(km?.allCdMult||1)*(vehicle?.extraction?.buffs?.boostUntil>vehicle?.time?.55:1));
 }
-function crewStats(){return IronCrew.passive(companions)}
+function crewStats(){const p=IronCrew.passive(companions);return G?.extraction?.buffs?.crewUntil>G?.time?{...p,allyRate:p.allyRate*1.35}:p;}
 function mountedMagazinePart(slot){
  if(!armory.active(slot))return null;
  const id=armory.slots[slot];
@@ -471,12 +474,12 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  const base=profile.data.base;
  battleMap=IronSortie.canDeploy(map,base)?map:'forest';
  if(!IronSortie.canUseWeapon(weaponId,base))weaponId='pistol';
- bossTimes=battleMap==='coast'?[150,300,450]:IronCampaign.BOSS_TIMES.filter(time=>time<operation().duration);
+ bossTimes=battleMap==='coast'?[150,300,450]:battleMap==='city'?[240,480,720,960,1200,1500]:IronCampaign.BOSS_TIMES.filter(time=>time<operation().duration);cityFullMap=false;
  document.body.classList.remove('front-screen');
  ammoRack.clear();
  codexView.close();armoryView.close();
  setBaseVisible(false);
- mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();globalThis.IronCrewBanter?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];meleeSwings=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;eventCrateClock=24;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:0,y:0};spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
+ mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);worldLoot=[];worldTrailers=[];lootUI?.hide();if(onCity()){G.extraction={inv:IronLoot.createInventory(G.chassisTier||1),safeSlots:Math.max(1,G.chassisTier||1),credits:0,items:[],raided:new Set(),raiding:null,buffs:{regenUntil:0,dmgUntil:0,speedUntil:0,boostUntil:0,crewUntil:0,ignoreWeightUntil:0},flare:null,megaphone:null,spawnedTrailerChunks:new Set(),extracted:false,exitName:'',settled:null};worldTrailers.push(...IronBattleMaps.city.starterTrailers());}if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();globalThis.IronCrewBanter?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];meleeSwings=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;eventCrateClock=24;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:0,y:0};spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
  if(G.weapon.id==='pistol')canvas.setAttribute('aria-label','WASD 또는 방향키로 이동, 스페이스로 대시. 마우스로 조준하고 좌클릭으로 권총을 발사합니다. R키 또는 빈 탄창에서 좌클릭으로 재장전합니다.');
  else if(G.weapon.id==='chainsaw')canvas.setAttribute('aria-label','WASD 또는 방향키로 이동, 스페이스로 대시. 마우스로 방향을 조준하고 좌클릭으로 탄약 없이 전기톱 범위 절단을 수행합니다.');
  const plan=IronBaseCampaign.crewPlan(profile.data.base,crew);
@@ -498,7 +501,7 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  }
  recordQuestBuild();
   
- syncMagazine(true);hideModal();$('synergyPopupStack').innerHTML='';$('workshopBanner').hidden=true;$('sidebar').classList.remove('mobile-open');for(let i=0;i<12;i++)spawnEnemy();$('objective').textContent=sandbox?'무적 연습 · 부품 선택과 좌석별 승무원 강화':operation().duration/60+'분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';$('timeGoal').textContent=sandbox?' / TEST RANGE':'/ '+formatTime(operation().duration);updateBoard();updateHUD();banner(G.weapon.id==='chainsaw'?G.weapon.code+' 전기톱 · 무탄약 근접 광역 절단 · 좌클릭':G.weapon.id==='pistol'?G.weapon.code+' 권총 · '+IronGuns.mode(G.weapon)+' · 좌클릭 사격':sandbox?'무적 연습 · 레벨업에서 부품 선택':'작전 개시 · '+IronBattleMaps.maps[battleMap].name);if(sound)initAudio();if(G.pendingLevels>0){toast('출격 준비 · 시작 레벨업 '+G.pendingLevels+'회!');showPendingChoice();}
+ syncMagazine(true);hideModal();$('synergyPopupStack').innerHTML='';$('workshopBanner').hidden=true;$('sidebar').classList.remove('mobile-open');for(let i=0;i<12;i++)spawnEnemy();$('objective').textContent=sandbox?(onCity()?'무적 연습 · 도심 랜드마크 체험 및 [M] 전체 지도':'무적 연습 · 부품 선택과 좌석별 승무원 강화'):onCity()?'도심 랜드마크 파밍 후 외곽 탈출구 3곳 중 하나로 생환 · [M] 전체 지도':operation().duration/60+'분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';$('timeGoal').textContent=sandbox?' / TEST RANGE':onCity()?'/ 탈출 작전':'/ '+formatTime(operation().duration);updateBoard();updateHUD();banner(onCity()?'구도심 익스트랙션 · 랜드마크 파밍 후 외곽 탈출구로 생환 [M]':G.weapon.id==='chainsaw'?G.weapon.code+' 전기톱 · 무탄약 근접 광역 절단 · 좌클릭':G.weapon.id==='pistol'?G.weapon.code+' 권총 · '+IronGuns.mode(G.weapon)+' · 좌클릭 사격':sandbox?'무적 연습 · 레벨업에서 부품 선택':'작전 개시 · '+IronBattleMaps.maps[battleMap].name);if(sound)initAudio();if(G.pendingLevels>0){toast('출격 준비 · 시작 레벨업 '+G.pendingLevels+'회!');showPendingChoice();}
 }
 function pause(returnTo=null){if(state!=='playing'&&state!=='levelup')return;pauseReturn=returnTo||(state==='levelup'?'levelup':'playing');if(state==='levelup'){globalThis.IronRewardFX?.stopAll($('modal'));state='playing';}
  if(state!=='playing')return;
@@ -569,7 +572,7 @@ function leaveBase(){
 function renderBaseHUD(){
  $('baseAgenda').innerHTML=IronBaseInterface.agenda(profile.data.base);
  $('baseCareer').innerHTML=IronBaseInterface.careerStatus(profile.data.base.career);
- $('baseInventoryCount').textContent=IronBaseInterface.itemCount(profile.data.base).toLocaleString();
+ $('baseInventoryCount').textContent=IronBaseInterface.stashBadge(profile.data.base);
  updateBase(0);
 }
 function updateBaseMap(){
@@ -607,10 +610,18 @@ function interactBase(){
  const station=baseScene.nearby();
  if(!station)return false;
  if(station.id==='garage')return openGarage();
+ if(station.id==='stash')return openBaseStash();
  if(station.id==='gate')return showDeployment();
  return showBasePanel(station.id);
 }
+function openBaseStash(){
+ if(state!=='base'&&state!=='baseDialog')return false;
+ state='baseDialog';basePanel='stash';clearInput();hideModal();$('baseHud').inert=true;
+ stashUI.show();
+ return true;
+}
 function showBasePanel(kind,message='',event=null){
+ if(kind==='inventory'||kind==='stash')return openBaseStash();
  if(state!=='base'&&state!=='baseDialog')return false;
  const nearby=baseScene.nearby()?.id;
  if(!['inventory','help','skills'].includes(kind)&&nearby!==kind)return false;
@@ -808,15 +819,38 @@ function recordBoostPose(){
 function driveVehicle(dt,dx,dy,boosting){
  if(dt<=0)return;
  const km=IronKeystoneCombat.mods(G),synMove=pointer.down?(armory.synergies().bonuses.fireMove||0):0;
- const hullSpd=(km?.hullAegisMove&&G.keystone?.shield>0?km.hullAegisMove:0)+(G.keystone?.roadkillSpeed||0)+(armory.synergies().bonuses.hullMove||0)+((G.duelistStacks||0)*(armory.synergies().bonuses.duelist?.perMove||0));const speed=G.speed*(1+(km?.moveBonus||0)+hullSpd+synMove)*(boosting?2.35*G.career.dash*(1+crewStats().dashSpeed):1),smoothing=Math.min(1,dt*12);
+ const weightMult=(onCity()&&G.extraction?.inv&&globalThis.IronLoot)?IronLoot.speedPenaltyInfo(G.extraction.inv,(G.extraction.buffs?.ignoreWeightUntil||0)>G.time).mult:1;
+ const hullSpd=(km?.hullAegisMove&&G.keystone?.shield>0?km.hullAegisMove:0)+(G.keystone?.roadkillSpeed||0)+(armory.synergies().bonuses.hullMove||0)+((G.duelistStacks||0)*(armory.synergies().bonuses.duelist?.perMove||0))+(G.extraction?.buffs?.speedUntil>G.time?.18:0);const speed=G.speed*weightMult*(1+(km?.moveBonus||0)+hullSpd+synMove)*(boosting?2.35*G.career.dash*(1+crewStats().dashSpeed):1),smoothing=Math.min(1,dt*12);
  G.vx+=(dx*speed-G.vx)*smoothing;G.vy+=(dy*speed-G.vy)*smoothing;
  const x=G.x,y=G.y;
- if(onCoast())moveOnMap(G,x+G.vx*dt,y+G.vy*dt,PLAYER_RADIUS+12);
+ if(onCity())IronBattleMaps.city.move(G,x+G.vx*dt,y+G.vy*dt,PLAYER_RADIUS+12,questSolids,true);
+ else if(onCoast())moveOnMap(G,x+G.vx*dt,y+G.vy*dt,PLAYER_RADIUS+12);
  else IronBattleMaps.moveForest(G,x+G.vx*dt,y+G.vy*dt,FOREST_HULL_RADIUS,questSolids);
  G.vx=(G.x-x)/dt;G.vy=(G.y-y)/dt;
  const actualSpeed=Math.hypot(G.vx,G.vy);
  if(actualSpeed>12)G.hull=angleLerp(G.hull,Math.atan2(G.vy,G.vx),dt*9);
  if(actualSpeed>0)ramAlongDrive(x,y,actualSpeed,boosting);
+ updateTowedTrailer(dt);
+}
+function snapTrailerBehind(tr){
+ if(!tr)return;
+ tr.angle=G.hull;
+ const distBack=50+(tr.spec?.drawLen||50);
+ tr.x=G.x-Math.cos(G.hull)*distBack;
+ tr.y=G.y-Math.sin(G.hull)*distBack;
+}
+function updateTowedTrailer(dt){
+ const tr=G?.extraction?.inv?.trailer;
+ if(!tr)return;
+ const hx=G.x-Math.cos(G.hull)*50,hy=G.y-Math.sin(G.hull)*50;
+ const dx=hx-tr.x,dy=hy-tr.y;
+ let angle=Math.hypot(dx,dy)>1?Math.atan2(dy,dx):G.hull;
+ let diff=((angle-G.hull+Math.PI*3)%TAU)-Math.PI;
+ if(Math.abs(diff)>1.28)angle=G.hull+Math.sign(diff)*1.28;
+ const drawLen=tr.spec?.drawLen||52;
+ const nx=hx-Math.cos(angle)*drawLen,ny=hy-Math.sin(angle)*drawLen;
+ tr.odometer=(tr.odometer||0)+Math.hypot(nx-tr.x,ny-tr.y);
+ tr.x=nx;tr.y=ny;tr.angle=angle;
 }
 function moveVehicle(dt){
  const movement=movementInput(),boostTime=Math.min(G.boost,dt);
@@ -836,7 +870,7 @@ function moveVehicle(dt){
  if(dt>boostTime)driveVehicle(dt-boostTime,movement.x,movement.y,false);
  if(G.boostTrail.length)G.boostTrail=G.boostTrail.filter(pose=>G.time-pose.time<IronQuarter.BOOST_TRAIL_SECONDS);
 }
-function currentBgmTrack(){return ['playing','levelup','rescue','keystone','bossEvent','paused','workshop','dying'].includes(state)?(battleMap==='coast'?'coast':'forest'):'base';}
+function currentBgmTrack(){return ['playing','levelup','rescue','keystone','bossEvent','paused','workshop','dying'].includes(state)?(battleMap==='coast'?'coast':battleMap==='city'?'city':'forest'):'base';}
 let lastBgmTrack=null,lastBgmDuck=null;
 function syncBgm(force=false){
  if(!globalThis.IronBgm)return;
@@ -867,8 +901,11 @@ function addXP(n){
  if(state==='playing'&&!combatStep)showPendingChoice();
 }
 function rollRewards(omit=[]){
- const candidates=armory.rewardEntries(Object.keys(MODULES));
- const choices=IronRarity.draw(candidates,3,{luck:G.career.luck,omit}).map(part=>({kind:'module',...part}));
+ const rawCandidates=armory.rewardEntries(Object.keys(MODULES));
+ const rbTier=G.randomBoxTier||0;
+ const filteredCandidates=rbTier>=3?rawCandidates.filter(c=>['epic','legendary'].includes(IronArmory.PARTS[c.id]?.rarity)):rbTier>=2?rawCandidates.filter(c=>['rare','epic','legendary'].includes(IronArmory.PARTS[c.id]?.rarity)):rawCandidates;
+ const candidates=filteredCandidates.length>=3?filteredCandidates:rawCandidates;
+ const choices=IronRarity.draw(candidates,3,{luck:Math.min(3,G.career.luck+(rbTier>=3?3:rbTier>=2?2:rbTier>=1?1:0)),omit}).map(part=>({kind:'module',...part}));
  for(const id of Object.keys(GUN_TUNING)){if(choices.length>=3)break;choices.push({kind:'tuning',id});}
  return choices;
 }
@@ -952,7 +989,8 @@ function renderRewards(){
  const {installed,max:maxSlots}=armory.slotProgress();
  const reroll=G.career.rerolls>0?`<button class="secondary-btn reward-reroll" id="rerollReward" ${G.rerolls?'':'disabled'}>새로고침 <b>${G.rerolls} / ${G.career.rerolls}</b><kbd>Q</kbd></button>`:'';
  const odds=IronRarity.weights(G.career.luck);
- const heading=`<section class="reward-build"><figure class="reward-assembly"><figcaption><span id="rewardBuildCaption">현재 총기 구성</span><small>${G.weapon.code}</small></figcaption><div id="rewardWeaponArt" class="reward-weapon-art">${IronWeaponArt.assembly(armory,{prefix:'reward-build',skin:G.weapon.skinId,keystone:G.keystone})}</div><div id="rewardRounds">${rewardRounds()}</div></figure></section><div class="reward-heading"><div><div class="overline">LEVEL ${G.level}</div><h2 class="modal-title" id="modalTitle">레벨업 보상</h2></div><div class="reward-tools"><span class="build-count">장착 ${installed} / ${maxSlots}개</span></div></div>`;
+ const rbLabel=G.randomBoxTier>=3?'전설 랜덤박스 보상 (레벨 변동 없음)':G.randomBoxTier===2?'전술 랜덤박스 보상 (레벨 변동 없음)':G.randomBoxTier===1?'보급 랜덤박스 보상 (레벨 변동 없음)':'레벨업 보상';
+ const heading=`<section class="reward-build"><figure class="reward-assembly"><figcaption><span id="rewardBuildCaption">현재 총기 구성</span><small>${G.weapon.code}</small></figcaption><div id="rewardWeaponArt" class="reward-weapon-art">${IronWeaponArt.assembly(armory,{prefix:'reward-build',skin:G.weapon.skinId,keystone:G.keystone})}</div><div id="rewardRounds">${rewardRounds()}</div></figure></section><div class="reward-heading"><div><div class="overline">${G.randomBoxTier?'RANDOM SUPPLY BOX · LV.'+G.level:'LEVEL '+G.level}</div><h2 class="modal-title" id="modalTitle">${rbLabel}</h2></div><div class="reward-tools"><span class="build-count">장착 ${installed} / ${maxSlots}개</span></div></div>`;
  const crewNote='';
  displayModal(heading+`<div id="rewardReadout">${IronAttachmentView.readout(weaponReadout())}</div>${crewNote}
  <div class="choice-list">${rewardChoices.map((r,i)=>{
@@ -1009,7 +1047,7 @@ function claimReward(index){
  finishReward(message);
 }
 function finishReward(message){
- G.pendingLevels--;
+ G.pendingLevels--;G.randomBoxTier=0;
  finishCombatChoice(message);
 }
 function finishCombatChoice(message){
@@ -1176,13 +1214,43 @@ function resultsLoot(){
   parts?`<details><summary>획득한 총기 부품 · ${Object.keys(equipment).length}종</summary><ul class="salvage-list">${parts}</ul></details>`:''
  }</section>`;
 }
+function settleCityExtraction(won){
+ if(!isExtractionRun()||!G.extraction||G.extraction.settled)return null;
+ const ext=G.extraction,inv=ext.inv||IronLoot.createInventory(G.chassisTier||1);
+ const bagGrid=IronLoot.activeBagGrid(inv),bagItems=bagGrid?bagGrid.items:[];
+ const bagSt=IronLoot.gridStats(bagGrid),safeSt=IronLoot.gridStats(inv.safe);
+ const cashC=Math.max(0,Math.round(ext.credits||0));
+ if(won){
+  const baseC=cashC+bagSt.value+safeSt.value,bonusC=Math.round(baseC*.4),totalC=baseC+bonusC;
+  if(totalC>0)profile.collectCredits(totalC);
+  const allGrid=[...inv.safe.items,...bagItems];
+  const dep=IronBaseCampaign.addManyToStash(profile,allGrid.map(i=>i.defId),0);
+  for(const gi of allGrid){G.runLoot.items[gi.defId]=(G.runLoot.items[gi.defId]||0)+1;}
+  for(const it of ext.items)IronBaseCampaign.addItem(profile,it.id,0,it.rescueMeta||null);
+  G.earned=totalC+(dep.overflowCredits||0);
+  ext.settled={won:true,baseCredits:baseC,bonusCredits:bonusC,securedCredits:G.earned,lostCredits:0,securedItems:allGrid.map(i=>i.defId),lostItems:[],storedCount:dep.stored,overflowCount:dep.overflow};
+ }else{
+  const safeCash=Math.round(cashC*.2),lostCash=cashC-safeCash;
+  const safeC=safeCash+safeSt.value,lostC=lostCash+bagSt.value;
+  if(safeC>0)profile.collectCredits(safeC);
+  const dep=IronBaseCampaign.addManyToStash(profile,inv.safe.items.map(i=>i.defId),0);
+  for(const gi of inv.safe.items){G.runLoot.items[gi.defId]=(G.runLoot.items[gi.defId]||0)+1;}
+  const securedR=ext.items.slice(0,ext.safeSlots);
+  for(const it of securedR)IronBaseCampaign.addItem(profile,it.id,0,it.rescueMeta||null);
+  G.earned=safeC+(dep.overflowCredits||0);
+  ext.settled={won:false,baseCredits:cashC+bagSt.value+safeSt.value,bonusCredits:0,securedCredits:G.earned,lostCredits:lostC,securedItems:inv.safe.items.map(i=>i.defId),lostItems:bagItems.map(i=>i.defId),lostTrailer:inv.trailer?.spec?.name||'',storedCount:dep.stored,overflowCount:dep.overflow};
+ }
+ return ext.settled;
+}
 function showEnd(won=false,repeat=false,aborted=false){
- if(won&&(mode!=='survival'||!G.finalBoss?.dead))return;
+ if(won&&!G.extraction?.extracted&&(mode!=='survival'||!G.finalBoss?.dead))return;
+ cityFullMap=false;
  if(!repeat){
+  settleCityExtraction(won);
   if(won){
    fieldQuests.record('win');
    record.wins++;
-   if(!aborted&&mode==='survival'&&G.hp>0&&G.time>=operation().duration){
+   if(!aborted&&mode==='survival'&&G.hp>0&&(G.extraction?.extracted||G.time>=operation().duration)){
     const data=profile.data;
     const memory={...data.base.memory};
     let changed=false;
@@ -1207,7 +1275,12 @@ function showEnd(won=false,repeat=false,aborted=false){
  }
  state='ended';clearInput();$('sidebar').classList.remove('mobile-open','board-glow');$('workshopBanner').hidden=true;document.body.classList.remove('low-health');
  const endScoreHtml=lastRunSnapshot?IronScoring.renderEndSummary(lastRunSnapshot,lastHofResult,mode):'';
- displayModal(`<div class="overline">${G.won?'작전 완료':G.aborted?'작전 종료':'GAME OVER / 차량 신호 두절'}</div><h2 class="modal-title" id="modalTitle">${G.won?'돌파에 성공했습니다.':'다음 출격은 더 강하게.'}</h2><p class="modal-copy">${mode==='sandbox'?'무적 연습에서 얻은 구조 회수품은 기지에서 사용할 수 있습니다.':'회수한 크레딧과 구조품은 계속 보관됩니다. 기지에서 납품하거나 차량을 강화하세요.'}</p>${endScoreHtml}<div class="results"><div><small>작전 시간</small><strong>${formatTime(G.time)}</strong></div><div><small>격파 수</small><strong>${G.kills}</strong></div><div><small>이번 회수</small><strong class="accent">+${G.earned} C</strong></div></div><div class="end-wallet">사용 가능한 크레딧 <strong>${profile.data.credits.toLocaleString()} C</strong><span>사망해도 유지 · 다음 출격에도 강화 적용</span></div>${resultsLoot()}${IronBaseInterface.fieldResults(fieldQuests.changed())}<div class="action-row"><button class="primary-btn" id="endBase">기지로 귀환</button><button class="secondary-btn" id="restart">출격 준비</button></div><button class="briefing-modding" id="home">타이틀로</button><div class="best-line"><span>BEST ${Math.max(record.score||0,hallOfFame.bestScore()).toLocaleString()} PTS · ${record.kills} KILLS</span><span>COMPLETED ${record.wins} OPERATIONS</span></div>`,repeat?'endRepeat':'end')
+ const extSet=G.extraction?.settled;
+ const extBanner=extSet?(extSet.won
+  ?`<div style="margin:10px 0;padding:10px 12px;border:1px solid #52ffa8;background:rgba(20,56,42,.55);border-radius:4px;font-size:12.5px;color:#c9ffe2"><strong>▶ 생환 탈출 성공 · ${G.extraction.exitName||'외곽 탈출구'}</strong><br>기본 회수 +${extSet.baseCredits.toLocaleString()} C + <b style="color:#ffe182">생환 보너스 ×1.4 (+${extSet.bonusCredits.toLocaleString()} C)</b> · 기지 창고 보관 <b>${extSet.storedCount??extSet.securedItems.length}개</b>${extSet.overflowCount?` (창고 가득 참 ${extSet.overflowCount}개 자동 환전)`:''}!</div>`
+  :`<div style="margin:10px 0;padding:10px 12px;border:1px solid #e06a6a;background:rgba(62,24,28,.55);border-radius:4px;font-size:12.5px;color:#ffd0d0"><strong>⚠ 탈출 실패 · ${extSet.lostTrailer?extSet.lostTrailer+' 및 화물 전량 유실':'미확보 전리품 상실'}</strong><br>트레일러 화물 유실: <b style="color:#ff8a8a">-${extSet.lostCredits.toLocaleString()} C · 아이템 ${extSet.lostItems.length}개</b> / <span style="color:#9effca">안전 금고 보존: +${extSet.securedCredits.toLocaleString()} C · 금고 아이템 ${extSet.securedItems.length}개</span></div>`
+ ):'';
+ displayModal(`<div class="overline">${G.extraction?.extracted?'탈출 성공 · EXTRACTION COMPLETE':G.won?'작전 완료':G.aborted?'작전 종료':'GAME OVER / 차량 신호 두절'}</div><h2 class="modal-title" id="modalTitle">${G.extraction?.extracted?'도심 봉쇄구역을 무사히 돌파했습니다.':G.won?'돌파에 성공했습니다.':'다음 출격은 더 강하게.'}</h2><p class="modal-copy">${mode==='sandbox'?'무적 연습에서 얻은 구조 회수품은 기지에서 사용할 수 있습니다.':extSet?(extSet.won?'탈출에 성공해 미확보 전리품 전량과 생환 보너스를 확보했습니다.':'사망으로 미확보 적재품은 유실되었으나, 안전 금고 보관품과 경험치는 유지됩니다.'):'회수한 크레딧과 구조품은 계속 보관됩니다. 기지에서 납품하거나 차량을 강화하세요.'}</p>${extBanner}${endScoreHtml}<div class="results"><div><small>작전 시간</small><strong>${formatTime(G.time)}</strong></div><div><small>격파 수</small><strong>${G.kills}</strong></div><div><small>이번 확보</small><strong class="accent">+${G.earned} C</strong></div></div><div class="end-wallet">사용 가능한 크레딧 <strong>${profile.data.credits.toLocaleString()} C</strong><span>${extSet?'기지 보유 크레딧은 안전하게 유지됩니다':'사망해도 유지 · 다음 출격에도 강화 적용'}</span></div>${resultsLoot()}${IronBaseInterface.fieldResults(fieldQuests.changed())}<div class="action-row"><button class="primary-btn" id="endBase">기지로 귀환</button><button class="secondary-btn" id="restart">출격 준비</button></div><button class="briefing-modding" id="home">타이틀로</button><div class="best-line"><span>BEST ${Math.max(record.score||0,hallOfFame.bestScore()).toLocaleString()} PTS · ${record.kills} KILLS</span><span>COMPLETED ${record.wins} OPERATIONS</span></div>`,repeat?'endRepeat':'end')
 }
 document.addEventListener('change',planCrewSeat);
 document.addEventListener('fullscreenchange',()=>{if(state==='settings')showFront('settings');});
@@ -1271,18 +1344,20 @@ document.addEventListener('click',e=>{
   if(b.id==='sandboxKeystone'){if(mode==='sandbox'&&state==='playing'){let offer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);if(!offer){G.keystone=IronKeystones.freshState();offer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);}if(offer){G.pendingKeystones.push(offer);showPendingChoice();}}return;}
   if(b.id==='sandboxBanter'){if(mode==='sandbox'&&state==='playing'){globalThis.IronCrewBanter?.triggerPreview(companions,G.time);}return;}
   if(b.id==='sandboxEvent'){if(mode==='sandbox'&&state==='playing'){G.pendingEvents.push({event:IronBossEvents.draw(G.seenEvents)});showPendingChoice();}return;}
-  if(b.dataset.gameSpeed!==undefined){setGameSpeed(Number(b.dataset.gameSpeed),true);return;}if(b.id==='aiToggleBtn'){toggleAiAutoPlay(!aiAutoPlay,true);return;}
+  if(b.id==='sandboxLoot'){if(mode==='sandbox'&&state==='playing'){const tbl=['depot','police','gas','bank','pharmacy','hospital','restaurant'][Math.floor(Math.random()*7)];const dropped=spawnGroundLoot(tbl,G.x,G.y);const bonusIds=['flare_extract','megaphone_r','plate_e','frag_e','molotov_e','randbox_l','flare_strike'];const bId=bonusIds[sandboxLootIdx++%bonusIds.length];const bPt=mapPoint(G.x+Math.cos(G.hull)*72,G.y+Math.sin(G.hull)*72,18);worldLoot.push({uid:Date.now()+Math.floor(Math.random()*9999),defId:bId,rotated:false,x:bPt.x,y:bPt.y,phase:rnd(0,TAU),born:G.time,dead:false});toast(`테스트 전리품 ${dropped.length+1}개 드롭 (+${IronLoot.ITEMS[bId].name}) · [E] 즉시 줍기`);}return;}
+  if(b.id==='sandboxTrailer'){if(mode==='sandbox'&&state==='playing'){const order=IronLoot.TRAILER_ORDER;const typeId=order[sandboxTrailerIdx++%order.length];const a=G.hull+1.2,pt=mapPoint(G.x+Math.cos(a)*115,G.y+Math.sin(a)*115,44);const tr=IronLoot.createTrailerObject(typeId,pt.x,pt.y,G.hull,true);worldTrailers.push(tr);ring(pt.x,pt.y,75,IronLoot.RARITIES[tr.spec.rarity].color,.45);toast(`${tr.spec.name} (${tr.spec.cols}×${tr.spec.rows}) 스폰 · [E] 연결/교체`);}return;}
+  if(b.dataset.gameSpeed!==undefined){setGameSpeed(Number(b.dataset.gameSpeed),true);b.blur();canvas.focus({preventScroll:true});return;}if(b.id==='aiToggleBtn'){toggleAiAutoPlay(!aiAutoPlay,true);b.blur();canvas.focus({preventScroll:true});return;}
  if(b.dataset.hofSelect!==undefined){hofSelectedId=b.dataset.hofSelect;hofRenamingId=null;renderHallOfFameModal();return;}
  if(b.dataset.hofRename!==undefined){hofRenamingId=b.dataset.hofRename;renderHallOfFameModal();return;}
  if(b.dataset.hofDelete!==undefined){hallOfFame.remove(b.dataset.hofDelete);hofRenamingId=null;renderHallOfFameModal();return;}
  if(b.id==='hofRenameCancel'){hofRenamingId=null;renderHallOfFameModal();return;}
- if(b.id==='toggleDpsHud'){dpsHudCollapsed=!dpsHudCollapsed;updateDpsHUD();return;}
+ if(b.id==='toggleDpsHud'){dpsHudCollapsed=!dpsHudCollapsed;updateDpsHUD();b.blur();canvas.focus({preventScroll:true});return;}
  if(b.id==='openHofFromEnd'){openHallOfFame(b.dataset.hofFocus||null);return;}
  switch(b.id){
   case 'showSaves':if(state==='title')showFront('saves');break;
   case 'showSettings':if(state==='title')showFront('settings');break;
   case 'cancelSaveDelete':case 'keepSave':closeSaveDelete();break;
-  case 'confirmSaveDelete':deleteSave();break;case 'createTestSave':{const created=IronSortie.createUnlockedSave(profileStorage);showFront('saves',created?`세이브 ${created}번에 올해금 테스트 세이브를 생성했습니다. (소총·해안·전차체·NPC 20명·상점·스킬 Lv.25)`:'테스트 세이브를 생성하지 못했습니다.');break;}
+  case 'confirmSaveDelete':deleteSave();break;case 'createWeaponsSave':{const created=IronSortie.createWeaponsOnlySave(profileStorage);showFront('saves',created?`세이브 ${created}번에 무기만 해금 세이브를 생성했습니다. (전 무기·모델 해금 / 강화·스킬·승무원·상점부품 없음)`:'무기만 해금 세이브를 생성하지 못했습니다.');break;}case 'createTestSave':{const created=IronSortie.createUnlockedSave(profileStorage);showFront('saves',created?`세이브 ${created}번에 올해금 테스트 세이브를 생성했습니다. (소총·해안·전차체·NPC 20명·상점·스킬 Lv.25)`:'테스트 세이브를 생성하지 못했습니다.');break;}
   case 'menuBack':case 'menuDone':showFront('title');break;
   case 'menuSound':toggleSound();b.textContent=sound?'켜짐':'꺼짐';b.setAttribute('aria-pressed',String(sound));break;
   case 'menuFullscreen':toggleFullscreen();break;
@@ -1311,11 +1386,11 @@ document.addEventListener('submit',e=>{
  if(hallOfFame.rename(form.dataset.hofId,input?.value)){hofRenamingId=null;renderHallOfFameModal();}
 });
 const blocksSpace=e=>e.code==='Space'&&(state==='levelup'||state==='rescue'||state==='keystone');
-window.addEventListener('keydown',e=>{if(blocksSpace(e)){e.preventDefault();if(state==='levelup'&&globalThis.IronRewardFX?.isRevealing())IronRewardFX.skipReveal($('modal'));return}if(menuState()){if(state!=='title'&&e.code==='Escape'){e.preventDefault();if(state==='saveDelete')closeSaveDelete();else showFront('title')}return}if(state==='hof'){if(e.code==='Escape'){e.preventDefault();if(hofRenamingId){hofRenamingId=null;renderHallOfFameModal();}else closeHallOfFame();}return}if(state==='codex'){if(e.code==='Escape'){e.preventDefault();closeCodex()}return}if(e.target.closest?.('input,textarea,[contenteditable="true"]')){if(e.code==='Escape'&&state==='workshop'){e.preventDefault();resume()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)&&state==='playing')if(e.code!=='Tab')e.preventDefault();if(e.repeat)return;if(state==='dying')return;if(inBase()){baseKeyDown(e);return}if(state==='rescue'){if(['Digit1','Digit2','Digit3'].includes(e.code))assignRescue(IronCrew.SEATS[Number(e.code.slice(-1))-1].id);else if(e.code==='Digit4')stowRescue();else if(e.code==='Escape')deferRescue();return}if(state==='keystone'){if(e.code==='KeyQ'){e.preventDefault();rerollKeystone();return;}if(['Digit1','Digit2','Digit3'].includes(e.code))chooseKeystone(Number(e.code.slice(-1))-1);return;}if(state==='bossEvent'){
+window.addEventListener('keydown',e=>{if(stashUI?.open){if(stashUI.handleKey(e))return;}if(lootUI?.open){if(lootUI.handleKey(e))return;}if(blocksSpace(e)){e.preventDefault();if(state==='levelup'&&globalThis.IronRewardFX?.isRevealing())IronRewardFX.skipReveal($('modal'));return}if(menuState()){if(state!=='title'&&e.code==='Escape'){e.preventDefault();if(state==='saveDelete')closeSaveDelete();else showFront('title')}return}if(state==='hof'){if(e.code==='Escape'){e.preventDefault();if(hofRenamingId){hofRenamingId=null;renderHallOfFameModal();}else closeHallOfFame();}return}if(state==='codex'){if(e.code==='Escape'){e.preventDefault();closeCodex()}return}if(e.target.closest?.('input,textarea,[contenteditable="true"]')){if(e.code==='Escape'&&state==='workshop'){e.preventDefault();resume()}return}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code)&&state==='playing')if(e.code!=='Tab')e.preventDefault();if(e.repeat)return;if(state==='dying')return;if(inBase()){baseKeyDown(e);return}if(state==='rescue'){if(['Digit1','Digit2','Digit3'].includes(e.code))assignRescue(IronCrew.SEATS[Number(e.code.slice(-1))-1].id);else if(e.code==='Digit4')stowRescue();else if(e.code==='Escape')deferRescue();return}if(state==='keystone'){if(e.code==='KeyQ'){e.preventDefault();rerollKeystone();return;}if(['Digit1','Digit2','Digit3'].includes(e.code))chooseKeystone(Number(e.code.slice(-1))-1);return;}if(state==='bossEvent'){
  if(e.code==='Escape'){e.preventDefault();if(!returnBossChoices())chooseBossEvent(-1);}
  else if(['Digit1','Digit2','Digit3'].includes(e.code)){e.preventDefault();previewBossChoice(Number(e.code.slice(-1))-1);}
  return;
-}if(state==='levelup'&&e.code==='KeyQ'){e.preventDefault();rerollRewards();return}if(state==='levelup'&&e.code==='Escape'){e.preventDefault();pause('levelup');return}if(state==='levelup'&&['Digit1','Digit2','Digit3'].includes(e.code)){if(globalThis.IronRewardFX?.isRevealing()){IronRewardFX.skipReveal($('modal'));return;}claimReward(Number(e.code.slice(-1))-1);return}if(e.code==='Escape'){if($('closeHelp')){closeHelp();return}if(state==='playing')pause();else if(state==='paused'||state==='workshop')resume();return}if(e.code==='KeyE'){if(state==='workshop')resume();else if(state!=='levelup')openWorkshop();return}if(e.code==='KeyR'){if(state==='playing'){e.preventDefault();reloadWeapon()}return}if(e.code==='KeyF'){if(state==='playing'){e.preventDefault();setGameSpeed(gameSpeed===1?2:gameSpeed===2?3:1,true);}return}if(e.code==='KeyG'){if(state==='playing'){e.preventDefault();toggleAiAutoPlay(!aiAutoPlay,true);}return}if(e.code==='Space'){boost();return}keys.add(e.code)});
+}if(state==='levelup'&&e.code==='KeyQ'){e.preventDefault();rerollRewards();return}if(state==='levelup'&&e.code==='Escape'){e.preventDefault();pause('levelup');return}if(state==='levelup'&&['Digit1','Digit2','Digit3'].includes(e.code)){if(globalThis.IronRewardFX?.isRevealing()){IronRewardFX.skipReveal($('modal'));return;}claimReward(Number(e.code.slice(-1))-1);return}if(state==='playing'&&onCity()&&['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){e.preventDefault();useQuickConsumable(Number(e.code.slice(-1))-1);return;}if(e.code==='KeyM'&&state==='playing'&&onCity()){e.preventDefault();cityFullMap=!cityFullMap;updateDpsHUD();return;}if(e.code==='Escape'){if(cityFullMap){cityFullMap=false;updateDpsHUD();return;}if($('closeHelp')){closeHelp();return}if(state==='playing')pause();else if(state==='paused'||state==='workshop')resume();return}if(e.code==='KeyE'){if(state==='playing'&&onCity()){e.preventDefault();tryPickupNearestLoot();return;}if(state==='workshop')resume();else if(state!=='levelup')openWorkshop();return}if(e.code==='KeyF'){if(state==='playing'){e.preventDefault();openLoadoutInventory();return;}return}if(e.code==='KeyR'){if(state==='playing'){e.preventDefault();reloadWeapon()}return}if(e.code==='KeyV'){if(state==='playing'){e.preventDefault();setGameSpeed(gameSpeed===1?2:gameSpeed===2?3:1,true);}return}if(e.code==='KeyG'){if(state==='playing'){e.preventDefault();toggleAiAutoPlay(!aiAutoPlay,true);}return}if(e.code==='Space'){boost();return}keys.add(e.code)});
 function baseKeyDown(e){
  if(e.code==='KeyI'&&state==='baseDialog'&&basePanel==='inventory'){e.preventDefault();closeBasePanel();return;}
  if(e.code==='Escape'){
@@ -1471,17 +1546,19 @@ const _gridPool=[];function _gridKey(gx,gy){return ((gx+32768)<<16)|((gy+32768)&
 function nearby(x,y,r){const out=[],gx0=Math.floor((x-r)*.01),gx1=Math.floor((x+r)*.01),gy0=Math.floor((y-r)*.01),gy1=Math.floor((y+r)*.01);for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){const a=enemyGrid.get(_gridKey(gx,gy));if(a)for(let i=0;i<a.length;i++)out.push(a[i]);}return out;}
 function nearest(x,y,r=700,exclude=null){let result=null,best=r*r;const gx0=Math.floor((x-r)*.01),gx1=Math.floor((x+r)*.01),gy0=Math.floor((y-r)*.01),gy1=Math.floor((y+r)*.01);for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){const a=enemyGrid.get(_gridKey(gx,gy));if(!a)continue;for(let i=0;i<a.length;i++){const e=a[i];if(e.dead||(exclude&&exclude.has(e.id)))continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d<best){best=d;result=e;}}}return result;}
 function moveOnMap(actor,x,y,r){
+ if(onCity())return IronBattleMaps.city.move(actor,x,y,r,questSolids);
  if(onCoast())return IronBattleMaps.move(actor,x,y,r,questSolids);
  actor.x=x;actor.y=y;
 }
-function mapPoint(x,y,r){return onCoast()?IronBattleMaps.openPoint(x,y,r,questSolids):IronBattleMaps.openForestPoint(x,y,r);}
+function mapPoint(x,y,r){return onCity()?IronBattleMaps.city.openPoint(x,y,r,questSolids):onCoast()?IronBattleMaps.openPoint(x,y,r,questSolids):IronBattleMaps.openForestPoint(x,y,r);}
 function battlefieldEntry(angle,margin,r,origin=G){
+ if(onCity())return IronBattleMaps.city.entry(camera,W,H,angle,margin,r,origin);
  if(onCoast())return IronBattleMaps.entry(camera,W,margin,Math.cos(angle)>=0?1:-1,Math.random(),r);
  const radius=IronQuarter.entryRadius(angle,W,H,margin);
  return mapPoint(origin.x+Math.cos(angle)*radius,origin.y+Math.sin(angle)*radius,r);
 }
 function approachOnMap(actor,target,r){
- return onCoast()?IronBattleMaps.direction(actor,target,r,questSolids):Math.atan2(target.y-actor.y,target.x-actor.x);
+ return onCity()?IronBattleMaps.city.direction(actor,target,r,questSolids):onCoast()?IronBattleMaps.direction(actor,target,r,questSolids):Math.atan2(target.y-actor.y,target.x-actor.x);
 }
 function recordQuestBuild(){
  let installed=0,maximum=0;
@@ -1821,7 +1898,7 @@ function chainsawReach(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G
  const ksBonus=(km?.csReachMult||1)-1;
  const nitroBonus=km?.csNitroReach&&G.time<(G.keystone?.nitroUntil||0)?km.csNitroReach:0;
  const extraBonus=(extraReachMult||1)-1;
- return (G.weapon.reach||G.weapon.range||165)*Math.max(.45,(modifiers.range||1)+ksBonus+nitroBonus+extraBonus);
+ return Math.min(extraReachMult>1.05?435:390,(G.weapon.reach||G.weapon.range||165)*Math.max(.45,(modifiers.range||1)+ksBonus+nitroBonus+extraBonus));
 }
 function chainsawArc(modifiers=armory.modifiers(),km=IronKeystoneCombat.mods(G),extraArcMult=1){
  if(km?.csFull360)return TAU;
@@ -1886,7 +1963,7 @@ function performChainsawCleave(angle,s,opts={}){
   x:ox,y:oy,angle,halfArc,reach,dir,life:dur,max:dur,color:swingColor,
   heavy:!!opts.heavy||full,full,hits:0,sparkCd:0,
   hitIds:new Set(),hitBoxes:new Set(),
-  hitCtx:{baseDmg,critInit,rawCrit,baseCritMult,projectile,scope,swingBudget:{aoe:0,slam:false},isEcho:!!opts.isEcho}
+  hitCtx:{baseDmg,critInit,rawCrit,baseCritMult,projectile,scope,swingBudget:{aoe:opts.isEcho?1:0,chain:opts.isEcho?2:0,splinters:opts.isEcho?1:0,crew:opts.isEcho?2:0,pulse:opts.isEcho?1:0,impacts:opts.isEcho?2:0,blast:opts.isEcho?1:0,nova:opts.isEcho?2:0,slam:!!opts.isEcho},isEcho:!!opts.isEcho}
  };
  meleeSwings.push(sw);
  if(meleeSwings.length>18)meleeSwings.shift();
@@ -1936,11 +2013,11 @@ function advanceMeleeSwing(sw,dt){
   if(d>sw.reach+e.r)continue;
   const ea=Math.atan2(e.y-oy,e.x-ox);
   const pad=Math.atan2(e.r+6,Math.max(1,d));
-  if(d>PLAYER_RADIUS+e.r+18&&!inSweptArc(ea,pad))continue;
+  if(d>PLAYER_RADIUS+e.r+4&&!inSweptArc(ea,pad))continue;
   sw.hitIds.add(e.id);
   const critRoll=Math.random(),critical=critRoll<ctx.critInit.chance;
   const appliedCritMult=critical?ctx.critInit.critDamage:1;
-  const dealt=ctx.baseDmg*appliedCritMult;
+  const falloff=(e.kind==='boss'||e.finale||sw.hits<4)?1:sw.hits<10?.72:.55;const dealt=ctx.baseDmg*appliedCritMult*falloff;
   const meleeHit={
    x:e.x,y:e.y,ox,oy,px:ox,py:oy,z:42,
    vx:Math.cos(ea)*950,vy:Math.sin(ea)*950,speed:950,baseSpeed:950,r:18,
@@ -1980,15 +2057,15 @@ function swingChainsaw(angle,target,s){
  shotFeedback.fire(IronQuarter.project(Math.cos(angle),Math.sin(angle)),1.6);
  if(res.hits>0)shake=Math.max(shake,Math.min(5,1.4+res.hits*.28));
  if(combos.cleaveSpin&&G.cleaveCount%combos.cleaveSpin.every===0){
-  performChainsawCleave(angle,s,{full360:true,reachMult:combos.cleaveSpin.reachMult,damageMult:combos.cleaveSpin.damage,heavy:true,color:'#ffd07a'});
+  performChainsawCleave(angle,s,{full360:true,reachMult:combos.cleaveSpin.reachMult,damageMult:combos.cleaveSpin.damage,heavy:true,color:'#ffd07a',isEcho:true});
   if(combos.cleaveSpin.double&&G.meleeFlurryQueue.length<12)G.meleeFlurryQueue.push({in:.16,angle,damageMult:combos.cleaveSpin.damage*.85,color:'#ff9e54',full360:true,reachMult:combos.cleaveSpin.reachMult});
   shake=Math.max(shake,5.5);
  }else if(combos.cleaveWave&&G.cleaveCount%combos.cleaveWave.every===0){
-  performChainsawCleave(angle,s,{reachMult:combos.cleaveWave.reachMult,arcMult:1.15,damageMult:combos.cleaveWave.damage,heavy:true,color:'#ffb86c'});
+  performChainsawCleave(angle,s,{reachMult:combos.cleaveWave.reachMult,arcMult:1.15,damageMult:combos.cleaveWave.damage,heavy:true,color:'#ffb86c',isEcho:true});
   shake=Math.max(shake,4.2);
  }
  if(km?.csWaveEvery&&G.cleaveCount%km.csWaveEvery===0){
-  performChainsawCleave(angle,s,{reachMult:km.csWaveMult||1.8,arcMult:1.15,damageMult:km.csWaveDmg||1.35,heavy:true,color:'#ffd88a'});
+  performChainsawCleave(angle,s,{reachMult:km.csWaveMult||1.8,arcMult:1.15,damageMult:km.csWaveDmg||1.35,heavy:true,color:'#ffd88a',isEcho:true});
  }
  if(combos.meleeFlurry&&G.cleaveCount%combos.meleeFlurry.every===0&&G.meleeFlurryQueue.length<12){
   const hCount=combos.meleeFlurry.hits||1;
@@ -2245,7 +2322,8 @@ function finishRescue(rescue,label,credits=0,cargo=false){
  fieldQuests.record('recover',1,itemId,rescue);
  const seat=companions.find(npc=>npc.id===rescue.id)?.seat;
  fieldQuests.record('rescue',1,cargo?'cargo':seat==='front'?'front':'rear',rescue);
- IronBaseCampaign.addItem(profile,itemId,credits,{id:rescue.characterId,cargo});
+ if(isExtractionRun()&&G.extraction){G.extraction.items.push({id:itemId,rescueMeta:{id:rescue.characterId,cargo}});G.extraction.credits+=credits;}
+ else IronBaseCampaign.addItem(profile,itemId,credits,{id:rescue.characterId,cargo});
  if(rescue.questSite)fieldQuests.flush();
  G.earned+=credits;
  G.runLoot.items[itemId]=(G.runLoot.items[itemId]||0)+1;
@@ -2496,6 +2574,7 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
  e.dead=true;effects.dismember(e);if(source!=='rescue'){G.kills++;globalThis.IronCrewBanter?.onKill(companions,G.time);const cb=globalThis.IronRambo?.registerKill();if(cb?.bonus){scoreTracker.zombieScore+=cb.bonus;if(cb.tierIdx>=4)shake=Math.max(shake,cb.tierIdx>=6?8:5);}if(G.kills>=50&&lastStreakTier<1){lastStreakTier=1;ramboCall('streak50');}else if(G.kills>=100&&lastStreakTier<2){lastStreakTier=2;ramboCall('streak100',true);}else if(G.kills>=250&&lastStreakTier<3){lastStreakTier=3;ramboCall('streak250',true);}else if(G.kills>=500&&G.kills%250===0&&lastStreakTier<Math.floor(G.kills/250)+2){lastStreakTier=Math.floor(G.kills/250)+2;ramboCall('streak500',true);}const pts=scoreTracker.recordKill(e);if(e.kind==='boss'&&pts>0){texts.push({x:e.x,y:e.y-26,z:72,label:`+${pts.toLocaleString()} PTS`,color:'#ffe185',life:1.35});if(texts.length>50)texts.shift();}}if(mode==='survival'&&!e.finale&&Math.random()<.05)dropCredits(e.x,e.y,1);
  spawnParticle(e.x,e.y,e.kind==='boss'?'#bd3048':'#a52c40',e.kind==='boss'?25:6,e.kind==='boss'?260:100);
  if(e.kind==='boss'&&!e.finale){
+  if(onCity())spawnGroundLoot('boss',e.x,e.y);
   ring(e.x,e.y,180,'#f2c575',.8);shake=Math.max(shake,18);triggerHitstop(.085);globalThis.IronRambo?.boom('boss');ramboCall('boss',true);
   const ksOffer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);
   if(ksOffer)G.pendingKeystones.push(ksOffer);
@@ -2524,8 +2603,330 @@ function dropCredits(x,y,value){
  if(nearest&&(best<30||creditDrops.length>=350)){nearest.value+=value;return;}
  creditDrops.push({x,y,value,phase:rnd(0,TAU),dead:false});
 }
+function addExtractionCredits(amount){
+ if(!(amount>0))return 0;
+ if(onCity()&&G.extraction){G.extraction.credits+=amount;G.earned+=amount;return amount;}
+ const val=profile.collectCredits(amount);G.earned+=val;return val;
+}
+function addExtractionItem(itemId,credits=0){
+ if(!itemId)return;
+ G.runLoot.items[itemId]=(G.runLoot.items[itemId]||0)+1;
+ if(onCity()&&G.extraction){G.extraction.items.push({id:itemId,rescueMeta:null});if(credits>0){G.extraction.credits+=credits;G.earned+=credits;}}
+ else{IronBaseCampaign.addItem(profile,itemId,mode==='survival'?credits:0);if(mode==='survival'&&credits>0)G.earned+=credits;}
+}
+function triggerLandmarkAlarm(level,origin){
+ if(!(level>0))return;
+ tone(140,.28,'sawtooth',.045);shake=Math.max(shake,5);
+ const elites=level>=3?2:level>=2?1:0,snipers=level>=3?3:level>=2?2:1,horde=level*4;
+ for(let i=0;i<elites;i++){const a=rnd(0,TAU),e=addEnemy('brute',a);e.elite={...ELITES[i%2?'pulse':'rush'],pattern:i%2?'pulse':'rush',phase:'approach',readyAt:G.time+.4};e.hp=e.maxHp*=1.4;e.speed*=1.55;}
+ for(let i=0;i<snipers;i++)addEnemy(IronCombat.chooseSniperTier(G.time,Math.random()),rnd(0,TAU));
+ for(let i=0;i<horde;i++)addEnemy(IronCombat.chooseEnemy(G.time,Math.random()),rnd(0,TAU));
+ ring(origin.x,origin.y,210,'#ff3858',.55);
+}
+function spawnGroundLoot(tableType,cx,cy){
+ const rolled=IronLoot.rollLandmarkLoot(tableType),placed=[];
+ for(let i=0;i<rolled.length;i++){
+  const a=i*TAU/Math.max(1,rolled.length)+rnd(-.25,.25),rad=rnd(56,118);
+  const pt=mapPoint(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,20);
+  const entry={uid:rolled[i].uid,defId:rolled[i].defId,rotated:false,x:pt.x,y:pt.y,phase:rnd(0,TAU),born:G.time,dead:false};
+  worldLoot.push(entry);placed.push(entry);
+  const def=IronLoot.ITEMS[entry.defId],rar=IronLoot.RARITIES[def.rarity];
+  spawnParticle(pt.x,pt.y,rar.color,6,110);
+ }
+ if(worldLoot.length>120)worldLoot.splice(0,worldLoot.length-120);
+ return placed;
+}
+function nearestGroundLoot(maxDist=175){
+ let best=null,bestD=maxDist;
+ for(const it of worldLoot){
+  if(it.dead)continue;
+  const d=Math.hypot(it.x-G.x,it.y-G.y);
+  if(d<bestD){bestD=d;best=it;}
+ }
+ return best;
+}
+function ensureLootInventory(){
+ if(!G.extraction)G.extraction={inv:IronLoot.createInventory(G.chassisTier||1,!onCity()),safeSlots:Math.max(1,G.chassisTier||1),credits:0,items:[],raided:new Set(),raiding:null,buffs:{regenUntil:0,dmgUntil:0,speedUntil:0,boostUntil:0,crewUntil:0,ignoreWeightUntil:0},flare:null,megaphone:null,spawnedTrailerChunks:new Set(),extracted:false,exitName:'',settled:null};
+ if(!G.extraction.inv)G.extraction.inv=IronLoot.createInventory(G.chassisTier||1);
+ return G.extraction.inv;
+}
+function nearestParkedTrailer(maxDist=175){
+ let best=null,bestD=maxDist;
+ for(const tr of worldTrailers){
+  const d=Math.hypot(tr.x-G.x,tr.y-G.y);
+  if(d<bestD){bestD=d;best=tr;}
+ }
+ return best;
+}
+function hitchTrailer(tr){
+ const inv=ensureLootInventory();
+ const idx=worldTrailers.indexOf(tr);
+ if(idx>=0)worldTrailers.splice(idx,1);
+ inv.trailer=tr;
+ tr.inspected=true;
+ snapTrailerBehind(tr);
+ const col=IronLoot.RARITIES[tr.spec.rarity].color;
+ ring(tr.x,tr.y,90,col,.45);tone(220,.12,'sawtooth',.04);setTimeout(()=>tone(460,.14,'triangle',.04),75);
+ toast(`${tr.spec.name} 즉시 연결! (${tr.spec.cols}×${tr.spec.rows} · 적재 화물 ${tr.grid.items.length}개)`);
+ updateHUD();
+}
+function unhitchTrailer(){
+ const inv=ensureLootInventory(),tr=inv.trailer;
+ if(!tr)return false;
+ inv.trailer=null;
+ const pt=mapPoint(tr.x,tr.y,40);
+ tr.x=pt.x;tr.y=pt.y;
+ worldTrailers.push(tr);
+ tone(180,.14,'triangle',.035);
+ toast(`${tr.spec.name} 분리 완료 · 차량 속도 회복!`);
+ updateHUD();
+ return true;
+}
+function swapTrailer(otherTr){
+ const inv=ensureLootInventory();
+ const idx=worldTrailers.indexOf(otherTr);
+ if(idx>=0)worldTrailers.splice(idx,1);
+ const prev=inv.trailer;
+ const parkX=otherTr.x,parkY=otherTr.y,parkAng=otherTr.angle;
+ if(prev){
+  prev.x=parkX;prev.y=parkY;prev.angle=parkAng;
+  worldTrailers.push(prev);
+ }
+ inv.trailer=otherTr;
+ otherTr.inspected=true;
+ snapTrailerBehind(otherTr);
+ const col=IronLoot.RARITIES[otherTr.spec.rarity].color;
+ ring(G.x,G.y,95,col,.45);tone(240,.1,'sawtooth',.04);setTimeout(()=>tone(520,.14,'triangle',.04),70);
+ toast(`카고 트레일러 교체 · ${otherTr.spec.name} (${otherTr.spec.cols}×${otherTr.spec.rows})`);
+ updateHUD();
+ return prev;
+}
+function useQuickConsumable(slotIndex){
+ const inv=ensureLootInventory();
+ const list=IronLoot.quickConsumables(inv);
+ const entry=list[slotIndex];
+ if(!entry){toast(`[${slotIndex+1}] 장착된 소모품이 없습니다`);return false;}
+ const grid=entry.source==='safe'?inv.safe:IronLoot.activeBagGrid(inv);
+ if(!IronLoot.removeItem(grid,entry.uid))return false;
+ consumeLootItem(entry.def);
+ updateHUD();
+ return true;
+}
+function tryPickupNearestLoot(){
+ const inv=ensureLootInventory();
+ const tr=nearestParkedTrailer(175),item=nearestGroundLoot(175);
+ const trD=tr?Math.hypot(tr.x-G.x,tr.y-G.y):Infinity;
+ const itD=item?Math.hypot(item.x-G.x,item.y-G.y):Infinity;
+ if(tr&&(!item||trD<=itD+42)){
+  if(!inv.trailer){hitchTrailer(tr);return true;}
+  state='loot';clearInput();cityFullMap=false;updateDpsHUD();
+  lootUI.show('trailer',tr);
+  return true;
+ }
+ if(!item){toast('주변에 획득할 아이템이나 카고 트레일러가 없습니다 · [F] 무기/가방');return false;}
+ const where=IronLoot.tryAutoLoot(inv,item);
+ const def=IronLoot.ITEMS[item.defId],rar=IronLoot.RARITIES[def.rarity];
+ if(where){
+  item.dead=true;compact(worldLoot,it=>!it.dead);
+  tone(640,.08,'triangle',.04);spawnParticle(item.x,item.y,rar.color,8,130);
+  texts.push({x:G.x,y:G.y-24,label:`+ ${def.name} (${def.price}C)`,color:rar.color,life:1.15});
+  if(texts.length>50)texts.shift();
+  updateHUD();
+  return true;
+ }
+ state='loot';clearInput();cityFullMap=false;updateDpsHUD();
+ lootUI.show('pickup',item);
+ return false;
+}
+function openLoadoutInventory(){
+ ensureLootInventory();
+ state='loot';clearInput();cityFullMap=false;updateDpsHUD();
+ lootUI.show('loadout');
+}
+function consumeLootItem(def){
+ const u=def.use;if(!u)return;
+ const ext=G.extraction,b=ext?.buffs;
+ const throwTarget=()=>{
+  if(pointer.active){const pa=pointerAim();if(pa)return {x:pa.x,y:pa.y};}
+  const near=nearest(G.x,G.y,440);
+  if(near)return {x:near.x,y:near.y};
+  return {x:G.x+Math.cos(G.turret)*175,y:G.y+Math.sin(G.turret)*175};
+ };
+ if(u.extractFlare){
+  if(ext){
+   ext.flare={x:G.x,y:G.y,r:295,left:u.extractFlare,total:u.extractFlare,waveClock:2.4,inside:true};
+   ring(G.x,G.y,295,'#52ffa8',.85);spawnParticle(G.x,G.y,'#7dffbe',26,230);
+   tone(520,.22,'triangle',.05);setTimeout(()=>tone(880,.3,'sine',.05),130);
+   banner(`탈출 신호탄 발사 · 초록 구역 내 ${u.extractFlare}초 방어 시 즉시 탈출!`);
+   toast(`${def.name} 점화 · 구역 안에서 버티세요!`);
+  }
+  return;
+ }
+ if(u.strikeFlare){
+  ring(G.x,G.y,140,'#ff3658',.6);spawnParticle(G.x,G.y,'#ff5e7e',20,210);
+  activateAirstrike();
+  toast(`${def.name} 발사 · 레이더 폭격 즉시 요청!`);
+  return;
+ }
+ if(u.randomBox){
+  G.randomBoxTier=u.randomBox;
+  G.pendingLevels++;
+  ring(G.x,G.y,110,'#ffd25a',.55);tone(660,.16,'sine',.045);
+  toast(`${def.name} 개봉 · 레벨업 없이 부착물 선택!`);
+  if(state==='playing')showPendingChoice();
+  return;
+ }
+ if(u.megaphone){
+  if(ext){
+   ext.megaphone={until:G.time+(u.dur||60),mult:u.megaphone,pulseAt:0};
+   ring(G.x,G.y,220,'#ffaa55',.6);tone(340,.22,'sawtooth',.045);
+   banner(`확성기 가동 · ${u.dur||60}초간 일반 몬스터 스폰 ×${u.megaphone}!`);
+   toast(`${def.name} 가동 · 대량 웨이브 유인 중!`);
+  }
+  return;
+ }
+ if(u.fragBlast){
+  const pt=throwTarget(),dmg=weaponDamage()*(u.dmgMult||8);
+  damagePulse(pt,u.fragBlast,dmg,'#ff8e52','player');
+  damageSupplyArea(pt.x,pt.y,u.fragBlast,dmg);
+  ring(pt.x,pt.y,u.fragBlast*.6,'#fff1c8',.28);
+  spawnParticle(pt.x,pt.y,'#ffad66',28,250);
+  shake=Math.max(shake,14);tone(48,.3,'sawtooth',.055);
+  toast(`${def.name} 투척 폭발! (${Math.round(dmg)} 피해)`);
+  return;
+ }
+ if(u.molotov){
+  const pt=throwTarget(),dmg=weaponDamage()*(u.dmgMult||4),dur=u.dur||7;
+  fields.push({kind:'ember',x:pt.x,y:pt.y,r:u.molotov,life:dur,max:dur,owner:'player',color:'#ff6e24',dps:dmg,groundDamage:dmg*.6,damageDelay:0,tick:.1});
+  effects.blast(pt.x,pt.y,u.molotov*.75,'#ff7a2e');ring(pt.x,pt.y,u.molotov,'#ff8e3c',.55);
+  spawnParticle(pt.x,pt.y,'#ffbe42',24,200);tone(160,.2,'sawtooth',.045);
+  toast(`${def.name} 투척 · ${dur}초 대형 화염 지대 생성!`);
+  return;
+ }
+ if(u.empRadius){
+  const rad=u.empRadius,dmg=weaponDamage()*(u.dmgMult||6),stun=u.empStun||3.5;
+  ring(G.x,G.y,rad,'#7ce8ff',.65);effects.blast(G.x,G.y,rad*.55,'#5cb2ff');
+  let boltCount=0;
+  for(const e of nearby(G.x,G.y,rad+70)){
+   if(e.dead||dist(e,G)>rad+e.r)continue;
+   IronStatus.apply(e,'shock',stun);
+   damageEnemy(e,dmg,'player',null,false,'status');
+   if(boltCount++<14&&bolts.length<90)bolts.push({x:G.x,y:G.y,tx:e.x,ty:e.y,life:.32,max:.32,color:'#8ce8ff'});
+  }
+  shake=Math.max(shake,9);tone(280,.22,'sawtooth',.05);
+  toast(`${def.name} 방전 · 반경 ${rad} 전원 ${stun}초 기절!`);
+  return;
+ }
+ if(u.maxHp){G.maxHp+=u.maxHp;}
+ if(u.healPct){crewRestore(G.maxHp*u.healPct+(u.maxHp||0));}
+ if(u.shield){G.crewShield=Math.max(G.crewShield||0,u.shield);G.crewShieldUntil=Math.max(G.crewShieldUntil||0,G.time+22);}
+ if(u.boostReset){G.boostCd=0;}
+ if(b){
+  if(u.regenSec)b.regenUntil=Math.max(b.regenUntil||0,G.time+u.regenSec);
+  if(u.speedSec)b.speedUntil=Math.max(b.speedUntil||0,G.time+u.speedSec);
+  if(u.boostSec)b.boostUntil=Math.max(b.boostUntil||0,G.time+u.boostSec);
+  if(u.crewSec)b.crewUntil=Math.max(b.crewUntil||0,G.time+u.crewSec);
+  if(u.ignoreWeightSec)b.ignoreWeightUntil=Math.max(b.ignoreWeightUntil||0,G.time+u.ignoreWeightSec);
+ }
+ ring(G.x,G.y,u.repairPlate?98:85,u.ignoreWeightSec?'#7ceeff':u.repairPlate?'#ffe084':'#7dffbe',.48);
+ tone(u.repairPlate?340:620,.14,u.repairPlate?'triangle':'sine',.045);
+ toast(`${def.name} 사용 · ${u.desc}`);
+}
+function buildWeaponSummaryForLoot(){
+ const w=G.weapon,melee=!!w.melee,crit=Math.round(playerCritChance(settings('main'),armory.modifiers(),false)*100);
+ const parts=[];
+ for(const [slot,id] of Object.entries(armory.slots)){
+  if(!id||!armory.active(slot)||armory.baselineAmmo(slot))continue;
+  const p=IronArmory.PARTS[id],m=MODULES[id];
+  if(!p)continue;
+  parts.push({slotName:armory.layout[slot]?.name||slot,name:p.short||p.name,rank:armory.level(id,slot),color:m?.color||p.color||'#9bb0c8'});
+ }
+ const synergies=(armory.synergies().active||[]).map(s=>({name:s.tag?.name||s.name||'시너지',count:s.count,color:s.tag?.color||s.color||'#9bb0c8'}));
+ return {
+  title:w.title||w.name,code:w.code||'WEAPON',melee,
+  damage:Math.round(weaponDamage()),rate:weaponRate().toFixed(1),
+  extra:melee?`${Math.round(chainsawReach())}`:`${G.ammo}/${G.magazineSize}`,crit,
+  artHtml:IronWeaponArt.assembly(armory,{prefix:'loot-weapon',skin:w.skinId}),
+  parts,synergies
+ };
+}
+function completeLandmarkRaid(lm){
+ const ext=G.extraction,b=ext.buffs;
+ ext.raided.add(lm.id);ext.raiding=null;
+ ring(lm.pad.x,lm.pad.y,170,lm.role.color,.58);
+ spawnParticle(lm.pad.x,lm.pad.y,lm.role.color,20,190);
+ tone(580,.18,'triangle',.045);setTimeout(()=>tone(820,.22,'sine',.04),90);
+ const dropped=spawnGroundLoot(lm.type,lm.pad.x,lm.pad.y);
+ if(lm.type==='pharmacy'){
+  crewRestore(G.maxHp*.45);b.regenUntil=Math.max(b.regenUntil,G.time+20);
+  toast(`${lm.name} 확보 · 체력 45% 회복 + 주변 전리품 ${dropped.length}개 스폰! [E] 줍기`);
+ }else if(lm.type==='police'){
+  b.dmgUntil=Math.max(b.dmgUntil,G.time+25);G.pendingLevels++;
+  triggerLandmarkAlarm(lm.role.alarm,lm.pad);
+  toast(`${lm.name} 무기고 개방 · 레벨업 + 화력 +25% + 전리품 ${dropped.length}개 스폰! [E] (경보!)`);
+ }else if(lm.type==='restaurant'){
+  G.maxHp+=8;crewRestore(G.maxHp*.30+8);b.speedUntil=Math.max(b.speedUntil,G.time+30);b.crewUntil=Math.max(b.crewUntil,G.time+30);
+  toast(`${lm.name} 보급 · 최대체력 +8 · 이속/승무원 버프 + 전리품 ${dropped.length}개 스폰! [E]`);
+ }else if(lm.type==='hospital'){
+  crewRestore(G.maxHp);G.crewShield=Math.max(G.crewShield||0,25);G.crewShieldUntil=Math.max(G.crewShieldUntil||0,G.time+16);
+  triggerLandmarkAlarm(lm.role.alarm,lm.pad);
+  toast(`${lm.name} 완치 · 체력 100% + 방벽 + 의료 전리품 ${dropped.length}개 스폰! [E]`);
+ }else if(lm.type==='bank'){
+  triggerLandmarkAlarm(lm.role.alarm,lm.pad);
+  toast(`${lm.name} 금고 개방 · 고가치 전리품 ${dropped.length}개 스폰! [E] (강력 경보!)`);
+ }else if(lm.type==='gas'){
+  G.boostCd=0;b.boostUntil=Math.max(b.boostUntil,G.time+45);b.speedUntil=Math.max(b.speedUntil,G.time+45);
+  toast(`${lm.name} 정비 · 부스터 쿨 −45% + 전리품 ${dropped.length}개 스폰! [E]`);
+ }else if(lm.type==='depot'){
+  G.pendingLevels++;triggerLandmarkAlarm(lm.role.alarm,lm.pad);
+  toast(`${lm.name} 개방 · 레벨업 + 군수 전리품 ${dropped.length}개 스폰! [E] (경보!)`);
+ }
+}
+function completeExtraction(exit){
+ if(!G.extraction||G.extraction.extracted)return;
+ G.extraction.extracted=true;G.extraction.exitName=exit.name;
+ ring(G.x,G.y,220,'#52ffa8',.7);tone(520,.16,'triangle',.045);setTimeout(()=>tone(780,.28,'sine',.05),110);
+ showEnd(true);
+}
+function updateCityExtraction(dt){
+ const ext=G.extraction;
+ if(!ext||state!=='playing')return;
+ if(ext.buffs.regenUntil>G.time)crewRestore(1.8*dt);
+ IronBattleMaps.city.spawnTrailersNear(G.x,G.y,ext.spawnedTrailerChunks,worldTrailers);
+ if(ext.flare){
+  const fl=ext.flare,inZone=dist(G,fl)<=fl.r+36;
+  fl.inside=inZone;
+  if(inZone){
+   fl.left=Math.max(0,fl.left-dt);
+   fl.waveClock-=dt;
+   if(fl.waveClock<=0){
+    fl.waveClock=3.2;
+    for(let i=0;i<4;i++)spawnEnemy();
+    addEnemy(IronCombat.chooseSniperTier(G.time,Math.random()),rnd(0,TAU));
+   }
+   if(fl.left<=0){ext.flare=null;completeExtraction({name:'긴급 탈출 신호탄'});return;}
+  }
+ }
+ if(ext.megaphone){
+  if(ext.megaphone.until<=G.time){ext.megaphone=null;toast('확성기 작동 종료');}
+  else if(G.time>=ext.megaphone.pulseAt){ext.megaphone.pulseAt=G.time+1.55;ring(G.x,G.y,170,'#ffaa55',.45);}
+ }
+ const exit=IronBattleMaps.city.checkExtraction(G.x,G.y);
+ if(exit){completeExtraction(exit);return;}
+ const lm=IronBattleMaps.city.nearestLandmarkAt(G.x,G.y);
+ if(lm&&!ext.raided.has(lm.id)){
+  if(!ext.raiding||ext.raiding.id!==lm.id)ext.raiding={id:lm.id,elapsed:0,total:lm.role.raidTime,progress:0};
+  ext.raiding.elapsed+=dt;
+  ext.raiding.progress=clamp(ext.raiding.elapsed/ext.raiding.total,0,1);
+  if(ext.raiding.elapsed>=ext.raiding.total)completeLandmarkRaid(lm);
+ }else if(ext.raiding){
+  ext.raiding.elapsed=Math.max(0,ext.raiding.elapsed-dt*.65);
+  ext.raiding.progress=clamp(ext.raiding.elapsed/ext.raiding.total,0,1);
+  if(ext.raiding.elapsed<=0)ext.raiding=null;
+ }
+}
 function collectCreditDrop(item){
- if(item.dead||state!=='playing'||mode!=='survival')return 0;item.dead=true;const value=profile.collectCredits(item.value);G.earned+=value;fieldQuests.record('cash',value);crewRestore(crewStats().pickupRepair);
+ if(item.dead||state!=='playing'||mode!=='survival')return 0;item.dead=true;const value=addExtractionCredits(item.value);fieldQuests.record('cash',value);crewRestore(crewStats().pickupRepair);
  texts.push({x:G.x,y:G.y-20,label:`+${value} C`,life:1});if(texts.length>50)texts.shift();return value;
 }
 function applyGripImpact(b,e,directKill,damage){
@@ -2675,11 +3076,11 @@ function explosionStats(radius,damage,owner='player',fromGrenade=false){
  const kmExp=IronKeystoneCombat.mods(G);
  return {radius:radius*(1+(bonus.explosionRadius||0))*(kmExp?.blastRadiusMult||1),damage:damage*(1+(fromGrenade?0:bonus.explosionDamage||0))*(kmExp?.blastMult||1)};
 }
-function hitSynergies(bonus,e,damage,{chilled,shocked,ailments,kill}){if(bonus.crewFocusMark&&!e.dead&&companions.some(npc=>npc.seat!=='front')){const cur=G.crewFocus?.id===e.id?G.crewFocus:null;G.crewFocus={id:e.id,until:Math.max(G.time+2.8,cur?.until||0),damage:cur?.until>G.time?cur.damage:1};}
+function hitSynergies(bonus,e,damage,{chilled,shocked,ailments,kill,bullet=null}){if(bonus.crewFocusMark&&!e.dead&&companions.some(npc=>npc.seat!=='front')){const cur=G.crewFocus?.id===e.id?G.crewFocus:null;G.crewFocus={id:e.id,until:Math.max(G.time+2.8,cur?.until||0),damage:cur?.until>G.time?cur.damage:1};}
  const {pulse,frost,arc,relay}=bonus;
- if(pulse&&++G.synergyImpacts>=pulse.hits){
+ const pulseStep=!bullet?.isMelee||!bullet.swingBudget||(bullet.swingBudget.impacts<2&&(++bullet.swingBudget.impacts,true));if(pulse&&pulseStep&&++G.synergyImpacts>=pulse.hits&&(!bullet?.isMelee||!bullet.swingBudget||bullet.swingBudget.pulse<1)){if(bullet?.isMelee&&bullet.swingBudget)bullet.swingBudget.pulse++;
   G.synergyImpacts=0;
-  damagePulse(e,pulse.radius,damage*pulse.damage,IronSynergy.TAGS.explosion.color);
+  damagePulse(e,pulse.radius,damage*(bullet?.isMelee?.52:1)*pulse.damage,IronSynergy.TAGS.explosion.color);
  }
  if(!frost&&!arc&&!relay)return;
  const targetsFor=effect=>variantNeighbors(e,effect.radius).sort((a,b)=>dist(e,a)-dist(e,b)).slice(0,effect.targets);
@@ -2710,7 +3111,7 @@ function hitSynergies(bonus,e,damage,{chilled,shocked,ailments,kill}){if(bonus.c
 function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=false}){
  for(const f of applied){
   const {action,power,color,rank}=f,radius=61+rank*13;
-  if(action==='force'||action==='critShot'||!IronVariants.gate(f,G.time,G.variantReady))continue;if(bullet?.isMelee&&bullet.swingBudget&&['nova','echoBlast','meteor','vortex','spreadFire','spreadIce','spreadShock'].includes(action)){if(bullet.swingBudget.aoe>=3)continue;bullet.swingBudget.aoe++;}
+  if(action==='force'||action==='critShot'||!IronVariants.gate(f,G.time,G.variantReady))continue;if(bullet?.isMelee&&bullet.swingBudget){if(['nova','echoBlast','meteor','vortex','spreadFire','spreadIce','spreadShock'].includes(action)){if(bullet.swingBudget.aoe>=1)continue;bullet.swingBudget.aoe++;}else if(action==='arc'){if(bullet.swingBudget.chain>=2)continue;bullet.swingBudget.chain++;}else if(['echo','splinters','fan'].includes(action)){if(bullet.swingBudget.splinters>=1)continue;bullet.swingBudget.splinters++;}else if(['crew','feedCrew'].includes(action)){if(bullet.swingBudget.crew>=2)continue;bullet.swingBudget.crew++;}}const pDmg=bullet?.isMelee?damage*.52:damage;
   if(['burn','chill','shock'].includes(action)){
    if(!enemy.dead)IronStatus.apply(enemy,action,action==='burn'?3:action==='chill'?2.4:Math.min(.92,power),action==='burn'?damage*power:action==='chill'?Math.min(.74,power):0);
   }else if(action==='refill'){
@@ -2751,10 +3152,10 @@ function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=fa
    if(bullet)bullet.pierce+=power;
   }else if(action==='arc'){
    const next=nearest(enemy.x,enemy.y,100+25*rank,new Set([enemy.id]));
-   if(next){crewSupport.api.bolt(enemy,next,color);damageEnemy(next,damage*power,'player',null,false,'status');IronStatus.apply(next,'shock',.28+.12*rank);}
+   if(next){crewSupport.api.bolt(enemy,next,color);damageEnemy(next,pDmg*power,'player',null,false,'status');IronStatus.apply(next,'shock',.28+.12*rank);}
   }else if(action==='nova'||action==='echoBlast'){
    const owner=bullet?.owner||'player';
-   const blast=explosionStats(radius*(action==='echoBlast'?1.25:1),splashDamage(damage*power,owner),owner,fromGrenade);
+   const blast=explosionStats(radius*(action==='echoBlast'?1.25:1),splashDamage(pDmg*power,owner),owner,fromGrenade);
    if(action==='nova')damagePulse(enemy,blast.radius,blast.damage,color,owner);
    else if(G.variantEchoes.length<16){
     G.variantEchoes.push({x:enemy.x,y:enemy.y,...blast,color,owner,at:G.time+.3});
@@ -2765,9 +3166,9 @@ function applyVariantHits(applied,{enemy,damage,angle,bullet=null,fromGrenade=fa
    const count=action==='echo'?1:2+rank;
    for(let i=0;i<count;i++){
     const heading=angle+(count>1?(i/(count-1)-.5)*.7:0);
-    spawnBullet(enemy.x,enemy.y,heading,damage*power,{magGlow:color},true,{z:bz,exclude:[enemy.id]});
+    spawnBullet(enemy.x,enemy.y,heading,pDmg*power,{magGlow:color},true,{z:bz,exclude:[enemy.id]});
    }
-  }else if(action==='meteor'){const owner=bullet?.owner||'player',blast=explosionStats(95+rank*18,splashDamage(damage*power,owner),owner,fromGrenade);if(G.variantEchoes.length<20){G.variantEchoes.push({x:enemy.x,y:enemy.y,...blast,color:'#ff9f5a',owner,at:G.time+.38});ring(enemy.x,enemy.y,blast.radius,'#ff9f5a',.38);shake=Math.max(shake,4);}}else if(action==='vortex'){const vr=105+rank*18,owner=bullet?.owner||'player';ring(enemy.x,enemy.y,vr,'#b692ff',.44);for(const next of variantNeighbors(enemy,vr)){const d=dist(next,enemy),frac=Math.min(.84,vr*.72/Math.max(1,d))*(next.kind==='boss'?.24:1);moveOnMap(next,next.x+(enemy.x-next.x)*frac,next.y+(enemy.y-next.y)*frac,next.r);}const blast=explosionStats(vr*.82,splashDamage(damage*power,owner),owner,fromGrenade);damagePulse(enemy,blast.radius,blast.damage,'#b692ff',owner);}else if(action==='fan'){if(!bullet)continue;const count=2+Math.floor((rank+1)/2);for(let i=0;i<count;i++){const heading=angle+(i/(count-1)-.5)*.95;spawnBullet(enemy.x,enemy.y,heading,damage*power,{pierce:1,magGlow:color},true,{z:bullet.z,exclude:[enemy.id]});}}else if(action.startsWith('spread')){
+  }else if(action==='meteor'){const owner=bullet?.owner||'player',blast=explosionStats(95+rank*18,splashDamage(pDmg*power,owner),owner,fromGrenade);if(G.variantEchoes.length<20){G.variantEchoes.push({x:enemy.x,y:enemy.y,...blast,color:'#ff9f5a',owner,at:G.time+.38});ring(enemy.x,enemy.y,blast.radius,'#ff9f5a',.38);shake=Math.max(shake,4);}}else if(action==='vortex'){const vr=105+rank*18,owner=bullet?.owner||'player';ring(enemy.x,enemy.y,vr,'#b692ff',.44);for(const next of variantNeighbors(enemy,vr)){const d=dist(next,enemy),frac=Math.min(.84,vr*.72/Math.max(1,d))*(next.kind==='boss'?.24:1);moveOnMap(next,next.x+(enemy.x-next.x)*frac,next.y+(enemy.y-next.y)*frac,next.r);}const blast=explosionStats(vr*.82,splashDamage(pDmg*power,owner),owner,fromGrenade);damagePulse(enemy,blast.radius,blast.damage,'#b692ff',owner);}else if(action==='fan'){if(!bullet)continue;const count=2+Math.floor((rank+1)/2);for(let i=0;i<count;i++){const heading=angle+(i/(count-1)-.5)*.95;spawnBullet(enemy.x,enemy.y,heading,pDmg*power,{pierce:1,magGlow:color},true,{z:bullet.z,exclude:[enemy.id]});}}else if(action.startsWith('spread')){
    const type=action==='spreadFire'?'burn':action==='spreadIce'?'chill':'shock';
    const col=IronStatus.TYPES[type].color;effects.blast(enemy.x,enemy.y,radius,col);ring(enemy.x,enemy.y,radius,col,.3);
    for(const next of variantNeighbors(enemy,radius))IronStatus.apply(next,type,type==='burn'?2.7:type==='chill'?2.3:Math.min(1,power),type==='burn'?damage*power:type==='chill'?Math.min(.76,power):0);
@@ -2812,7 +3213,7 @@ function impact(b,e){
  }
  damageEnemy(e,direct,b.owner,null,b.critical||scopeCrit,b.owner==='helper'?'crew':b.child?'blast':'direct');
  const directKill=e.dead;
- if(comboBonus&&!b.child)hitSynergies(comboBonus,e,direct,{chilled,shocked,ailments:ailmentsCount,kill:directKill});
+ if(comboBonus&&!b.child)hitSynergies(comboBonus,e,direct,{chilled,shocked,ailments:ailmentsCount,kill:directKill,bullet:b});
  if(player)IronKeystoneCombat.onBulletHit({api:keystoneApi,G,armory,enemy:e,bullet:b,damage:direct,directKill,critical:b.critical||scopeCrit});
  if(b.s.careerPulse&&!b.careerPulseSpent){
   const pulse=b.s.careerPulse;
@@ -2875,8 +3276,8 @@ function impact(b,e){
   if(b.s.knockback){const angle=Math.atan2(b.vy,b.vx),push=30*b.s.knockback*(e.kind==='boss'?.25:1);moveOnMap(e,e.x+Math.cos(angle)*push,e.y+Math.sin(angle)*push,e.r);}
   if(b.s.vent)IronStatus.apply(e,'chill',.8+.35*b.s.vent,.42);
  }
- if(b.s.proximity){
-  const {radius,damage}=explosionStats(42+b.s.proximity*10,splashDamage(dealt*.40,b.owner),b.owner);if(!b.child){const sc=2+b.s.proximity;for(let i=0;i<sc;i++){const a=i*TAU/sc+rnd(-.2,.2);spawnBullet(b.x,b.y,a,dealt*.35*(1+(b.s.fragmentBoost||0)),{magGlow:'#f5b870'},true,{z:b.z,owner:b.owner,exclude:[e.id]});}}
+ if(b.s.proximity&&(!b.isMelee||!b.swingBudget||(b.swingBudget.blast<2&&(++b.swingBudget.blast,true)))){
+  const pm=b.isMelee?.55:1,{radius,damage}=explosionStats(42+b.s.proximity*10,splashDamage(dealt*.40*pm,b.owner),b.owner);if(!b.child&&(!b.isMelee||!b.swingBudget||b.swingBudget.splinters<1)){if(b.isMelee&&b.swingBudget)b.swingBudget.splinters++;const sc=2+b.s.proximity;for(let i=0;i<sc;i++){const a=i*TAU/sc+rnd(-.2,.2);spawnBullet(b.x,b.y,a,dealt*.35*pm*(1+(b.s.fragmentBoost||0)),{magGlow:'#f5b870'},true,{z:b.z,owner:b.owner,exclude:[e.id]});}}
   effects.blast(b.x,b.y,radius,'#f5b870');ring(b.x,b.y,radius,'#d5c18a');
   for(const t of nearby(b.x,b.y,radius+65))if(t!==e&&!t.dead&&dist(t,b)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
  }
@@ -2890,14 +3291,14 @@ function impact(b,e){
  }
  applyGripImpact(b,e,directKill,dealt);
  triggerResonance(b,e,dealt);
- if(b.s.explosive){
-  const {radius,damage}=explosionStats(45+b.s.explosive*12,splashDamage(dealt*(.35+b.s.explosive*.1),b.owner),b.owner);
+ if(b.s.explosive&&(!b.isMelee||!b.swingBudget||(b.swingBudget.blast<2&&(++b.swingBudget.blast,true)))){
+  const {radius,damage}=explosionStats(45+b.s.explosive*12,splashDamage(dealt*(.35+b.s.explosive*.1)*(b.isMelee?.55:1),b.owner),b.owner);
   damageSupplyArea(b.x,b.y,radius,damage);effects.blast(b.x,b.y,radius,'#ff9a44');ring(b.x,b.y,radius,'#e3aa69');
   for(const t of nearby(b.x,b.y,radius+65))if(!t.dead&&dist(t,b)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
   IronKeystoneCombat.onExplosion({api:keystoneApi,G,armory,point:b,damage,radius});
   shake=Math.max(shake,1.3);
  }
- if(b.s.chain){
+ if(b.s.chain&&(!b.isMelee||!b.swingBudget||(b.swingBudget.chain<2&&(++b.swingBudget.chain,true)))){
   const stop=.12+.09*b.s.chain,used=new Set([e.id]);
   let from=e;
   IronStatus.apply(e,'shock',stop);
@@ -2905,19 +3306,19 @@ function impact(b,e){
    const t=nearest(from.x,from.y,145,used);if(!t)break;
    used.add(t.id);
    if(bolts.length<90)bolts.push({x:from.x,y:from.y,tx:t.x,ty:t.y,life:.18,max:.18,color:'#c6afff'});
-   damageEnemy(t,dealt*.4,b.owner,null,false,'status');
+   damageEnemy(t,dealt*(b.isMelee?.24:.4),b.owner,null,false,'status');
    IronStatus.apply(t,'shock',stop);
    from=t;
   }
  }
  if(b.s.timerSplit&&!b.child&&!b.splitDone)splitTimedBullet(b);
  if(b.s.residue&&fields.filter(field=>field.kind==='ember').length<20)fields.push({kind:'ember',x:b.x,y:b.y,r:38+7*b.s.residue,life:1.6,max:1.6,dps:dealt*.18*b.s.residue,owner:b.owner,tick:.1,color:'#f5af80'});
- if(b.s.deathNova&&directKill){
-  const {radius,damage}=explosionStats(50+12*b.s.deathNova,splashDamage(dealt*.35*b.s.deathNova,b.owner),b.owner);
+ if(b.s.deathNova&&directKill&&(!b.isMelee||!b.swingBudget||(b.swingBudget.nova<2&&(++b.swingBudget.nova,true)))){
+  const {radius,damage}=explosionStats(50+12*b.s.deathNova,splashDamage(dealt*.35*b.s.deathNova*(b.isMelee?.55:1),b.owner),b.owner);
   effects.blast(e.x,e.y,radius,'#df9db4');ring(e.x,e.y,radius,'#df9db4',.4);
   for(const t of nearby(e.x,e.y,radius+70))if(t!==e&&!t.dead&&dist(t,e)<radius+t.r)damageEnemy(t,damage,b.owner,null,false,'blast');
  }
- if(b.s.magSplitCount&&!b.child){for(let i=0;i<b.s.magSplitCount;i++){const a=i*TAU/b.s.magSplitCount+rnd(-.25,.25);spawnBullet(b.x,b.y,a,dealt*.40*(1+(b.s.fragmentBoost||0)),{magGlow:'#f3b886'},true,{z:b.z,owner:b.owner,exclude:[e.id]});}}if(b.s.split&&!b.child&&!b.splitDone){
+ if(b.s.magSplitCount&&!b.child&&(!b.isMelee||!b.swingBudget||(b.swingBudget.splinters<1&&(++b.swingBudget.splinters,true)))){for(let i=0;i<b.s.magSplitCount;i++){const a=i*TAU/b.s.magSplitCount+rnd(-.25,.25);spawnBullet(b.x,b.y,a,dealt*.40*(b.isMelee?.55:1)*(1+(b.s.fragmentBoost||0)),{magGlow:'#f3b886'},true,{z:b.z,owner:b.owner,exclude:[e.id]});}}if(b.s.split&&!b.child&&!b.splitDone&&(!b.isMelee||!b.swingBudget||(b.swingBudget.splinters<1&&(++b.swingBudget.splinters,true)))){
   b.splitDone=true;
   for(let i=0;i<b.s.split+2;i++){
    const angle=rnd(0,TAU);
@@ -3090,7 +3491,7 @@ function damageSupplyArea(x,y,radius,damage){
 }
 function vacuumGold(){
  let total=0;for(const coin of creditDrops){if(coin.dead)continue;coin.dead=true;total+=coin.value;if(goldTrails.length<90)goldTrails.push({x:coin.x,y:coin.y,life:.75,max:.75});}
- if(mode==='survival'){const credited=profile.collectCredits(total);G.earned+=credited;}
+ if(mode==='survival'){addExtractionCredits(total);}
  ring(G.x,G.y,180,'#c6d88d',.75);toast(`자석 · 필드 크레딧 ${total} C 회수`);tone(700,.2,'sine',.025);return total;
 }
 function activateAirstrike(){
@@ -3175,8 +3576,10 @@ function advanceBullet(b,dt){
   };
   Object.assign(b,endpoint);
   b.life-=step;
+  const wallHit=onCity()?IronBattleMaps.city.rayClip(b.px,b.py,endpoint.x,endpoint.y,1):null;
   const contacts=projectileContacts(b);
   for(const hit of contacts){
+   if(wallHit?.hit&&hit.t>wallHit.t)break;
    const enemy=hit.enemy;
    if(enemy.dead)continue;
    b.x=hit.x;b.y=hit.y;b.z=b.pz+(endpoint.z-b.pz)*hit.t;
@@ -3197,6 +3600,14 @@ function advanceBullet(b,dt){
    }
    if(state!=='playing')return;
   }
+  if(wallHit?.hit){
+   b.x=wallHit.x;b.y=wallHit.y;b.z=b.pz+(endpoint.z-b.pz)*wallHit.t;
+   const kmW=IronKeystoneCombat.mods(G);
+   if(b.isCannonGrenade&&kmW?.grenadeCannon){damagePulse(b,kmW.gcRadius||80,b.damage,kmW.gcColor||'#f59c52','player');}
+   else if(!b.child&&b.owner==='player'&&kmW?.sgFlak){damagePulse(b,kmW.sgFlakRadius||68,b.damage*(kmW.sgFlakDmg||.75),kmW.sgNukeShell?'#ff6e54':'#f59c52','player');}
+   spawnParticle(b.x,b.y,'#c4ccd8',4,95);
+   b.dead=true;keepTracer(b,dx*b.speed,dy*b.speed);return;
+  }
   Object.assign(b,endpoint);
   b.age=endAge;b.traceDistance=initialDistance+travel;b.rangeLeft=budget-travel;
   if(b.life<=1e-9||b.rangeLeft<=1e-9){b.dead=true;keepTracer(b);return;}
@@ -3206,7 +3617,7 @@ function advanceBullet(b,dt){
 }
 function beginGameOver(){
  if(state!=='playing'||G.deathTime!==null)return false;
- state='dying';clearInput();hideModal();G.deathTime=0;G.deathStage=0;G.vx=G.vy=G.boost=G.muzzle=G.grenadeMuzzle=G.gunKick=0;G.boostTrail=[];spentTracers=[];bullets=[];grenades=[];hostile=[];hazards=[];echoQueue=[];fields=[];crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;
+ state='dying';clearInput();hideModal();lootUI?.hide();worldLoot=[];worldTrailers=[];G.deathTime=0;G.deathStage=0;G.vx=G.vy=G.boost=G.muzzle=G.grenadeMuzzle=G.gunKick=0;G.boostTrail=[];spentTracers=[];bullets=[];grenades=[];hostile=[];hazards=[];echoQueue=[];fields=[];crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;
  $('toast').classList.remove('show');$('waveLabel').classList.remove('show');toastTimer=waveTimer=0;document.body.classList.remove('low-health');
  effects.vehicleBreakup(G);effects.blast(G.x,G.y,185,'#ffc37e');ring(G.x,G.y,190,'#ffcf8d',.65);spawnParticle(G.x,G.y,'#ffd18c',42,250);shake=Math.max(shake,10);tone(32,.5,'sawtooth',.065);updateHUD();return true;
 }
@@ -3299,7 +3710,15 @@ function advanceSniper(e,dt,despawnDist,kmTick){
   const aimRate=IronStatus.has(e,'chill')?Math.max(.45,1-e.slowAmount*.6):1;
   s.timer+=dt*aimRate;
   s.progress=clamp(s.timer/cfg.aimTime,0,1);
-  if(!s.lock)s.aimLength=Math.max(12,d-(e.r*1.85+10));
+  if(!s.lock){
+   const mx=e.x+Math.cos(s.aimAngle)*(e.r*1.85+10),my=e.y+Math.sin(s.aimAngle)*(e.r*1.85+10);
+   if(onCity()&&!IronBattleMaps.city.clearLine(mx,my,G.x,G.y,3)){s.phase='move';s.timer=0;s.progress=0;s.cooldown=.35;e.vx=e.vy=0;return true;}
+   s.aimLength=Math.max(12,d-(e.r*1.85+10));
+  }else if(onCity()){
+   const mx=e.x+Math.cos(s.aimAngle)*(e.r*1.85+10),my=e.y+Math.sin(s.aimAngle)*(e.r*1.85+10);
+   const clip=IronBattleMaps.city.rayClip(mx,my,mx+Math.cos(s.aimAngle)*s.aimLength,my+Math.sin(s.aimAngle)*s.aimLength,2);
+   if(clip.hit)s.aimLength=Math.max(10,Math.hypot(clip.x-mx,clip.y-my));
+  }
   const left=cfg.aimTime-s.timer;
   if(left>cfg.lockTime){
    const targetA=Math.atan2(dy,dx);
@@ -3328,7 +3747,7 @@ function advanceSniper(e,dt,despawnDist,kmTick){
   e.angle=angleLerp(e.angle,a,dt*4.8);
   if(d>cfg.range*.68)moveOnMap(e,e.x+Math.cos(a)*speed*dt,e.y+Math.sin(a)*speed*dt,e.r);
   else if(d<cfg.range*.42)moveOnMap(e,e.x-Math.cos(a)*speed*.38*dt,e.y-Math.sin(a)*speed*.38*dt,e.r);
-  if(s.cooldown<=0&&d<=cfg.range&&d>=65&&IronQuarter.visible(e.x,e.y,camera,W,H,140)){
+  if(s.cooldown<=0&&d<=cfg.range&&d>=65&&IronQuarter.visible(e.x,e.y,camera,W,H,140)&&(!onCity()||IronBattleMaps.city.clearLine(e.x,e.y,G.x,G.y,4))){
    s.phase='aim';s.timer=0;s.lock=false;s.progress=0;
    s.aimAngle=Math.atan2(dy,dx);e.angle=s.aimAngle;if(!s.lock)s.aimLength=Math.max(12,d-(e.r*1.85+10));
   }
@@ -3346,6 +3765,7 @@ function updateHostile(dt){
   h.px=h.x;h.py=h.y;
   h.x+=h.vx*dt;h.y+=h.vy*dt;h.life-=dt;
   if(h.life<=0||Math.hypot(h.x-G.x,h.y-G.y)>2200){h.dead=true;continue;}
+  if(onCity()){const wc=IronBattleMaps.city.rayClip(h.px,h.py,h.x,h.y,1);if(wc.hit){h.dead=true;spawnParticle(wc.x,wc.y,'#ff3858',8,150);ring(wc.x,wc.y,20+h.tier*3,'#ff1845',.2);continue;}}
   if(segmentDistance(G.x,G.y,h.px,h.py,h.x,h.y)<=h.r+PLAYER_RADIUS*.86){
    h.dead=true;
    const hit=hurtPlayer(h.damage,{source:h});
@@ -3372,13 +3792,13 @@ function update(dt){
  moveVehicle(dt);
  if(state!=='playing')return;
  G.odometer=(G.odometer||0)+Math.hypot(G.vx,G.vy)*dt;G.trackClock=(G.trackClock||0)+dt;if(G.trackClock>.11&&Math.hypot(G.vx,G.vy)>30){G.trackClock=0;tracks.push({x:G.x,y:G.y,a:G.hull,life:7});if(tracks.length>140)tracks.shift();if(G.boost>0)spawnParticle(G.x-Math.cos(G.hull)*53,G.y-Math.sin(G.hull)*53,'#b7afa1',3,50)}
- updateFieldQuests(dt);
+ updateFieldQuests(dt);if(onCity()){updateCityExtraction(dt);if(state!=='playing')return;}
  camera.x+=(G.x-camera.x)*Math.min(1,dt*7);camera.y+=(G.y-camera.y)*Math.min(1,dt*7);
  if(!G.finalBoss){
   if(mode==='survival'&&G.time>=limit)beginFinalBoss();
   else{
    spawnClock-=dt;
-   if(spawnClock<=0){for(let i=0;i<stage.waves;i++)spawnEnemy();spawnClock=stage.interval;}
+   if(spawnClock<=0){const mega=G.extraction?.megaphone&&G.extraction.megaphone.until>G.time?G.extraction.megaphone.mult:1;const totalWaves=Math.max(1,Math.round(stage.waves*mega));for(let i=0;i<totalWaves;i++){if(i>=stage.waves){const reg=['walker','runner','shambler','crawler','roller'][Math.floor(Math.random()*5)];addEnemy(reg,rnd(0,TAU));}else spawnEnemy();}spawnClock=stage.interval/Math.max(1,mega*.82);}
    const nextBoss=bossTimes.find(time=>time>lastBoss);
    if(nextBoss&&G.time>=nextBoss){lastBoss=nextBoss;spawnEnemy('boss',true);}
    if(mode==='sandbox'&&enemies.length<Math.round(20+44*Math.max(0,Math.min(1,(G.time-60)/180)))&&G.time>1)for(let i=0;i<4;i++)spawnEnemy();
@@ -3436,7 +3856,7 @@ function update(dt){
  }
  if(G.grenadeCd===0)fireGrenade(true);
  G.swingAnim=Math.max(0,(G.swingAnim||0)-dt);for(let i=0;i<meleeSwings.length;i++){const sw=meleeSwings[i];sw.life-=dt;advanceMeleeSwing(sw,dt);}compact(meleeSwings,sw=>sw.life>0);
- if(G.meleeFlurryQueue?.length){for(const fl of G.meleeFlurryQueue){fl.in-=dt;if(fl.in<=0&&!fl.done){fl.done=true;performChainsawCleave(pointer.active?pointerAim().angle:fl.angle,settings('main'),{damageMult:fl.damageMult,color:fl.color,full360:!!fl.full360,reachMult:fl.reachMult||1});}}G.meleeFlurryQueue=G.meleeFlurryQueue.filter(fl=>!fl.done);}
+ if(G.meleeFlurryQueue?.length){for(const fl of G.meleeFlurryQueue){fl.in-=dt;if(fl.in<=0&&!fl.done){fl.done=true;performChainsawCleave(pointer.active?pointerAim().angle:fl.angle,settings('main'),{damageMult:fl.damageMult,color:fl.color,full360:!!fl.full360,reachMult:fl.reachMult||1,isEcho:true});}}G.meleeFlurryQueue=G.meleeFlurryQueue.filter(fl=>!fl.done);}
  if(pointer.down&&G.reload===0){if(!G.weapon.melee&&G.ammo===0)reloadWeapon();else{let budget=0;while(G.fire<=1e-9&&budget++<16){if(!triggerWeapon())break;}}}else if(aiAutoPlay&&G.reload===0){const kmAi=IronKeystoneCombat.mods(G);if(!G.weapon.melee&&G.ammo<=0&&!kmAi?.infiniteAmmo)reloadWeapon();else{const aiRange=G.weapon.melee?Math.max(260,chainsawReach()+120):680,targetAi=nearest(G.x,G.y,aiRange);if(targetAi){const aAi=Math.atan2(targetAi.y-G.y,targetAi.x-G.x);G.turret=aAi;let budget=0;while(G.fire<=1e-9&&budget++<16){const rounds=G.weapon.melee?1:Math.max(1,(G.weapon.burst||1)+(settings('main').burst||0));if(!firePrimary(aAi,targetAi))break;G.fire+=Math.max(rounds/weaponRate(),(rounds-1)*BURST_INTERVAL);}}else G.fire=Math.max(0,G.fire);}}else G.fire=Math.max(0,G.fire);
  for(const s of shotQueue){s.in-=dt;if(s.in<=0&&!s.done){s.done=true;const target=pointer.active?pointerAim():null;fireCartridge(target?.angle??s.angle,target,settings('main'));}}compact(shotQueue,s=>!s.done);
  for(const echo of echoQueue){echo.in-=dt;if(echo.in<=0&&!echo.done){echo.done=true;const origin=muzzleOrigin(echo.angle);spawnBullet(origin.x,origin.y,echo.angle,echo.damage,echo.s,false,{...origin,target:echo.target});G.muzzle=.055;}}compact(echoQueue,e=>!e.done);
@@ -3528,9 +3948,9 @@ function updateDpsHUD(){
  node.hidden=state!=='playing';
  if(!node.hidden){node.classList.toggle('below-quests',!$('fieldQuestHud').hidden);const html=IronScoring.renderLiveHud(scoreTracker,G.time,dpsHudCollapsed);if(html!==lastDpsHtml){node.innerHTML=html;lastDpsHtml=html;}}
  const ksNode=$('keystoneHud');if(ksNode){ksNode.hidden=state!=='playing'||!G.keystone?.baseId;if(!ksNode.hidden){const html=IronKeystones.renderHudBadge(G.keystone);if(html!==lastKsHtml){ksNode.innerHTML=html;lastKsHtml=html;}}}
- const sbNode=$('sandboxTools');if(sbNode){sbNode.hidden=mode!=='sandbox'||state!=='playing';const ksBtn=$('sandboxKeystone');if(ksBtn&&!sbNode.hidden){const tier=IronKeystones.resolve(G.keystone)?.tier||0;ksBtn.textContent=tier===0?'키 파츠 선택 (T1)':tier<3?`키 파츠 진화 (T${tier+1})`:'키 파츠 재선택';}}
+ const sbNode=$('sandboxTools');if(sbNode){sbNode.hidden=mode!=='sandbox'||state!=='playing'||cityFullMap;const ksBtn=$('sandboxKeystone');if(ksBtn&&!sbNode.hidden){const tier=IronKeystones.resolve(G.keystone)?.tier||0;ksBtn.textContent=tier===0?'키 파츠 선택 (T1)':tier<3?`키 파츠 진화 (T${tier+1})`:'키 파츠 재선택';}}
 }
-function updateHUD(){$('openCodexHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('openHofHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('walletBalance').textContent=profile.data.credits.toLocaleString()+' C';$('openBase').disabled=!['briefing','ended'].includes(state);updateFieldQuestHUD();updateDpsHUD();if(inBase())return;updateAmmoHUD();updateGrenadeHUD();updateCompanionHUD();const sb=scoreTracker.breakdown(G.time,G.level,G.won);$('scoreValue').textContent=sb.total.toLocaleString();if(state==='playing'){const gi=['S','SS','SSS'].indexOf(sb.grade.id);if(gi>lastGradeIdx){lastGradeIdx=gi;ramboCall('grade'+sb.grade.id,gi===2);}}$('runCredits').textContent=G.earned.toLocaleString()+' C';$('timer').textContent=formatTime(G.time);$('level').textContent=String(G.level).padStart(2,'0');$('kills').textContent=String(G.kills).padStart(3,'0');$('healthText').textContent=mode==='sandbox'?'무적 / TEST RANGE':`${Math.ceil(G.hp*10)/10} / ${G.maxHp}`;$('healthBar').style.width=`${G.hp/G.maxHp*100}%`;$('healthBar').style.background=G.hp/G.maxHp<.3?'#e58570':'#9cdaa7';$('xpBar').style.width=`${G.xp/G.xpNeed*100}%`;$('boostBar').style.width=`${IronQuarter.boostReadiness(G)*100}%`;$('boostLabel').textContent=G.boostCd>0?G.boostCd.toFixed(1)+'s':'READY';$('coordinates').textContent=`ENDLESS / X ${(G.x<0?'-':'+')+String(Math.round(Math.abs(G.x))).padStart(4,'0')} · Y ${(G.y<0?'-':'+')+String(Math.round(Math.abs(G.y))).padStart(4,'0')}`;document.body.classList.toggle('low-health',G.hp/G.maxHp<.3&&state==='playing')}
+function updateHUD(){$('openCodexHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('openHofHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('walletBalance').textContent=profile.data.credits.toLocaleString()+' C';$('openBase').disabled=!['briefing','ended'].includes(state);updateFieldQuestHUD();updateDpsHUD();if(inBase())return;updateAmmoHUD();updateGrenadeHUD();updateCompanionHUD();const sb=scoreTracker.breakdown(G.time,G.level,G.won);$('scoreValue').textContent=sb.total.toLocaleString();if(state==='playing'){const gi=['S','SS','SSS'].indexOf(sb.grade.id);if(gi>lastGradeIdx){lastGradeIdx=gi;ramboCall('grade'+sb.grade.id,gi===2);}}$('runCredits').textContent=G.earned.toLocaleString()+' C';$('timer').textContent=formatTime(G.time);$('level').textContent=String(G.level).padStart(2,'0');$('kills').textContent=String(G.kills).padStart(3,'0');$('healthText').textContent=mode==='sandbox'?'무적 / TEST RANGE':`${Math.ceil(G.hp*10)/10} / ${G.maxHp}`;$('healthBar').style.width=`${G.hp/G.maxHp*100}%`;$('healthBar').style.background=G.hp/G.maxHp<.3?'#e58570':'#9cdaa7';$('xpBar').style.width=`${G.xp/G.xpNeed*100}%`;$('boostBar').style.width=`${IronQuarter.boostReadiness(G)*100}%`;$('boostLabel').textContent=G.boostCd>0?G.boostCd.toFixed(1)+'s':'READY';const locTag=onCity()?IronBattleMaps.city.districtAt(G.x,G.y):onCoast()?'COAST':'ENDLESS';$('coordinates').textContent=`${locTag} / X ${(G.x<0?'-':'+')+String(Math.round(Math.abs(G.x))).padStart(4,'0')} · Y ${(G.y<0?'-':'+')+String(Math.round(Math.abs(G.y))).padStart(4,'0')}`;document.body.classList.toggle('low-health',G.hp/G.maxHp<.3&&state==='playing')}
 function resize(){const r=canvas.getBoundingClientRect();canvasRect={left:r.left,top:r.top,width:r.width||1,height:r.height||1};W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=1;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);frozenSceneKey='';}
 new ResizeObserver(resize).observe(canvas);
 function updateCursorReload(){
@@ -3556,11 +3976,47 @@ function updateActiveReloadHUD(){
  band.style.width=pct(timing.close-timing.open);
  $('activeReloadNeedle').style.left=pct(elapsed);
 }
-function draw(){if(ammoHudDirty&&state==='playing')updateAmmoHUD();updateRewardPointer();if(inBase()){const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',!G.weapon.melee&&G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const frozenModal=['levelup','paused','keystone','bossEvent','rescue','workshop','ended'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'forest':battleMap,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,meleeSwings,meleeAim:G.weapon.melee?{reach:chainsawReach(),arc:chainsawArc(),angle:G.turret}:null,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
+function draw(){if(ammoHudDirty&&state==='playing')updateAmmoHUD();updateRewardPointer();if(inBase()){const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',!G.weapon.melee&&G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const frozenModal=['levelup','paused','keystone','bossEvent','rescue','workshop','ended','loot'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'forest':battleMap,cityFullMap:onCity()&&cityFullMap,worldLoot:menuState()?[]:worldLoot,worldTrailers:menuState()?[]:worldTrailers,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,meleeSwings,meleeAim:G.weapon.melee?{reach:chainsawReach(),arc:chainsawArc(),angle:G.turret}:null,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
 function frame(now){const dt=Math.min(.25,(now-lastFrame)/1000||.016);lastFrame=now;idleTime+=dt;if(state==='playing'){if(hitstopTimer>0){hitstopTimer=Math.max(0,hitstopTimer-dt);}else{const totalDt=Math.min(.05,dt)*gameSpeed,maxSteps=gameSpeed>=3?4:gameSpeed>=2?3:2,steps=Math.min(maxSteps,Math.max(1,Math.ceil(totalDt*60))),step=totalDt/steps;for(let i=0;i<steps&&state==='playing';i++)update(step);}}else if(state==='dying')updateGameOver(dt);else if(state==='base')updateBase(dt);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}if(waveTimer>0){waveTimer-=dt;if(waveTimer<=0)$('waveLabel').classList.remove('show')}uiClock+=dt;if(uiClock>.12){uiClock=0;updateHUD();syncBgm();}draw();requestAnimationFrame(frame)}
 const garageView=new GarageView({getProfile:()=>profile,onClose:closeGarage,onDeploy:showDeployment,onPurchase:updateHUD});
 const armoryView=new ArmoryView({getModel:()=>armory,getModules:()=>MODULES,getVehicle:()=>G,getHandling:()=>syncMagazine(),getMode:()=>mode,onOpen:openWorkshop,onClose:resume,onEquip:equipAt});
 const codexView=new IronCodex.View({getModules:()=>MODULES,getUnlocked:()=>IronBaseCampaign.unlocks(profile.data.base),onClose:closeCodex,returnLabel:()=>codexReturn==='ended'?'결과 화면으로':codexReturn==='base'?'기지로':'메인 화면으로'});
+lootUI=new IronLoot.LootUI({
+ getInventory:()=>ensureLootInventory(),
+ getNearbyGround:()=>worldLoot.filter(it=>!it.dead&&Math.hypot(it.x-G.x,it.y-G.y)<=360),
+ getCashCredits:()=>G?.extraction?.credits||0,
+ removeGround:uid=>{const it=worldLoot.find(x=>x.uid===uid);if(it)it.dead=true;compact(worldLoot,x=>!x.dead);},
+ dropToGround:entry=>{const a=rnd(0,TAU),pt=mapPoint(G.x+Math.cos(a)*54,G.y+Math.sin(a)*54,18);worldLoot.push({uid:entry.uid,defId:entry.defId,rotated:!!entry.rotated,x:pt.x,y:pt.y,phase:rnd(0,TAU),born:G.time,dead:false});},
+ consumeItem:def=>consumeLootItem(def),
+ getWeaponSummary:()=>buildWeaponSummaryForLoot(),
+ openWorkshop:()=>openWorkshop(),
+ toast:msg=>toast(msg),
+ unhitchTrailer:()=>unhitchTrailer(),
+ swapTrailer:other=>swapTrailer(other),
+ isWeightIgnored:()=>(G?.extraction?.buffs?.ignoreWeightUntil||0)>(G?.time||0),
+ onChanged:()=>updateHUD(),
+ onClose:()=>{if(state==='loot'){state='playing';clearInput();updateHUD();}}
+});
+stashUI=new IronLoot.StashUI({
+ getStash:()=>profile.data.base.stash||IronLoot.createStash(1),
+ getCredits:()=>profile.data.credits||0,
+ commitStash:(nextStash,creditsDelta=0,notice='')=>{
+  const d=profile.data;
+  const nextCredits=Math.max(0,Math.min(1e9,(d.credits||0)+creditsDelta));
+  profile.commit({...d,credits:nextCredits,earned:creditsDelta>0?Math.min(1e12,(d.earned||0)+creditsDelta):d.earned,base:{...d.base,stash:nextStash,items:IronLoot.countsInGrid(nextStash)}});
+  renderBaseHUD();updateHUD();
+  if(notice)toast(notice);
+ },
+ getUpgradeHighlights:()=>{
+  const tier=profile.data.garage?.tier||1,nextCh=IronProgress.CHASSIS[tier];
+  const out=[];
+  if(nextCh)for(const [id,need] of Object.entries(nextCh.materials))out.push({id,label:nextCh.name,need});
+  else out.push({id:'plate_r',label:'차량 강화 예비',need:2},{id:'tac_core',label:'기지 발전 예비',need:1},{id:'toolbox',label:'정비소 예비',need:2},{id:'ledx',label:'의료실 예비',need:1});
+  return out;
+ },
+ toast:msg=>toast(msg),
+ onClose:()=>{if(state==='baseDialog'&&basePanel==='stash'){state='base';basePanel=null;$('baseHud').inert=false;clearInput();renderBaseHUD();updateHUD();canvas.focus({preventScroll:true});}}
+});
 IronWeaponAudio.preload();
 updateBoard();updateSound();showFront('title');resize();requestAnimationFrame(frame);
 })();
