@@ -18,6 +18,7 @@
 
   const ZOMBIE_POINTS={
     walker:100,runner:120,roller:140,crawler:120,shambler:160,bomber:160,splitter:180,brute:250,beast:250,
+    raider:600,raider_mule:900,raider_truck:750,raider_tank:850,raider_hunter:600,
     sniper:180,sniper2:260,sniper3:360,sniper4:500
   };
   const SCORE_RULES={

@@ -4,8 +4,7 @@
   const S=Math.SQRT1_2, CHUNK=960, EPS=.01;
   const COAST_DEPTH_SCALE=2, LANE=132*COAST_DEPTH_SCALE, EDGE=4*LANE, LIMIT=598*COAST_DEPTH_SCALE;
   const maps={
-    forest:{name:'숲 (Forest)',detail:'마른 나무 사이로 달리는 무한 지형',duration:1200,salvage:{car_battery:20,radio:24,ssd:14,plate_u:14,ifak:28}},
-    coast:{name:'해안 대로',detail:'해안선을 따라 이어지는 8차선 도로',duration:600,salvage:{car_battery:20,radio:14,ssd:23,plate_u:29,ifak:14}}
+    coast:{name:'해안 접경마을 (익스트랙션)',detail:'난이도 도심 70% · 가로 5분×세로 3분 · 좌측 상단 출발 · 6개 출구 중 3~4개 가동 · 20분 내 탈출 · 수산물/어업 전용',duration:1200,extraction:true,salvage:{flounder_live:24,fishing_rod:22,marine_compass:18,plate_u:18,ifak:18}}
   };
   const local=(x,y)=>({u:(x-y)*S,v:(x+y)*S});
   const world=(u,v)=>({x:(v+u)*S,y:(v-u)*S});
@@ -252,6 +251,10 @@
     return {x,y};
   }
   function drawTree(scene,tree){
+    if(globalThis.IronOctopath?.drawPixelTree){
+      IronOctopath.drawPixelTree(scene,tree.x,tree.y,tree.seed,tree.variant||(tree.seed>.75?'autumn':tree.seed>.35?'oak':'pine'));
+      return;
+    }
     const {x,y,seed,r,height:h}=tree;
     const c=scene.ctx,bend=(seed-.48)*31,s=seed>.5?-1:1;
     const anchor=scene.at(x,y);

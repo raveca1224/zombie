@@ -1,7 +1,7 @@
 /* B-movie hilarious personal favors and field objectives in each survivor's quest order. */
 (() => {
   'use strict';
-  const FIELD_MAP='forest';
+  const FIELD_MAP='city';
   // title, objective, goal, target, briefing, debriefing
   const chapters={
     mira:[

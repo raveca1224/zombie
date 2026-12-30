@@ -71,6 +71,9 @@ header{background:#151820}.emblem{background:#272a30;border-color:#706450}.icon-
 @media(max-height:500px){.launcher-hud.grenade-ammo-hud{top:90px}.companion-hud{bottom:104px}.companion-slot small{font-size:.625rem}}
 /* The wreck remains visible before the results panel drops into the combat area. */
 .overlay.results-enter{animation:results-backdrop .68s ease-out both}.modal.end-modal{animation:results-drop .68s cubic-bezier(.18,.82,.25,1) both;will-change:transform,opacity}
+.overlay.escort-backdrop{animation:none!important;background:rgba(6,10,15,.18)!important;backdrop-filter:none!important;justify-content:flex-end;align-items:center;padding:18px 28px}
+.modal.escort-end-modal{max-width:520px;max-height:calc(100dvh - 110px);background:rgba(19,25,33,.84)!important;border-color:#52ffa8aa!important;box-shadow:0 20px 70px rgba(0,0,0,.62);padding:24px 28px}
+@media(max-width:1040px){.overlay.escort-backdrop{justify-content:center}}
 @keyframes results-drop{0%{transform:translateY(-100dvh);opacity:0}35%{opacity:1}100%{transform:translateY(0);opacity:1}}
 @keyframes results-backdrop{from{background:#080b1000;backdrop-filter:blur(0)}to{background:#080b10c4;backdrop-filter:blur(5px)}}
 @media(prefers-reduced-motion:reduce){.modal.end-modal{animation:results-soft .18s ease-out both}.overlay.results-enter{animation:results-backdrop .18s ease-out both}@keyframes results-soft{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}}

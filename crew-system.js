@@ -142,36 +142,35 @@
     return `<div class="crew-dialog" style="--crew-accent:${c.color}"><figure class="crew-portrait"><img src="${portrait(c.id)}" alt="${c.name} 캐릭터 일러스트"><figcaption><small>${c.role}</small><strong>${c.name}</strong><span>${gear.name}</span></figcaption></figure><section class="crew-conversation"><p class="crew-eyebrow">생존자 조우 · 승무원 ${crew.length} / 3</p><h2 id="modalTitle">생존자를 구조하세요.</h2><p class="crew-quote">“${c.quote}”</p><div class="crew-seat-choices">${seats}${cargo}</div><p class="crew-placement-note">뒷좌석은 전용 장비, 조수석은 패시브로 지원합니다.</p><button class="crew-later" id="deferRescue">지금은 지나가기 <kbd>ESC</kbd></button></section></div>`;
   }
   const RUN_SECONDS=1200,FIRST_RESCUE=30,RESCUE_INTERVAL=[120,180],BOSS_TIMES=[240,480,720,960];
+  function enemyHpScale(time){
+    // Linear +1x HP scaling every minute (0m=1x, 1m=2x, 10m=11x, 20m=21x, 30m=31x+) — unbounded past 20~30m!
+    return 1+Math.max(0,time)/60;
+  }
   function difficulty(time){
-    const t=Math.max(0,Math.min(RUN_SECONDS,time)),tier=Math.min(3,Math.floor(t/300)),factor=[1,1.35,2,3.1][tier];
-    const late=Math.max(0,(t-300)/(RUN_SECONDS-300)),ramp=Math.max(0,Math.min(1,(t-60)/180));
+    const raw=Math.max(0,time),t=Math.min(RUN_SECONDS,raw),tier=Math.min(3,Math.floor(t/300));
+    const ramp=Math.max(0,Math.min(1,(t-60)/180));
     return {
       tier,name:['격리 구역','진화 개체','장갑 변이','최종 포위'][tier],
-      hp:(1+t/420)*factor*(1+.64*late**1.5),
-      size:[1,1.1,1.23,1.38][tier],speed:1+.26*t/RUN_SECONDS,
+      hp:enemyHpScale(raw),
+      size:[1,1.1,1.23,1.38][tier],speed:1+.26*t/RUN_SECONDS+Math.max(0,(raw-RUN_SECONDS)/600)*.08,
       waves:2*(t<60?2:t<240?3+Math.floor(ramp*3):6+Math.floor(Math.min(t,1199)/300)),
-      interval:t<60?1.05-t*(.17/60):t<240?.88-ramp*.3:Math.max(.28,.58-(t-240)*.00031)
+      interval:t<60?1.05-t*(.17/60):t<240?.88-ramp*.3:Math.max(.26,.58-(t-240)*.00031)
     };
-  }
-  function enemyHpScale(time){
-    // Steady, escalating HP curve from 0:00 -> 10:00 (600s: ~3.6x time mult on top of 14x stronger normal zombie tiers!), continuing smoothly past 10m
-    const p10=Math.max(0,Math.min(1,time/600));
-    const overtime=Math.max(0,(time-600)/600);
-    return 1+2.6*(p10**1.35)+overtime*2.2;
   }
   function expectedPlayerDps(time){
     const m=Math.max(0,time)/60;
     return 160*(1+.25*m+.075*m*m+.0115*m*m*m);
   }
   function bossHp(time,finale=false){
-    return Math.round(expectedPlayerDps(time)*(finale?35:30));
+    // Scales strictly +1x per minute (4m=21,000, 10m=46,200, 20m=88,200, 30m=130,200 HP)
+    return Math.round((finale?5200:4200)*enemyHpScale(time));
   }
   function enemyForm(kind,time){
     const d=difficulty(time),hpMult=enemyHpScale(time);
     return {
       ...d,
-      hp:kind==='roller'?2:d.hp*(kind==='boss'?.46:.74*hpMult),
-      size:kind==='boss'?1+d.tier*.06:kind==='roller'?1:d.size
+      hp:kind==='roller'?2:hpMult,
+      size:kind==='boss'?1+d.tier*.06:(kind==='roller'||String(kind).startsWith('raider'))?1:d.size
     };
   }
   const appearance=id=>APPEARANCE[id]||APPEARANCE.mira;

@@ -26,10 +26,9 @@
   const rifleUnlocked = base => base.quests.answer_back === 'done' || base.weaponsOnlyUnlock === true;
   function canMeet(base, id) {
     if (rifleContacts.has(id)) return rifleUnlocked(base);
-    if (coastContacts.has(id)) return base.forestCleared;
     return true;
   }
-  const canAcceptContact = (base, id) => !rifleContacts.has(id) && !coastContacts.has(id) || rifleUnlocked(base) && base.forestCleared;
+  const canAcceptContact = (base, id) => !rifleContacts.has(id) || rifleUnlocked(base);
   const CONTACT_QUESTS = globalThis.IronContactJobs?.byContact ?? Object.fromEntries(Object.values(contacts).map(c => [c.id, [c.quest]]));
   const PERSONAL = Object.values(CONTACT_QUESTS).flat();
   const QUESTS = Object.fromEntries([...MAIN, ...SIDE, ...PERSONAL].map(q => [q.id, q]));
@@ -99,8 +98,10 @@
     const career = globalThis.IronCareer?.clean(raw?.career ?? { xp: pastXP }) || { xp: pastXP, ranks: {} };
     const merchant = globalThis.IronMerchant?.clean(raw?.merchant) ?? { tickets: 0, unlocked: [], unclaimedKills: 0 };
     const guns = globalThis.IronGuns?.clean(raw?.guns);
+    const quickBeltLevel = Math.max(0, Math.min(5, Number.isFinite(raw?.quickBeltLevel) ? Math.floor(raw.quickBeltLevel) : 0));
+    const trailerBay = IronLoot.cleanTrailerBay(raw?.trailerBay, LEGACY_MAP);
     return {
-      stash, items, quests, memory, career, questProgress, rewardStages, merchant, guns,
+      stash, items, quickBeltLevel, trailerBay, quests, memory, career, questProgress, rewardStages, merchant, guns,
       forestCleared: raw?.forestCleared === true,
       weaponsOnlyUnlock: raw?.weaponsOnlyUnlock === true,
       crewPlan: crewPlan({ quests, rewardStages }, raw?.crewPlan)

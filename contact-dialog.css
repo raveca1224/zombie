@@ -80,7 +80,7 @@
 .contact-reward-values dd{margin:0;color:#efd9aa;font-weight:650;font-variant-numeric:tabular-nums}
 .contact-actions{display:flex;justify-content:flex-end;margin-top:10px}
 .contact-actions button{font-size:.88rem;min-height:38px;padding:7px 12px;letter-spacing:0;white-space:nowrap}
-.field-quest-hud{position:absolute;z-index:3;top:108px;right:24px;width:min(320px,45%);background:#14222bde;border-right:2px solid #89c9e5;padding:7px 9px;pointer-events:none;color:#daeaed}
+.field-quest-hud{position:absolute;z-index:3;top:184px;right:26px;width:min(320px,45%);background:#14222bde;border-right:2px solid #89c9e5;padding:7px 9px;pointer-events:none;color:#daeaed}
 .field-quest-hud div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:.74rem;line-height:1.6}
 .field-quest-hud b{white-space:nowrap;color:#afe8fc}
 .field-quest-hud small{font-size:.66rem;color:#baccd2}
@@ -102,7 +102,7 @@
   .contact-portrait blockquote{font-size:.86rem}
   .contact-content{padding:10px}
   .contact-top{height:auto;margin:0 0 7px}
-  .field-quest-hud{top:92px;right:15px}
+  .field-quest-hud{top:168px;right:17px}
 }
 @media(max-width:470px){
   .contact-facts{grid-template-columns:repeat(2,minmax(0,1fr))}

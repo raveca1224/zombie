@@ -253,6 +253,135 @@
   box-shadow: 0 0 0 2px var(--rar), inset 0 0 14px rgba(255, 255, 255, 0.18);
   z-index: 3;
 }
+
+/* True Interlocking Tetris / Polyomino Tiles */
+.loot-placed.is-poly {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  pointer-events: none;
+  overflow: visible;
+  cursor: default;
+}
+.loot-placed.is-poly:hover { box-shadow: none; }
+.loot-placed.is-poly.is-selected { box-shadow: none; z-index: 4; }
+.loot-poly-cell {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--rar-bg);
+  pointer-events: auto;
+  cursor: grab;
+  transition: filter 0.12s, background 0.12s;
+}
+.loot-poly-cell.bt { border-top: 2px solid var(--rar-b); }
+.loot-poly-cell.br { border-right: 2px solid var(--rar-b); }
+.loot-poly-cell.bb { border-bottom: 2px solid var(--rar-b); }
+.loot-poly-cell.bl { border-left: 2px solid var(--rar-b); }
+.loot-placed.is-poly:hover .loot-poly-cell { filter: brightness(1.16); }
+.loot-placed.is-poly.is-selected .loot-poly-cell {
+  filter: brightness(1.25);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.22);
+}
+.loot-placed.is-poly.is-selected .loot-poly-cell.bt { border-top-color: #ffffff; }
+.loot-placed.is-poly.is-selected .loot-poly-cell.br { border-right-color: #ffffff; }
+.loot-placed.is-poly.is-selected .loot-poly-cell.bb { border-bottom-color: #ffffff; }
+.loot-placed.is-poly.is-selected .loot-poly-cell.bl { border-left-color: #ffffff; }
+.loot-poly-icon {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.loot-poly-icon .loot-item-svg { width: 78%; height: 78%; max-width: 34px; max-height: 34px; }
+
+/* Consumable-Only Quick Belt (4 -> 9 slots, 1-slot per consumable!) */
+.loot-grid-section.belt-section {
+  border-color: #9e7e46;
+  background: #1a1814;
+  width: 100%;
+}
+.belt-tag, .cont-tag {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+.belt-tag { background: #3b2d15; color: #ffe094; border: 1px solid #c99a42; }
+.cont-tag { background: #223042; color: #ffd98c; border: 1px solid #8c7042; }
+.loot-belt-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.loot-belt-slot {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  background: #10141c;
+  border: 1.5px dashed #4a566b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transition: border-color 0.12s, background 0.12s;
+}
+.loot-belt-slot:hover { border-color: #f0bc65; background: #1c222e; }
+.loot-belt-slot.filled {
+  border-style: solid;
+  border-color: var(--rar-b, #7a8fa8);
+  background: var(--rar-bg, #192230);
+  cursor: grab;
+}
+.loot-belt-slot.is-selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--rar, #f0bc65);
+}
+.loot-belt-slot .loot-item-svg { width: 36px; height: 36px; pointer-events: none; }
+.belt-keycap {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #161209;
+  background: #f0be67;
+  padding: 0 4px;
+  border-radius: 2px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.belt-slot-name {
+  position: absolute;
+  bottom: 2px;
+  left: 2px;
+  right: 2px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #f4f7fb;
+  text-shadow: 0 1px 2px #000;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.belt-empty-txt { font-size: 10px; color: #6c7c92; pointer-events: none; }
+.loot-sel-btns button.belt-btn {
+  border-color: #d9a441;
+  background: #3d2c12;
+  color: #ffe39c;
+}
+.loot-sel-btns button.belt-btn:hover { background: #523b18; }
+.loot-grid-section.container {
+  border-color: #8f7245;
+  background: #1b1917;
+}
 .stash-modal-card {
   width: min(920px, 100%);
   max-height: min(92dvh, 780px);
@@ -505,3 +634,139 @@
 .loot-parts-list li strong { color: #eef3fa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .loot-parts-list li em { font-style: normal; color: #f2cc7b; font-weight: 700; }
 .loot-parts-list li.empty { display: block; border-left: 0; color: #8b9bb0; text-align: center; padding: 14px; }
+
+/* Dismantle Component Preview & Field Crafting UI */
+.dismantle-preview-bar {
+  padding: 8px 16px;
+  background: #141c24;
+  border-bottom: 1px solid #384f63;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.dismantle-preview-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.dismantle-preview-head strong { color: #ffd470; font-size: 12.5px; }
+.dismantle-note { color: #9eb4cc; font-size: 11px; }
+.dismantle-wt { color: #c7d6e8; font-weight: 700; font-size: 11.5px; }
+.dismantle-wt.lighter { color: #6ef5b2; }
+.dismantle-hint { margin-left: auto; font-size: 11px; color: #8da2b8; }
+.dismantle-exec-btn {
+  margin-left: auto;
+  padding: 5px 12px;
+  border: 1px solid #f0b84c;
+  background: #3d2c12;
+  color: #ffe8a6;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+.dismantle-exec-btn:hover { background: #59401a; border-color: #ffe084; }
+.dismantle-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.dismantle-part-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid;
+  border-radius: 3px;
+  font-size: 11px;
+}
+.dismantle-part-chip em { font-style: normal; color: #fff2c2; font-weight: 800; }
+.dismantle-part-chip small { color: #9eb2c7; font-size: 10px; }
+.dismantle-mini-svg, .craft-mini-svg { width: 22px; height: 22px; display: inline-flex; flex: none; }
+.dismantle-mini-svg svg, .craft-mini-svg svg { width: 100%; height: 100%; }
+
+.craft-toggle-btn {
+  padding: 6px 11px;
+  border: 1px solid #58708a;
+  background: #1b2838;
+  color: #d6e9ff;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.craft-toggle-btn.has-ready { border-color: #52ffa8; color: #b8ffe0; background: #14382b; }
+.craft-toggle-btn.is-open { border-color: #ffd470; background: #362c16; color: #ffe8a6; }
+.craft-drawer {
+  padding: 10px 16px 12px;
+  background: #10161f;
+  border-bottom: 1px solid #324459;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.craft-card {
+  background: #161e2b;
+  border: 1px solid #2e3d52;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.craft-card.is-ready { border-color: #49b882; background: #13231f; }
+.craft-out {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+.craft-out-svg { width: 32px; height: 32px; flex: none; }
+.craft-out-svg svg { width: 100%; height: 100%; }
+.craft-out strong { display: block; font-size: 12.5px; }
+.craft-out small { display: block; font-size: 10.5px; color: #b8c9dc; }
+.craft-formula { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.craft-inputs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 11px; }
+.craft-ing {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px 2px 3px;
+  border: 1px solid #3c4d63;
+  background: #121822;
+  border-radius: 2px;
+}
+.craft-ing.ok { border-color: #44a875; color: #a8ffd6; }
+.craft-ing.lack { border-color: #703940; color: #dba5ab; }
+.craft-plus { color: #758ba3; font-weight: 800; font-size: 10px; }
+.craft-go-btn {
+  padding: 5px 12px;
+  border: 1px solid #52ffa8;
+  background: #184735;
+  color: #d6ffec;
+  font-weight: 800;
+  font-size: 11.5px;
+  cursor: pointer;
+  flex: none;
+}
+.craft-go-btn:disabled { opacity: 0.35; cursor: default; border-color: #4a5768; background: #1e2530; color: #8c9bb0; }
+.craft-note { font-size: 10px; color: #8ea3ba; }
+.stash-dismantle-box {
+  margin: 8px 0;
+  padding: 7px 8px;
+  background: #131b24;
+  border: 1px solid #485b70;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.stash-dismantle-head { display: flex; justify-content: space-between; font-size: 11.5px; color: #ffd470; }
+.stash-dismantle-box small { color: #96abc2; font-size: 10.5px; }
+.stash-craft-open { width: 100%; text-align: center; }
+.stash-craft-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 6px; }
+.stash-craft-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; border: 1px solid #2e3b4f; background: #141b26; }
+.stash-craft-row.ok { border-color: #429e70; background: #13241e; }
+.stash-craft-info b { display: block; font-size: 11.5px; }
+.stash-craft-info small { font-size: 10px; color: #9cb0c4; }

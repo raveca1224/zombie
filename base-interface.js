@@ -5,6 +5,7 @@
   const icons={
     wrench:'m15 5 4 4m-1-6a5 5 0 0 1 3 6l-5 3-7 8a2 2 0 0 1-3-3l8-7 3-5',
     stash:'M3 7h18v12H3zM3 11h18M9 11v8M15 11v8M7 4h10l2 3H5z',
+    trailer:'M2 7h14v9H2zM16 12h4l2 4h-6zM6 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm8 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
     radio:'M6 9h12v11H6zM9 9l8-6M8 13h4m-4 3h3m3 0h2',
     merchant:'M4 8h16v11H4zM9 8V5h6v3M4 12h16m-13 0v3m10-3v3',
     gunsmith:'M3 19h18M5 14V7h14v7M2 14h20M9 14l-1 5m8-5 1 5M8 10h8',
@@ -30,6 +31,11 @@
     if(!base?.stash||!globalThis.IronLoot)return String(itemCount(base));
     const st=IronLoot.gridStats(base.stash);
     return `${st.used}/${st.total}`;
+  };
+  const trailerBayBadge=base=>{
+    if(!globalThis.IronLoot)return '0/3';
+    const st=IronLoot.trailerBayStats(base?.trailerBay);
+    return `${st.count}/${st.maxSlots}`;
   };
   function inventory(base){
     const total=itemCount(base);
@@ -112,5 +118,5 @@
       return `<span class="base-map-alert" data-base-alert="${npc.id}" role="img" aria-label="${name}" title="${name}" style="--alert-fill:${fill}">!</span>`;
     }).join('');
   }
-  globalThis.IronBaseInterface={icon,panel,agenda,mapMarkup,mapAlertMarkup,mapPosition,careerStatus,itemCount,stashBadge,fieldHUD,fieldResults};
+  globalThis.IronBaseInterface={icon,panel,agenda,mapMarkup,mapAlertMarkup,mapPosition,careerStatus,itemCount,stashBadge,trailerBayBadge,fieldHUD,fieldResults};
 })();

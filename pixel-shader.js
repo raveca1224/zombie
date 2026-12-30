@@ -1,21 +1,21 @@
-/* 2-Bit 4-Color Per-Object Retro Pixel-Art Renderer (IronPixelShader)
- * - Ultra-fast adaptive virtual buffer (~640px wide: pixelSize 3 on 1080p, 2 on 720p/800p)
- * - Uses gl.texSubImage2D (zero texture reallocation stalls on Windows Optimus laptops!)
- *   + dedicated high-performance WebGL underlay behind transparent #field (zero WebGL->2D readback!)
- * - Fragment shader: ZERO bloom bleed, De-AA hard-edge snap, 1px dark retro ink contour,
- *   and strict 2-BIT (4 discrete shades per object hue) authentic retro palette quantization!
+/* Octopath Traveler HD-2D & Retro Pixel-Art Renderer (IronPixelShader)
+ * - Default mode: 'hd2d' (옥토패스 HD-2D) — crisp 2px 16-bit pixel art with warm sunlit/lantern highlights,
+ *   rich Prussian-indigo shadows, subtle 4x4 Bayer ordered pixel dither, and delicate pixel-art ink creases!
+ * - Also preserves 'retro4' (밤 5bit 레트로), 'b' (굵은 밤 3px), and 'off' (도트 OFF).
+ * - Uses gl.texSubImage2D + dedicated WebGL underlay behind transparent #field (zero readback stalls!).
  */
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'iron-circuit-pixel-mode-v5';
+  const STORAGE_KEY = 'iron-circuit-pixel-mode-v7';
   const MODES = {
-    retro4: { id: 'retro4', label: '밤 5bit 레트로', desc: '저채도 야간 5bit(24~32색) 도트', pixelSize: 2, tones: 6.0, snap: 0.82, ink: 0.46, sat: 0.78 },
-    b:      { id: 'b',      label: '굵은 밤 3px',    desc: '굵은 3px 야간 5bit 도트',        pixelSize: 3, tones: 6.0, snap: 0.86, ink: 0.50, sat: 0.76 },
-    off:    { id: 'off',    label: '도트 OFF',       desc: '원본 해상도 렌더링',              pixelSize: 1, tones: 0.0, snap: 0.0,  ink: 0.0,  sat: 1.0  }
+    hd2d:   { id: 'hd2d',   label: '옥토패스 3D HD-2D', desc: '실제 3D 원근 카메라 + 도트 텍스처 + 실시간 조명·반사수면·블룸·틸트시프트 DoF', pixelSize: 2, tones: 10.0, snap: 0.72, ink: 0.34, sat: 1.08, hd2d: 1.0 },
+    retro4: { id: 'retro4', label: '밤 5bit 레트로', desc: '저채도 야간 5bit(24~32색) 도트',           pixelSize: 2, tones: 6.0,  snap: 0.82, ink: 0.46, sat: 0.78, hd2d: 0.0 },
+    b:      { id: 'b',      label: '굵은 밤 3px',    desc: '굵은 3px 야간 5bit 도트',                  pixelSize: 3, tones: 6.0,  snap: 0.86, ink: 0.50, sat: 0.76, hd2d: 0.0 },
+    off:    { id: 'off',    label: '도트 OFF',       desc: '원본 해상도 렌더링',                        pixelSize: 1, tones: 0.0,  snap: 0.0,  ink: 0.0,  sat: 1.0,  hd2d: 0.0 }
   };
 
-  let currentMode = 'retro4';
+  let currentMode = 'hd2d';
   try {
     const saved = globalThis.localStorage?.getItem(STORAGE_KEY);
     if (saved && MODES[saved]) currentMode = saved;
@@ -30,9 +30,6 @@
     }
   `;
 
-  // Crisp Hard-Edge Per-Object 2-Bit (4-Color) Retro Shader:
-  // - Zero bloom/blur, De-AA hard-edge snap, 1px dark silhouette ink
-  // - Preserves each object's distinct hue while strictly quantizing EVERY object into 4 discrete 2-bit tones!
   const FS_SRC = `
     precision mediump float;
     uniform sampler2D uTex;
@@ -41,9 +38,22 @@
     uniform float uSnap;
     uniform float uInk;
     uniform float uSat;
+    uniform float uHd2d;
     varying vec2 vUv;
 
     float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+    // Crisp 4x4 Bayer ordered pixel-dither matrix (returns [-0.5, +0.5]) for painterly 16-bit shading
+    float bayer4(vec2 p) {
+      vec2 q = mod(floor(p), 4.0);
+      int idx = int(q.x) + int(q.y) * 4;
+      float m = 0.0;
+      if (idx == 0)  m = 0.0;  else if (idx == 1)  m = 8.0;  else if (idx == 2)  m = 2.0;  else if (idx == 3)  m = 10.0;
+      else if (idx == 4)  m = 12.0; else if (idx == 5)  m = 4.0;  else if (idx == 6)  m = 14.0; else if (idx == 7)  m = 6.0;
+      else if (idx == 8)  m = 3.0;  else if (idx == 9)  m = 11.0; else if (idx == 10) m = 1.0;  else if (idx == 11) m = 9.0;
+      else if (idx == 12) m = 15.0; else if (idx == 13) m = 7.0;  else if (idx == 14) m = 13.0; else m = 5.0;
+      return (m / 16.0) - 0.5;
+    }
 
     void main() {
       vec2 texel = 1.0 / uSize;
@@ -66,7 +76,7 @@
       if (lU < lMin) { lMin = lU; minCol = nU; }
       if (lD < lMin) { lMin = lD; minCol = nD; }
 
-      // 1) De-AA Hard-Edge Snap: turns soft Canvas2D anti-aliased edges into razor-sharp pixel cuts!
+      // 1) De-AA Hard-Edge Snap: eliminates Canvas2D anti-alias blur for razor-sharp pixel cuts!
       float span = lMax - lMin;
       if (span > 0.13 && uSnap > 0.0) {
         float t = clamp((lC - lMin) / span, 0.0, 1.0);
@@ -77,23 +87,42 @@
         lC = luma(c);
       }
 
-      // 2) Crisp 1px dark retro silhouette ink contour around high-contrast foreground objects
+      // 2) Delicate 1px pixel-art silhouette ink crease around high-contrast foreground objects
       float edgeDrop = max(0.0, lMax - lC);
-      if (edgeDrop > 0.22 && lC < 0.28) {
-        float inkFactor = smoothstep(0.22, 0.40, edgeDrop) * uInk;
+      if (edgeDrop > 0.22 && lC < 0.32) {
+        float inkFactor = smoothstep(0.22, 0.42, edgeDrop) * uInk;
         c *= (1.0 - inkFactor);
         lC = luma(c);
       }
 
-      // 3) Nocturnal Muted 5-Bit (~24-32 color) Atmospheric Palette (ZERO checkerboard dithering!)
-      // Inspired by muted 16-bit pixel art (Live in Adventure): darkened for night, cool indigo shadows,
-      // muted olive/slate midtones, and warm moonlit/amber highlights with clean Hue Shifting!
-      if (uTones >= 2.0) {
+      // 3A) OCTOPATH TRAVELER HD-2D PAINTERLY PIXEL PALETTE
+      if (uHd2d > 0.5) {
+        vec2 pixCoord = vUv * uSize;
+        float dither = bayer4(pixCoord) * 0.022;
+
+        // Subtle 16-bit painterly channel quantization with Bayer dither (rich colors, zero muddy gray!)
+        float steps = max(6.0, uTones);
+        vec3 q = floor(clamp(c + vec3(dither), 0.0, 1.0) * steps + 0.5) / steps;
+
+        // Gentle Octopath saturation boost & Painterly Cool-Shadow -> Warm-Highlight Hue Shifting!
+        float qL = luma(q);
+        vec3 chroma = (q - vec3(qL)) * uSat;
+        vec3 graded = vec3(qL) + chroma;
+
+        float shadowW = smoothstep(0.45, 0.04, qL);
+        float highW   = smoothstep(0.48, 0.92, qL);
+        // Prussian-indigo shadows + warm parchment-amber highlights (classic Octopath Traveler look!)
+        graded += shadowW * vec3(-0.014, -0.002, 0.032);
+        graded += highW   * vec3( 0.034,  0.020, -0.022);
+
+        // Preserve vibrant sprite highlights & keep shadow floor rich (not crushed black)
+        c = clamp(graded, 0.0, 1.0);
+      } else if (uTones >= 2.0) {
+        // 3B) Legacy Nocturnal Muted 5-Bit Retro Palette
         float maxC = max(c.r, max(c.g, c.b));
         float minC = min(c.r, min(c.g, c.b));
         float sat = maxC > 0.001 ? (maxC - minC) / maxC : 0.0;
 
-        // Nighttime darkening curve: deeper midnight ambience while keeping sprites & silhouettes readable
         float nightL = pow(clamp(lC, 0.0, 1.0), 1.16) * 0.88;
         float band = floor(clamp(pow(nightL, 0.84), 0.0, 0.999) * uTones);
         float qL = band < 0.5 ? 0.035
@@ -103,24 +132,20 @@
                  : band < 4.5 ? 0.620
                  : 0.855;
 
-        // Preserve pure deep night void without lifting darkness to gray
         float bgMask = smoothstep(0.012, 0.065, lC);
         float targetL = mix(nightL * 0.72, qL, bgMask);
 
-        // Muted atmospheric chroma quantization (cohesive low-sat tone, zero harsh neon, zero dithering!)
         vec3 chroma = c - vec3(lC);
         float chromaLen = length(chroma);
         vec3 snappedChroma = vec3(0.0);
         if (chromaLen > 0.022 && bgMask > 0.1) {
           vec3 dir = chroma / chromaLen;
-          // 16 clean muted retro hue directions
           dir = normalize(floor(dir * 4.0 + 0.5) / 4.0 + vec3(0.0001));
           float qSat = sat > 0.50 ? 0.27 : sat > 0.24 ? 0.17 : 0.09;
           float rampScale = band < 1.5 ? 0.58 : band > 4.5 ? 0.68 : 0.95;
           snappedChroma = dir * (qSat * rampScale * uSat);
         }
 
-        // Cool-to-Warm Hue Shifting: deep shadows cool slate, midtones clean neutral gray, highlights warm
         vec3 hueShift = band < 0.5 ? vec3(-0.010, -0.004, 0.016)
                       : band < 2.5 ? vec3(-0.002, 0.000, 0.004)
                       : band > 4.5 ? vec3(0.024, 0.018, -0.014)
@@ -199,7 +224,8 @@
           tones: gl.getUniformLocation(prog, 'uTones'),
           snap:  gl.getUniformLocation(prog, 'uSnap'),
           ink:   gl.getUniformLocation(prog, 'uInk'),
-          sat:   gl.getUniformLocation(prog, 'uSat')
+          sat:   gl.getUniformLocation(prog, 'uSat'),
+          hd2d:  gl.getUniformLocation(prog, 'uHd2d')
         };
         gl.useProgram(prog);
       } catch {
@@ -226,8 +252,9 @@
     }
 
     effectivePixelSize(width, modeCfg) {
-      // Keep internal virtual width ~500-640px on 1080p laptops (100% & 125% scaling!)
       if (modeCfg.pixelSize <= 1) return 1;
+      // Keep Octopath HD-2D crisp at 2px so hand-pixeled cobbles, shingles, waves & windows stay sharp!
+      if (modeCfg.hd2d > 0.5) return modeCfg.pixelSize;
       return width >= 1150 ? Math.max(3, modeCfg.pixelSize) : modeCfg.pixelSize;
     }
 
@@ -256,7 +283,6 @@
       if (this.gl && this.prog && this.ensureUnderlay(targetCtx.canvas)) {
         const gl = this.gl;
         gl.bindTexture(gl.TEXTURE_2D, this.tex);
-        // Use texSubImage2D after initial allocation to avoid per-frame D3D11/ANGLE texture reallocation stalls!
         if (this.texW !== pw || this.texH !== ph) {
           gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.worldCanvas);
           this.texW = pw; this.texH = ph;
@@ -268,6 +294,7 @@
         gl.uniform1f(this.uLoc.snap, modeCfg.snap);
         gl.uniform1f(this.uLoc.ink, modeCfg.ink);
         gl.uniform1f(this.uLoc.sat, modeCfg.sat);
+        gl.uniform1f(this.uLoc.hd2d, modeCfg.hd2d || 0.0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
         targetCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -289,7 +316,7 @@
     return singleton;
   }
 
-  function getMode() { return MODES[currentMode] || MODES.retro4; }
+  function getMode() { return MODES[currentMode] || MODES.hd2d; }
   function setMode(next) {
     if (!MODES[next]) return getMode();
     currentMode = next;
@@ -298,7 +325,7 @@
     return MODES[currentMode];
   }
   function cycleMode() {
-    const order = ['retro4', 'b', 'off'];
+    const order = ['hd2d', 'retro4', 'b', 'off'];
     const idx = order.indexOf(currentMode);
     return setMode(order[(idx + 1) % order.length]);
   }

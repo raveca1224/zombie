@@ -39,6 +39,7 @@
     return {x:p.x/n*length,y:p.y/n*length};
   }
   function visible(x,y,camera,width,height,pad=80,z=0){
+    if(globalThis.IronHD2D?.isActive?.())return IronHD2D.visibleWorld(x,y,pad+180,z);
     const p=project(x-camera.x,y-camera.y,z);
     return Math.abs(p.x)<width/2+pad&&Math.abs(p.y)<height/2+pad;
   }
@@ -70,9 +71,11 @@
   const enemyStyle=(kind,tier=0)=>{
     const bomber=kind==='bomber';
     const sniper=kind==='sniper'||kind==='sniper2'||kind==='sniper3'||kind==='sniper4';
-    const strong=tier>0||sniper||['shambler','brute','boss','splitter','crawler','bomber','roller'].includes(kind);
+    const raider=kind==='raider'||kind==='raider_mule'||kind==='raider_truck'||kind==='raider_tank'||kind==='raider_hunter';
+    const strong=tier>0||sniper||raider||['shambler','brute','boss','flesh_wall','splitter','crawler','bomber','roller'].includes(kind);
     const sniperColors={sniper:'#ff5e7e',sniper2:'#ff446b',sniper3:'#ff2e58',sniper4:'#ff1e4c'};
-    const edge=bomber?'#b8ff70':sniper?sniperColors[kind]:kind==='roller'?'#ff3b5c':(strong?'#ffa2b0':'#e4f5f0');
+    const raiderColors={raider_mule:'#ffd24c',raider_truck:'#ff5842',raider_tank:'#ff9238',raider_hunter:'#58d6b8',raider:'#58d6b8'};
+    const edge=kind==='flesh_wall'?'#ff4268':bomber?'#b8ff70':sniper?sniperColors[kind]:raider?raiderColors[kind]:kind==='roller'?'#ff3b5c':(strong?'#ffa2b0':'#e4f5f0');
     return {strong,fill:'#080b0e',edge};
   };
   const fogRadius=(width,height,bonus=0)=>Math.max(260,Math.min(720,Math.min(width,height)*.72))*(1+bonus);
@@ -152,17 +155,22 @@
     };
   }
   function screenAim(x,y,camera,width,height,g,model){
-    // The cursor selects the enemy torso plane. Only projection is inverted; no target is acquired.
-    const world=unproject(x-width/2,y-height/2-12+28),hatch=playerHatch(g);
-    const target={x:camera.x+world.x,y:camera.y+world.y,r:11.2},dx=target.x-hatch.x,dy=target.y-hatch.y,d=Math.hypot(dx,dy);
+    // The cursor selects the enemy torso plane (Z=28). In True 3D HD-2D mode, raycasts directly onto the 3D Z=28 plane!
+    const target=globalThis.IronHD2D?.isActive?.()
+      ? {...IronHD2D.unprojectScreen(x,y,28),r:11.2}
+      : (()=>{const w=unproject(x-width/2,y-height/2-12+28);return {x:camera.x+w.x,y:camera.y+w.y,r:11.2};})();
+    const hatch=playerHatch(g),dx=target.x-hatch.x,dy=target.y-hatch.y,d=Math.hypot(dx,dy);
     const lateral=gunnerPose([0,0],0).weapon.muzzle[1];
     target.angle=d>5?Math.atan2(dy,dx)-Math.asin(Math.max(-1,Math.min(1,lateral/d))):g.turret;
     return target;
   }
   class Scene {
-    constructor(ctx){this.ctx=ctx;this.textLayer=null;this.fogCanvas=globalThis.OffscreenCanvas?new OffscreenCanvas(1,1):globalThis.document?.createElement?.('canvas')||null;}
+    constructor(ctx){this.ctx=ctx;this.textLayer=null;this._hd2d=false;this.fogCanvas=globalThis.OffscreenCanvas?new OffscreenCanvas(1,1):globalThis.document?.createElement?.('canvas')||null;}
     deferText(fn){if(this.textLayer)this.textLayer.push(fn);else fn(this.ctx);}
-    at(x,y,z=0){const p=project(x-this.camera.x,y-this.camera.y,z);return {x:p.x+this.cx,y:p.y+this.cy};}
+    at(x,y,z=0){
+      if(this._hd2d&&globalThis.IronHD2D)return IronHD2D.projectWorld(x,y,z);
+      const p=project(x-this.camera.x,y-this.camera.y,z);return {x:p.x+this.cx,y:p.y+this.cy};
+    }
     polygon(points,fill,stroke=null,width=1){
       const c=this.ctx;c.beginPath();points.forEach((v,i)=>{const p=this.at(...v);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.closePath();
       if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}
@@ -173,7 +181,10 @@
       for(const {a,b} of faces)this.polygon([[...a,z0],[...b,z0],[...b,z1],[...a,z1]],side,edge,.8);
       this.polygon(base.map(p=>[...p,z1]),top,edge,.9);
     }
-    floor(fn){const c=this.ctx,pc=project(this.camera.x,this.camera.y);c.save();c.transform(AX,AY,-AX,AY,this.cx-pc.x,this.cy-pc.y);fn(c);c.restore();}
+    floor(fn){
+      if(this._hd2d&&globalThis.IronHD2D){IronHD2D.instance().drawDecal(fn);return;}
+      const c=this.ctx,pc=project(this.camera.x,this.camera.y);c.save();c.transform(AX,AY,-AX,AY,this.cx-pc.x,this.cy-pc.y);fn(c);c.restore();
+    }
     shadow(x,y,rx,ry,alpha=.3){this.floor(c=>{c.fillStyle=`rgba(0,0,0,${alpha})`;c.beginPath();c.ellipse(x+10,y+10,rx,ry,0,0,TAU);c.fill();});}
     drawTracer(trace,alpha=1){
       if(!trace)return;
@@ -323,24 +334,11 @@
       c.strokeText(text.label,x,q.y);c.fillText(text.label,x,q.y);c.restore();
     }
     ground(){
-      const c=this.ctx,b=groundBounds(this.camera,this.width,this.height),tile=240;this.props=[];this.roadWrecks=[];this.shops=[];this.trees=[];this.fireProps=[];this.cityStructures=[];this.cityLamps=[];
-      if(this.battleMap==='city'&&IronBattleMaps.city){
-        c.fillStyle='#0d1015';c.fillRect(0,0,this.width,this.height);IronBattleMaps.city.drawGround(this);
-        return;
-      }
-      if(this.battleMap==='coast'){
-        c.fillStyle='#0a0b0e';c.fillRect(0,0,this.width,this.height);IronBattleMaps.drawGround(this);
-        // Sparse burning barrels & crimson road flares along the coastal highway!
-        const cTile=540,gx0=Math.floor(b.minX/cTile)-1,gx1=Math.ceil(b.maxX/cTile)+1,gy0=Math.floor(b.minY/cTile)-1,gy1=Math.ceil(b.maxY/cTile)+1;
-        for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){
-          const n=hash(gx*3.1+19,gy*5.7-11);
-          if(n<.76)continue;
-          const fx=gx*cTile+hash(gx+4.3,gy+8.1)*cTile,fy=gy*cTile+hash(gy+2.7,gx+6.9)*cTile;
-          if(Math.hypot(fx,fy)<155)continue;
-          if(!visible(fx,fy,this.camera,this.width,this.height,260))continue;
-          const kind=n>.92?'brazier':n>.84?'flare':'barrel';
-          this.fireProps.push({x:fx,y:fy,kind,seed:n,r:kind==='brazier'?250:kind==='barrel'?230:195});
-        }
+      const c=this.ctx,b=groundBounds(this.camera,this.width,this.height),tile=240;this.props=[];this.roadWrecks=[];this.shops=[];this.trees=[];this.fireProps=[];this.cityStructures=[];this.cityLamps=[];this.dioramaProps=[];
+      const extMapApi=this.battleMap==='coast'?IronBattleMaps.coast:this.battleMap==='city'?IronBattleMaps.city:null;
+      if(extMapApi){
+        if(!this._hd2d){c.fillStyle=this.battleMap==='coast'?'#153042':'#131924';c.fillRect(0,0,this.width,this.height);}
+        extMapApi.drawGround(this);
         return;
       }
       // Dark-night seamless grassy field (NO trees, NO rocks!) + sparse burning blood/fire light props!
@@ -1634,11 +1632,12 @@
       this.line([L(halfL,-halfW*.46,11),tongueTip,L(halfL,halfW*.46,11)],'#252c35',4.2);
       this.line([L(halfL,-halfW*.46,11),tongueTip,L(halfL,halfW*.46,11)],'#7f8e9e',1.8);
       if(vehicle){
-        const pin=[vehicle.x-Math.cos(vehicle.hull)*49,vehicle.y-Math.sin(vehicle.hull)*49,13];
+        const hd=vehicle.hitchDist||49;
+        const pin=[vehicle.x-Math.cos(vehicle.hull)*hd,vehicle.y-Math.sin(vehicle.hull)*hd,13];
         this.line([tongueTip,pin],'#151a22',5.6);
         this.line([tongueTip,pin],'#a9b6c4',2.4);
         const pq=this.at(...pin);
-        c.fillStyle='#ffe084';c.beginPath();c.arc(pq.x,pq.y,3.2,0,TAU);c.fill();
+        c.fillStyle=vehicle.raiderCol||'#ffe084';c.beginPath();c.arc(pq.x,pq.y,3.2,0,TAU);c.fill();
       }else{
         // Parked stabilizer jack stand
         this.line([tongueTip,L(halfL+11,0,1)],'#7f8e9e',2.4);
@@ -1665,7 +1664,14 @@
 
       // Type-specific 3D Cargo Superstructure!
       const count=tr.grid?.items?.length||0;
-      if(sp.id==='utility'){
+      if(sp.id==='micro'){
+        // Compact 3x3 micro starter steel cart with short side walls & mini cargo crate when loaded
+        box(-halfL+1.5,halfL-1.5,-halfW+1.5,halfW-1.5,12,18,'#6a7686','#3f4854','#9db0c4');
+        box(-halfL+3,halfL-3,-halfW+3,halfW-3,13,14,'#2f3742','#232933','#5a687a');
+        if(count>0){
+          box(-halfL*.52,halfL*.42,-halfW*.46,halfW*.46,14,22,'#c79e54','#7e5f2b','#f2d38a');
+        }
+      }else if(sp.id==='utility'){
         // Open flatbed with wooden deck, steel side rails, and visible dynamic cargo crates!
         box(-halfL+2,halfL-2,-halfW+2,halfW-2,13,14.5,'#7d674d','#544331','#a68d6c');
         // Side rail posts & horizontal bars
@@ -1736,14 +1742,141 @@
       }
       this.line([L(-halfL-1,-halfW+2,13),L(-halfL-1,halfW-2,13)],rarCol,2);
     }
+    drawLootContainer(box){
+      const sp=box.spec;
+      if(!sp)return;
+      const c=this.ctx;
+      const checked=!!(box.inspected||box.opened||!box.grid?.items?.length);
+      const ca=Math.cos(box.angle||0),sa=Math.sin(box.angle||0);
+      const L=(lx,ly,z=0)=>[box.x+lx*ca-ly*sa,box.y+lx*sa+ly*ca,z];
+      const hw=(sp.w||26)*.5,hd=(sp.d||22)*.5,h=sp.h||24;
+      // Soft ground shadow
+      this.polygon([L(-hw-4,-hd-4,0),L(hw+4,-hd-4,0),L(hw+4,hd+4,0),L(-hw-4,hd+4,0)],'rgba(6,9,14,.52)');
+      // Unified crisp WHITE for uninspected containers -> muted GRAY once inspected or looted!
+      const topCol=checked?'#6b7480':'#f7faff';
+      const side1=checked?'#535b66':'#dce4ef';
+      const side2=checked?'#404751':'#bac6d6';
+      const edgeCol=checked?'#242a32':'#384659';
+      const seamCol=checked?'#343b45':'#ffffff';
+      const b0=L(-hw,-hd,2),b1=L(hw,-hd,2),b2=L(hw,hd,2),b3=L(-hw,hd,2);
+      const t0=L(-hw,-hd,h),t1=L(hw,-hd,h),t2=L(hw,hd,h),t3=L(-hw,hd,h);
+      // Special truck cab front for abandoned cargo_truck!
+      if(sp.shape==='truck'){
+        const cabX0=hw*.42,cabX1=hw+22,cabH=h*.84;
+        const cb0=L(cabX0,-hd+3,4),cb1=L(cabX1,-hd+3,4),cb2=L(cabX1,hd-3,4),cb3=L(cabX0,hd-3,4);
+        const ct0=L(cabX0,-hd+3,cabH),ct1=L(cabX1,-hd+3,cabH),ct2=L(cabX1,hd-3,cabH),ct3=L(cabX0,hd-3,cabH);
+        this.polygon([cb1,cb2,ct2,ct1],checked?'#4d5560':'#cdd7e4',edgeCol,1.2);
+        this.polygon([cb2,cb3,ct3,ct2],checked?'#3c434d':'#b1bece',edgeCol,1.2);
+        this.polygon([ct0,ct1,ct2,ct3],checked?'#636c78':'#eef3fa',edgeCol,1.2);
+        // Windshield
+        this.polygon([L(cabX1-2,-hd+6,cabH*.55),L(cabX1-2,hd-6,cabH*.55),L(cabX1-2,hd-6,cabH-4),L(cabX1-2,-hd+6,cabH-4)],checked?'#252c35':'#3b566e');
+        // Wheels
+        for(const wx of [-hw*.65,hw*.15,hw+10]){
+          for(const wy of [-hd-1,hd+1]){
+            const wq=this.at(...L(wx,wy,6));
+            c.fillStyle='#10141b';c.beginPath();c.ellipse(wq.x,wq.y,6.5,4.2,0,0,TAU);c.fill();
+          }
+        }
+      }
+      // Main isometric box body (crisp white uninspected / matte gray inspected)
+      this.polygon([b3,b2,t2,t3],side1,edgeCol,1.25);
+      this.polygon([b2,b1,t1,t2],side2,edgeCol,1.25);
+      this.polygon([t0,t1,t2,t3],topCol,edgeCol,1.25);
+      // Clean structural lid & shape details (monochrome white/silver when fresh, dim gray when checked)
+      if(sp.shape==='post'||sp.shape==='toolbox'||sp.shape==='dumpster'||sp.shape==='truck'||sp.shape==='crate'){
+        this.line([L(-hw+2,hd,h*.55),L(hw-2,hd,h*.55)],checked?'#3a414b':'#8a99ad',2.0);
+        this.line([L(hw,-hd+2,h*.55),L(hw,hd-2,h*.55)],checked?'#343a44':'#78879b',1.8);
+      }else if(sp.shape==='cabinet'){
+        const mid=this.at(...L(0,hd+1,h*.55));
+        c.fillStyle=checked?'#3b424c':'#5e6e82';
+        c.fillRect(mid.x-5,mid.y-1.5,10,3);c.fillRect(mid.x-1.5,mid.y-5,3,10);
+      }else if(sp.shape==='fridge'||sp.shape==='locker'||sp.shape==='safe'){
+        this.line([L(0,-hd+2,h),L(0,hd-2,h)],checked?'#3c434d':'#8b9ab0',1.8);
+        this.line([L(-hw+3,hd,h*.65),L(hw-3,hd,h*.65)],checked?'#3c434d':'#8b9ab0',1.8);
+      }else if(sp.shape==='pallet'){
+        this.line([L(-hw+3,-hd+4,h+1),L(hw-3,-hd+4,h+1)],seamCol,1.8);
+        this.line([L(-hw+3,0,h+1),L(hw-3,0,h+1)],seamCol,1.8);
+        this.line([L(-hw+3,hd-4,h+1),L(hw-3,hd-4,h+1)],seamCol,1.8);
+      }else if(sp.shape==='bin'){
+        this.line([L(-hw+2,0,h+1),L(hw-2,0,h+1)],checked?'#2a3038':'#68788c',2.6);
+      }
+      if(!checked){
+        // Bright crisp top edge highlight so uninspected white boxes pop immediately along curbs
+        this.line([t0,t1,t2],seamCol,1.3);
+      }
+    }
     drawWorldLootPostFog(g,time){
       if(!globalThis.IronLoot)return;
       const c=this.ctx;
       const inv=g.extraction?.inv;
       let nearestItem=null,nearItemD=175;
       let nearestTr=null,nearTrD=175;
+      let nearestBox=null,nearBoxD=175;
       c.save();
-      // 1) Parked Cargo Trailer beacon highlights above night fog!
+      // 0) Remote Button-Lever Switch Pedestals for Lever-Locked Exits!
+      let nearestLever=null,nearLevD=180;
+      const extMapApi=this.battleMap==='coast'?IronBattleMaps.coast:this.battleMap==='city'?IronBattleMaps.city:null;
+      if(extMapApi?.getRunExits){
+        for(const ex of extMapApi.getRunExits()){
+          if(!ex.active||ex.kind!=='lever'||!ex.lever)continue;
+          const lv=ex.lever;
+          if(!visible(lv.x,lv.y,this.camera,this.width,this.height,140))continue;
+          const col=lv.pulled?'#52ffa8':'#ffbe42';
+          const pulse=.6+.4*Math.sin(time*5.5);
+          // 3D steel breaker console + push-button lever handle
+          this.prism([[lv.x-15,lv.y-12],[lv.x+15,lv.y-12],[lv.x+15,lv.y+12],[lv.x-15,lv.y+12]],0,30,'#2b3748','#161e29',col);
+          this.prism([[lv.x-9,lv.y-7],[lv.x+9,lv.y-7],[lv.x+9,lv.y+7],[lv.x-9,lv.y+7]],30,36,col,'#1a222e','#ffffff');
+          // Articulated lever arm (upright amber when locked, pulled down green when open!)
+          const armZ=lv.pulled?22:50,armDx=lv.pulled?18:6;
+          this.line([[lv.x,lv.y,33],[lv.x+armDx,lv.y-4,armZ]],'#d9e4f2',3.2);
+          const knob=this.at(lv.x+armDx,lv.y-4,armZ);
+          c.globalAlpha=1;c.fillStyle=col;c.strokeStyle='#0a0f18';c.lineWidth=1.5;
+          c.beginPath();c.arc(knob.x,knob.y,5.2,0,TAU);c.fill();c.stroke();
+          // Ground beacon ring
+          const gq=this.at(lv.x,lv.y,3);
+          c.globalAlpha=lv.pulled?.35:.55+.25*pulse;c.strokeStyle=col;c.lineWidth=2;
+          c.beginPath();c.ellipse(gq.x,gq.y,30,18,0,0,TAU);c.stroke();
+          // Floating world tag
+          const tq=this.at(lv.x,lv.y,64);
+          const ltxt=lv.pulled?`✓ ${lv.exitShort} 차단문 개방됨`:`⚡ ${lv.exitShort} 차단문 레버`;
+          c.globalAlpha=.95;c.font='800 11px "Malgun Gothic", Arial, sans-serif';c.textAlign='center';
+          const tw=c.measureText(ltxt).width+14;
+          c.fillStyle='rgba(10,14,22,.88)';c.strokeStyle=col;c.lineWidth=1.4;
+          c.fillRect(tq.x-tw/2,tq.y-11,tw,17);c.strokeRect(tq.x-tw/2,tq.y-11,tw,17);
+          c.fillStyle=col;c.fillText(ltxt,tq.x,tq.y+1);
+          const ld=Math.hypot(lv.x-g.x,lv.y-g.y);
+          if(!lv.pulled&&ld<nearLevD){nearLevD=ld;nearestLever=lv;}
+        }
+      }
+      // 1) World Containers: unified crisp WHITE when uninspected -> muted GRAY once inspected or looted!
+      for(const box of this.worldContainers||[]){
+        if(!visible(box.x,box.y,this.camera,this.width,this.height,95))continue;
+        const d=Math.hypot(box.x-g.x,box.y-g.y);
+        const empty=box.inspected&&!box.grid.items.length;
+        const checked=!!(box.inspected||box.opened||!box.grid?.items?.length);
+        if(d<340){
+          const q=this.at(box.x,box.y,6);
+          const acc=checked?'#788392':'#ffffff';
+          c.globalAlpha=checked?.26:.72;
+          c.strokeStyle=acc;c.lineWidth=checked?1.2:1.7;
+          c.beginPath();c.ellipse(q.x,q.y+4,Math.max(16,box.spec.w*.58),Math.max(11,box.spec.d*.52),0,0,TAU);c.stroke();
+          if(d<250){
+            const tagQ=this.at(box.x,box.y,(box.spec.h||24)+18);
+            const txt=empty?`${box.spec.short} (비어 있음)`:checked?`${box.spec.short} (확인됨 · ${box.grid.items.length}개)`:`${box.spec.short} ${box.spec.cols}×${box.spec.rows}`;
+            c.globalAlpha=checked?.72:.94;
+            c.font='700 10px "Malgun Gothic", Arial, sans-serif';
+            c.textAlign='center';
+            const tw=c.measureText(txt).width+10;
+            c.fillStyle='rgba(10,14,22,.84)';
+            c.fillRect(tagQ.x-tw/2,tagQ.y-10,tw,15);
+            if(!checked){c.strokeStyle='rgba(255,255,255,.42)';c.lineWidth=1;c.strokeRect(tagQ.x-tw/2,tagQ.y-10,tw,15);}
+            c.fillStyle=checked?'#8b96a6':'#ffffff';
+            c.fillText(txt,tagQ.x,tagQ.y+1);
+          }
+        }
+        if(d<nearBoxD){nearBoxD=d;nearestBox=box;}
+      }
+      // 2) Parked Cargo Trailer beacon highlights above night fog!
       for(const tr of this.worldTrailers||[]){
         if(!visible(tr.x,tr.y,this.camera,this.width,this.height,95))continue;
         const rar=IronLoot.RARITIES[tr.spec.rarity];
@@ -1758,21 +1891,21 @@
         c.setLineDash([7,5]);
         c.beginPath();c.ellipse(q.x,q.y+6,rx,ry,0,0,TAU);c.stroke();
         c.setLineDash([]);
-        // Compact floating tier tag above parked trailer
         const tagQ=this.at(tr.x,tr.y,tr.spec.height+24);
-        const tagText=`${tr.spec.short} ${tr.spec.cols}×${tr.spec.rows}`;
-        c.globalAlpha=.92;
+        const rGrade=tr.fromRaider?IronLoot.RAIDER_GRADES?.[(tr.raiderGrade||1)-1]:null;
+        const tagText=rGrade?`${rGrade.stars} 전리품 · ${tr.spec.short} (${tr.grid?.items?.length||0}개)`:`${tr.spec.short} ${tr.spec.cols}×${tr.spec.rows}`;
+        c.globalAlpha=.94;
         c.font='700 10px "Malgun Gothic", Arial, sans-serif';
         c.textAlign='center';
         const tw=c.measureText(tagText).width+10;
-        c.fillStyle='rgba(10,14,22,.82)';
+        c.fillStyle='rgba(10,14,22,.86)';
         c.fillRect(tagQ.x-tw/2,tagQ.y-10,tw,15);
-        c.fillStyle=rar.color;
+        c.fillStyle=rGrade?rGrade.color:rar.color;
         c.fillText(tagText,tagQ.x,tagQ.y+1);
         const d=Math.hypot(tr.x-g.x,tr.y-g.y);
         if(d<nearTrD){nearTrD=d;nearestTr=tr;}
       }
-      // 2) Ground Loot items above night fog!
+      // 3) Loose Ground Loot items above night fog!
       for(const it of this.worldLoot||[]){
         if(it.dead||!visible(it.x,it.y,this.camera,this.width,this.height,50))continue;
         const def=IronLoot.ITEMS[it.defId];
@@ -1802,70 +1935,114 @@
         const d=Math.hypot(it.x-g.x,it.y-g.y);
         if(d<nearItemD){nearItemD=d;nearestItem=it;}
       }
-      // 3) Unified Tarkov [E] interaction prompt (Trailer hitch/swap OR instant item pickup!)
+      // 4) Unified [E] interaction prompt (Lever takes top priority, then Trailer, Container, Ground Item!)
       if(this.state==='playing'){
-        if(nearestTr&&(!nearestItem||nearTrD<=nearItemD+42)){
+        if(nearestLever){
+          const label=`[E] ${nearestLever.exitShort} 버튼 레버 작동 · 차단문 개방!`;
+          const q=this.at(nearestLever.x,nearestLever.y,86);
+          c.globalAlpha=1;c.font='800 12.5px "Malgun Gothic", Arial, sans-serif';c.textAlign='center';
+          const tw=c.measureText(label).width+20;
+          c.fillStyle='rgba(34,24,8,.96)';c.strokeStyle='#ffd26b';c.lineWidth=2;
+          c.fillRect(q.x-tw/2,q.y-17,tw,24);c.strokeRect(q.x-tw/2,q.y-17,tw,24);
+          c.fillStyle='#ffe496';c.fillText(label,q.x,q.y);
+        }else{
+        const pickTr=nearestTr&&nearTrD<=nearBoxD+24&&nearTrD<=nearItemD+42;
+        const pickBox=!pickTr&&nearestBox&&nearBoxD<=nearItemD+24;
+        if(pickTr){
           const sp=nearestTr.spec,rar=IronLoot.RARITIES[sp.rarity];
           const hasTr=!!inv?.trailer;
+          const isOwn=!!nearestTr.playerDropped;
           const mystery=nearestTr.inspected?`화물 ${nearestTr.grid.items.length}개`:'화물 ???';
           const label=hasTr
             ?`[E] ${sp.name} 화물 확인 / 교체 (${sp.cols}×${sp.rows} · 감속 −${Math.round(sp.speedPenalty*100)}%)`
+            :isOwn
+            ?`[E/X] 내 트레일러 재연결 · ${sp.name} (화물 ${nearestTr.grid.items.length}개)`
             :`[E] ${sp.name} 즉시 연결 (${sp.cols}×${sp.rows} · ${mystery})`;
           const q=this.at(nearestTr.x,nearestTr.y,sp.height+42);
-          c.globalAlpha=1;
-          c.font='800 12px "Malgun Gothic", Arial, sans-serif';
-          c.textAlign='center';
+          c.globalAlpha=1;c.font='800 12px "Malgun Gothic", Arial, sans-serif';c.textAlign='center';
           const tw=c.measureText(label).width+18;
-          c.fillStyle='rgba(10,15,24,.94)';
-          c.strokeStyle=rar.color;
-          c.lineWidth=1.8;
-          c.fillRect(q.x-tw/2,q.y-16,tw,22);
-          c.strokeRect(q.x-tw/2,q.y-16,tw,22);
-          c.fillStyle=rar.color;
-          c.fillText(label,q.x,q.y);
+          c.fillStyle=isOwn?'rgba(32,26,10,.95)':'rgba(10,15,24,.94)';c.strokeStyle=isOwn?'#ffe066':rar.color;c.lineWidth=1.8;
+          c.fillRect(q.x-tw/2,q.y-16,tw,22);c.strokeRect(q.x-tw/2,q.y-16,tw,22);
+          c.fillStyle=isOwn?'#ffe680':rar.color;c.fillText(label,q.x,q.y);
+        }else if(pickBox){
+          const sp=nearestBox.spec;
+          const empty=nearestBox.inspected&&!nearestBox.grid.items.length;
+          const checked=!!(nearestBox.inspected||nearestBox.opened||!nearestBox.grid?.items?.length);
+          const col=checked?'#8b96a6':'#ffffff';
+          const status=empty?'비어 있음':checked?`확인됨 · 물품 ${nearestBox.grid.items.length}개`:'미확인';
+          const label=`[E] ${sp.name} 수색 (${sp.cols}×${sp.rows} · ${status})`;
+          const q=this.at(nearestBox.x,nearestBox.y,(sp.h||24)+36);
+          c.globalAlpha=1;c.font='800 12px "Malgun Gothic", Arial, sans-serif';c.textAlign='center';
+          const tw=c.measureText(label).width+18;
+          c.fillStyle='rgba(10,15,24,.94)';c.strokeStyle=col;c.lineWidth=1.7;
+          c.fillRect(q.x-tw/2,q.y-16,tw,22);c.strokeRect(q.x-tw/2,q.y-16,tw,22);
+          c.fillStyle=col;c.fillText(label,q.x,q.y);
         }else if(nearestItem){
           const def=IronLoot.ITEMS[nearestItem.defId],rar=IronLoot.RARITIES[def.rarity];
           const bag=IronLoot.activeBagGrid(inv);
-          const canFit=!inv||!!((bag&&IronLoot.findFirstFit(bag,def.id))||IronLoot.findFirstFit(inv.safe,def.id));
+          const canBelt=IronLoot.isConsumable(def.id)&&IronLoot.findEmptyBeltSlot(inv)>=0;
+          const canFit=!inv||canBelt||!!((bag&&IronLoot.findFirstFit(bag,def.id))||IronLoot.findFirstFit(inv.safe,def.id));
           const q=this.at(nearestItem.x,nearestItem.y,30);
+          const dimStr=def.isPoly?`테트리스 ${def.area}칸`:`${def.w}×${def.h}`;
           const label=canFit
-            ?`[E] ${def.name} (${def.w}×${def.h} · ${def.weight}kg · ${def.price}C)`
-            :`[E] 공간 부족 · 정리 (${def.name} ${def.w}×${def.h})`;
-          c.globalAlpha=1;
-          c.font='800 11.5px "Malgun Gothic", Arial, sans-serif';
-          c.textAlign='center';
+            ?`[E] ${def.name} (${dimStr} · ${def.weight}kg · ${def.price}C)`
+            :`[E] 공간 부족 · 정리 (${def.name} ${dimStr})`;
+          c.globalAlpha=1;c.font='800 11.5px "Malgun Gothic", Arial, sans-serif';c.textAlign='center';
           const tw=c.measureText(label).width+16;
           c.fillStyle=canFit?'rgba(10,14,22,.92)':'rgba(46,16,20,.94)';
-          c.strokeStyle=canFit?rar.color:'#ff6874';
-          c.lineWidth=1.6;
-          c.fillRect(q.x-tw/2,q.y-15,tw,21);
-          c.strokeRect(q.x-tw/2,q.y-15,tw,21);
-          c.fillStyle=canFit?rar.color:'#ffd0d6';
-          c.fillText(label,q.x,q.y);
+          c.strokeStyle=canFit?rar.color:'#ff6874';c.lineWidth=1.6;
+          c.fillRect(q.x-tw/2,q.y-15,tw,21);c.strokeRect(q.x-tw/2,q.y-15,tw,21);
+          c.fillStyle=canFit?rar.color:'#ffd0d6';c.fillText(label,q.x,q.y);
+        }
         }
       }
       c.restore();
+    }
+    drawExtractionFloor(g,time){
+      const ext=g?.extraction;
+      if(!ext)return;
+      if(ext.flare){
+        const fl=ext.flare,frac=Math.max(0,Math.min(1,1-fl.left/Math.max(1,fl.total)));
+        this.floor(fc=>{
+          fc.save();
+          if(fl.airstrikeCalled){
+            fc.strokeStyle='rgba(255,144,72,.82)';
+            fc.lineWidth=4.2;
+            fc.setLineDash([16,12]);
+            fc.beginPath();fc.arc(fl.x,fl.y,fl.r*1.26,0,TAU);fc.stroke();
+            fc.setLineDash([]);
+          }
+          fc.fillStyle=fl.inside?'rgba(82,255,168,.18)':'rgba(255,172,68,.15)';
+          fc.beginPath();fc.arc(fl.x,fl.y,fl.r,0,TAU);fc.fill();
+          fc.strokeStyle=fl.inside?'#52ffa8':'#ffae42';
+          fc.lineWidth=5.0;
+          fc.beginPath();fc.arc(fl.x,fl.y,fl.r,0,TAU);fc.stroke();
+          fc.strokeStyle='#ffffff';
+          fc.lineWidth=6.2;
+          fc.beginPath();fc.arc(fl.x,fl.y,fl.r-9,-Math.PI/2,-Math.PI/2+TAU*frac);fc.stroke();
+          fc.restore();
+        });
+      }else if(ext.rescue&&ext.rescue.phase==='approach'&&this.state!=='ended'){
+        const rv=ext.rescue;
+        this.floor(fc=>{
+          fc.save();
+          fc.fillStyle='rgba(82,255,168,.14)';
+          fc.beginPath();fc.arc(rv.flareX,rv.flareY,rv.flareR||295,0,TAU);fc.fill();
+          fc.strokeStyle='rgba(82,255,168,.80)';fc.lineWidth=4.5;
+          fc.beginPath();fc.arc(rv.flareX,rv.flareY,rv.flareR||295,0,TAU);fc.stroke();
+          fc.restore();
+        });
+      }
     }
     drawExtractionOverlays(g,time){
       const ext=g?.extraction;
       if(!ext)return;
       const c=this.ctx;
-      // 1) 30s Extraction Flare Holdout Zone & Emerald Sky Beam!
+      const animT=this.state==='ended'?this.idleTime:time;
+      // 1) 30s Extraction Flare Light Beam & Countdown HUD (ground ring rendered pre-3D in drawExtractionFloor!)
       if(ext.flare){
         const fl=ext.flare,frac=Math.max(0,Math.min(1,1-fl.left/Math.max(1,fl.total)));
-        const pulse=.7+.3*Math.sin(time*7);
-        this.floor(fc=>{
-          fc.save();
-          fc.fillStyle=fl.inside?'rgba(82,255,168,.13)':'rgba(255,180,72,.12)';
-          fc.beginPath();fc.arc(fl.x,fl.y,fl.r,0,TAU);fc.fill();
-          fc.strokeStyle=fl.inside?'#52ffa8':'#ffbf5e';
-          fc.lineWidth=3.6;
-          fc.beginPath();fc.arc(fl.x,fl.y,fl.r,0,TAU);fc.stroke();
-          fc.strokeStyle='#ffffff';
-          fc.lineWidth=5;
-          fc.beginPath();fc.arc(fl.x,fl.y,fl.r-7,-Math.PI/2,-Math.PI/2+TAU*frac);fc.stroke();
-          fc.restore();
-        });
+        const pulse=.7+.3*Math.sin(animT*7);
         // Tall vertical emerald flare smoke & light beam!
         const base=this.at(fl.x,fl.y,6),top=this.at(fl.x,fl.y,420);
         c.save();
@@ -1878,25 +2055,42 @@
         c.strokeStyle='rgba(235,255,244,.85)';c.lineWidth=4;
         c.beginPath();c.moveTo(base.x,base.y);c.lineTo(top.x,top.y);c.stroke();
         c.fillStyle='#ffffff';c.beginPath();c.arc(base.x,base.y,6+2*pulse,0,TAU);c.fill();
-        // Top-center live flare countdown HUD strip (cleanly below keystone badge & sandbox toolbar!)
+        if(this.state!=='ended'){
+          const cx=this.width*.5,by=178;
+          const msg=fl.airstrikeCalled
+            ?(fl.inside
+              ?`✈ 외곽 공중 폭격 진행 중 · ${fl.left.toFixed(1)}초 후 아군 호송차 도착 (원 안 유지!)`
+              :`⚠ 외곽 폭격 진행 중! ${fl.left.toFixed(1)}초 안에 초록 원 안으로 진입!`)
+            :(fl.inside
+              ?`▶ 아군 호송차 도착까지 ${fl.left.toFixed(1)}초 · 0초 시점 원 안 유지 시 탈출`
+              :`⚠ 구역 밖 (시간 계속 진행!) · ${fl.left.toFixed(1)}초 안에 초록 원 안으로 복귀!`);
+          c.font='800 13px "Malgun Gothic", Arial, sans-serif';
+          c.textAlign='center';
+          const bw=Math.max(360,c.measureText(msg).width+30);
+          c.fillStyle=fl.inside?'rgba(10,36,24,.92)':'rgba(58,24,10,.94)';
+          c.strokeStyle=fl.airstrikeCalled?'#ffbe66':fl.inside?'#52ffa8':'#ffae42';
+          c.lineWidth=2;
+          c.fillRect(cx-bw/2,by,bw,32);
+          c.strokeRect(cx-bw/2,by,bw,32);
+          c.fillStyle=fl.inside?'#8cffc8':'#ffd58c';
+          c.fillText(msg,cx,by+20);
+          c.fillStyle=fl.airstrikeCalled?'#ffbe66':fl.inside?'#52ffa8':'#ffae42';
+          c.fillRect(cx-bw/2+2,by+27,(bw-4)*frac,3);
+        }
+        c.restore();
+      }else if(ext.rescue&&ext.rescue.phase==='approach'&&this.state!=='ended'){
+        c.save();
         const cx=this.width*.5,by=178;
-        const msg=fl.inside
-          ?`▶ 탈출 신호탄 방어 중 · 남은 시간 ${fl.left.toFixed(1)}초 (초록 구역 유지)`
-          :`⚠ 탈출 신호탄 구역 이탈! 초록 구역으로 복귀하세요 (${fl.left.toFixed(1)}초 남음)`;
+        const msg='▶ 아군 구조 호송차 진입 중 · 합류 후 안전 구역으로 이송!';
         c.font='800 13px "Malgun Gothic", Arial, sans-serif';
         c.textAlign='center';
-        const bw=Math.max(330,c.measureText(msg).width+28);
-        c.fillStyle=fl.inside?'rgba(10,36,24,.92)':'rgba(54,26,12,.94)';
-        c.strokeStyle=fl.inside?'#52ffa8':'#ffae42';
-        c.lineWidth=2;
-        c.fillRect(cx-bw/2,by,bw,32);
-        c.strokeRect(cx-bw/2,by,bw,32);
-        c.fillStyle=fl.inside?'#8cffc8':'#ffd58c';
-        c.fillText(msg,cx,by+20);
-        c.fillStyle=fl.inside?'#52ffa8':'#ffae42';
-        c.fillRect(cx-bw/2+2,by+27,(bw-4)*frac,3);
+        const bw=Math.max(360,c.measureText(msg).width+30);
+        c.fillStyle='rgba(8,40,28,.94)';c.strokeStyle='#52ffa8';c.lineWidth=2.2;
+        c.fillRect(cx-bw/2,by,bw,32);c.strokeRect(cx-bw/2,by,bw,32);
+        c.fillStyle='#a8ffd8';c.fillText(msg,cx,by+20);
         c.restore();
       }
+      if(this.state==='ended')return;
       // 2) Active Megaphone / Nitro status pill at top-center
       const pills=[];
       if(ext.megaphone&&ext.megaphone.until>time){
@@ -1905,11 +2099,25 @@
       if((ext.buffs?.ignoreWeightUntil||0)>time){
         pills.push({text:`⚡ 니트로 과적 무시 · ${Math.ceil(ext.buffs.ignoreWeightUntil-time)}초`,col:'#7ceeff',bg:'rgba(10,32,46,.9)'});
       }
+      if((g.burnTimer||0)>0){
+        pills.push({text:`🔥 차체 화상 · ${g.burnTimer.toFixed(1)}초`,col:'#ff8a3d',bg:'rgba(58,18,8,.92)'});
+        const bq=this.at(g.x,g.y,26);
+        c.save();
+        for(let i=0;i<5;i++){
+          const ang=time*6+i*1.25,rx=Math.cos(ang)*22,ry=Math.sin(ang)*12;
+          const h=14+Math.sin(time*22+i*2)*6;
+          c.globalAlpha=.86;c.fillStyle='#ff5e18';
+          c.beginPath();c.moveTo(bq.x+rx-5,bq.y+ry);c.quadraticCurveTo(bq.x+rx,bq.y+ry-h,bq.x+rx+5,bq.y+ry);c.closePath();c.fill();
+          c.fillStyle='#ffe878';
+          c.beginPath();c.moveTo(bq.x+rx-2.5,bq.y+ry);c.quadraticCurveTo(bq.x+rx,bq.y+ry-h*.65,bq.x+rx+2.5,bq.y+ry);c.closePath();c.fill();
+        }
+        c.restore();
+      }
       if(pills.length){
         c.save();
         c.font='800 11.5px "Malgun Gothic", Arial, sans-serif';
         c.textAlign='center';
-        let py=ext.flare?216:178;
+        let py=(ext.flare||ext.rescue?.phase==='approach')?216:178;
         for(const p of pills){
           const bw=c.measureText(p.text).width+22;
           c.fillStyle=p.bg;c.strokeStyle=p.col;c.lineWidth=1.4;
@@ -1922,41 +2130,46 @@
       }
     }
     drawQuickConsumablesHud(g){
-      if(this.battleMap!=='city'||this.state!=='playing'||!globalThis.IronLoot||!g?.extraction?.inv)return;
+      if((this.battleMap!=='city'&&this.battleMap!=='coast')||this.state!=='playing'||!globalThis.IronLoot||!g?.extraction?.inv)return;
       const list=IronLoot.quickConsumables(g.extraction.inv);
+      const count=list.length||4;
       const c=this.ctx;
-      const slotW=78,slotH=44,gap=6,totalW=slotW*4+gap*3;
+      const maxBarW=Math.min(this.width-260,720);
+      const gap=count>=7?4:6;
+      const slotW=Math.max(58,Math.min(78,Math.floor((maxBarW-gap*(count-1))/count)));
+      const slotH=44,totalW=slotW*count+gap*(count-1);
       const x0=Math.round(this.width*.5-totalW*.5);
       const y0=this.height-114;
       c.save();
-      for(let i=0;i<4;i++){
+      for(let i=0;i<count;i++){
         const sx=x0+i*(slotW+gap),entry=list[i];
         const rar=entry?IronLoot.RARITIES[entry.def.rarity]:null;
-        c.fillStyle=entry?'rgba(14,20,30,.92)':'rgba(10,14,20,.62)';
-        c.strokeStyle=entry?rar.border:'rgba(120,140,166,.32)';
+        c.fillStyle=entry?'rgba(14,20,30,.92)':'rgba(10,14,20,.66)';
+        c.strokeStyle=entry?rar.border:'rgba(160,140,104,.35)';
         c.lineWidth=entry?1.6:1;
         c.fillRect(sx,y0,slotW,slotH);
         c.strokeRect(sx,y0,slotW,slotH);
-        // Keycap badge [1]~[4]
-        c.fillStyle='rgba(255,255,255,.12)';
+        // Keycap badge [1]~[N]
+        c.fillStyle=entry?'#f0be67':'rgba(255,255,255,.14)';
         c.fillRect(sx+3,y0+3,14,14);
         c.font='800 10px Arial, sans-serif';
-        c.fillStyle='#dce6f2';c.textAlign='center';
+        c.fillStyle=entry?'#161209':'#dce6f2';c.textAlign='center';
         c.fillText(String(i+1),sx+10,y0+13);
         if(entry){
           c.fillStyle=rar.color;
           c.fillRect(sx+2,y0+slotH-3,slotW-4,2);
-          c.font='800 10.5px "Malgun Gothic", Arial, sans-serif';
+          c.font=slotW<66?'800 9.5px "Malgun Gothic", Arial, sans-serif':'800 10.5px "Malgun Gothic", Arial, sans-serif';
           c.fillStyle='#f4f8ff';c.textAlign='left';
-          c.fillText(entry.def.short,sx+21,y0+15);
-          c.font='600 9px "Malgun Gothic", Arial, sans-serif';
+          const shortTxt=slotW<66?entry.def.short.slice(0,4):entry.def.short;
+          c.fillText(shortTxt,sx+20,y0+15);
+          c.font='600 8.5px "Malgun Gothic", Arial, sans-serif';
           c.fillStyle=rar.color;
-          const sub=entry.def.use.extractFlare?'30초 탈출':entry.def.use.strikeFlare?'공중 폭격':entry.def.use.randomBox?'랜덤 부착물':entry.def.use.megaphone?'스폰 폭증':entry.def.use.fragBlast?'대형 폭파':entry.def.use.molotov?'화염 장판':entry.def.use.empRadius?'광역 기절':entry.def.use.ignoreWeightSec?'과적 무시':entry.def.use.repairPlate?'차체 수리':'즉시 사용';
-          c.fillText(sub,sx+6,y0+33);
+          const sub=entry.def.use.extractFlare?'30초 탈출':entry.def.use.strikeFlare?'공중 폭격':entry.def.use.addRerolls?('새로고침+'+entry.def.use.addRerolls):entry.def.use.megaphone?'스폰 폭증':entry.def.use.fragBlast?'대형 폭파':entry.def.use.molotov?'화염 장판':entry.def.use.empRadius?'광역 기절':entry.def.use.ignoreWeightSec?'과적 무시':entry.def.use.repairPlate?'차체 수리':'즉시 사용';
+          c.fillText(sub,sx+5,y0+33);
         }else{
-          c.font='600 9.5px "Malgun Gothic", Arial, sans-serif';
+          c.font='600 9px "Malgun Gothic", Arial, sans-serif';
           c.fillStyle='#5c6a7d';c.textAlign='center';
-          c.fillText('소모품 없음',sx+slotW*.5+4,y0+28);
+          c.fillText('퀵 벨트',sx+slotW*.5+4,y0+28);
         }
       }
       c.restore();
@@ -2023,33 +2236,37 @@
           c.restore();
         }
       }
-      // 2) Topmost Fluorescent Red Hostile Projectiles (always crisp above every player VFX!)
+      // 2) Topmost Hostile Projectiles (crimson sniper bolts + fiery Tank AP cannon shells + amber Raider rounds!)
       for(const b of this.hostile||[]){
         if(b.dead)continue;
-        const tier=b.tier||1,rad=(b.r||7.5)*1.08;
-        const tailLen=44+tier*11;
-        const q=this.at(b.x,b.y,26);
-        const t=this.at(b.x-Math.cos(b.angle)*tailLen,b.y-Math.sin(b.angle)*tailLen,26);
+        const isTank=!!b.tankShell,isRaider=!!b.raiderShot,isAcid=!!b.wallSpit;
+        const tier=b.tier||1,rad=(b.r||7.5)*(isTank?1.22:isAcid?1.15:isRaider?1.02:1.08);
+        const tailLen=isTank?74:isAcid?48:isRaider?36:(44+tier*11);
+        const q=this.at(b.x,b.y,isTank?32:isRaider?28:26);
+        const t=this.at(b.x-Math.cos(b.angle)*tailLen,b.y-Math.sin(b.angle)*tailLen,isTank?32:isRaider?28:26);
         const sa=Math.atan2(q.y-t.y,q.x-t.x);
+        const outerCol=isAcid?'#9eff3b':isTank?'#ff6a18':isRaider?'#ff8822':'#ff1442';
+        const glowCol=isAcid?'#ff3b6b':isTank?'#ffae36':isRaider?'#ff6e14':'#ff0d3c';
+        const coreCol=isAcid?'#f4ffd4':isTank?'#fffbe0':isRaider?'#fff4cc':'#fff0f4';
         // 3-layer high-contrast trail
-        c.globalAlpha=.84;c.strokeStyle='#08040a';c.lineWidth=rad*1.55;
+        c.globalAlpha=.86;c.strokeStyle='#08040a';c.lineWidth=rad*(isTank?1.75:1.55);
         c.beginPath();c.moveTo(t.x,t.y);c.lineTo(q.x,q.y);c.stroke();
-        c.globalAlpha=.95;c.strokeStyle='#ff1442';c.lineWidth=rad*1.05;
+        c.globalAlpha=.96;c.strokeStyle=outerCol;c.lineWidth=rad*(isTank?1.2:1.05);
         c.beginPath();c.moveTo(t.x,t.y);c.lineTo(q.x,q.y);c.stroke();
-        c.globalAlpha=.92;c.strokeStyle='#fff0f4';c.lineWidth=rad*.42;
-        c.beginPath();c.moveTo(t.x+(q.x-t.x)*.25,t.y+(q.y-t.y)*.25);c.lineTo(q.x,q.y);c.stroke();
-        // Elongated fluorescent crimson-white energy bolt head
+        c.globalAlpha=.94;c.strokeStyle=coreCol;c.lineWidth=rad*(isTank?.52:.42);
+        c.beginPath();c.moveTo(t.x+(q.x-t.x)*.2,t.y+(q.y-t.y)*.2);c.lineTo(q.x,q.y);c.stroke();
+        // Elongated fluorescent energy/cannon warhead
         c.save();c.translate(q.x,q.y);c.rotate(sa);
-        c.globalAlpha=.42;c.fillStyle='#ff0d3c';
-        c.beginPath();c.ellipse(0,0,rad*2.35,rad*1.55,0,0,TAU);c.fill();
+        c.globalAlpha=isTank?.56:.42;c.fillStyle=glowCol;
+        c.beginPath();c.ellipse(0,0,rad*(isTank?2.8:2.35),rad*(isTank?1.85:1.55),0,0,TAU);c.fill();
         c.globalAlpha=1;
         c.fillStyle='#08040a';
-        c.beginPath();c.moveTo(rad*2.1,0);c.lineTo(-rad*.35,-rad*1.12);c.lineTo(-rad*1.65,0);c.lineTo(-rad*.35,rad*1.12);c.closePath();c.fill();
-        c.fillStyle='#ff1442';
-        c.beginPath();c.moveTo(rad*1.85,0);c.lineTo(-rad*.3,-rad*.86);c.lineTo(-rad*1.35,0);c.lineTo(-rad*.3,rad*.86);c.closePath();c.fill();
+        c.beginPath();c.moveTo(rad*2.2,0);c.lineTo(-rad*.35,-rad*1.15);c.lineTo(-rad*1.7,0);c.lineTo(-rad*.35,rad*1.15);c.closePath();c.fill();
+        c.fillStyle=outerCol;
+        c.beginPath();c.moveTo(rad*1.95,0);c.lineTo(-rad*.3,-rad*.88);c.lineTo(-rad*1.4,0);c.lineTo(-rad*.3,rad*.88);c.closePath();c.fill();
         c.fillStyle='#ffffff';
-        c.beginPath();c.moveTo(rad*1.25,0);c.lineTo(-rad*.15,-rad*.42);c.lineTo(-rad*.85,0);c.lineTo(-rad*.15,rad*.42);c.closePath();c.fill();
-        if(tier>=3){
+        c.beginPath();c.moveTo(rad*1.3,0);c.lineTo(-rad*.15,-rad*.44);c.lineTo(-rad*.9,0);c.lineTo(-rad*.15,rad*.44);c.closePath();c.fill();
+        if(!isRaider&&!isTank&&tier>=3){
           c.strokeStyle='#ff486b';c.lineWidth=1.6;
           c.beginPath();c.moveTo(-rad*.4,-rad*1.45);c.lineTo(rad*.5,0);c.lineTo(-rad*.4,rad*1.45);c.stroke();
         }
@@ -2138,13 +2355,1368 @@
           c.beginPath();c.arc(qHead.x,qHead.y,4.6*s,0,TAU);c.fill();
           c.fillStyle='#ffffff';
           c.beginPath();c.arc(qHead.x,qHead.y,2.1*s,0,TAU);c.fill();
+        }else if(globalThis.IronCombat?.isRaider?.(e.kind)){
+          const ca=Math.cos(e.angle),sa=Math.sin(e.angle),rd=e.raider||{};
+          const L=(lx,ly,lz)=>[e.x+lx*ca-ly*sa,e.y+lx*sa+ly*ca,lz];
+          const isMule=e.kind==='raider_mule',isTruck=e.kind==='raider_truck',isTank=e.kind==='raider_tank',isSquad=e.kind==='raider_squad';
+          const boosting=(rd.boostLeft||0)>0||(isTruck&&(rd.phase==='charge'||rd.phase==='windup'));
+          // Tank straight-line cannon aiming corridor telegraph!
+          if(isTank&&rd.phase==='aim'){
+            const aa=rd.aimAngle??rd.turret??e.angle,prog=rd.progress||0,locked=!!rd.lock;
+            const len=rd.aimLength||740,ca2=Math.cos(aa),sa2=Math.sin(aa);
+            const mOff=68*(rd.gradeSpec?.sizeMult||1);
+            const mx=e.x+ca2*mOff,my=e.y+sa2*mOff,ex=mx+ca2*len,ey=my+sa2*len;
+            const flash=locked?(.62+.38*Math.sin(time*52)):(.75+.25*Math.sin(time*14));
+            this.floor(fc=>{
+              fc.save();
+              const nx=-sa2*18,ny=ca2*18;
+              fc.globalAlpha=locked?.38*flash:.16+prog*.16;
+              fc.fillStyle=locked?'#ff3b1e':'#ff9238';
+              fc.beginPath();
+              fc.moveTo(mx+nx,my+ny);fc.lineTo(ex+nx,ey+ny);fc.lineTo(ex-nx,ey-ny);fc.lineTo(mx-nx,my-ny);
+              fc.closePath();fc.fill();
+              fc.globalAlpha=locked?.96:.58+prog*.34;
+              fc.strokeStyle=locked?'#fff4cc':'#ff9c3b';
+              fc.lineWidth=locked?3.8:2.2;
+              fc.setLineDash(locked?[]:[16,10]);
+              fc.beginPath();fc.moveTo(mx+nx,my+ny);fc.lineTo(ex+nx,ey+ny);fc.moveTo(mx-nx,my-ny);fc.lineTo(ex-nx,ey-ny);fc.stroke();
+              fc.setLineDash([]);
+              fc.restore();
+            });
+            const p0=this.at(mx,my,46),p1=this.at(ex,ey,46);
+            c.globalAlpha=locked?1:.82;c.strokeStyle=locked?'#ff381c':'#ff9238';c.lineWidth=locked?6.2:3.2;
+            c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();
+            c.strokeStyle='#fffbe0';c.lineWidth=locked?2.5:1.2;c.stroke();
+            c.fillStyle=locked?'#ffffff':'#ffb84d';c.beginPath();c.arc(p0.x,p0.y,locked?11:5+prog*5,0,TAU);c.fill();
+          }
+          // Monster Truck body-slam ramming lane telegraph!
+          if(isTruck&&rd.phase==='windup'){
+            const aa=rd.chargeAngle??e.angle,ca2=Math.cos(aa),sa2=Math.sin(aa);
+            const len=380,nx=-sa2*32,ny=ca2*32;
+            this.floor(fc=>{
+              fc.save();
+              fc.globalAlpha=.26+.14*Math.sin(time*28);
+              fc.fillStyle='#ff4428';
+              fc.beginPath();
+              fc.moveTo(e.x+nx,e.y+ny);fc.lineTo(e.x+ca2*len+nx,e.y+sa2*len+ny);
+              fc.lineTo(e.x+ca2*len-nx,e.y+sa2*len-ny);fc.lineTo(e.x-nx,e.y-ny);
+              fc.closePath();fc.fill();
+              fc.globalAlpha=.94;fc.strokeStyle='#ff844c';fc.lineWidth=3.4;
+              fc.stroke();
+              fc.restore();
+            });
+          }
+          // Post-fog headlights per archetype
+          const beamColor=isMule?'rgba(255,218,108,.30)':isTruck?'rgba(255,96,48,.38)':isTank?'rgba(255,158,64,.30)':isSquad?'rgba(255,76,112,.34)':'rgba(110,235,205,.28)';
+          const frontX=isTank?52:isTruck?48:isMule?37:33;
+          this.floor(fc=>{
+            fc.save();
+            const bx=e.x+ca*frontX,by=e.y+sa*frontX,tx=e.x+ca*(frontX+160),ty=e.y+sa*(frontX+160);
+            const gr=fc.createLinearGradient(bx,by,tx,ty);
+            gr.addColorStop(0,beamColor);gr.addColorStop(1,'rgba(0,0,0,0)');
+            fc.fillStyle=gr;
+            fc.beginPath();
+            fc.moveTo(e.x+ca*(frontX-4)-sa*16,e.y+sa*(frontX-4)+ca*16);
+            fc.lineTo(e.x+ca*(frontX+165)-sa*56,e.y+sa*(frontX+165)+ca*56);
+            fc.lineTo(e.x+ca*(frontX+165)+sa*56,e.y+sa*(frontX+165)-ca*56);
+            fc.lineTo(e.x+ca*(frontX-4)+sa*16,e.y+sa*(frontX-4)-ca*16);
+            fc.closePath();fc.fill();
+            fc.restore();
+          });
+          for(const side of [-1,1]){
+            const hq=this.at(...L(frontX,side*(isTank?19:isTruck?17:12),isTruck?28:isTank?20:15));
+            c.globalAlpha=.48;c.fillStyle=isMule?'#ffd24c':isTruck?'#ff5842':isTank?'#ff9238':isSquad?'#ff4c70':'#58d6b8';
+            c.beginPath();c.arc(hq.x,hq.y,isTruck||isTank?9.2:7.2,0,TAU);c.fill();
+            c.globalAlpha=.96;c.fillStyle='#fff6d4';c.beginPath();c.arc(hq.x,hq.y,isTruck||isTank?3.4:2.7,0,TAU);c.fill();
+          }
+          // Mule roof gold hazard beacon
+          if(isMule){
+            const blink=Math.sin(time*14)>0;
+            const bq=this.at(...L(14,0,47));
+            c.globalAlpha=blink?.68:.24;c.fillStyle='#ffd24c';c.beginPath();c.arc(bq.x,bq.y,blink?14:7,0,TAU);c.fill();
+            c.globalAlpha=1;c.fillStyle='#fff6c8';c.beginPath();c.arc(bq.x,bq.y,3.2,0,TAU);c.fill();
+          }
+          if(boosting){
+            const flen=(isTruck?34:26)+Math.sin(time*44)*9;
+            for(const side of [-1,1]){
+              const p0=this.at(...L(-34,side*(isTruck?14:9),isTruck?34:12));
+              const p1=this.at(...L(-34-flen,side*(isTruck?14:9),isTruck?38:11));
+              c.globalAlpha=.88;c.strokeStyle=isTruck?'#ff441c':'#ff6a18';c.lineWidth=isTruck?8:6.5;c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();
+              c.globalAlpha=.98;c.strokeStyle='#fff4b8';c.lineWidth=3;c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p0.x+(p1.x-p0.x)*.6,p0.y+(p1.y-p0.y)*.6);c.stroke();
+            }
+          }
+        }
+      }
+      // 4) Topmost Allied Rescue Convoy headlights + flashing emerald/cyan siren glow!
+      const rv=this.vehicleState?.extraction?.rescue||this.vehicleState?.extraction?.missedConvoy;
+      if(rv&&visible(rv.x,rv.y,this.camera,w,h,260)){
+        const ca=Math.cos(rv.angle),sa=Math.sin(rv.angle);
+        const L=(lx,ly,lz)=>[rv.x+lx*ca-ly*sa,rv.y+lx*sa+ly*ca,lz];
+        const st=this.idleTime||time;
+        this.floor(fc=>{
+          fc.save();
+          const bx=rv.x+ca*48,by=rv.y+sa*48,tx=rv.x+ca*285,ty=rv.y+sa*285;
+          const gr=fc.createLinearGradient(bx,by,tx,ty);
+          gr.addColorStop(0,'rgba(220,255,238,.44)');
+          gr.addColorStop(.55,'rgba(120,245,210,.16)');
+          gr.addColorStop(1,'rgba(82,255,168,0)');
+          fc.fillStyle=gr;
+          fc.beginPath();
+          fc.moveTo(rv.x+ca*46-sa*18,rv.y+sa*46+ca*18);
+          fc.lineTo(rv.x+ca*290-sa*88,rv.y+sa*290+ca*88);
+          fc.lineTo(rv.x+ca*290+sa*88,rv.y+sa*290-ca*88);
+          fc.lineTo(rv.x+ca*46+sa*18,rv.y+sa*46-ca*18);
+          fc.closePath();fc.fill();
+          fc.restore();
+        });
+        const alt=Math.sin(st*16)>0;
+        const sL=this.at(...L(14,-11,48)),sR=this.at(...L(14,11,48));
+        c.globalAlpha=alt?.52:.18;c.fillStyle='#52ffa8';c.beginPath();c.arc(sL.x,sL.y,alt?18:9,0,TAU);c.fill();
+        c.globalAlpha=alt?.18:.52;c.fillStyle='#64d2ff';c.beginPath();c.arc(sR.x,sR.y,alt?9:18,0,TAU);c.fill();
+        c.globalAlpha=1;c.fillStyle=alt?'#e6fff2':'#52ffa8';c.beginPath();c.arc(sL.x,sL.y,3.4,0,TAU);c.fill();
+        c.fillStyle=alt?'#64d2ff':'#e6f8ff';c.beginPath();c.arc(sR.x,sR.y,3.4,0,TAU);c.fill();
+      }
+      c.restore();
+    }
+    raiderVehicle(e,time){
+      const c=this.ctx,ca=Math.cos(e.angle),sa=Math.sin(e.angle);
+      const L=(lx,ly,lz=0)=>[e.x+lx*ca-ly*sa,e.y+lx*sa+ly*ca,lz];
+      const box=(x0,x1,y0,y1,z0,z1,topCol,sideCol,edgeCol)=>{
+        const pts=[L(x0,y0,0),L(x1,y0,0),L(x1,y1,0),L(x0,y1,0)].map(p=>[p[0],p[1]]);
+        this.prism(pts,z0,z1,topCol,sideCol,edgeCol);
+      };
+      const hit=e.hit>0,chilled=e.slow>0,rd=e.raider||{};
+      const gs=rd.gradeSpec||null,gLvl=rd.grade||1,gCol=gs?.color||null,s=gs?.sizeMult||1;
+      const SL=(lx,ly,lz=0)=>[e.x+(lx*ca-ly*sa)*s,e.y+(lx*sa+ly*ca)*s,lz*s];
+      const sBox=(x0,x1,y0,y1,z0,z1,topCol,sideCol,edgeCol)=>{
+        const pts=[SL(x0,y0,0),SL(x1,y0,0),SL(x1,y1,0),SL(x0,y1,0)].map(p=>[p[0],p[1]]);
+        this.prism(pts,z0*s,z1*s,topCol,sideCol,edgeCol);
+      };
+      // Grade-driven visual threat aura + heavy armor skirts + roof beacons + war spikes (T1 -> T5)!
+      if(gLvl>=4){
+        const aq=this.at(e.x,e.y,3);
+        const pulse=.55+.35*Math.sin(time*(gLvl>=5?7.5:5.5));
+        const rx=(gLvl>=5?62:52)*s,ry=(gLvl>=5?41:34)*s;
+        c.save();
+        c.globalAlpha=pulse*(gLvl>=5?.32:.22);
+        c.fillStyle=gCol;
+        c.beginPath();c.ellipse(aq.x,aq.y,rx,ry,0,0,TAU);c.fill();
+        c.globalAlpha=.72+.22*pulse;
+        c.strokeStyle=gLvl>=5?'#ffe684':'#d9a6ff';
+        c.lineWidth=gLvl>=5?2.8:2.1;
+        c.beginPath();c.ellipse(aq.x,aq.y,rx,ry,0,0,TAU);c.stroke();
+        c.restore();
+      }
+      const drawGradeArmor=(roofZ,halfW,frontX)=>{
+        if(gLvl<2)return;
+        const trimCol=gCol||'#5fe397';
+        const darkMetal=gLvl>=5?'#232018':gLvl>=4?'#251b33':'#222c38';
+        // T2+: Reinforced front bumper bullbar + grade-colored tactical side trim stripe
+        this.line([SL(frontX,-halfW,15),SL(frontX,halfW,15)],'#12161d',6.2);
+        this.line([SL(frontX,-halfW,15),SL(frontX,halfW,15)],trimCol,2.5);
+        for(const side of [-1,1]){
+          this.line([SL(-28,side*(halfW+.8),18),SL(24,side*(halfW+.8),18)],trimCol,gLvl>=4?3.2:2.2);
+        }
+        // T3+: Heavy bolted side armor skirts + flashing roof beacon!
+        if(gLvl>=3){
+          for(const side of [-1,1]){
+            sBox(-26,22,side>0?halfW-1:-(halfW+3.5),side>0?halfW+3.5:-(halfW-1),10,20,darkMetal,'#13171e',trimCol);
+          }
+          const blink=Math.sin(time*(8+gLvl*2))>0;
+          if(gLvl===3){
+            const bq=this.at(...SL(0,0,roofZ+4));
+            c.fillStyle=blink?'#7ad4ff':'#225882';
+            c.beginPath();c.arc(bq.x,bq.y,3.6,0,TAU);c.fill();
+          }
+        }
+        // T4+: Side steel spikes + twin flashing command lightbar!
+        if(gLvl>=4){
+          for(const side of [-1,1]){
+            for(const sx of [-18,0,18]){
+              this.line([SL(sx,side*(halfW+3),15),SL(sx+4,side*(halfW+11),14)],gLvl>=5?'#ffe27a':'#e5c4ff',2.6);
+            }
+          }
+          const alt=Math.sin(time*14)>0;
+          sBox(-4,6,-12,12,roofZ,roofZ+4.5,darkMetal,'#11131a',trimCol);
+          const bL=this.at(...SL(1,-8,roofZ+5.5)),bR=this.at(...SL(1,8,roofZ+5.5));
+          c.fillStyle=alt?trimCol:'#ff683b';c.beginPath();c.arc(bL.x,bL.y,gLvl>=5?4.2:3.6,0,TAU);c.fill();
+          c.fillStyle=alt?'#fff2b2':trimCol;c.beginPath();c.arc(bR.x,bR.y,gLvl>=5?4.2:3.6,0,TAU);c.fill();
+        }
+        // T5 Legendary: Giant golden spiked war-ram plow + glowing crown plate!
+        if(gLvl>=5){
+          for(const sy of [-14,-7,0,7,14]){
+            this.line([SL(frontX+1,sy,15),SL(frontX+13,sy*.9,13)],'#ffe680',3.0);
+          }
+          sBox(-14,14,-10,10,roofZ-1,roofZ+2.5,'#ffc64a','#8f6818','#fff6c8');
+        }
+      };
+      const trTag=rd.trailer?.spec?.short?` · ${rd.trailer.spec.short}`:'';
+      const gradePrefix=gs?`${gs.stars} [${gs.label}] `:'';
+      const barW=48+gLvl*6,barH=4+gLvl*.5;
+      const wSpin=(rd.odometer||time*140)*.09;
+      const isMule=e.kind==='raider_mule',isTruck=e.kind==='raider_truck',isTank=e.kind==='raider_tank',isSquad=e.kind==='raider_squad';
+
+      if(isMule){
+        // PATTERN 1: Armored Loot Hauler Van — bulky, heavy gold-trimmed treasure truck fleeing from player!
+        this.shadow(e.x,e.y,45*s,28*s,.56);
+        for(const wx of [-26,-2,24]){
+          for(const side of [-1,1]){
+            const wq=this.at(...SL(wx,side*21,8.5));
+            c.save();c.translate(wq.x,wq.y);
+            c.fillStyle='#0e0d0c';c.strokeStyle=gCol||'#4c402c';c.lineWidth=1.4;
+            c.beginPath();c.ellipse(0,0,8.2*s,6.4*s,0,0,TAU);c.fill();c.stroke();
+            c.fillStyle=gCol||'#b8944a';c.beginPath();c.ellipse(0,0,3.2*s,2.4*s,0,0,TAU);c.fill();
+            c.restore();
+          }
+        }
+        const topC=hit?'#fff0c2':chilled?'#4f88a8':(gLvl>=5?'#8f7228':gLvl>=4?'#5a4270':'#78643c');
+        const sideC=hit?'#d8bd80':chilled?'#2d5670':(gLvl>=5?'#4d3c14':gLvl>=4?'#312142':'#453820');
+        sBox(-38,37,-19,19,8,20,topC,sideC,'#221b10');
+        // High-capacity armored cargo box + forward cab
+        sBox(-36,16,-18,18,20,38,gLvl>=5?'#a88836':gLvl>=4?'#6d4f8a':'#917a48',sideC,gCol||'#ffd24c');
+        sBox(16,36,-16,16,20,34,topC,sideC,gCol||'#d9b45b');
+        this.polygon([SL(36,-13,21),SL(36,13,21),SL(30,12,33),SL(30,-12,33)],'#1d303c',gCol||'#ffd24c',1.3);
+        // Strapped high-value treasure crates on the roof rack!
+        sBox(-30,-12,-12,12,38,46,'#ffd24c','#9c7420','#fff5c2');
+        sBox(-9,10,-11,11,38,45,'#a868e8','#542d80','#e2c2ff');
+        sBox(11,17,-9,9,34,43,'#2b3038','#181b20',gCol||'#ffd24c');
+        drawGradeArmor(46,19,38);
+        const roofQ=this.at(e.x,e.y,52*s),bodyQ=this.at(e.x,e.y,26*s);
+        this.zombieAilments(e,roofQ,this.reducedMotion?0:time,bodyQ);
+        const barQ=this.at(e.x,e.y,68*s);
+        c.fillStyle='#1f190e';c.fillRect(barQ.x-barW/2,barQ.y,barW,barH);
+        c.fillStyle=gCol||'#ffd24c';c.fillRect(barQ.x-barW/2,barQ.y,barW*Math.max(0,e.hp/Math.max(1,e.maxHp)),barH);
+        this.deferText(tc=>{
+          tc.save();tc.font=`800 ${gLvl>=4?11.5:10.5}px "Malgun Gothic", Arial, sans-serif`;tc.textAlign='center';
+          tc.fillStyle=gCol||'#ffe680';tc.fillText(`${gradePrefix}수송 레이더${trTag}`,barQ.x,barQ.y-5);
+          tc.restore();
+        });
+        return;
+      }
+
+      if(isTruck){
+        // PATTERN 2a: COLOSSAL Lifted Hellfire Monster Truck (1.36x imposing scale + blazing tire arches + V8 supercharger + razor ram!)
+        const charging=rd.phase==='charge',winding=rd.phase==='windup';
+        const ms=s*1.36;
+        const ML=(lx,ly,lz=0)=>[e.x+(lx*ca-ly*sa)*ms,e.y+(lx*sa+ly*ca)*ms,lz*ms];
+        const mBox=(x0,x1,y0,y1,z0,z1,topCol,sideCol,edgeCol)=>{
+          const pts=[ML(x0,y0,0),ML(x1,y0,0),ML(x1,y1,0),ML(x0,y1,0)].map(p=>[p[0],p[1]]);
+          this.prism(pts,z0*ms,z1*ms,topCol,sideCol,edgeCol);
+        };
+        this.shadow(e.x,e.y,52*ms,36*ms,.64);
+        // 4 GIGANTIC deep-treaded offroad monster tires with glowing fiery hubs!
+        for(const wx of [-24,24]){
+          for(const side of [-1,1]){
+            const wq=this.at(...ML(wx,side*25,13.5));
+            c.save();c.translate(wq.x,wq.y);
+            // Blazing ember halo under rear tires!
+            if(wx<0){
+              c.fillStyle='rgba(255,102,24,.32)';
+              c.beginPath();c.ellipse(0,4,17*ms,11*ms,0,0,TAU);c.fill();
+            }
+            c.fillStyle='#09080a';c.strokeStyle=charging?'#ff8c38':wx<0?'#ff5a22':(gCol||'#523a3a');c.lineWidth=2.6;
+            c.beginPath();c.ellipse(0,0,14.8*ms,11.6*ms,0,0,TAU);c.fill();c.stroke();
+            c.strokeStyle='#2c282b';c.lineWidth=1.8;
+            c.beginPath();c.ellipse(0,0,11.2*ms,8.6*ms,0,0,TAU);c.stroke();
+            c.fillStyle=gLvl>=5?'#d49c24':gLvl>=4?'#7d3cc4':'#b52822';
+            c.beginPath();c.ellipse(0,0,6.0*ms,4.6*ms,0,0,TAU);c.fill();
+            c.fillStyle='#ffe28c';c.fillRect(Math.cos(wSpin)*3.4-1.5,Math.sin(wSpin)*2.4-1.5,3,3);
+            c.restore();
+          }
+        }
+        // Heavy lifted twin coil-over suspension axles & struts
+        for(const wx of [-22,22]){
+          this.line([ML(wx,-23,13),ML(wx,23,13)],'#85909c',5.2);
+          this.line([ML(wx,-16,13),ML(wx,-14,22)],'#ff8c32',3.0);
+          this.line([ML(wx,16,13),ML(wx,14,22)],'#ff8c32',3.0);
+        }
+        const topC=hit?'#ffd0c4':chilled?'#4f88a8':(charging?'#d92d20':gLvl>=5?'#8f601a':gLvl>=4?'#642878':'#a62124');
+        const sideC=hit?'#c9968a':chilled?'#2d5670':(gLvl>=5?'#4a2f0c':gLvl>=4?'#32123d':'#521014');
+        // Towering armored Monster Pickup chassis + reinforced flared wheel arches + armored cab!
+        mBox(-36,37,-19,19,20,33,topC,sideC,'#1c090b');
+        mBox(-34,-14,-18,18,31,37,'#2c191a','#1a0d0e','#ff6e38');
+        mBox(-14,17,-16,16,33,47,topC,sideC,gCol||'#ff7a3c');
+        this.polygon([ML(17,-14,34),ML(17,14,34),ML(11,13,46),ML(11,-13,46)],'#182430',gCol||'#ff8c4c',1.6);
+        // Exposed massive chrome V8 supercharger blower sticking out of the front hood + roaring intake flames!
+        mBox(19,32,-7,7,33,42,'#cfd8e2','#6b7885','#ff9838');
+        const flH=3+Math.sin(time*26)*2.5;
+        this.line([ML(23,0,42),ML(21,0,46+flH)],'#ff681c',6.5);
+        this.line([ML(23,0,42),ML(22,0,44+flH*.7)],'#fff088',3.2);
+        // Twin tall armored chrome exhaust stacks belching heat behind the cab!
+        for(const side of [-1,1]){
+          this.line([ML(-15,side*15,28),ML(-20,side*17,53)],'#cbd6e2',4.8);
+          this.line([ML(-20,side*17,52),ML(-23,side*17,58+flH)],'#ff7024',5.0);
+        }
+        // Heavy roof roll cage + twin floodlights!
+        this.line([ML(-12,-14,47),ML(12,-14,47),ML(12,14,47),ML(-12,14,47)],'#232830',3.6);
+        for(const sy of [-8,0,8]){
+          const fq=this.at(...ML(12,sy,49));
+          c.fillStyle='#fff4b8';c.beginPath();c.arc(fq.x,fq.y,2.8*ms,0,TAU);c.fill();
+        }
+        // Colossal jagged molten-tipped steel razor-ram plow across the entire nose!
+        this.line([ML(38,-23,23),ML(38,23,23)],'#1a1e26',9.5);
+        this.line([ML(38,-23,23),ML(38,23,23)],gCol||'#e6edf5',3.5);
+        for(const sy of [-19,-11,-4,4,11,19]){
+          this.line([ML(38,sy,23),ML(52,sy*.92,20)],charging?'#fff082':'#ff8a3d',3.6);
+        }
+        const roofQ=this.at(e.x,e.y,58*ms),bodyQ=this.at(e.x,e.y,34*ms);
+        this.zombieAilments(e,roofQ,this.reducedMotion?0:time,bodyQ);
+        const barQ=this.at(e.x,e.y,78*ms),tBarW=barW+18;
+        c.fillStyle='#1f1012';c.fillRect(barQ.x-tBarW/2,barQ.y,tBarW,barH+1.5);
+        c.fillStyle=charging?'#ffe066':(gCol||'#ff5842');
+        c.fillRect(barQ.x-tBarW/2,barQ.y,tBarW*Math.max(0,e.hp/Math.max(1,e.maxHp)),barH+1.5);
+        this.deferText(tc=>{
+          tc.save();tc.font=`900 ${gLvl>=4?12.5:11.5}px "Malgun Gothic", Arial, sans-serif`;tc.textAlign='center';
+          tc.fillStyle=charging||winding?'#ffe066':(gCol||'#ff8a75');
+          tc.fillText(charging?`🔥 ${gradePrefix}화염 돌진 트럭!`:winding?`⚠ ${gradePrefix}돌진 준비`:`🔥 ${gradePrefix}몬스터 트럭${trTag}`,barQ.x,barQ.y-6);
+          tc.restore();
+        });
+        return;
+      }
+
+      if(isTank){
+        // PATTERN 2b: COLOSSAL Heavy Main Battle Tank (1.40x imposing scale + ERA armor + twin fuel drums + long 120mm cannon!)
+        const aiming=rd.phase==='aim',locked=!!rd.lock;
+        const ts=s*1.40;
+        const TL=(lx,ly,lz=0)=>[e.x+(lx*ca-ly*sa)*ts,e.y+(lx*sa+ly*ca)*ts,lz*ts];
+        const tBox=(x0,x1,y0,y1,z0,z1,topCol,sideCol,edgeCol)=>{
+          const pts=[TL(x0,y0,0),TL(x1,y0,0),TL(x1,y1,0),TL(x0,y1,0)].map(p=>[p[0],p[1]]);
+          this.prism(pts,z0*ts,z1*ts,topCol,sideCol,edgeCol);
+        };
+        this.shadow(e.x,e.y,58*ts,39*ts,.66);
+        // Massive wide steel caterpillar track pods with armored mudguards & 6 heavy road wheels!
+        for(const side of [-1,1]){
+          tBox(-42,42,side>0?16:-28,side>0?28:-16,2,18,'#2c3238','#15181c',gCol||'#64707d');
+          // Heavy side armor skirt plates
+          tBox(-38,38,side>0?25:-29,side>0?29:-25,11,20,'#3e474f','#1f252b',gCol||'#8a97a3');
+          for(const rx of [-32,-20,-8,4,16,28]){
+            const wq=this.at(...TL(rx,side*23,8));
+            c.fillStyle=gCol||'#5a6672';c.beginPath();c.arc(wq.x,wq.y,3.8*ts,0,TAU);c.fill();
+            c.fillStyle='#191d22';c.beginPath();c.arc(wq.x,wq.y,1.6*ts,0,TAU);c.fill();
+          }
+        }
+        const topC=hit?'#f7dcc4':chilled?'#4f88a8':(gLvl>=5?'#635530':gLvl>=4?'#4d3d66':'#526068');
+        const sideC=hit?'#c9a68a':chilled?'#2d5670':(gLvl>=5?'#362d16':gLvl>=4?'#2a203b':'#2b343a');
+        // Broad sloped armored MBT hull + frontal reactive ERA armor blocks!
+        tBox(-39,41,-19,19,9,27,topC,sideC,'#14181c');
+        for(const sy of [-13,-4,4,13]){
+          tBox(34,43,sy-3.5,sy+3.5,14,25,'#3c464d','#1f252a',gCol||'#ff9238');
+        }
+        // Rear engine radiator deck + twin armored external fuel drums
+        tBox(-37,-18,-15,15,27,31,'#343d42','#1e2428',gCol||'#7d8b96');
+        tBox(-44,-37,-14,-2,15,24,'#7a3e28','#421f14','#d4925c');
+        tBox(-44,-37,2,14,15,24,'#7a3e28','#421f14','#d4925c');
+        // Oversized angular Main Battle Turret + commander cupola + coaxial MG + LONG 120mm heavy rifled cannon!
+        const ta=rd.turret??e.angle,ct=Math.cos(ta),st=Math.sin(ta);
+        const LT=(lx,ly,lz)=>[e.x+(lx*ct-ly*st)*ts,e.y+(lx*st+ly*ct)*ts,lz*ts];
+        const tPts=[LT(-22,-16,0),LT(19,-14,0),LT(22,-8,0),LT(22,8,0),LT(19,14,0),LT(-22,16,0)].map(p=>[p[0],p[1]]);
+        this.prism(tPts,27*ts,43*ts,hit?'#ffe4c8':(gLvl>=5?'#856f38':gLvl>=4?'#654f85':'#687780'),sideC,aiming?'#ffae42':(gCol||'#a2b2bd'));
+        // Commander cupola hatch + tactical optic
+        const cup=[LT(-12,-9,0),LT(-2,-9,0),LT(-2,-1,0),LT(-12,-1,0)].map(p=>[p[0],p[1]]);
+        this.prism(cup,43*ts,48*ts,'#4a565e','#283036',gCol||'#c0ced8');
+        // Coaxial heavy machine gun alongside main barrel
+        this.line([LT(16,8,37),LT(38,8,37)],'#1a2026',4.2*ts);
+        // Colossal long 120mm rifled cannon barrel + thermal fume extractor + muzzle brake!
+        const rec=(rd.recoil||0)*14;
+        const bStart=LT(18-rec,0,37),bMid=LT(44-rec,0,37),bEnd=LT(68-rec,0,37);
+        this.line([bStart,bEnd],'#12161a',11.2*ts);
+        this.line([bStart,bEnd],'#94a4b0',5.6*ts);
+        this.line([LT(34-rec,0,37),LT(46-rec,0,37)],'#3b444c',13.5*ts);
+        this.line([LT(60-rec,0,37),LT(70-rec,0,37)],aiming?'#ffae38':(gCol||'#ff9238'),9.2*ts);
+        if((rd.muzzle||0)>0){
+          this.line([bEnd,LT(102,0,37)],'#ff7e24',16);
+          this.line([bEnd,LT(88,0,37)],'#fff6cc',7.5);
+        }
+        const roofQ=this.at(e.x,e.y,55*ts),bodyQ=this.at(e.x,e.y,30*ts);
+        this.zombieAilments(e,roofQ,this.reducedMotion?0:time,bodyQ);
+        const barQ=this.at(e.x,e.y,74*ts),tBarW=barW+20;
+        c.fillStyle='#1a1410';c.fillRect(barQ.x-tBarW/2,barQ.y,tBarW,barH+1.5);
+        c.fillStyle=locked?'#ff3b1e':(gCol||'#ff9238');
+        c.fillRect(barQ.x-tBarW/2,barQ.y,tBarW*Math.max(0,e.hp/Math.max(1,e.maxHp)),barH+1.5);
+        this.deferText(tc=>{
+          tc.save();tc.font=`900 ${gLvl>=4?12.5:11.5}px "Malgun Gothic", Arial, sans-serif`;tc.textAlign='center';
+          tc.fillStyle=locked?'#ff8266':(gCol||'#ffc078');
+          tc.fillText(locked?`🔴 ${gradePrefix}중전차 포격!`:aiming?`🎯 ${gradePrefix}중전차 조준`:`🛡 ${gradePrefix}레이더 탱크${trTag}`,barQ.x,barQ.y-6);
+          tc.restore();
+        });
+        return;
+      }
+
+      if(isSquad){
+        // PATTERN 4: Raider Squad (3-Vehicle Allied Assault Team) — crimson-obsidian war guntruck with squad pennant!
+        this.shadow(e.x,e.y,40*s,25*s,.56);
+        for(const wx of [-22,21]){
+          for(const side of [-1,1]){
+            const wq=this.at(...SL(wx,side*20,8.5));
+            c.save();c.translate(wq.x,wq.y);
+            c.fillStyle='#0c0c0f';c.strokeStyle='#ff4c70';c.lineWidth=1.5;
+            c.beginPath();c.ellipse(0,0,8.2*s,6.4*s,0,0,TAU);c.fill();c.stroke();
+            c.fillStyle='#b8324c';c.beginPath();c.ellipse(0,0,3.2*s,2.5*s,0,0,TAU);c.fill();
+            c.restore();
+          }
+        }
+        const isLead=rd.squadRole==='leader';
+        const topHull=hit?'#ffd8e0':chilled?'#4f88a8':(isLead?'#5a2030':'#3b242c');
+        const sideHull=hit?'#c99ca8':chilled?'#2d5670':'#201218';
+        sBox(-33,33,-17,17,7,19,topHull,sideHull,'#12080c');
+        sBox(10,34,-14,14,19,23,topHull,sideHull,'#ff4c70');
+        sBox(-9,13,-14,14,19,32,topHull,sideHull,isLead?'#ffd25c':'#ff5c7c');
+        this.polygon([SL(13,-12,20),SL(13,12,20),SL(9,11,31),SL(9,-11,31)],'#261822','#ff6685',1.3);
+        // Crimson-gold tactical war stripe + squad antenna pennant!
+        for(const side of [-1,1])this.line([SL(-28,side*17.5,16),SL(28,side*17.5,16)],isLead?'#ffd25c':'#ff4c70',2.8);
+        this.line([SL(-28,-12,20),SL(-32,-12,48)],'#cfd8e2',2.0);
+        this.polygon([SL(-32,-12,48),SL(-46,-12,44),SL(-32,-12,39)],isLead?'#ffd25c':'#ff4c70','#1a0c10',1);
+        drawGradeArmor(32,17,35);
+        const ta=rd.turret??e.angle,ct=Math.cos(ta),st=Math.sin(ta);
+        const tBase=[e.x+ca*2*s,e.y+sa*2*s,34*s];
+        const tHead=this.at(tBase[0]-ct*5,tBase[1]-st*5,43*s);
+        c.fillStyle='#1f1016';c.strokeStyle='#ff4c70';c.lineWidth=1.5;
+        c.beginPath();c.arc(tHead.x,tHead.y,5.2*s,0,TAU);c.fill();c.stroke();
+        const gunStart=[tBase[0]+ct*2,tBase[1]+st*2,38*s];
+        const gunTip=[tBase[0]+ct*27*s,tBase[1]+st*27*s,38*s];
+        this.line([gunStart,gunTip],'#140d10',5.4);
+        this.line([gunStart,gunTip],'#e6cfd4',2.3);
+        if((rd.muzzle||0)>0){
+          this.line([gunTip,[tBase[0]+ct*44*s,tBase[1]+st*44*s,38*s]],'#ff5e7e',6.8);
+          this.line([gunTip,[tBase[0]+ct*36*s,tBase[1]+st*36*s,38*s]],'#ffffff',2.8);
+        }
+        const roofQ=this.at(e.x,e.y,47*s),bodyQ=this.at(e.x,e.y,25*s);
+        this.zombieAilments(e,roofQ,this.reducedMotion?0:time,bodyQ);
+        const barQ=this.at(e.x,e.y,60*s);
+        c.fillStyle='#210f14';c.fillRect(barQ.x-barW/2,barQ.y,barW,barH);
+        c.fillStyle=isLead?'#ffd25c':'#ff4c70';c.fillRect(barQ.x-barW/2,barQ.y,barW*Math.max(0,e.hp/Math.max(1,e.maxHp)),barH);
+        const sqTag=rd.squadId?`#${rd.squadId}`:'';
+        this.deferText(tc=>{
+          tc.save();tc.font=`800 ${gLvl>=4?11:10}px "Malgun Gothic", Arial, sans-serif`;tc.textAlign='center';
+          tc.fillStyle=isLead?'#ffe084':'#ff7894';
+          tc.fillText(`⚔ ${gradePrefix}스쿼드${sqTag}${isLead?' 대장':''}${trTag}`,barQ.x,barQ.y-4);
+          tc.restore();
+        });
+        return;
+      }
+
+      // PATTERN 3: Zombie-Hunting Scavenger Raider — teal-steel wasteland pickup visibly carrying cargo & towing trailer!
+      this.shadow(e.x,e.y,38*s,24*s,.54);
+      for(const wx of [-21,20]){
+        for(const side of [-1,1]){
+          const wq=this.at(...SL(wx,side*19,8));
+          c.save();c.translate(wq.x,wq.y);
+          c.fillStyle='#0e1012';c.strokeStyle=gCol||'#344a48';c.lineWidth=1.4;
+          c.beginPath();c.ellipse(0,0,7.8*s,6.2*s,0,0,TAU);c.fill();c.stroke();
+          c.fillStyle=gCol||'#4e8c82';c.beginPath();c.ellipse(0,0,3.2*s,2.5*s,0,0,TAU);c.fill();
+          c.fillStyle='#d0fff5';c.fillRect(Math.cos(wSpin)*1.8-1,Math.sin(wSpin)*1.3-1,2,2);
+          c.restore();
+        }
+      }
+      const topHull=hit?'#d8fff6':chilled?'#4f88a8':(gLvl>=5?'#7a6328':gLvl>=4?'#4d3666':gLvl>=3?'#2d4f6e':'#2f635e');
+      const sideHull=hit?'#9cd4c8':chilled?'#2d5670':(gLvl>=5?'#423414':gLvl>=4?'#291a38':gLvl>=3?'#192f42':'#1a3836');
+      sBox(-32,31,-16,16,7,18,topHull,sideHull,'#102120');
+      sBox(10,33,-13,13,18,22,topHull,sideHull,gCol||'#58d6b8');
+      sBox(-8,12,-14,14,18,31,topHull,sideHull,gCol||'#70ebd0');
+      this.polygon([SL(12,-12,19),SL(12,12,19),SL(8,11,30),SL(8,-11,30)],'#182d36',gCol||'#58d6b8',1.2);
+      // Visible packed cargo crates in the rear pickup bed proportional to carried weight!
+      const kg=rd.cargoKg||0;
+      const bedH=Math.min(34,21+kg*.12);
+      sBox(-30,-10,-12,12,18,bedH,'#8c734b','#57452c',gCol||'#d4ba88');
+      drawGradeArmor(31,16,34);
+      // Roof gunner + MG
+      const ta=rd.turret??e.angle,ct=Math.cos(ta),st=Math.sin(ta);
+      const tBase=[e.x+ca*2*s,e.y+sa*2*s,33*s];
+      const tHead=this.at(tBase[0]-ct*5,tBase[1]-st*5,42*s);
+      c.fillStyle='#132224';c.strokeStyle=gCol||'#58d6b8';c.lineWidth=1.4;
+      c.beginPath();c.arc(tHead.x,tHead.y,5*s,0,TAU);c.fill();c.stroke();
+      const gunStart=[tBase[0]+ct*2,tBase[1]+st*2,37*s];
+      const gunTip=[tBase[0]+ct*26*s,tBase[1]+st*26*s,37*s];
+      this.line([gunStart,gunTip],'#11191a',5.2);
+      this.line([gunStart,gunTip],'#c8deda',2.2);
+      if((rd.muzzle||0)>0){
+        this.line([gunTip,[tBase[0]+ct*42*s,tBase[1]+st*42*s,37*s]],gCol||'#7ef5d8',6.4);
+        this.line([gunTip,[tBase[0]+ct*35*s,tBase[1]+st*35*s,37*s]],'#ffffff',2.6);
+      }
+      const roofQ=this.at(e.x,e.y,45*s),bodyQ=this.at(e.x,e.y,24*s);
+      this.zombieAilments(e,roofQ,this.reducedMotion?0:time,bodyQ);
+      const barQ=this.at(e.x,e.y,58*s);
+      c.fillStyle='#101d1c';c.fillRect(barQ.x-barW/2,barQ.y,barW,barH);
+      c.fillStyle=gCol||'#58d6b8';c.fillRect(barQ.x-barW/2,barQ.y,barW*Math.max(0,e.hp/Math.max(1,e.maxHp)),barH);
+      this.deferText(tc=>{
+        tc.save();tc.font=`800 ${gLvl>=4?11:10}px "Malgun Gothic", Arial, sans-serif`;tc.textAlign='center';
+        tc.fillStyle=gCol||'#8ff5de';tc.fillText(`${gradePrefix}사냥 레이더${trTag}`,barQ.x,barQ.y-4);
+        tc.restore();
+      });
+    }
+    friendlyRescueVehicle(rv,time){
+      const c=this.ctx,ca=Math.cos(rv.angle),sa=Math.sin(rv.angle);
+      const L=(lx,ly,lz=0)=>[rv.x+lx*ca-ly*sa,rv.y+lx*sa+ly*ca,lz];
+      const box=(x0,x1,y0,y1,z0,z1,topCol,sideCol,edgeCol)=>{
+        const pts=[L(x0,y0,0),L(x1,y0,0),L(x1,y1,0),L(x0,y1,0)].map(p=>[p[0],p[1]]);
+        this.prism(pts,z0,z1,topCol,sideCol,edgeCol);
+      };
+      const wSpin=(rv.odometer||0)*.08;
+      this.shadow(rv.x,rv.y,56,34,.56);
+      // 6x6 Heavy Allied Armored Rescue Carrier wheels
+      for(const wx of [-33,-2,29]){
+        for(const side of [-1,1]){
+          const wq=this.at(...L(wx,side*26,9.5));
+          c.save();c.translate(wq.x,wq.y);
+          c.fillStyle='#10161c';c.strokeStyle='#435461';c.lineWidth=1.5;
+          c.beginPath();c.ellipse(0,0,9.2,7.2,0,0,TAU);c.fill();c.stroke();
+          c.fillStyle='#88a8b5';c.beginPath();c.ellipse(0,0,3.8,2.9,0,0,TAU);c.fill();
+          c.fillStyle='#d8fff0';c.fillRect(Math.cos(wSpin)*2.2-1,Math.sin(wSpin)*1.5-1,2,2);
+          c.restore();
+        }
+      }
+      // Reinforced armored hull (tactical slate + clean rescue white + emerald livery)
+      box(-48,47,-23,23,9,24,'#4d646b','#2a393f','#8db0b8');
+      // Armored front engine hood & bullbar
+      box(22,49,-20,20,24,29,'#c2d6dc','#6e8991','#52ffa8');
+      this.line([L(50,-22,15),L(50,22,15)],'#202b30',6.5);
+      this.line([L(50,-22,15),L(50,22,15)],'#b5ccd4',2.6);
+      // Tall troop transport / medical rescue bay + armored cab
+      box(-45,24,-21,21,24,44,'#e4f0f4','#7e9aa3','#52ffa8');
+      // Emerald rescue stripe along both sides
+      for(const side of [-1,1]){
+        this.line([L(-43,side*21.6,31),L(22,side*21.6,31)],'#52ffa8',4.2);
+      }
+      // Armored panoramic cab windshield
+      this.polygon([L(24,-18,26),L(24,18,26),L(19,17,41),L(19,-17,41)],'#1a3f4e','#8ee8ff',1.4);
+      // Roof Allied Rescue emblem (emerald cross + chevrons) & emergency lightbar
+      this.line([L(-24,0,45),L(-6,0,45)],'#52ffa8',5.2);
+      this.line([L(-15,-9,45),L(-15,9,45)],'#52ffa8',5.2);
+      box(10,18,-15,15,44,48,'#243238','#152024','#64d2ff');
+      const alt=Math.sin((this.idleTime||time)*16)>0;
+      const bL=this.at(...L(14,-10,48)),bR=this.at(...L(14,10,48));
+      c.fillStyle=alt?'#52ffa8':'#1d5940';c.beginPath();c.arc(bL.x,bL.y,3.8,0,TAU);c.fill();
+      c.fillStyle=alt?'#1e4d66':'#64d2ff';c.beginPath();c.arc(bR.x,bR.y,3.8,0,TAU);c.fill();
+      // Bright twin headlights & rear amber-red convoy tail lamps
+      for(const side of [-1,1]){
+        const hq=this.at(...L(49,side*15,19));
+        c.fillStyle='#ffffff';c.beginPath();c.arc(hq.x,hq.y,3.2,0,TAU);c.fill();
+        const tq=this.at(...L(-48,side*16,20));
+        c.fillStyle='#ff5268';c.fillRect(tq.x-2.4,tq.y-1.8,4.8,3.6);
+      }
+      if(this.state!=='ended'){
+        const lq=this.at(rv.x,rv.y,68);
+        this.deferText(tc=>{
+          tc.save();tc.font='800 12px "Malgun Gothic", Arial, sans-serif';tc.textAlign='center';
+          const lbl='★ 아군 구조 호송차';
+          const tw=tc.measureText(lbl).width+16;
+          tc.fillStyle='rgba(8,38,26,.92)';tc.strokeStyle='#52ffa8';tc.lineWidth=1.6;
+          tc.fillRect(lq.x-tw/2,lq.y-15,tw,21);tc.strokeRect(lq.x-tw/2,lq.y-15,tw,21);
+          tc.fillStyle='#96ffd0';tc.fillText(lbl,lq.x,lq.y);
+          tc.restore();
+        });
+      }
+    }
+    fleshWallEnemy(e,time){
+      const c=this.ctx,w=e.wall;
+      if(!w)return;
+      const now=this.vehicleState?.time||time;
+      const ax=Math.cos(w.axisAngle),ay=Math.sin(w.axisAngle);
+      const fx=Math.cos(w.facingAngle),fy=Math.sin(w.facingAngle);
+      const halfSpan=w.halfSpan||225,depth=36;
+      const L=(along,front,z=0)=>[e.x+ax*along+fx*front,e.y+ay*along+fy*front,z];
+      const stunned=now<(w.stunUntil||0),charging=w.phase==='charge',regen=!!w.regenerating;
+
+      // 1) Draw active telegraphed acid mortar landing circles!
+      for(const pool of w.mortarPools||[]){
+        const prog=Math.min(1,pool.t/pool.delay);
+        const pq=this.at(pool.x,pool.y,2);
+        c.save();
+        c.fillStyle=`rgba(168,255,66,${(.14+.16*prog).toFixed(3)})`;
+        c.strokeStyle=prog>.72?'#ff4268':'#a8ff42';c.lineWidth=2.2;
+        c.beginPath();c.ellipse(pq.x,pq.y,pool.r*.95,pool.r*.56,0,0,TAU);c.fill();c.stroke();
+        c.fillStyle='rgba(255,66,104,.28)';
+        c.beginPath();c.ellipse(pq.x,pq.y,pool.r*.95*prog,pool.r*.56*prog,0,0,TAU);c.fill();
+        c.restore();
+      }
+
+      // 2) Grotesque organic ground shadow & bio-ooze tendrils
+      this.polygon([L(-halfSpan-18,-depth-16,1),L(halfSpan+18,-depth-16,1),L(halfSpan+18,depth+22,1),L(-halfSpan-18,depth+22,1)],'rgba(32,8,16,.66)');
+      // Pulsing flesh rampart body segments across the entire exit corridor!
+      const hitFlash=e.hit>0;
+      const bodyTop=hitFlash?'#c25870':regen?'#4d7858':'#5c1f30';
+      const bodySide=hitFlash?'#8a3248':regen?'#2b4a36':'#38101c';
+      const veinCol=stunned?'#7ce8ff':regen?'#66ff9e':charging?'#c8ff52':'#ff3b6b';
+      const segs=7,segW=(halfSpan*2)/segs;
+      for(let i=0;i<segs;i++){
+        const a0=-halfSpan+i*segW,a1=a0+segW+4;
+        const bulge=Math.sin(time*3.2+i*1.15)*4;
+        const sh=54+(i%2===0?14:4)+Math.sin(time*2.6+i)*3;
+        this.prism([L(a0,-depth*.75,0).slice(0,2),L(a1,-depth*.75,0).slice(0,2),L(a1,depth*.85+bulge,0).slice(0,2),L(a0,depth*.85+bulge,0).slice(0,2)],0,sh,bodyTop,bodySide,veinCol);
+        // Embedded fused zombie torso, skull & writhing clawed arms along the living wall!
+        const midA=(a0+a1)*.5;
+        const reach=Math.sin(time*5.2+i*1.7)*7;
+        const headQ=this.at(...L(midA,depth*.55,sh+10));
+        c.fillStyle=hitFlash?'#ffd8e0':'#160b10';
+        c.strokeStyle=veinCol;c.lineWidth=1.6;
+        c.beginPath();c.arc(headQ.x,headQ.y,7.2,0,TAU);c.fill();c.stroke();
+        // Glowing infected eyes
+        c.fillStyle=stunned?'#8ef5ff':charging?'#e4ff66':'#ff3658';
+        c.fillRect(headQ.x-3,headQ.y-1.5,2.2,2.2);c.fillRect(headQ.x+1,headQ.y-1.5,2.2,2.2);
+        // Reaching zombie arms protruding forward from the wall
+        this.line([L(midA-10,depth*.5,sh*.75),L(midA-14,depth+14+reach,sh*.65)],'#240c14',4.2);
+        this.line([L(midA-10,depth*.5,sh*.75),L(midA-14,depth+14+reach,sh*.65)],'#a64a5e',1.6);
+        this.line([L(midA+10,depth*.5,sh*.75),L(midA+14,depth+16-reach,sh*.62)],'#240c14',4.2);
+        this.line([L(midA+10,depth*.5,sh*.75),L(midA+14,depth+16-reach,sh*.62)],'#a64a5e',1.6);
+      }
+      // 5 glowing acid-spitter bio-maws along wall front (flare bright lime while charging ranged volley!)
+      for(const off of [-165,-82,0,82,165]){
+        const mq=this.at(...L(off,depth*.95,38));
+        const rMaw=charging?8.5+Math.sin(time*28)*2.2:5.5;
+        c.save();
+        c.fillStyle=stunned?'#5cb2ff':charging?'#c4ff4d':'#82ff4a';
+        c.globalAlpha=charging?.95:.65;
+        c.beginPath();c.arc(mq.x,mq.y,rMaw,0,TAU);c.fill();
+        c.fillStyle='#ffffff';c.beginPath();c.arc(mq.x,mq.y,rMaw*.42,0,TAU);c.fill();
+        c.restore();
+      }
+
+      // 3) Dedicated Segmented Boss HP Bar & 30s Regeneration Countdown HUD!
+      const hq=this.at(e.x,e.y,112);
+      const ratio=Math.max(0,Math.min(1,e.hp/Math.max(1,e.maxHp)));
+      const idleSec=w.lastDamagedAt>=0?Math.max(0,now-w.lastDamagedAt):0;
+      const remainRegen=Math.max(0,Math.ceil(30-idleSec));
+      this.deferText(tc=>{
+        tc.save();tc.textAlign='center';
+        const bw=210,bh=10;
+        tc.fillStyle='rgba(14,10,18,.92)';tc.strokeStyle=regen?'#5fe397':stunned?'#67c8e6':'#ff4268';tc.lineWidth=1.6;
+        tc.fillRect(hq.x-bw/2-8,hq.y-30,bw+16,52);tc.strokeRect(hq.x-bw/2-8,hq.y-30,bw+16,52);
+        tc.font='800 12px "Malgun Gothic", Arial, sans-serif';
+        tc.fillStyle='#ff8fa6';
+        tc.fillText(`☠ 살점 장벽 · ${Math.ceil(e.hp).toLocaleString()} / ${e.maxHp.toLocaleString()}`,hq.x,hq.y-14);
+        tc.fillStyle='#1b1219';tc.fillRect(hq.x-bw/2,hq.y-6,bw,bh);
+        tc.fillStyle=regen?'#5fe397':'#ff3b60';tc.fillRect(hq.x-bw/2,hq.y-6,bw*ratio,bh);
+        tc.font='700 10px "Malgun Gothic", Arial, sans-serif';
+        const sub=stunned?`⚡ EMP 원거리 마비 (${Math.ceil(w.stunUntil-now)}초)`
+          :regen?'✚ 30초 미피격 · 체력 생체 재생 중!'
+          :(e.hp<e.maxHp&&w.lastDamagedAt>=0)?`체력 재생까지 ${remainRegen}초 · 폭탄·화염·EMP·공습 특효`
+          :'화력 돌파 또는 소모품(폭탄·화염·EMP·공습) 총동원';
+        tc.fillStyle=stunned?'#8ce9ff':regen?'#7dffb2':'#ffd98a';
+        tc.fillText(sub,hq.x,hq.y+16);
+        tc.restore();
+      });
+    }
+    _advanceMarineGait(e,time,targetFreq,speedFactor){
+      const dt=(e._gaitTime!==undefined&&time>=e._gaitTime&&time-e._gaitTime<0.35)?(time-e._gaitTime):0.016;
+      e._gaitTime=time;
+      if(e._gaitPhase===undefined){
+        e._gaitPhase=(e.phase||0);
+        e._gaitFreq=targetFreq;
+        e._moveBlend=speedFactor;
+      }
+      const sm=Math.min(1,dt*6.2);
+      e._gaitFreq+=(targetFreq-e._gaitFreq)*sm;
+      e._moveBlend+=(speedFactor-e._moveBlend)*Math.min(1,dt*5.0);
+      if(!this.reducedMotion)e._gaitPhase+=dt*e._gaitFreq;
+      return {phase:e._gaitPhase,blend:e._moveBlend,dt};
+    }
+    _bioStep(phase){
+      // Asymmetric Biomechanical Gait: 62% firm ground push stance + 38% smooth arched swing lift with trailing claw drag!
+      const u=((phase/TAU)%1+1)%1;
+      const stance=0.62;
+      if(u<stance){
+        const t=u/stance;
+        return {swing:1-2*t,lift:0,drag:Math.sin(t*Math.PI)*0.22,planted:true};
+      }
+      const t=(u-stance)/(1-stance);
+      const st=t*t*(3-2*t);
+      return {swing:-1+2*st,lift:Math.pow(Math.sin(t*Math.PI),1.32),drag:-Math.sin(t*Math.PI)*0.90,planted:false};
+    }
+    seaSharkBoss(e,time){
+      // Colossal Tangled-Fish Colony Shark ('심해 군체 상어') —
+      // Overhauled with Bloodborne 'The One Reborn'-inspired grotesque multi-jointed corpse/bone tripod legs,
+      // dangling weeping pale human arms off joints, withered belly legs, AND fluid continuous biomechanical gait!
+      const c=this.ctx,s=e.r/46,cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+      const phase=e.finale?.phase||'pursuit';
+      const up=e.z||0,spd=Math.hypot(e.vx||0,e.vy||0),moving=spd>5,charged=phase==='charge',howling=phase==='howl';
+      const windup=phase==='windup',recovering=phase==='recovery';
+      const tAnim=this.reducedMotion?0:time;
+
+      // Smoothly integrated continuous gait (ZERO snapping/stiff phase jumps when switching idle <-> walk <-> charge!)
+      const targetFreq=charged?9.8:moving?Math.min(7.4,3.4+spd*0.022):1.55;
+      const targetBlend=charged?1.32:moving?Math.min(1.08,0.42+spd*0.0045):0.12;
+      const gait=this._advanceMarineGait(e,tAnim,targetFreq,targetBlend);
+      const ph=gait.phase,mb=gait.blend;
+
+      // 3-Legged Tripod Asymmetric Biomechanical Steps (120 degrees apart!)
+      const stL=this._bioStep(ph);
+      const stR=this._bioStep(ph+TAU/3);
+      const stB=this._bioStep(ph+TAU*2/3);
+
+      // Organic Heavy Weight-Shift: torso sways toward planted leg & heaves smoothly on each heavy footfall!
+      const swayY=(stR.lift-stL.lift)*3.8*mb;
+      const heaveZ=((stL.lift+stR.lift+stB.lift)*1.5-1.4)*mb+Math.sin(tAnim*2.4)*1.5;
+      const tailWag=Math.sin(ph*0.72)*(4.5+9.5*mb);
+      const wriggle=Math.sin(tAnim*(howling?10.5:5.2));
+      const crouch=(windup?11:recovering?6:charged?4:0)-heaveZ;
+      const liftHead=howling?25:windup?-7:charged?-5:0;
+
+      const hit=e.hit>0,slowTint=e.slow>0;
+      const darkOutline='#0d0509';
+      const edgeCol=hit?'#fff2e8':slowTint?'#9be8ff':'#ffa2b0';
+      const fleshCore=hit?'#5e2430':slowTint?'#1c4f73':'#12060b';
+      const seamCol=hit?'#ffccd6':slowTint?'#5ec6e8':'#9c324c';
+      const boneCol=hit?'#ffffff':slowTint?'#c6f2ff':'#e8bec8';
+      const eyeCol=slowTint?'#aef4ff':'#ff2e55';
+
+      // Body-shifted coordinate transform vs ground-referenced leg transform (feet plant cleanly without sliding with torso sway!)
+      const Lg=(lx,ly,lz)=>[e.x+(lx*cos-ly*sin)*s,e.y+(lx*sin+ly*cos)*s,Math.max(0,lz*s)+up];
+      const L=(lx,ly,lz)=>[e.x+(lx*cos-(ly+swayY)*sin)*s,e.y+(lx*sin+(ly+swayY)*cos)*s,Math.max(0,(lz-crouch)*s)+up];
+      const P=(lx,ly,lz)=>this.at(...L(lx,ly,lz));
+
+      c.save();c.lineCap='round';c.lineJoin='round';
+      const shSc=Math.max(.42,1-up/340);
+      this.shadow(e.x,e.y,72*s*shSc,48*s*shSc,.66*shSc);
+
+      if(e.leash&&!e.leash.aggro){
+        const gVeh=this.vehicleState;
+        const dP=gVeh?Math.hypot(gVeh.x-e.x,gVeh.y-e.y):9999;
+        if(dP<e.leash.sightRange+520){
+          this.floor(fc=>{
+            fc.save();
+            fc.strokeStyle='rgba(255,162,176,.46)';
+            fc.lineWidth=2.6;
+            fc.setLineDash([14,10]);
+            fc.beginPath();fc.arc(e.x,e.y,e.leash.sightRange,0,TAU);fc.stroke();
+            fc.setLineDash([]);
+            fc.restore();
+          });
+        }
+      }
+
+      // 1) THREE BLOODBORNE 'THE ONE REBORN' GROTESQUE AMALGAM TRIPOD LEGS:
+      //    4-Segment Ossified Corpse-Bone Limbs (Gnarled Hip Lump -> Inverted Bony Knee -> Bowed Tibia -> Splayed 5-Digit Grasping Hand-Claw)
+      //    + Limp Weeping Corpse Arms dangling organically from knees & hips + 4 Withered Belly Legs!
+      const stepAmp=15.5*mb,liftAmp=14.5*mb;
+      const buildRebornLeg=(hipPt,sideY,baseX,baseY,st,seedSign,isRear)=>{
+        const fx=baseX+st.swing*stepAmp*(isRear?0.85:1.0);
+        const fy=baseY+(isRear?tailWag*0.35:sideY*st.lift*3.2);
+        const fz=1.5+st.lift*liftAmp;
+        // High inverted grotesque arachnid/corpse knee that arches smoothly upward when lifted!
+        const kx=(hipPt[0]+fx)*0.5+(isRear?-8:6)+st.swing*stepAmp*0.32;
+        const ky=(hipPt[1]+fy)*0.5+(isRear?tailWag*0.20:sideY*12.5);
+        const kz=37+st.lift*13.5-crouch*0.4;
+        // Crooked mid-shin bone bend with natural trailing ankle lag!
+        const ax=fx-st.drag*4.8+(isRear?4:-4);
+        const ay=fy+(isRear?0:sideY*3.2);
+        const az=13+st.lift*9.5;
+
+        const pHip=L(hipPt[0],hipPt[1],hipPt[2]);
+        const pKnee=Lg(kx,ky,kz);
+        const pAnk=Lg(ax,ay,az);
+        const pFoot=Lg(fx,fy,fz);
+        const spread=st.planted?1.15:0.72; // Grasping corpse-fingers splay wide on touchdown, curl inward during swing!
+        const curlZ=st.planted?0.4:(st.lift*6.5);
+        // 5 Splayed Grasping Pale Corpse-Hand Talons!
+        const digits=isRear?[
+          [pFoot,Lg(fx-13*spread,fy-14*spread,curlZ)],
+          [pFoot,Lg(fx-16*spread,fy-6*spread,curlZ)],
+          [pFoot,Lg(fx-17*spread,fy,curlZ)],
+          [pFoot,Lg(fx-16*spread,fy+6*spread,curlZ)],
+          [pFoot,Lg(fx-13*spread,fy+14*spread,curlZ)]
+        ]:[
+          [pFoot,Lg(fx+14*spread,fy+sideY*4*spread,curlZ)],
+          [pFoot,Lg(fx+11*spread,fy+sideY*12*spread,curlZ)],
+          [pFoot,Lg(fx+4*spread,fy+sideY*16*spread,curlZ)],
+          [pFoot,Lg(fx-4*spread,fy+sideY*14*spread,curlZ)],
+          [pFoot,Lg(fx-10*spread,fy+sideY*8*spread,curlZ)]
+        ];
+        // Weeping limp human corpse arms dangling from knee & upper thigh (lagging smoothly with swing motion!)
+        const pend=Math.sin(tAnim*3.4+seedSign*2.1)*3.6-st.swing*5.2;
+        const pend2=Math.cos(tAnim*2.9+seedSign*1.3)*3.0-st.drag*4.5;
+        const danglingArms=[
+          [pKnee,Lg(kx+pend*0.55,ky+sideY*5.5,Math.max(4,kz-14)),Lg(kx+pend,ky+sideY*7.2,Math.max(2,kz-25))],
+          [pKnee,Lg(kx-4+pend2*0.6,ky+sideY*2.5,Math.max(4,kz-12)),Lg(kx-6+pend2,ky+sideY*4.0,Math.max(2,kz-22))],
+          [pAnk,Lg(ax+pend2*0.5,ay+sideY*5.0,Math.max(2,az-7)),Lg(ax+pend2*0.9,ay+sideY*6.5,Math.max(1,az-12))]
+        ];
+        // Gnarled bone-spur protrusions jutting out of the inverted knee joint + fleshy fin membrane web
+        const boneSpurs=[
+          [pKnee,Lg(kx+(isRear?-7:7),ky+(isRear?-6:sideY*8),kz+9)],
+          [pKnee,Lg(kx+(isRear?-10:2),ky+(isRear?6:sideY*5),kz+6)]
+        ];
+        const finWeb=[pHip,L(hipPt[0]-16,hipPt[1]+(isRear?0:sideY*15),hipPt[2]-4),pKnee];
+        const kneeSkull=Lg(kx+(isRear?-2:2),ky+(isRear?0:sideY*2.5),kz+2.5);
+        return {stalk:[pHip,pKnee,pAnk,pFoot],digits,danglingArms,boneSpurs,finWeb,kneeSkull,pHip,pKnee,pAnk,pFoot};
+      };
+
+      const tripodLegs=[
+        buildRebornLeg([16,-16,39],-1,32,-46,stL,-1,false),
+        buildRebornLeg([16,16,39],1,32,46,stR,1,false),
+        buildRebornLeg([-20,tailWag*0.16,35],0,-36,0,stB,2.4,true)
+      ];
+
+      // 4 Withered Dead Corpse-Legs hanging & twitching beneath the shark's torso (signature Bloodborne The One Reborn detail!)
+      const bellyDeadLegs=[];
+      for(let i=0;i<4;i++){
+        const side=i%2?-1:1,bx=4-Math.floor(i/2)*16;
+        const tw=Math.sin(tAnim*4.2+i*1.9)*3.8-stL.swing*2.2*mb;
+        const p0=L(bx,side*10,33);
+        const p1=L(bx+tw*0.5,side*15,21+Math.cos(tAnim*3.6+i)*2.2);
+        const p2=L(bx+tw,side*13,11+Math.sin(tAnim*5.1+i)*2.5);
+        bellyDeadLegs.push([p0,p1,p2]);
+      }
+
+      // 2) COLOSSAL SHARK BODY SEGMENTS, DORSAL FIN, HIGH CRESCENT TAIL & TANGLED FISH MASS!
+      const segs=[
+        {pt:P(-46,tailWag*.85,43),rx:9.5,ry:8.0},
+        {pt:P(-30,tailWag*.40,44),rx:15.5,ry:13.0},
+        {pt:P(-10,tailWag*.12,46),rx:22.2,ry:18.2},
+        {pt:P(12,0,47+liftHead*.25),rx:22.8,ry:19.0},
+        {pt:P(31,0,44+liftHead*.55),rx:16.5,ry:14.0},
+        {pt:P(48,0,41+liftHead*.75),rx:11.2,ry:9.2}
+      ];
+      const dorsalPoly=[P(12,0,59+liftHead*.2),P(-15,tailWag*.15,90+wriggle*2),P(-25,tailWag*.25,56),P(0,0,56)];
+      const tailPoly=[
+        P(-44,tailWag*.82,45),
+        P(-72,tailWag*1.38-5,79+wriggle*3),
+        P(-58,tailWag*1.08,47),
+        P(-69,tailWag*1.26+5,29-wriggle*2)
+      ];
+      const fishClusters=[
+        {head:P(26,-15,51+liftHead*.3), tail:P(12,-25,57+wriggle*2),  forkA:P(6,-29,62+wriggle*2),  forkB:P(7,-26,52+wriggle*2),  r:6.2},
+        {head:P(24,15,51+liftHead*.3),  tail:P(10,25,56-wriggle*2),   forkA:P(4,29,61-wriggle*2),   forkB:P(5,26,51-wriggle*2),   r:6.2},
+        {head:P(5,-19,48),              tail:P(-10,-28,54-wriggle*2), forkA:P(-17,-32,59-wriggle*2),forkB:P(-15,-29,49-wriggle*2),r:6.8},
+        {head:P(5,19,48),               tail:P(-10,28,53+wriggle*2),  forkA:P(-17,32,58+wriggle*2), forkB:P(-15,29,48+wriggle*2), r:6.8},
+        {head:P(-14,-16,46+tailWag*.15),tail:P(-29,-24,52+wriggle*2), forkA:P(-36,-28,57+wriggle*2),forkB:P(-35,-25,47+wriggle*2),r:6.0},
+        {head:P(-14,16,46+tailWag*.15), tail:P(-29,24,51-wriggle*2),  forkA:P(-36,28,56-wriggle*2), forkB:P(-35,25,46-wriggle*2), r:6.0},
+        {head:P(8,0,62+liftHead*.2),    tail:P(-7,-6,72+wriggle*2),   forkA:P(-13,-9,77+wriggle*2), forkB:P(-12,-5,68+wriggle*2), r:5.8},
+        {head:P(-8,0,61),               tail:P(-23,7,71-wriggle*2),   forkA:P(-29,10,76-wriggle*2), forkB:P(-28,6,67-wriggle*2),  r:5.6},
+        {head:P(36,-8,49+liftHead*.55), tail:P(24,-18,57),            forkA:P(18,-22,61),           forkB:P(19,-18,53),           r:5.2},
+        {head:P(36,8,49+liftHead*.55),  tail:P(24,18,57),             forkA:P(18,22,61),            forkB:P(19,18,53),            r:5.2},
+        {head:P(18,-26,35),             tail:P(6,-35,39+wriggle*2),   forkA:P(0,-39,43+wriggle*2),  forkB:P(1,-35,35+wriggle*2),  r:5.0},
+        {head:P(18,26,35),              tail:P(6,35,39-wriggle*2),    forkA:P(0,39,43-wriggle*2),   forkB:P(1,35,35-wriggle*2),   r:5.0}
+      ];
+
+      // 3-Pass Unified Silhouette Rendering (#0d0509 outline -> #ffa2b0 crimson rim -> #12060b dark amalgam core!)
+      const layers=[
+        [darkOutline,15.5,6.4,5.4,4.5],
+        [edgeCol,11.6,4.5,3.7,2.2],
+        [fleshCore,6.2,2.1,1.7,0]
+      ];
+      for(const [col,legW,clawW,armW,pad] of layers){
+        c.strokeStyle=col;c.fillStyle=col;
+        // Withered belly dead-legs dangling underneath the shark mass
+        c.lineWidth=armW*s;
+        c.beginPath();
+        for(const dl of bellyDeadLegs){
+          const q0=this.at(...dl[0]),q1=this.at(...dl[1]),q2=this.at(...dl[2]);
+          c.moveTo(q0.x,q0.y);c.lineTo(q1.x,q1.y);c.lineTo(q2.x,q2.y);
+        }
+        c.stroke();
+
+        // 3 Bloodborne Reborn Grotesque Tripod Amalgam Legs!
+        for(const leg of tripodLegs){
+          const stPts=leg.stalk.map(pt=>this.at(...pt));
+          // Tapered muscular upper thigh + sinuous lower bone shin
+          c.lineWidth=legW*s;
+          c.beginPath();c.moveTo(stPts[0].x,stPts[0].y);c.lineTo(stPts[1].x,stPts[1].y);c.stroke();
+          c.lineWidth=(legW*0.78)*s;
+          c.beginPath();c.moveTo(stPts[1].x,stPts[1].y);c.lineTo(stPts[2].x,stPts[2].y);c.lineTo(stPts[3].x,stPts[3].y);c.stroke();
+          // Bulbous gnarled hip & fused-skull knee knobs
+          const hipQ=stPts[0],knQ=this.at(...leg.kneeSkull),ankQ=stPts[2];
+          c.beginPath();c.arc(hipQ.x,hipQ.y,(8.5+pad*.7)*s,0,TAU);c.fill();
+          c.beginPath();c.arc(knQ.x,knQ.y,(7.6+pad*.7)*s,0,TAU);c.fill();
+          c.beginPath();c.arc(ankQ.x,ankQ.y,(4.8+pad*.5)*s,0,TAU);c.fill();
+          // Fleshy shredded fin-membrane web stretching between flank and bony knee
+          const wPts=leg.finWeb.map(pt=>this.at(...pt));
+          c.beginPath();c.moveTo(wPts[0].x,wPts[0].y);c.lineTo(wPts[1].x,wPts[1].y);c.lineTo(wPts[2].x,wPts[2].y);c.closePath();
+          c.fill();if(pad>0){c.lineWidth=(pad*1.9)*s;c.stroke();}
+          // Protruding jagged bone spurs erupting from the inverted knee!
+          c.lineWidth=clawW*s;
+          c.beginPath();
+          for(const sp of leg.boneSpurs){const a=this.at(...sp[0]),b=this.at(...sp[1]);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
+          c.stroke();
+          // Splayed 5-digit grasping corpse-hand claws!
+          c.lineWidth=(clawW*0.92)*s;
+          c.beginPath();
+          for(const dg of leg.digits){const a=this.at(...dg[0]),b=this.at(...dg[1]);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
+          c.stroke();
+          // Limp weeping pale corpse arms dangling & swaying from every joint!
+          c.lineWidth=armW*s;
+          c.beginPath();
+          for(const da of leg.danglingArms){
+            const q0=this.at(...da[0]),q1=this.at(...da[1]),q2=this.at(...da[2]);
+            c.moveTo(q0.x,q0.y);c.lineTo(q1.x,q1.y);c.lineTo(q2.x,q2.y);
+          }
+          c.stroke();
+        }
+        // Shark Dorsal Fin & Crescent Tail Fin
+        for(const poly of [tailPoly,dorsalPoly]){
+          c.beginPath();c.moveTo(poly[0].x,poly[0].y);
+          for(let i=1;i<poly.length;i++)c.lineTo(poly[i].x,poly[i].y);
+          c.closePath();c.fill();
+          if(pad>0){c.lineWidth=(pad*2.1)*s;c.stroke();}
+        }
+        // Main Shark Torso Segments
+        for(const sg of segs){
+          c.beginPath();c.ellipse(sg.pt.x,sg.pt.y,(sg.rx+pad)*s,(sg.ry+pad)*s,0,0,TAU);c.fill();
+        }
+        // Intertwined Fish Masses + Forked Fish Tails bulging over the shark body!
+        for(const fc of fishClusters){
+          c.beginPath();c.ellipse(fc.head.x,fc.head.y,(fc.r+pad*.85)*s,(fc.r*.76+pad*.85)*s,0,0,TAU);c.fill();
+          c.lineWidth=(fc.r*.92+pad*.9)*s;
+          c.beginPath();c.moveTo(fc.head.x,fc.head.y);c.lineTo(fc.tail.x,fc.tail.y);c.stroke();
+          c.beginPath();c.moveTo(fc.tail.x,fc.tail.y);c.lineTo(fc.forkA.x,fc.forkA.y);c.lineTo(fc.forkB.x,fc.forkB.y);c.closePath();
+          c.fill();if(pad>0){c.lineWidth=(pad*1.5)*s;c.stroke();}
+        }
+      }
+
+      // 3) Grotesque Bone Ridges, Fused Knee-Skull Faces, Pale Ossified Spurs, Razor Shark Jaws & Glowing Eyes!
+      const fishLineCol=hit?'#fff0f4':slowTint?'#7de3ff':'#d45874';
+      for(const leg of tripodLegs){
+        const stPts=leg.stalk.map(pt=>this.at(...pt));
+        // Pale rib/bone tendon striations running along each gnarled leg
+        c.strokeStyle=boneCol;c.lineWidth=1.55*s;
+        c.beginPath();c.moveTo(stPts[0].x,stPts[0].y);c.lineTo(stPts[1].x,stPts[1].y);c.lineTo(stPts[2].x,stPts[2].y);c.stroke();
+        // Exposed pale bone spurs & bony finger knuckles
+        c.lineWidth=1.6*s;
+        c.beginPath();
+        for(const sp of leg.boneSpurs){const a=this.at(...sp[0]),b=this.at(...sp[1]);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
+        c.stroke();
+        // Tiny weeping pale fingers at the tips of dangling knee arms + eerie fused-skull eyes embedded in each knee!
+        c.fillStyle=boneCol;
+        for(const da of leg.danglingArms){
+          const tip=this.at(...da[2]);
+          c.beginPath();c.arc(tip.x,tip.y,1.8*s,0,TAU);c.fill();
+        }
+        const knQ=this.at(...leg.kneeSkull);
+        c.strokeStyle=fishLineCol;c.lineWidth=1.4*s;
+        c.beginPath();c.arc(knQ.x,knQ.y,5.4*s,-.35,2.5);c.stroke();
+        c.fillStyle=eyeCol;
+        c.beginPath();c.arc(knQ.x-1.6*s,knQ.y-.5*s,1.35*s,0,TAU);c.arc(knQ.x+1.9*s,knQ.y-.4*s,1.35*s,0,TAU);c.fill();
+      }
+      // Gaping Shark Jaws with Razor Teeth
+      const jawOpen=howling?12:charged?9:5;
+      const jawTip=P(56,0,34+liftHead*.75-jawOpen);
+      const jawL=P(37,-11,39+liftHead*.6);
+      const jawR=P(37,11,39+liftHead*.6);
+      c.fillStyle='#3d0c18';c.strokeStyle=edgeCol;c.lineWidth=1.8*s;
+      c.beginPath();c.moveTo(jawL.x,jawL.y);c.lineTo(jawTip.x,jawTip.y);c.lineTo(jawR.x,jawR.y);c.closePath();c.fill();c.stroke();
+      c.strokeStyle='#ffdde4';c.lineWidth=1.8*s;
+      for(let ti=-2;ti<=2;ti++){
+        const tBase=P(45-Math.abs(ti)*3,ti*4.2,40+liftHead*.65);
+        const tTip=P(47-Math.abs(ti)*3,ti*4.2,33+liftHead*.65-jawOpen*.35);
+        c.beginPath();c.moveTo(tBase.x,tBase.y);c.lineTo(tTip.x,tTip.y);c.stroke();
+      }
+      // Tangled fish contours, gill slits & eyes
+      for(const fc of fishClusters){
+        c.strokeStyle=fishLineCol;c.lineWidth=1.7*s;
+        c.beginPath();c.arc(fc.head.x,fc.head.y,fc.r*.88*s,-.45,2.55);c.stroke();
+        c.strokeStyle=seamCol;c.lineWidth=1.5*s;
+        c.beginPath();c.moveTo(fc.head.x,fc.head.y);c.lineTo(fc.tail.x,fc.tail.y);
+        c.moveTo(fc.forkA.x,fc.forkA.y);c.lineTo(fc.tail.x,fc.tail.y);c.lineTo(fc.forkB.x,fc.forkB.y);
+        c.stroke();
+      }
+      c.strokeStyle=fishLineCol;c.lineWidth=1.8*s;
+      for(const side of [-1,1]){
+        for(const gx of [18,12,6]){
+          const gTop=P(gx,side*17,50),gBot=P(gx-3,side*19,37);
+          c.beginPath();c.moveTo(gTop.x,gTop.y);c.lineTo(gBot.x,gBot.y);c.stroke();
+        }
+      }
+      for(const side of [-1,1]){
+        const se=P(43,side*8,46+liftHead*.65);
+        c.fillStyle=eyeCol;c.beginPath();c.arc(se.x,se.y,3.2*s,0,TAU);c.fill();
+        c.fillStyle='#fff2f5';c.beginPath();c.arc(se.x+.6*s,se.y-.5*s,1.15*s,0,TAU);c.fill();
+      }
+      c.fillStyle=eyeCol;
+      for(const fc of fishClusters){
+        c.beginPath();c.arc(fc.head.x+1.5*s,fc.head.y-.6*s,1.65*s,0,TAU);c.fill();
+      }
+
+      // 4) Boss Health Bar + Apex Coastal Name & Leash Status Badge!
+      const barQ=this.at(e.x,e.y,94*s+up),bw=Math.max(84,e.r*1.9);
+      c.fillStyle='rgba(16,8,12,.92)';c.fillRect(barQ.x-bw/2-1,barQ.y-1,bw+2,8);
+      c.fillStyle='#ff3b5c';c.fillRect(barQ.x-bw/2,barQ.y,bw*Math.max(0,e.hp/Math.max(1,e.maxHp)),6);
+      c.strokeStyle='#ffa2b0';c.lineWidth=1;c.strokeRect(barQ.x-bw/2-1,barQ.y-1,bw+2,8);
+      const ls=e.leash;
+      const stTxt=ls?(ls.aggro?'! 추적 중':ls.returning?'↩ 복귀 중':'👁 바닷길 중앙 (경계)'):'! 추적 중';
+      const stCol=ls?(ls.aggro?'#ff687d':ls.returning?'#9ed4f5':'#ffd984'):'#ff687d';
+      this.deferText(tc=>{
+        tc.save();tc.textAlign='center';
+        tc.font='900 12px "Malgun Gothic", Arial, sans-serif';
+        tc.fillStyle='#ffa2b0';
+        tc.fillText(`🦈 심해 군체 상어 · ${Math.ceil(e.hp).toLocaleString()} / ${e.maxHp.toLocaleString()}`,barQ.x,barQ.y-6);
+        tc.font='800 10px "Malgun Gothic", Arial, sans-serif';
+        tc.fillStyle=stCol;
+        tc.fillText(stTxt,barQ.x,barQ.y-20);
+        tc.restore();
+      });
+      c.restore();
+    }
+    coastMarineMonster(e,time){
+      // Coastline-Exclusive Legged Marine Horror Large Monsters (replacing urban Minotaur/Centaur on Coastline!):
+      //  1) angler_boss   ('심연 다각 아귀')   -> Colossal hunched deep-sea Anglerfish on 6 Bloodborne-style corpse legs + glowing lure!
+      //  2) crab_brute    ('심해 다각 거대게') -> Armored Giant Deep-Sea Spider-Crab on 6 jagged crab/bone legs + 2 colossal serrated pincers!
+      //  3) squid_splitter('각족 심해 오징어') -> Bulbous Giant Squid Mantle with arrow fins & beak striding on 6 skeletal tentacle-legs!
+      const c=this.ctx,form=e.seaForm,boss=e.kind==='boss';
+      const s=e.r/(boss?34:e.kind==='brute'?22:18);
+      const cos=Math.cos(e.angle),sin=Math.sin(e.angle);
+      const tAnim=this.reducedMotion?0:time;
+      const spd=Math.hypot(e.vx||0,e.vy||0),moving=spd>4;
+      const act=e.charge||e.elite;
+      const charging=act?.phase==='charge',winding=act?.phase==='windup';
+      const targetFreq=charging?10.6:moving?Math.min(7.8,3.6+spd*0.025):1.7;
+      const targetBlend=charging?1.32:moving?Math.min(1.08,0.45+spd*0.005):0.14;
+      const gait=this._advanceMarineGait(e,tAnim,targetFreq,targetBlend);
+      const ph=gait.phase,mb=gait.blend;
+      const wriggle=Math.sin(tAnim*5.4+(e.phase||0));
+
+      const hit=e.hit>0,slowTint=e.slow>0;
+      const darkOutline='#0d0509';
+      const edgeCol=hit?'#fff2e8':slowTint?'#9be8ff':(e.elite?.color||'#ffa2b0');
+      const fleshCore=hit?'#5e2430':slowTint?'#1c4f73':'#12060b';
+      const seamCol=hit?'#ffccd6':slowTint?'#5ec6e8':'#b03854';
+      const boneCol=hit?'#ffffff':slowTint?'#c6f2ff':'#ecc4cc';
+      const eyeCol=slowTint?'#aef4ff':'#ff2e55';
+
+      // Smooth alternating hexapod/tripod body sway & heave
+      const stA=this._bioStep(ph),stB=this._bioStep(ph+Math.PI);
+      const swayY=(stB.lift-stA.lift)*2.8*mb;
+      const heaveZ=((stA.lift+stB.lift)*1.2-0.8)*mb+Math.sin(tAnim*2.8+(e.phase||0))*1.2;
+      const crouch=(winding?6.5:charging?3.5:0)-heaveZ;
+
+      const Lg=(lx,ly,lz)=>[e.x+(lx*cos-ly*sin)*s,e.y+(lx*sin+ly*cos)*s,Math.max(0,lz*s)];
+      const L=(lx,ly,lz)=>[e.x+(lx*cos-(ly+swayY)*sin)*s,e.y+(lx*sin+(ly+swayY)*cos)*s,Math.max(0,(lz-crouch)*s)];
+      const P=(lx,ly,lz)=>this.at(...L(lx,ly,lz));
+
+      c.save();c.lineCap='round';c.lineJoin='round';
+      let mainHead=P(16,0,34),barZ=64;
+
+      if(form==='angler_boss'){
+        // =========================================================================
+        // 1) 심연 다각 아귀 (Abyssal Many-Legged Anglerfish Boss — Bloodborne-esque!)
+        // =========================================================================
+        barZ=84;
+        const legDefs=[
+          // [hipX, hipY, hipZ, footX, footY, side, phaseOff]
+          [16,-16,32, 29,-40,-1, 0],
+          [16, 16,32, 29, 40, 1, Math.PI],
+          [ 0,-20,30,  2,-46,-1, Math.PI],
+          [ 0, 20,30,  2, 46, 1, 0],
+          [-16,-16,28,-25,-39,-1, 0.5],
+          [-16, 16,28,-25, 39, 1, Math.PI+0.5]
+        ];
+        const legs=legDefs.map(([hx,hy,hz,fx0,fy0,side,po],idx)=>{
+          const st=this._bioStep(ph+po);
+          const fx=fx0+st.swing*12.5*mb,fy=fy0+side*st.lift*2.8,fz=1.2+st.lift*11.5*mb;
+          const kx=(hx+fx)*0.5+3,ky=(hy+fy)*0.5+side*9.5,kz=31+st.lift*10.0*mb-crouch*0.3;
+          const ax=fx-st.drag*3.4,ay=fy+side*2.2,az=11+st.lift*7.5*mb;
+          const pH=L(hx,hy,hz),pK=Lg(kx,ky,kz),pA=Lg(ax,ay,az),pF=Lg(fx,fy,fz);
+          const spread=st.planted?1.12:0.74;
+          const claws=[
+            [pF,Lg(fx+8*spread,fy+side*6*spread,st.planted?0.4:4)],
+            [pF,Lg(fx+2*spread,fy+side*11*spread,st.planted?0.4:4)],
+            [pF,Lg(fx-6*spread,fy+side*9*spread,st.planted?0.4:4)]
+          ];
+          const pend=Math.sin(tAnim*3.4+idx*1.7)*3.2-st.swing*4.0;
+          const dangle=idx<4?[pK,Lg(kx+pend*0.6,ky+side*4.5,Math.max(3,kz-12)),Lg(kx+pend,ky+side*6.0,Math.max(1,kz-20))]:null;
+          return {stalk:[pH,pK,pA,pF],claws,dangle,pK};
+        });
+
+        // Colossal Anglerfish Stalk & Glowing Bioluminescent Esca Lantern swaying out in front of jaws!
+        const lureBob=Math.sin(tAnim*3.6+(e.phase||0))*4.5+stA.swing*3.2*mb;
+        const lureSide=Math.cos(tAnim*2.7+(e.phase||0))*5.5;
+        const stalkPts=[L(16,0,52),L(28,lureSide*0.4,69+lureBob*0.4),L(45,lureSide*0.8,63+lureBob*0.7),L(52,lureSide,47+lureBob)];
+        const lurePt=this.at(...stalkPts[3]);
+
+        // Swept spiny dorsal crest + muscular fanned anglerfish tail fin
+        const dorsalCrest=[P(10,0,53),P(-6,wriggle*2,70),P(-20,wriggle*3,57),P(-14,0,47)];
+        const tailFin=[P(-24,wriggle*4,34),P(-45,wriggle*8-5,52),P(-37,wriggle*6,34),P(-44,wriggle*7+5,21)];
+        const bodyRear=P(-14,wriggle*2,34),bodyMain=P(6,0,37),headDome=P(21,0,39);
+        mainHead=headDome;
+
+        const layers=[[darkOutline,11.5,5.2,3.8,4.0],[edgeCol,8.4,3.5,2.5,1.9],[fleshCore,4.2,1.6,1.2,0]];
+        for(const [col,lw,cw,dw,pad] of layers){
+          c.strokeStyle=col;c.fillStyle=col;
+          for(const leg of legs){
+            const pts=leg.stalk.map(pt=>this.at(...pt));
+            c.lineWidth=lw*s;c.beginPath();c.moveTo(pts[0].x,pts[0].y);c.lineTo(pts[1].x,pts[1].y);c.stroke();
+            c.lineWidth=(lw*0.76)*s;c.beginPath();c.moveTo(pts[1].x,pts[1].y);c.lineTo(pts[2].x,pts[2].y);c.lineTo(pts[3].x,pts[3].y);c.stroke();
+            c.beginPath();c.arc(pts[1].x,pts[1].y,(5.4+pad*.55)*s,0,TAU);c.fill();
+            c.lineWidth=cw*s;c.beginPath();
+            for(const cl of leg.claws){const a=this.at(...cl[0]),b=this.at(...cl[1]);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
+            c.stroke();
+            if(leg.dangle){
+              const dq=leg.dangle.map(pt=>this.at(...pt));
+              c.lineWidth=dw*s;c.beginPath();c.moveTo(dq[0].x,dq[0].y);c.lineTo(dq[1].x,dq[1].y);c.lineTo(dq[2].x,dq[2].y);c.stroke();
+            }
+          }
+          // Dorsal spine crest + tail fin
+          for(const poly of [tailFin,dorsalCrest]){
+            c.beginPath();c.moveTo(poly[0].x,poly[0].y);
+            for(let i=1;i<poly.length;i++)c.lineTo(poly[i].x,poly[i].y);
+            c.closePath();c.fill();if(pad>0){c.lineWidth=(pad*1.9)*s;c.stroke();}
+          }
+          // Bloated hunched abyssal anglerfish body & oversized bulbous jaw-head
+          c.beginPath();c.ellipse(bodyRear.x,bodyRear.y,(14.5+pad)*s,(12.2+pad)*s,0,0,TAU);c.fill();
+          c.beginPath();c.ellipse(bodyMain.x,bodyMain.y,(21.0+pad)*s,(17.8+pad)*s,0,0,TAU);c.fill();
+          c.beginPath();c.ellipse(headDome.x,headDome.y,(16.5+pad)*s,(14.2+pad)*s,0,0,TAU);c.fill();
+          // Curved Anglerfish Lure Stalk (Illicium)
+          const stQ=stalkPts.map(pt=>this.at(...pt));
+          c.lineWidth=(dw*1.25)*s;c.beginPath();c.moveTo(stQ[0].x,stQ[0].y);
+          for(let i=1;i<stQ.length;i++)c.lineTo(stQ[i].x,stQ[i].y);
+          c.stroke();
+        }
+
+        // Cavernous Underbite Jaw packed with long curved translucent-pale needle fangs!
+        const jawDrop=charging?11:winding?13:6;
+        const jL=P(24,-13,34),jR=P(24,13,34),jTip=P(40,0,28-jawDrop);
+        c.fillStyle='#3d0916';c.strokeStyle=edgeCol;c.lineWidth=1.8*s;
+        c.beginPath();c.moveTo(jL.x,jL.y);c.lineTo(jTip.x,jTip.y);c.lineTo(jR.x,jR.y);c.closePath();c.fill();c.stroke();
+        c.strokeStyle='#ffe4ea';c.lineWidth=1.7*s;
+        for(let ti=-3;ti<=3;ti++){
+          const fBase=P(36-Math.abs(ti)*2.6,ti*3.5,29-jawDrop*0.8);
+          const fTip=P(38-Math.abs(ti)*2.4,ti*3.3,39-jawDrop*0.15);
+          c.beginPath();c.moveTo(fBase.x,fBase.y);c.lineTo(fTip.x,fTip.y);c.stroke();
+        }
+        // Barnacle ridges, bone leg seams & glowing crimson abyssal eyes
+        c.strokeStyle=seamCol;c.lineWidth=1.6*s;
+        c.beginPath();c.arc(bodyMain.x,bodyMain.y,13.5*s,-.35,2.55);c.stroke();
+        for(const leg of legs){
+          const qk=this.at(...leg.pK);
+          c.fillStyle=boneCol;c.beginPath();c.arc(qk.x,qk.y,2.0*s,0,TAU);c.fill();
+        }
+        for(const side of [-1,1]){
+          const ey=P(29,side*9.5,43);
+          c.fillStyle=eyeCol;c.beginPath();c.arc(ey.x,ey.y,2.9*s,0,TAU);c.fill();
+          c.fillStyle='#fff2f6';c.beginPath();c.arc(ey.x+.6*s,ey.y-.4*s,1.1*s,0,TAU);c.fill();
+        }
+        // Pulsing Bioluminescent Angler Esca Lure Orb ('초롱 발광구')!
+        const pulse=0.78+0.28*Math.sin(tAnim*7.2+(e.phase||0));
+        c.fillStyle='rgba(115,245,255,0.28)';c.beginPath();c.arc(lurePt.x,lurePt.y,11.5*s*pulse,0,TAU);c.fill();
+        c.fillStyle='#66f2ff';c.beginPath();c.arc(lurePt.x,lurePt.y,5.6*s*pulse,0,TAU);c.fill();
+        c.fillStyle='#ffffff';c.beginPath();c.arc(lurePt.x,lurePt.y,2.5*s,0,TAU);c.fill();
+
+      }else if(form==='crab_brute'){
+        // =========================================================================
+        // 2) 심해 다각 거대게 (Armored Deep-Sea Spider-Crab Brute!)
+        // =========================================================================
+        barZ=64;
+        const legDefs=[
+          [10,-15,24, 24,-40,-1, 0],
+          [10, 15,24, 24, 40, 1, Math.PI],
+          [-2,-17,24, -1,-45,-1, Math.PI],
+          [-2, 17,24, -1, 45, 1, 0],
+          [-14,-14,22,-24,-37,-1, 0.55],
+          [-14, 14,22,-24, 37, 1, Math.PI+0.55]
+        ];
+        const crabLegs=legDefs.map(([hx,hy,hz,fx0,fy0,side,po])=>{
+          const st=this._bioStep(ph+po);
+          const fx=fx0+st.swing*11.5*mb,fy=fy0+side*st.lift*3.0,fz=1.2+st.lift*11.0*mb;
+          // High arched spider-crab knee crest!
+          const kx=(hx+fx)*0.45+2,ky=(hy+fy)*0.55+side*8.5,kz=34+st.lift*9.5*mb-crouch*0.35;
+          const ax=fx-st.drag*3.2,ay=fy+side*2.0,az=12+st.lift*6.5*mb;
+          return [L(hx,hy,hz),Lg(kx,ky,kz),Lg(ax,ay,az),Lg(fx,fy,fz)];
+        });
+        // 2 COLOSSAL Asymmetrical Serrated Crab Pincer-Claws (snapping forward on charge/windup!)
+        const snap=charging?0.15:winding?0.95:(0.32+0.28*Math.sin(tAnim*4.8+(e.phase||0)));
+        const reachF=charging?12:winding?-5:2;
+        const buildPincer=(side,scaleM)=>{
+          const sh=L(14,side*14,26);
+          const el=L(22+reachF*0.5,side*(24+winding*5),23);
+          const wr=L(32+reachF,side*(18+winding*3),21);
+          const topJaw=L(45+reachF*1.2,side*(13-snap*4),25+snap*5);
+          const botJaw=L(44+reachF*1.1,side*(17+snap*4),17-snap*3);
+          return {arm:[sh,el,wr],wr,topJaw,botJaw,scaleM};
+        };
+        const pincers=[buildPincer(-1,1.18),buildPincer(1,0.96)];
+        const shellBack=P(-6,0,28),shellFront=P(6,0,29);
+        const skullL=P(-2,-11,34),skullR=P(-2,11,34),skullC=P(2,0,38);
+        mainHead=P(16,0,30);
+        // Jagged dorsal carapace bone spikes
+        const spikes=[
+          [L(-8,-12,32),L(-16,-19,43)],
+          [L(-8, 12,32),L(-16, 19,43)],
+          [L(-14,0,31),L(-24,0,42)],
+          [L(2,-14,32),L(4,-22,41)],
+          [L(2, 14,32),L(4, 22,41)]
+        ];
+
+        const layers=[[darkOutline,9.8,11.5,3.8],[edgeCol,7.0,8.6,1.9],[fleshCore,3.4,4.4,0]];
+        for(const [col,lw,pw,pad] of layers){
+          c.strokeStyle=col;c.fillStyle=col;
+          for(const lg of crabLegs){
+            const q=lg.map(pt=>this.at(...pt));
+            c.lineWidth=lw*s;c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.stroke();
+            c.lineWidth=(lw*0.74)*s;c.beginPath();c.moveTo(q[1].x,q[1].y);c.lineTo(q[2].x,q[2].y);c.lineTo(q[3].x,q[3].y);c.stroke();
+            c.beginPath();c.arc(q[1].x,q[1].y,(4.2+pad*.45)*s,0,TAU);c.fill();
+          }
+          // Carapace armor spikes
+          c.lineWidth=(lw*0.62)*s;c.beginPath();
+          for(const sp of spikes){const a=this.at(...sp[0]),b=this.at(...sp[1]);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}
+          c.stroke();
+          // Broad armored oval spider-crab carapace + embedded fused skulls!
+          c.beginPath();c.ellipse(shellBack.x,shellBack.y,(18.5+pad)*s,(15.5+pad)*s,0,0,TAU);c.fill();
+          c.beginPath();c.ellipse(shellFront.x,shellFront.y,(17.0+pad)*s,(14.8+pad)*s,0,0,TAU);c.fill();
+          for(const sk of [skullL,skullR,skullC]){c.beginPath();c.arc(sk.x,sk.y,(5.2+pad*.65)*s,0,TAU);c.fill();}
+          // Colossal Serrated Crab Pincer-Claws (open V-jaws!)
+          for(const pc of pincers){
+            const aq=pc.arm.map(pt=>this.at(...pt));
+            const wq=this.at(...pc.wr),tq=this.at(...pc.topJaw),bq=this.at(...pc.botJaw);
+            c.lineWidth=(pw*pc.scaleM)*s;c.beginPath();c.moveTo(aq[0].x,aq[0].y);c.lineTo(aq[1].x,aq[1].y);c.lineTo(aq[2].x,aq[2].y);c.stroke();
+            c.beginPath();c.arc(wq.x,wq.y,(7.2*pc.scaleM+pad*.7)*s,0,TAU);c.fill();
+            c.lineWidth=(pw*0.76*pc.scaleM)*s;
+            c.beginPath();c.moveTo(wq.x,wq.y);c.lineTo(tq.x,tq.y);c.moveTo(wq.x,wq.y);c.lineTo(bq.x,bq.y);c.stroke();
+          }
+        }
+        // Carapace chitin armor plate seams, skull details & stalked glowing red crab eyes!
+        c.strokeStyle=seamCol;c.lineWidth=1.7*s;
+        c.beginPath();c.ellipse(shellFront.x,shellFront.y,12.2*s,9.5*s,0,-.2,2.7);c.stroke();
+        c.strokeStyle=boneCol;c.lineWidth=1.4*s;
+        for(const pc of pincers){
+          const wq=this.at(...pc.wr),tq=this.at(...pc.topJaw),bq=this.at(...pc.botJaw);
+          c.beginPath();c.moveTo(wq.x,wq.y);c.lineTo(tq.x,tq.y);c.moveTo(wq.x,wq.y);c.lineTo(bq.x,bq.y);c.stroke();
+        }
+        for(const side of [-1,1]){
+          const es=P(18,side*6.5,33),eb=P(14,side*5.5,29);
+          c.strokeStyle=edgeCol;c.lineWidth=2.0*s;c.beginPath();c.moveTo(eb.x,eb.y);c.lineTo(es.x,es.y);c.stroke();
+          c.fillStyle=eyeCol;c.beginPath();c.arc(es.x,es.y,2.6*s,0,TAU);c.fill();
+          c.fillStyle='#fff4f6';c.beginPath();c.arc(es.x+.5*s,es.y-.4*s,1.0*s,0,TAU);c.fill();
+        }
+        c.fillStyle=eyeCol;
+        for(const sk of [skullL,skullR,skullC]){c.beginPath();c.arc(sk.x+1.4*s,sk.y-.5*s,1.35*s,0,TAU);c.fill();}
+
+      }else{
+        // =========================================================================
+        // 3) 각족 심해 오징어 (Many-Legged Skeletal Deep-Sea Squid Splitter!)
+        // =========================================================================
+        barZ=68;
+        const pulseM=1+Math.sin(ph*0.95)*0.07;
+        const legDefs=[
+          [ 8,-10,24, 24,-30,-1, 0],
+          [ 8, 10,24, 24, 30, 1, Math.PI],
+          [-2,-12,23,  2,-36,-1, Math.PI*0.66],
+          [-2, 12,23,  2, 36, 1, Math.PI*1.66],
+          [-12,-10,22,-20,-30,-1, Math.PI*1.33],
+          [-12, 10,22,-20, 30, 1, Math.PI*0.33]
+        ];
+        const tentLegs=legDefs.map(([hx,hy,hz,fx0,fy0,side,po])=>{
+          const st=this._bioStep(ph+po);
+          const fx=fx0+st.swing*11.5*mb,fy=fy0+side*st.lift*3.2,fz=1.2+st.lift*11.5*mb;
+          const kx=(hx+fx)*0.5+3,ky=(hy+fy)*0.5+side*8.0,kz=29+st.lift*9.5*mb-crouch*0.3;
+          const ax=fx-st.drag*3.8,ay=fy+side*2.6,az=11+st.lift*7.0*mb;
+          const tipCurl=Lg(fx+(st.planted?6:3),fy+side*(st.planted?7:11),st.planted?0.6:5.5);
+          return [L(hx,hy,hz),Lg(kx,ky,kz),Lg(ax,ay,az),Lg(fx,fy,fz),tipCurl];
+        });
+        // Twin long lashing feeding tentacles undulating out in front of the squid beak!
+        const whips=[-1,1].map(side=>[
+          L(13,side*6,24),
+          L(24,side*(11+wriggle*3.5),21+side*wriggle*2.5),
+          L(36,side*(8-wriggle*4.5),18-side*wriggle*3.5),
+          L(44,side*(12+wriggle*5.5),22+wriggle*2.5)
+        ]);
+        // Towering tilted bulbous squid mantle + iconic twin diamond arrowhead mantle fins!
+        const headCollar=P(10,0,26),mantleMid=P(-4,0,41*pulseM),mantleTip=P(-19,wriggle*2.5,57*pulseM);
+        const finPoly=[
+          P(-10,wriggle*1.5,46*pulseM),
+          P(-15,-19+wriggle*2,51*pulseM),
+          P(-29,wriggle*3.5,64*pulseM),
+          P(-15, 19+wriggle*2,51*pulseM)
+        ];
+        mainHead=headCollar;
+
+        const layers=[[darkOutline,9.4,5.6,3.8],[edgeCol,6.8,3.8,1.9],[fleshCore,3.3,1.7,0]];
+        for(const [col,lw,ww,pad] of layers){
+          c.strokeStyle=col;c.fillStyle=col;
+          for(const lg of tentLegs){
+            const q=lg.map(pt=>this.at(...pt));
+            c.lineWidth=lw*s;c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.stroke();
+            c.lineWidth=(lw*0.72)*s;c.beginPath();c.moveTo(q[1].x,q[1].y);c.lineTo(q[2].x,q[2].y);c.lineTo(q[3].x,q[3].y);c.lineTo(q[4].x,q[4].y);c.stroke();
+            c.beginPath();c.arc(q[1].x,q[1].y,(4.0+pad*.45)*s,0,TAU);c.fill();
+          }
+          c.lineWidth=ww*s;
+          for(const wh of whips){
+            const q=wh.map(pt=>this.at(...pt));
+            c.beginPath();c.moveTo(q[0].x,q[0].y);for(let i=1;i<q.length;i++)c.lineTo(q[i].x,q[i].y);c.stroke();
+          }
+          // Twin Diamond Mantle Fins
+          c.beginPath();c.moveTo(finPoly[0].x,finPoly[0].y);
+          for(let i=1;i<finPoly.length;i++)c.lineTo(finPoly[i].x,finPoly[i].y);
+          c.closePath();c.fill();if(pad>0){c.lineWidth=(pad*1.9)*s;c.stroke();}
+          // Elongated Cephalopod Mantle Dome + Head Collar
+          c.beginPath();c.ellipse(headCollar.x,headCollar.y,(11.5+pad)*s,(10.2+pad)*s,0,0,TAU);c.fill();
+          c.beginPath();c.ellipse(mantleMid.x,mantleMid.y,(13.8*pulseM+pad)*s,(12.5*pulseM+pad)*s,0,0,TAU);c.fill();
+          c.beginPath();c.ellipse(mantleTip.x,mantleTip.y,(8.5+pad)*s,(7.8+pad)*s,0,0,TAU);c.fill();
+        }
+        // Mantle bio-ridges, pale bone-sucker studs along tentacle legs, hooked beak & huge glowing squid eyes!
+        c.strokeStyle=seamCol;c.lineWidth=1.6*s;
+        c.beginPath();c.moveTo(headCollar.x,headCollar.y);c.lineTo(mantleTip.x,mantleTip.y);c.stroke();
+        c.fillStyle=boneCol;
+        for(const lg of tentLegs){
+          const qk=this.at(...lg[1]),qa=this.at(...lg[2]);
+          c.beginPath();c.arc(qk.x,qk.y,1.8*s,0,TAU);c.arc(qa.x,qa.y,1.4*s,0,TAU);c.fill();
+        }
+        // Hooked dark-rimmed parrot beak
+        const beakPt=P(18,0,22);
+        c.fillStyle=boneCol;c.beginPath();c.arc(beakPt.x,beakPt.y,3.2*s,0,TAU);c.fill();
+        // Oversized gleaming crimson cephalopod eyes
+        for(const side of [-1,1]){
+          const ey=P(13,side*7.2,28);
+          c.fillStyle=eyeCol;c.beginPath();c.arc(ey.x,ey.y,3.1*s,0,TAU);c.fill();
+          c.fillStyle='#ffffff';c.beginPath();c.arc(ey.x+.6*s,ey.y-.5*s,1.15*s,0,TAU);c.fill();
+        }
+      }
+
+      // Shared HUD overlays (resonance marks, crew exposure, HP bar, boss nameplate & leash detection ring!)
+      if(e.resonanceHits>0&&e.resonanceUntil>time){
+        const mark=this.at(e.x,e.y,(barZ+5)*s);
+        for(let i=0;i<e.resonanceHits;i++){c.fillStyle='#e6bdf5';c.fillRect(mark.x-4+i*6,mark.y,4,2);}
+      }
+      if(e.crewExposureUntil>time){
+        c.strokeStyle='#ffd79b';c.lineWidth=1.6;
+        c.beginPath();c.moveTo(mainHead.x-11*s,mainHead.y);c.lineTo(mainHead.x,mainHead.y-11*s);c.lineTo(mainHead.x+11*s,mainHead.y);
+        c.lineTo(mainHead.x,mainHead.y+11*s);c.closePath();c.stroke();
+      }
+      if(e.hp<e.maxHp||boss||e.elite){
+        const q=this.at(e.x,e.y,barZ*s),w=Math.max(boss?72:30,e.r*2.1);
+        c.fillStyle='rgba(16,8,12,.90)';c.fillRect(q.x-w/2-1,q.y-1,w+2,boss?7:4);
+        c.fillStyle=boss?'#ff3b5c':edgeCol;c.fillRect(q.x-w/2,q.y,w*Math.max(0,e.hp/Math.max(1,e.maxHp)),boss?5:3);
+        if(boss){
+          c.strokeStyle='#ffa2b0';c.lineWidth=1;c.strokeRect(q.x-w/2-1,q.y-1,w+2,7);
+          const lbl=e.name||'심연 다각 아귀';
+          this.deferText(tc=>{
+            tc.save();tc.textAlign='center';
+            tc.font='900 11px "Malgun Gothic", Arial, sans-serif';
+            tc.fillStyle='#ffa2b0';
+            tc.fillText(`🐡 ${lbl}`,q.x,q.y-5);
+            tc.restore();
+          });
+        }
+      }
+      if(e.leash){
+        const ls=e.leash,gVeh=this.vehicleState;
+        const dP=gVeh?Math.hypot(gVeh.x-e.x,gVeh.y-e.y):9999;
+        if(!ls.aggro&&dP<ls.sightRange+420){
+          this.floor(fc=>{
+            fc.save();
+            fc.strokeStyle=boss?'rgba(255,196,94,.42)':'rgba(196,214,230,.28)';
+            fc.lineWidth=boss?2.2:1.5;
+            fc.setLineDash([12,10]);
+            fc.beginPath();fc.arc(e.x,e.y,ls.sightRange,0,TAU);fc.stroke();
+            fc.setLineDash([]);
+            fc.restore();
+          });
+        }
+        if(boss||e.elite||dP<ls.sightRange+240){
+          const q=this.at(e.x,e.y,(barZ+(boss?18:9))*s);
+          const txt=ls.aggro?'! 추적 중':ls.returning?'↩ 복귀 중':'👁 경계';
+          const col=ls.aggro?'#ff687d':ls.returning?'#9ed4f5':'#ffd984';
+          this.deferText(tc=>{
+            tc.save();tc.textAlign='center';tc.font='800 10px "Malgun Gothic", Arial, sans-serif';
+            tc.fillStyle=col;tc.fillText(txt,q.x,q.y);tc.restore();
+          });
         }
       }
       c.restore();
     }
     zombie(e,time){
+      if(e.seaBoss){this.seaSharkBoss(e,time);return;}
       if(e.finale){this.finalBoss(e,time);return;}
+      if(e.kind==='flesh_wall'){this.fleshWallEnemy(e,time);return;}
+      if(globalThis.IronCombat?.isRaider?.(e.kind)){this.raiderVehicle(e,time);return;}
       if(e.sniper||globalThis.IronCombat?.SNIPERS?.[e.kind]){this.sniperEnemy(e,time);return;}
+      if(e.seaForm&&e.elite?.pattern!=='pulse'&&e.kind!=='bomber'){this.coastMarineMonster(e,time);return;}
       const c=this.ctx,tier=e.tier||0,style=enemyStyle(e.kind,tier),boss=e.kind==='boss',s=e.r/12;
       const ca=Math.cos(e.angle),sa=Math.sin(e.angle),L=(x,y,z)=>[e.x+(x*ca-y*sa)*s,e.y+(x*sa+y*ca)*s,z*s];
       const elite=e.elite,action=e.charge||(elite?.pattern==='rush'&&['windup','charge'].includes(elite.phase)?elite:null);
@@ -2486,6 +4058,37 @@
           c.fillStyle='#20171d';c.fillRect(q.x-w/2,q.y,w,3);
           c.fillStyle=edgeCol;c.fillRect(q.x-w/2,q.y,w*Math.max(0,e.hp/e.maxHp),3);
         }
+        if(e.leash){
+          const ls=e.leash,gVeh=this.vehicleState;
+          const dP=gVeh?Math.hypot(gVeh.x-e.x,gVeh.y-e.y):9999;
+          if(!ls.aggro&&dP<ls.sightRange+420){
+            // Draw crisp ground sight-recognition perimeter so players can stealth around or choose to engage!
+            this.floor(fc=>{
+              fc.save();
+              fc.strokeStyle=boss?'rgba(255,196,94,.42)':'rgba(196,214,230,.28)';
+              fc.lineWidth=boss?2.2:1.5;
+              fc.setLineDash([12,10]);
+              fc.beginPath();fc.arc(e.x,e.y,ls.sightRange,0,TAU);fc.stroke();
+              fc.setLineDash([]);
+              fc.restore();
+            });
+          }
+          if(boss||e.elite||dP<ls.sightRange+240){
+            const tq=this.at(e.x,e.y,(barZ+8)*s);
+            const tag=ls.aggro?'! 추적 중':ls.returning?'↩ 복귀 중':(e.legendGuard?'👁 전설 수호 (경계)':'👁 경계 중');
+            const col=ls.aggro?'#ff687d':ls.returning?'#9ed4f5':'#ffd984';
+            this.deferText(tc=>{
+              tc.save();tc.font=`800 ${boss?11:9.5}px "Malgun Gothic", Arial, sans-serif`;tc.textAlign='center';
+              tc.fillStyle=col;tc.fillText(tag,tq.x,tq.y-2);tc.restore();
+            });
+          }
+        }else if(e.timedBoss&&boss){
+          const tq=this.at(e.x,e.y,(barZ+8)*s);
+          this.deferText(tc=>{
+            tc.save();tc.font='900 11px "Malgun Gothic", Arial, sans-serif';tc.textAlign='center';
+            tc.fillStyle='#ff5268';tc.fillText('⏱ 시간 보스 · 끝까지 추적',tq.x,tq.y-2);tc.restore();
+          });
+        }
         c.restore();
         return;
       }
@@ -2620,8 +4223,15 @@
       const c=this.ctx,placed=[];
       const signals=[
         ...(this.questTargets||[]).map(({site})=>({entity:site,label:site.name,color:'#a4ddff',accent:'#173040',quest:true})),
+        ...(this.worldTrailers||[]).filter(tr=>tr.playerDropped).map(entity=>({
+          entity,label:`내 트레일러 (${entity.grid?.items?.length||0}개)`,color:'#ffe066',accent:'#33270d',margin:38
+        })),
+        ...(this.worldTrailers||[]).filter(tr=>tr.fromRaider&&!tr.playerDropped&&!tr.inspected&&(tr.grid?.items?.length||0)>0).map(entity=>{
+          const rg=globalThis.IronLoot?.RAIDER_GRADES?.[(entity.raiderGrade||1)-1];
+          return {entity,label:`${rg?.stars||'★'} 레이더 전리품 (${entity.grid.items.length}개)`,color:rg?.color||'#ffc64a',accent:'#291c08',margin:40};
+        }),
         ...this.enemies.filter(e=>e.kind==='boss'&&!e.dead).map(entity=>({
-          entity,label:entity.finale?IronFinalBoss.NAME:'변이체',color:'#ff9a86',accent:'#3d2125',margin:46
+          entity,label:entity.name||(entity.finale?IronFinalBoss.NAME:'변이체'),color:'#ff9a86',accent:'#3d2125',margin:46
         })),
         ...(this.rescues||[]).filter(npc=>!npc.dead).map(entity=>({
           entity,label:'구조 · '+IronCrew.character(entity.characterId).name,color:'#b8f9f4',accent:'#14242e',margin:0
@@ -2934,21 +4544,70 @@
     }
     supplyCrate(box){
       const {x,y}=box,c=this.ctx,edge=box.boss?'#e6c6ff':'#a0bacb';
-      const top=box.hit>0?(box.boss?'#d4b5ef':'#a7b9c5'):box.boss?'#79618f':'#4e6576';
-      this.prism([[x-19,y-16],[x+19,y-16],[x+19,y+16],[x-19,y+16]],0,27,top,box.boss?'#4b385e':'#2b3b4a',edge);
-      if(box.boss){
-        this.line([[x-10,y,28],[x,y-8,28],[x+10,y,28],[x,y+8,28],[x-10,y,28]],'#f0cb86',2.5);
-        this.line([[x,y+16,26],[x,y+16,9]],'#f0cb86',4);
-      }else{
-        this.line([[x-6,y-16,28],[x-6,y+16,28],[x-6,y+16,3]],'#c0b58c',3);
-        this.line([[x+7,y-16,28],[x+7,y+16,28],[x+7,y+16,3]],'#c0b58c',3);
+      const z=box.airborne?(box.dropZ||0):0;
+      const t=this.vehicleState?.time||this.idleTime||0;
+      if(box.airborne){
+        // Ground landing zone target reticle + shrinking shadow as event crate drops from above screen!
+        const frac=Math.max(0,Math.min(1,1-z/680));
+        const gnd=this.at(x,y,2);
+        const pulse=.6+.4*Math.sin(t*14);
+        c.save();
+        // Expanding shadow ellipse on ground
+        c.fillStyle=`rgba(6,8,14,${(.18+.42*frac).toFixed(3)})`;
+        c.beginPath();c.ellipse(gnd.x,gnd.y,10+18*frac,6+10*frac,0,0,TAU);c.fill();
+        // Pulsing violet-gold drop zone ring + shrinking lock circle
+        c.strokeStyle='#d6a8ff';c.lineWidth=2;c.globalAlpha=.85*pulse;
+        c.beginPath();c.ellipse(gnd.x,gnd.y,36,21,0,0,TAU);c.stroke();
+        c.strokeStyle='#ffe184';c.lineWidth=1.5;c.globalAlpha=.9;
+        c.beginPath();c.ellipse(gnd.x,gnd.y,Math.max(8,36*(1-frac*.75)),Math.max(5,21*(1-frac*.75)),0,0,TAU);c.stroke();
+        // Vertical descent guide beam
+        const topQ=this.at(x,y,z+14);
+        const grad=c.createLinearGradient(topQ.x,topQ.y,gnd.x,gnd.y);
+        grad.addColorStop(0,'rgba(214,168,255,0.06)');grad.addColorStop(1,'rgba(255,225,132,0.42)');
+        c.strokeStyle=grad;c.lineWidth=3;c.setLineDash([8,6]);
+        c.beginPath();c.moveTo(topQ.x,topQ.y);c.lineTo(gnd.x,gnd.y);c.stroke();
+        c.setLineDash([]);
+        c.restore();
       }
-      const q=this.at(x,y,42),isBoss=!!box.boss,ratio=Math.max(0,box.hp/box.maxHp);
+      const sway=box.airborne?Math.sin(t*5.5+box.id)*9*(z/680):0;
+      const cx=x+sway,cy=y;
+      const top=box.hit>0?(box.boss?'#d4b5ef':'#a7b9c5'):box.boss?'#79618f':'#4e6576';
+      this.prism([[cx-19,cy-16],[cx+19,cy-16],[cx+19,cy+16],[cx-19,cy+16]],z,z+27,top,box.boss?'#4b385e':'#2b3b4a',edge);
+      if(box.boss){
+        this.line([[cx-10,cy,z+28],[cx,cy-8,z+28],[cx+10,cy,z+28],[cx,cy+8,z+28],[cx-10,cy,z+28]],'#f0cb86',2.5);
+        this.line([[cx,cy+16,z+26],[cx,cy+16,z+9]],'#f0cb86',4);
+      }else{
+        this.line([[cx-6,cy-16,z+28],[cx-6,cy+16,z+28],[cx-6,cy+16,z+3]],'#c0b58c',3);
+        this.line([[cx+7,cy-16,z+28],[cx+7,cy+16,z+28],[cx+7,cy+16,z+3]],'#c0b58c',3);
+      }
+      if(box.airborne&&box.chuteOpen){
+        // Overhead tactical cargo parachute canopy + 4 rigging shrouds!
+        const chZ=z+86;
+        for(const [dx,dy] of [[-16,-12],[16,-12],[16,12],[-16,12]]){
+          this.line([[cx+dx,cy+dy,z+27],[cx+dx*1.45,cy+dy*1.2,chZ]],'rgba(232,216,255,.78)',1.25);
+        }
+        const cp=this.at(cx,cy,chZ+8);
+        c.save();
+        c.fillStyle='#5c3d82';c.strokeStyle='#f2cf7e';c.lineWidth=2;
+        c.beginPath();c.arc(cp.x,cp.y+10,30,Math.PI,0,false);c.closePath();c.fill();c.stroke();
+        c.fillStyle='#a875e6';
+        c.beginPath();c.arc(cp.x,cp.y+10,20,Math.PI,0,false);c.closePath();c.fill();
+        c.restore();
+      }
+      const q=this.at(box.airborne?x:cx,y,box.airborne?28:42),isBoss=!!box.boss,ratio=Math.max(0,box.hp/box.maxHp);
       this.deferText(tc=>{
         tc.save();tc.textAlign='center';tc.font='bold 11px Arial';
-        if(isBoss){tc.fillStyle='#18121f';tc.fillRect(q.x-33,q.y-12,66,16);}
-        tc.fillStyle=edge;tc.fillText(isBoss?'이벤트 상자':'보급',q.x,q.y);
-        tc.fillStyle='#101923';tc.fillRect(q.x-19,q.y+5,38,3);tc.fillStyle=edge;tc.fillRect(q.x-19,q.y+5,38*ratio,3);
+        if(box.airborne){
+          const txt='🪂 이벤트 상자 공중 투하';
+          const tw=tc.measureText(txt).width+14;
+          tc.fillStyle='rgba(24,14,34,.92)';tc.strokeStyle='#f0cb86';tc.lineWidth=1.2;
+          tc.fillRect(q.x-tw/2,q.y-13,tw,18);tc.strokeRect(q.x-tw/2,q.y-13,tw,18);
+          tc.fillStyle='#ffe69e';tc.fillText(txt,q.x,q.y);
+        }else{
+          if(isBoss){tc.fillStyle='#18121f';tc.fillRect(q.x-33,q.y-12,66,16);}
+          tc.fillStyle=edge;tc.fillText(isBoss?'이벤트 상자':'보급',q.x,q.y);
+          tc.fillStyle='#101923';tc.fillRect(q.x-19,q.y+5,38,3);tc.fillStyle=edge;tc.fillRect(q.x-19,q.y+5,38*ratio,3);
+        }
         tc.restore();
       });
     }
@@ -3072,8 +4731,8 @@
           c.fillStyle='#fff2bd';c.beginPath();c.arc(q.x,q.y,3.5,0,TAU);c.fill();
         }
         if(!this.reducedMotion&&t>.8&&t<1.15){c.fillStyle=`rgba(255,190,120,${Math.max(0,.14*(1-(t-.8)/.35))})`;c.fillRect(0,0,w,h);}
-        const dmgTxt='AIR SUPPORT · '+Math.round(strike.damage)+' DMG';
-        this.deferText(tc=>{tc.save();tc.fillStyle='#e5c597';tc.font='bold 13px Arial';tc.textAlign='center';tc.fillText(dmgTxt,w/2,80);tc.restore();});
+        const dmgTxt=strike.label||('AIR SUPPORT · '+Math.round(strike.damage)+' DMG');
+        this.deferText(tc=>{tc.save();tc.fillStyle=strike.label?'#96ffd0':'#e5c597';tc.font='bold 13px Arial';tc.textAlign='center';tc.fillText(dmgTxt,w/2,80);tc.restore();});
         c.restore();
       }
     }
@@ -3505,16 +5164,26 @@
         [1,'rgba(0,0,0,0)']
       ]);
       const origin=this.at(g.x,g.y,18),r=fogRadius(this.width,this.height);
+      const isHd2d=(globalThis.IronPixelShader?.getMode?.()?.hd2d||0)>0.5;
       const f=layer?layer.getContext('2d'):c;
       if(layer){f.setTransform(fw/this.width,0,0,fh/this.height,0,0);f.globalCompositeOperation='source-over';f.clearRect(0,0,this.width,this.height);}
-      const fog=f.createRadialGradient(origin.x,origin.y,r*.14,origin.x,origin.y,r);
-      fog.addColorStop(0,'rgba(0,0,0,0)');
-      fog.addColorStop(.18,'rgba(0,0,0,.04)');
-      fog.addColorStop(.36,'rgba(0,0,0,.22)');
-      fog.addColorStop(.54,'rgba(0,0,0,.52)');
-      fog.addColorStop(.72,'rgba(0,0,0,.80)');
-      fog.addColorStop(.86,'rgba(0,0,0,.95)');
-      fog.addColorStop(1,'rgba(0,0,0,.995)');
+      const fog=f.createRadialGradient(origin.x,origin.y,r*(isHd2d?.26:.14),origin.x,origin.y,r*(isHd2d?1.45:1));
+      if(isHd2d){
+        // Octopath Traveler HD-2D Twilight Veil: keeps the entire pixel-art map richly visible while framing warm golden lantern pools!
+        fog.addColorStop(0,'rgba(12,18,34,0)');
+        fog.addColorStop(.32,'rgba(12,18,34,.04)');
+        fog.addColorStop(.60,'rgba(12,18,34,.18)');
+        fog.addColorStop(.82,'rgba(10,16,32,.36)');
+        fog.addColorStop(1,'rgba(9,14,28,.52)');
+      }else{
+        fog.addColorStop(0,'rgba(0,0,0,0)');
+        fog.addColorStop(.18,'rgba(0,0,0,.04)');
+        fog.addColorStop(.36,'rgba(0,0,0,.22)');
+        fog.addColorStop(.54,'rgba(0,0,0,.52)');
+        fog.addColorStop(.72,'rgba(0,0,0,.80)');
+        fog.addColorStop(.86,'rgba(0,0,0,.95)');
+        fog.addColorStop(1,'rgba(0,0,0,.995)');
+      }
       f.fillStyle=fog;f.fillRect(0,0,this.width,this.height);
       if(layer){
         const stamp=this._lightStamp,nowT=this.vehicleState?.time||this.idleTime||0;
@@ -3581,14 +5250,14 @@
           f.globalAlpha=.96;
           f.drawImage(stamp,p.x-rad,p.y-rad,rad*2,rad*2);
         }
-        // 1d) Fire fields (불장판) brightly illuminate the night fog!
+        // 1d) Fire fields (불장판 & 몬스터 트럭 타이어 화염) brightly illuminate the night fog!
         for(const field of this.fields||[]){
-          if(!(field.groundDamage||field.kind==='ember'||field.kind==='fire'))continue;
+          if(!(field.groundDamage||field.kind==='ember'||field.kind==='fire'||field.kind==='truck_fire'))continue;
           if(!visible(field.x,field.y,this.camera,this.width,this.height,(field.r||60)*2))continue;
-          const fade=Math.min(1,field.life/.3);
+          const strength=field.kind==='truck_fire'?Math.max(0,Math.min(1,field.life/Math.max(.01,field.max))):Math.min(1,field.life/.3);
           const p=this.at(field.x,field.y,14);
-          const rad=Math.max(150,(field.r||60)*2.05)+Math.sin(nowT*13+field.x*.07)*9;
-          f.globalAlpha=.96*fade;
+          const rad=Math.max(field.kind==='truck_fire'?85:150,(field.r||60)*(field.kind==='truck_fire'?2.6:2.05))+Math.sin(nowT*13+field.x*.07)*9;
+          f.globalAlpha=(field.kind==='truck_fire'?.82:.96)*strength;
           f.drawImage(stamp,p.x-rad,p.y-rad,rad*2,rad*2);
         }
         // 1e) Electric lightning bolts (전기 이펙트) cut vivid flash light through the night fog!
@@ -3806,6 +5475,34 @@
         }
         return;
       }
+      if(field.kind==='truck_fire'){
+        const strength=Math.max(0,Math.min(1,life/Math.max(.01,max)));
+        const eased=strength*strength; // Smooth natural flame taper down to embers!
+        c.save();
+        c.translate(x,y);c.rotate(field.angle||0);
+        // Scorched charcoal rubber tire track beneath the flames
+        c.globalAlpha=Math.min(.72,strength*.85);
+        c.fillStyle='#140a07';
+        c.fillRect(-20,-7.5,40,15);
+        // Hot orange-crimson glow bed shrinking as fire weakens
+        const glowR=(field.baseR||24)*(.55+.65*strength);
+        if(!this._heatStamp)this._heatStamp=this._makeRadialStamp([[0,'#ff6a18a8'],[.55,'#e03e1278'],[.84,'#8f1c0a38'],[1,'#5e201500']]);
+        c.globalAlpha=.90*strength;
+        c.drawImage(this._heatStamp,-glowR,-glowR*.72,glowR*2,glowR*1.44);
+        // Directional burning tire ember streaks
+        for(let i=-1;i<=1;i++){
+          const lx=i*11,ly=Math.sin(time*15+x*.1+i*2.1)*3;
+          c.globalAlpha=(.35+.58*strength);
+          c.fillStyle=i===0?'#ffbe42':'#ff5a18';
+          c.beginPath();c.ellipse(lx,ly,(7+eased*6)*strength,(3.5+eased*3)*strength,0,0,TAU);c.fill();
+          if(strength>.32){
+            c.globalAlpha=.75*eased;c.fillStyle='#fff6b8';
+            c.beginPath();c.ellipse(lx,ly,3.5*strength,2.0*strength,0,0,TAU);c.fill();
+          }
+        }
+        c.restore();
+        return;
+      }
       const isFire=!!(field.groundDamage||field.kind==='ember'||field.kind==='fire');
       if(isFire){
         if(!this._heatStamp)this._heatStamp=this._makeRadialStamp([[0,'#ff6a18a8'],[.55,'#e03e1278'],[.84,'#8f1c0a38'],[1,'#5e201500']]);
@@ -3832,8 +5529,27 @@
       const c=this.ctx,time=this.reducedMotion?0:this.vehicleState.time;
       c.save();
       for(const field of fields){
-        if(!(field.groundDamage||field.kind==='ember'||field.kind==='fire'))continue;
+        const isTruckFire=field.kind==='truck_fire';
+        if(!(field.groundDamage||field.kind==='ember'||field.kind==='fire'||isTruckFire))continue;
         if(!visible(field.x,field.y,this.camera,this.width,this.height,field.r+40))continue;
+        if(isTruckFire){
+          const strength=Math.max(0,Math.min(1,field.life/Math.max(.01,field.max)));
+          const cnt=strength>.45?4:strength>.2?2:1;
+          for(let i=0;i<cnt;i++){
+            const off=(i-(cnt-1)*.5)*10,ca=Math.cos(field.angle||0),sa=Math.sin(field.angle||0);
+            const q=this.at(field.x+ca*off,field.y+sa*off,3);
+            const wave=Math.sin(time*17+i*3.7+field.x*.08);
+            const h=(6+18*strength)+(wave+1)*(3+5*strength);
+            const w=(2.8+4.2*strength)+(wave+1)*1.4*strength;
+            c.globalAlpha=.88*strength;c.fillStyle='#ff5814';
+            c.beginPath();c.moveTo(q.x-w,q.y);c.quadraticCurveTo(q.x-w*.7,q.y-h*.55,q.x+wave*2.6,q.y-h);c.quadraticCurveTo(q.x+w*.7,q.y-h*.5,q.x+w,q.y);c.closePath();c.fill();
+            if(strength>.24){
+              c.globalAlpha=.94*strength;c.fillStyle='#ffe878';
+              c.beginPath();c.moveTo(q.x-w*.55,q.y);c.quadraticCurveTo(q.x-w*.3,q.y-h*.38,q.x+wave*1.4,q.y-h*.68);c.quadraticCurveTo(q.x+w*.3,q.y-h*.35,q.x+w*.55,q.y);c.closePath();c.fill();
+            }
+          }
+          continue;
+        }
         const fade=Math.min(1,field.life/.3),count=Math.min(9,Math.max(5,Math.round(field.r/14)));
         for(let i=0;i<count;i++){
           const a=i*2.39996+hash(field.x,field.y)*TAU,d=field.r*Math.sqrt((i+.45)/count)*.82;
@@ -3885,27 +5601,49 @@
     }
     draw(data){
       Object.assign(this,data);const mainCtx=this.ctx,kick=this.hitFeedback||{x:0,y:0},recoil=this.recoilFeedback||{x:0,y:0},shake=this.reducedMotion?0:this.shake;
-      this.cx=this.width/2+(kick.x||0)+(recoil.x||0)+(shake?Math.random()*shake*2-shake:0);
-      this.cy=this.height/2+12+(kick.y||0)+(recoil.y||0)+(shake?Math.random()*shake*2-shake:0);
+      const shakeX=(kick.x||0)+(recoil.x||0)+(shake?Math.random()*shake*2-shake:0);
+      const shakeY=(kick.y||0)+(recoil.y||0)+(shake?Math.random()*shake*2-shake:0);
+      this.cx=this.width/2+shakeX;
+      this.cy=this.height/2+12+shakeY;
       const pixelMode=globalThis.IronPixelShader?.getMode?.();
-      const usePixel=!!(pixelMode&&pixelMode.pixelSize>1);
-      if(usePixel){
-        const pass=IronPixelShader.pipeline().begin(this.width,this.height,pixelMode);
-        const ps=pass.pixelSize,pc=project(this.camera.x,this.camera.y);
-        this.cx=Math.round((this.cx-pc.x)/ps)*ps+pc.x;
-        this.cy=Math.round((this.cy-pc.y)/ps)*ps+pc.y;
-        this.ctx=pass.ctx;
+      const hd2dEngine=globalThis.IronHD2D?.instance?.();
+      const modeWants3D=pixelMode ? (pixelMode.hd2d!==undefined ? pixelMode.hd2d>0.5 : pixelMode.id==='hd2d') : true;
+      const useHd2d3D=!!(modeWants3D&&!this.cityFullMap&&(this.battleMap==='city'||this.battleMap==='coast')&&hd2dEngine?.ready);
+      if(document.body)document.body.dataset.hd2d=useHd2d3D?'3d':'2d';
+      const usePixel=!useHd2d3D&&!!(pixelMode&&pixelMode.pixelSize>1);
+      if(useHd2d3D){
+        this._hd2d=true;
+        IronHD2D.setActive(true);
+        IronPixelShader.pipeline().hideUnderlay();
+        IronHD2D.updateCamera(this.camera.x,this.camera.y,this.width,this.height,shakeX,shakeY);
+        const pass3d=hd2dEngine.resetFrame(this.width,this.height);
+        this.ctx=pass3d.spriteCtx;
         this.textLayer=[];
       }else{
-        mainCtx.setTransform(this.dpr,0,0,this.dpr,0,0);
-        this.textLayer=null;
+        this._hd2d=false;
+        globalThis.IronHD2D?.setActive?.(false);
+        hd2dEngine?.hideUnderlay?.();
+        if(usePixel){
+          const pass=IronPixelShader.pipeline().begin(this.width,this.height,pixelMode);
+          const ps=pass.pixelSize,pc=project(this.camera.x,this.camera.y);
+          this.cx=Math.round((this.cx-pc.x)/ps)*ps+pc.x;
+          this.cy=Math.round((this.cy-pc.y)/ps)*ps+pc.y;
+          this.ctx=pass.ctx;
+          this.textLayer=[];
+        }else{
+          mainCtx.setTransform(this.dpr,0,0,this.dpr,0,0);
+          this.textLayer=null;
+        }
       }
-      const c=this.ctx;this.ground();this.bloodFloor();
-      this.floor(c=>{for(const t of this.tracks){c.save();c.translate(t.x,t.y);c.rotate(t.a);c.globalAlpha=t.life/7*.26;c.fillStyle='#868b96';c.fillRect(-5,-32,10,7);c.fillRect(-5,25,10,7);c.restore();}});
+      const c=this.ctx;this.ground();
+      const propTime=(this.state==='briefing'||this.state==='ended')?this.idleTime:(this.vehicleState?.time||0);
       const demo=this.state==='briefing',actors=[];
       if(demo){for(let i=0;i<9;i++){const a=TAU*i/9+this.idleTime*.025;actors.push({x:Math.cos(a)*(240+i*19),y:Math.sin(a)*(170+i*11),r:12,angle:a+Math.PI,phase:i,kind:i%3===0?'shambler':i%3===1?'walker':'runner',hp:24,maxHp:24,hit:0});}}
-      else{for(let i=0;i<this.enemies.length;i++){const e=this.enemies[i];if(!e.dead&&visible(e.x,e.y,this.camera,this.width,this.height,160))actors.push(e);}}
+      else{for(let i=0;i<this.enemies.length;i++){const e=this.enemies[i];if(!e.dead&&visible(e.x,e.y,this.camera,this.width,this.height,e.kind==='flesh_wall'?360:160))actors.push(e);}}
       this._visibleActors=actors;
+      if(useHd2d3D)hd2dEngine.buildWorld(this,propTime);
+      this.bloodFloor();
+      this.floor(c=>{for(const t of this.tracks){c.save();c.translate(t.x,t.y);c.rotate(t.a);c.globalAlpha=t.life/7*.26;c.fillStyle='#868b96';c.fillRect(-5,-32,10,7);c.fillRect(-5,25,10,7);c.restore();}});
       if(!demo&&this.armory){
         const sl=this.armory.slots,aKey=`${this.armory.weapon}|${sl.ammoHead||''}|${sl.ammoCase||''}|${sl.ammoPowder||''}|${sl.ammoPrimer||''}`;
         if(this._frameWarheadKey!==aKey){
@@ -3919,6 +5657,7 @@
       this.chargeLanes(actors);
       this.eliteWarnings(actors);
       if(!demo&&g.finalBoss&&!g.finalBoss.dead)this.finalBossWarning(g.finalBoss);
+      if(!demo){for(const e of actors)if(e.seaBoss&&e.finale&&(!e.leash||e.leash.aggro))this.finalBossWarning(e);}
       this.vehicleAfterimages(g);
       if(!demo&&this.meleeAim){
         const ma=this.meleeAim,full=ma.arc>=TAU-.04,visReach=ma.reach*.85,visHalf=full?Math.PI:ma.arc*.46;
@@ -3947,8 +5686,8 @@
       if(!demo){for(const item of this.supplyDrops||[])if(!item.dead)this.supplyPickup(item);for(const trail of this.goldTrails||[]){const p=1-trail.life/trail.max,x=trail.x+(g.x-trail.x)*p*p,y=trail.y+(g.y-trail.y)*p*p;this.line([[x,y,15],[x+(g.x-x)*.12,y+(g.y-y)*.12,15]],'#f0d08b',2);}this.grenadePreview(g);}
       const gibList=actors.length>65?(this.effects?.gibs||[]).slice(-26):(this.effects?.gibs||[]);
       const casingList=actors.length>65?(this.effects?.casings||[]).slice(-22):(this.effects?.casings||[]);
-      const propTime=demo?this.idleTime:(this.vehicleState?.time||0);
-      const queue=[...(this.rescues||[]).filter(npc=>!npc.dead).map(npc=>({x:npc.x,y:npc.y,draw:()=>this.rescueNpc(npc)})),...(this.effects?.wreckage||[]).filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,50)).map(item=>({x:item.x,y:item.y,draw:()=>this.vehicleDebris(item)})),...gibList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,40)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item)})),...casingList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,30)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item,true)})),...(this.supplies||[]).filter(box=>!box.dead&&visible(box.x,box.y,this.camera,this.width,this.height,80)).map(box=>({x:box.x,y:box.y,draw:()=>this.supplyCrate(box)})),...(!demo?(this.worldTrailers||[]).filter(tr=>visible(tr.x,tr.y,this.camera,this.width,this.height,130)).map(tr=>({x:tr.x,y:tr.y,draw:()=>this.drawCargoTrailer(tr,null)})):[]),...(!demo&&g.extraction?.inv?.trailer?[{x:g.extraction.inv.trailer.x,y:g.extraction.inv.trailer.y,draw:()=>this.drawCargoTrailer(g.extraction.inv.trailer,g)}]:[]),...this.props.map(p=>({x:p.x,y:p.y,draw:()=>this.stone(p)})),...(this.fireProps||[]).map(p=>({x:p.x,y:p.y,draw:()=>this.drawFireProp(p,propTime)})),...this.roadWrecks.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawWreck(this,p)})),...(this.cityStructures||[]).map(b=>({x:b.x,y:b.y,draw:()=>IronBattleMaps.city.drawStructure(this,b,propTime)})),...this.shops.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawStorefront(this,p)})),...this.trees.filter(tree=>visible(tree.x,tree.y,this.camera,this.width,this.height,150)).map(tree=>({x:tree.x,y:tree.y,draw:()=>IronBattleMaps.drawTree(this,tree)})),...actors.map(e=>({x:e.x,y:e.y,draw:()=>this.zombie(e,propTime)})),{x:g.x,y:g.y,draw:()=>this.vehicle(g,this.armory,demo?1.5:1,demo)}];
+      const rescueVeh=!demo?(g.extraction?.rescue||g.extraction?.missedConvoy||null):null;
+      const queue=[...(this.rescues||[]).filter(npc=>!npc.dead).map(npc=>({x:npc.x,y:npc.y,draw:()=>this.rescueNpc(npc)})),...(this.effects?.wreckage||[]).filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,50)).map(item=>({x:item.x,y:item.y,draw:()=>this.vehicleDebris(item)})),...gibList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,40)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item)})),...casingList.filter(item=>visible(item.x,item.y,this.camera,this.width,this.height,30)).map(item=>({x:item.x,y:item.y,draw:()=>this.debris(item,true)})),...(this.supplies||[]).filter(box=>!box.dead&&(box.airborne||visible(box.x,box.y,this.camera,this.width,this.height,80))).map(box=>({x:box.x,y:box.y,draw:()=>this.supplyCrate(box)})),...(!demo?(this.worldContainers||[]).filter(box=>visible(box.x,box.y,this.camera,this.width,this.height,120)).map(box=>({x:box.x,y:box.y,draw:()=>this.drawLootContainer(box)})):[]),...(!demo?(this.worldTrailers||[]).filter(tr=>visible(tr.x,tr.y,this.camera,this.width,this.height,130)).map(tr=>({x:tr.x,y:tr.y,draw:()=>this.drawCargoTrailer(tr,null)})):[]),...(!demo&&g.extraction?.inv?.trailer?[{x:g.extraction.inv.trailer.x,y:g.extraction.inv.trailer.y,draw:()=>this.drawCargoTrailer(g.extraction.inv.trailer,g)}]:[]),...(!demo?actors.filter(e=>e.raider?.trailer&&visible(e.raider.trailer.x,e.raider.trailer.y,this.camera,this.width,this.height,150)).map(e=>({x:e.raider.trailer.x,y:e.raider.trailer.y,draw:()=>this.drawCargoTrailer(e.raider.trailer,{x:e.x,y:e.y,hull:e.angle,hitchDist:Math.round(37*(e.raider.gradeSpec?.sizeMult||1)),raiderCol:e.raider.gradeSpec?.color})})):[]),...(rescueVeh?[{x:rescueVeh.x,y:rescueVeh.y,draw:()=>this.friendlyRescueVehicle(rescueVeh,propTime)}]:[]),...this.props.map(p=>({x:p.x,y:p.y,draw:()=>this.stone(p)})),...(this.fireProps||[]).map(p=>({x:p.x,y:p.y,draw:()=>this.drawFireProp(p,propTime)})),...this.roadWrecks.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawWreck(this,p)})),...(!useHd2d3D?(this.cityStructures||[]).map(b=>({x:b.x,y:b.y,draw:()=>(this.battleMap==='coast'?IronBattleMaps.coast:IronBattleMaps.city)?.drawStructure?.(this,b,propTime)})):[]),...this.shops.map(p=>({x:p.x,y:p.y,draw:()=>IronBattleMaps.drawStorefront(this,p)})),...(!useHd2d3D?(this.dioramaProps||[]).map(p=>({x:p.x,y:p.y,draw:()=>{if(!globalThis.IronOctopath)return;if(p.kind==='lamp')IronOctopath.drawPixelLamp(this,p.x,p.y,p.color||'#ffcf78',propTime);else if(p.kind==='boat')IronOctopath.drawPixelBoat(this,p.x,p.y,p.seed||.5);else if(p.kind==='tree')IronOctopath.drawPixelTree(this,p.x,p.y,p.seed||.5,p.variant||'oak');else IronOctopath.drawPixelProp?.(this,p);}})):[]),...this.trees.filter(tree=>visible(tree.x,tree.y,this.camera,this.width,this.height,150)).map(tree=>({x:tree.x,y:tree.y,draw:()=>IronBattleMaps.drawTree(this,tree)})),...actors.map(e=>({x:e.x,y:e.y,isEnemy:true,draw:()=>this.zombie(e,propTime)})),{x:g.x,y:g.y,isPlayer:true,draw:()=>this.vehicle(g,this.armory,demo?1.5:1,demo)}];
       if(!demo){
         for(const site of this.questSites||[]){
           const {x,y}=site.world;
@@ -3959,7 +5698,32 @@
           if(kind==='recover'&&visible(x,y,this.camera,this.width,this.height,32))queue.push({x,y,draw:()=>IronQuestLandmarks.drawCache(this,site)});
         }
       }
-      queue.sort((a,b)=>depth(a.x,a.y)-depth(b.x,b.y));for(const item of queue)item.draw();
+      queue.sort((a,b)=>depth(a.x,a.y)-depth(b.x,b.y));
+      if(useHd2d3D&&hd2dEngine.fgBuildings.length){
+        const frontCtx=hd2dEngine.spriteCtx,behCtx=hd2dEngine.spriteBehindCtx,enCtx=hd2dEngine.enemyBehindCtx;
+        for(const item of queue){
+          const behind=hd2dEngine.isBehindFgBuilding(item.x,item.y,item.isPlayer?44:30);
+          this.ctx=behind?(item.isEnemy?enCtx:behCtx):frontCtx;
+          item.draw();
+        }
+        this.ctx=frontCtx;
+      }else{
+        for(const item of queue)item.draw();
+      }
+      if(!useHd2d3D&&this.utilityPoles?.length){
+        const byLine=Object.create(null);
+        for(const p of this.utilityPoles)(byLine[p.lineId||'misc']||=[]).push(p);
+        for(const lid of Object.keys(byLine)){
+          const list=byLine[lid].sort((a,b)=>(a.order??a.u)-(b.order??b.u));
+          for(let i=0;i<list.length-1;i++){
+            const a=list[i],b=list[i+1],d=Math.hypot(b.u-a.u,b.v-a.v);
+            if(d<80||d>1080)continue;
+            const az=(a.h||140)-14,bz=(b.h||140)-14,sag=Math.min(48,d*((a.broken||b.broken)?.07:.03)),pts=[];
+            for(let k=0;k<=8;k++){const t=k/8;pts.push([a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,az+(bz-az)*t-sag*Math.sin(t*Math.PI)]);}
+            this.line(pts,'#1c202aaa',1.0);
+          }
+        }
+      }
       if(!demo){
         for(const item of this.crewItems||[])if(!item.dead&&visible(item.x,item.y,this.camera,this.width,this.height,250,item.z))this.crewItem(item);
         if(g.crewShield>0&&g.crewShieldUntil>g.time){
@@ -3990,10 +5754,13 @@
         IronPixelShader.pipeline().present(mainCtx,this.width,this.height,this.dpr,pixelMode);
         this.ctx=mainCtx;
       }
-      this.fog(g);
-      if(!demo&&!(typeof g.deathTime==='number'&&g.deathTime>=.12))this.vehicleHeadlightsFloor(g);
-      this.drawNpcFlashlightsPostFog(g,demo);
-      this.drawFireAndBloodGlowPostFog(propTime);
+      if(!useHd2d3D){
+        this.fog(g);
+        if(globalThis.IronOctopath?.drawHd2dAtmosphere)IronOctopath.drawHd2dAtmosphere(this,g,propTime);
+        if(!demo&&!(typeof g.deathTime==='number'&&g.deathTime>=.12))this.vehicleHeadlightsFloor(g);
+        this.drawNpcFlashlightsPostFog(g,demo);
+        this.drawFireAndBloodGlowPostFog(propTime);
+      }
       // Luminous elemental effects rendered crisp ABOVE night fog so fire, lightning, frost, explosions & status glow vividly!
       this.floor(fc=>{for(const field of this.fields||[])this.fieldEffect(fc,field);fc.globalAlpha=1;for(const sw of this.meleeSwings||[]){
         const p=Math.max(0,Math.min(1,1-Math.max(0,sw.life)/sw.max));
@@ -4203,13 +5970,22 @@
         }
         pc.globalAlpha=1;
       }
+      if(!demo)this.drawExtractionFloor(g,this.vehicleState.time||0);
+      if(useHd2d3D){
+        // Now that ALL ground decals (fields, extraction flare zone, chainsaw arcs, rings) & bright sprites (bullets, blasts, flames, lightning) are drawn,
+        // run the full 4-pass WebGL 3D HD-2D render (3D World -> Reflective Water -> 3D Decals -> 3D Billboards -> Sprite Composite -> HDR Bloom -> Optical Tilt-Shift DoF)!
+        hd2dEngine.render(mainCtx.canvas,this,g,propTime);
+        this.ctx=mainCtx;
+        mainCtx.setTransform(this.dpr,0,0,this.dpr,0,0);
+        mainCtx.clearRect(0,0,this.width,this.height);
+      }
       if(!demo)this.drawWorldLootPostFog(g,this.vehicleState.time||0);
       if(!demo)this.drawExtractionOverlays(g,this.vehicleState.time||0);
       if(!demo)this.drawTopmostHostileThreats(this.vehicleState.time||0);
       this.damageFeedback();
       if(this.textLayer){for(const fn of this.textLayer)fn(mainCtx);this.textLayer=null;}
       for(const text of this.texts)this.floatingText(text);
-      if(this.state==='playing'){this.boostMeter(g);this.drawQuestTargets();this.drawDirectionIndicators();if(this.battleMap==='city'){IronBattleMaps.city?.drawMinimap?.(this,g);this.drawQuickConsumablesHud(g);}}
+      if(this.state==='playing'){this.boostMeter(g);this.drawQuestTargets();this.drawDirectionIndicators();const mapApi=this.battleMap==='coast'?IronBattleMaps.coast:this.battleMap==='city'?IronBattleMaps.city:null;if(mapApi){mapApi.drawMinimap?.(this,g);this.drawQuickConsumablesHud(g);}}
     }
     drawSynergyFloor(fc,g,armory){
       if(!g||!armory?.synergies)return;

@@ -1,6 +1,6 @@
-/* Tarkov-inspired Extraction Loot, Tiered Consumables, Weight System,
- * Articulated Towed Cargo Trailers (5 distinct tiers), Top-Left Grid Engine,
- * Split-Pane Full-Bag Organizer (E), Trailer Transfer/Swap UI (E), & Weapon+Inventory (F).
+/* Tarkov-inspired Extraction Loot with Polyomino/Tetris Shapes, Everyday World Containers,
+ * 10x Rarer Epic/Legendary Economy, Realistic Vehicle Payload Weights, Articulated Cargo Trailers,
+ * Consumable-Only Quick Belt (4 -> 9 slots, 1-slot per consumable), & Split-Pane Grid UI.
  */
 (() => {
   'use strict';
@@ -13,44 +13,61 @@
     legendary: { id: 'legendary', label: '전설', color: '#ffc64a', bg: '#342613', border: '#d99a26', glow: 'rgba(255,198,74,.78)' }
   };
 
+  // Global 10x reduction for Epic & Legendary drop weights!
+  const RARITY_DROP_SCALE = {
+    common: 1.0,
+    uncommon: 1.0,
+    rare: 1.0,
+    epic: 0.1,
+    legendary: 0.1
+  };
+
   // =========================================================================
-  // 1. 5 DISTINCT CARGO TRAILER TYPES (Min 4×8 = 32 slots -> up to 70 slots!)
+  // 1. CARGO TRAILER TYPES (Micro 3x3 Free Fallback + 5 World Cargo Trailers!)
   // =========================================================================
+  const GARAGE_TRAILER_SLOTS = 3;
   const TRAILER_TYPES = {
+    micro: {
+      id: 'micro', name: '초소형 기본 트레일러', short: '초소형 트레일러',
+      cols: 3, rows: 3, rarity: 'common', speedPenalty: 0.01, scrapValue: 60,
+      len: 30, wid: 20, height: 12, axles: 1, drawLen: 38,
+      body: '#5c6674', side: '#3d4550', top: '#7a8797', trim: '#9fb0c4',
+      lootCount: [0, 0], lootTable: null
+    },
     utility: {
       id: 'utility', name: '경량 유틸리티 트레일러', short: '경량 트레일러',
-      cols: 8, rows: 4, rarity: 'common', speedPenalty: 0.04,
+      cols: 8, rows: 4, rarity: 'common', speedPenalty: 0.02, scrapValue: 220,
       len: 44, wid: 26, height: 15, axles: 1, drawLen: 46,
       body: '#6e6a62', side: '#4c4943', top: '#857f74', trim: '#d9b45b',
-      lootCount: [2, 3], lootTable: 'trailer_light'
+      lootCount: [2, 4], lootTable: 'trailer_light'
     },
     covered: {
       id: 'covered', name: '천막 화물 트레일러', short: '천막 트레일러',
-      cols: 8, rows: 5, rarity: 'uncommon', speedPenalty: 0.08,
+      cols: 8, rows: 5, rarity: 'uncommon', speedPenalty: 0.04, scrapValue: 450,
       len: 56, wid: 30, height: 28, axles: 1, drawLen: 52,
       body: '#5d6b56', side: '#404c3b', top: '#78886e', trim: '#d4be86',
-      lootCount: [2, 4], lootTable: 'trailer_med'
+      lootCount: [3, 5], lootTable: 'trailer_med'
     },
     van: {
       id: 'van', name: '택배 밴형 트레일러', short: '밴 트레일러',
-      cols: 8, rows: 6, rarity: 'rare', speedPenalty: 0.13,
+      cols: 8, rows: 6, rarity: 'rare', speedPenalty: 0.06, scrapValue: 850,
       len: 68, wid: 34, height: 34, axles: 2, drawLen: 58,
       body: '#8b949e', side: '#56606b', top: '#a7b0ba', trim: '#5cb2ff',
-      lootCount: [3, 5], lootTable: 'trailer_med'
+      lootCount: [4, 6], lootTable: 'trailer_van'
     },
     military: {
       id: 'military', name: '군용 장갑 카고 트레일러', short: '군용 트레일러',
-      cols: 10, rows: 6, rarity: 'epic', speedPenalty: 0.18,
+      cols: 10, rows: 6, rarity: 'epic', speedPenalty: 0.09, scrapValue: 1600,
       len: 78, wid: 38, height: 36, axles: 2, drawLen: 64,
       body: '#4d5d5c', side: '#313d3d', top: '#657876', trim: '#c88aff',
-      lootCount: [3, 5], lootTable: 'trailer_mil'
+      lootCount: [4, 6], lootTable: 'trailer_mil'
     },
     heavy_rig: {
       id: 'heavy_rig', name: '초대형 중장갑 컨보이 트레일러', short: '중장갑 컨보이',
-      cols: 10, rows: 7, rarity: 'legendary', speedPenalty: 0.24,
+      cols: 10, rows: 7, rarity: 'legendary', speedPenalty: 0.13, scrapValue: 3200,
       len: 92, wid: 42, height: 40, axles: 3, drawLen: 72,
       body: '#484d59', side: '#2b2f38', top: '#636978', trim: '#ffc64a',
-      lootCount: [4, 6], lootTable: 'trailer_heavy'
+      lootCount: [5, 7], lootTable: 'trailer_heavy'
     }
   };
   const TRAILER_ORDER = ['utility', 'covered', 'van', 'military', 'heavy_rig'];
@@ -62,155 +79,1184 @@
     { level: 3, name: '최상급 요새 금고', cols: 10, rows: 32, cost: 4000, materials: { plate_r: 2, tac_core: 1, toolbox: 2 } }
   ];
 
-  // =========================================================================
-  // 2. FULL TARKOV ITEM + TIERED CONSUMABLES CATALOG (With Weight in kg!)
-  // =========================================================================
-  const ITEM_LIST = [
-    // --- NEW TIERED & SPECIAL CONSUMABLES ---
-    // 1) 차체 회복용 철판 (Repair Plates — 4 Tiers)
-    { id: 'plate_c', name: '임시 용접 철판',     short: '철판(일반)', w: 2, h: 1, weight: 4.5, rarity: 'common',    price: 45,  cat: '소모품', spawns: ['gas','depot','police'], icon: 'con_plate', use: { repairPlate: true, healPct: 0.25, shield: 0,  desc: '차체 내구도 25% 즉시 수리' } },
-    { id: 'plate_u', name: '강화 수리 철판',     short: '철판(고급)', w: 2, h: 1, weight: 5.5, rarity: 'uncommon',  price: 95,  cat: '소모품', spawns: ['gas','depot','police'], icon: 'con_plate', use: { repairPlate: true, healPct: 0.45, shield: 8,  desc: '차체 내구도 45% 수리 · 방어막 +8' } },
-    { id: 'plate_r', name: '합금 장갑 철판',     short: '철판(희귀)', w: 2, h: 2, weight: 7.5, rarity: 'rare',      price: 180, cat: '소모품', spawns: ['depot','police','gas'], icon: 'con_plate', use: { repairPlate: true, healPct: 0.70, shield: 16, desc: '차체 내구도 70% 수리 · 방어막 +16' } },
-    { id: 'plate_e', name: '나노 복합 수리 장갑',short: '철판(영웅)', w: 2, h: 2, weight: 8.5, rarity: 'epic',      price: 320, cat: '소모품', spawns: ['depot','bank','police'], icon: 'con_plate', use: { repairPlate: true, healPct: 1.00, shield: 28, desc: '차체 100% 완치 · 방어막 +28' } },
-
-    // 2) 신호탄 2종 (등급 분할 없음 — 특수 전술 신호탄!)
-    { id: 'flare_extract', name: '탈출용 신호탄', short: '탈출 신호탄', w: 1, h: 2, weight: 1.2, rarity: 'legendary', price: 350, cat: '신호탄', spawns: ['police','depot','bank','hospital'], icon: 'con_flare_ex', use: { extractFlare: 30, desc: '신호탄 발사 · 구역 내 30초 방어 시 즉시 탈출!' } },
-    { id: 'flare_strike',  name: '공격용 신호탄', short: '공격 신호탄', w: 1, h: 2, weight: 1.2, rarity: 'epic',      price: 220, cat: '신호탄', spawns: ['police','depot'],                   icon: 'con_flare_st', use: { strikeFlare: true, desc: '레이더 공중 지원 폭격 즉시 발동!' } },
-
-    // 3) 랜덤박스 (레벨업 없이 부착물 선택 1회 — 3 Tiers)
-    { id: 'randbox_u', name: '보급 랜덤박스',     short: '랜덤박스',     w: 2, h: 2, weight: 4.0, rarity: 'uncommon',  price: 140, cat: '소모품', spawns: ['police','depot','restaurant','gas'], icon: 'con_box', use: { randomBox: 1, desc: '레벨업 없이 부착물 3택1 즉시 획득' } },
-    { id: 'randbox_r', name: '전술 랜덤박스',     short: '전술 박스',    w: 2, h: 2, weight: 5.0, rarity: 'rare',      price: 240, cat: '소모품', spawns: ['police','depot','bank'],             icon: 'con_box', use: { randomBox: 2, desc: '레벨업 없이 고급~희귀 부착물 3택1 획득' } },
-    { id: 'randbox_l', name: '기밀 전설 랜덤박스',short: '전설 박스',    w: 2, h: 2, weight: 6.0, rarity: 'legendary', price: 460, cat: '소모품', spawns: ['bank','depot','police'],             icon: 'con_box', use: { randomBox: 3, desc: '레벨업 없이 희귀~전설 부착물 3택1 획득' } },
-
-    // 4) 확성기 (1분간 일반 몬스터 스폰 증가 — 3 Tiers)
-    { id: 'megaphone_c', name: '휴대용 확성기',   short: '확성기',       w: 2, h: 1, weight: 2.0, rarity: 'common',    price: 55,  cat: '소모품', spawns: ['police','restaurant','gas'], icon: 'con_mega', use: { megaphone: 1.7, dur: 60, desc: '60초간 일반 몬스터 스폰량 ×1.7 증가' } },
-    { id: 'megaphone_r', name: '차량 사이렌 확성기',short:'사이렌 확성기',w: 2, h: 1, weight: 2.8, rarity: 'rare',      price: 135, cat: '소모품', spawns: ['police','depot'],            icon: 'con_mega', use: { megaphone: 2.2, dur: 60, desc: '60초간 일반 몬스터 스폰량 ×2.2 증가' } },
-    { id: 'megaphone_l', name: '광역 경보 확성기',short: '광역 확성기',  w: 2, h: 2, weight: 4.2, rarity: 'legendary', price: 260, cat: '소모품', spawns: ['police','bank','depot'],     icon: 'con_mega', use: { megaphone: 2.9, dur: 60, desc: '60초간 일반 몬스터 스폰량 ×2.9 폭증!' } },
-
-    // 5) 1회용 대형 폭발 수류탄 (3 Tiers)
-    { id: 'frag_c', name: '고폭 수류탄',          short: '수류탄',       w: 1, h: 1, weight: 0.9, rarity: 'common',    price: 50,  cat: '투척',   spawns: ['police','depot','gas'],      icon: 'con_frag', use: { fragBlast: 165, dmgMult: 7.5,  desc: '1회용 대형 폭발 (반경 165 · 초대형 피해)' } },
-    { id: 'frag_r', name: '파쇄 집속 수류탄',     short: '집속 수류탄',  w: 1, h: 1, weight: 1.2, rarity: 'rare',      price: 135, cat: '투척',   spawns: ['police','depot'],            icon: 'con_frag', use: { fragBlast: 220, dmgMult: 12.5, desc: '1회용 집속 대형 폭발 (반경 220 · 극대화)' } },
-    { id: 'frag_e', name: '열압력 전술 폭탄',     short: '열압력 폭탄',  w: 2, h: 1, weight: 2.6, rarity: 'epic',      price: 270, cat: '투척',   spawns: ['depot','police','bank'],     icon: 'con_frag', use: { fragBlast: 285, dmgMult: 19.0, desc: '1회용 초거대 열압력 폭발 (반경 285!)' } },
-
-    // 6) 1회용 대형 화염병 (3 Tiers)
-    { id: 'molotov_c', name: '사제 화염병',       short: '화염병',       w: 1, h: 2, weight: 1.1, rarity: 'common',    price: 48,  cat: '투척',   spawns: ['restaurant','gas','depot'],  icon: 'con_molo', use: { molotov: 145, dmgMult: 3.4, dur: 6.5, desc: '1회용 대형 화염 장판 (6.5초 지속 연소)' } },
-    { id: 'molotov_r', name: '네이팜 화염병',     short: '네이팜병',     w: 1, h: 2, weight: 1.5, rarity: 'rare',      price: 130, cat: '투척',   spawns: ['gas','depot','police'],      icon: 'con_molo', use: { molotov: 195, dmgMult: 5.5, dur: 8.0, desc: '1회용 광역 네이팜 지대 (8초 대폭 연소)' } },
-    { id: 'molotov_e', name: '백린 소이탄',       short: '백린탄',       w: 2, h: 1, weight: 2.4, rarity: 'epic',      price: 255, cat: '투척',   spawns: ['depot','police'],            icon: 'con_molo', use: { molotov: 245, dmgMult: 8.5, dur: 9.5, desc: '1회용 초대형 백린 불바다 (9.5초 초토화!)' } },
-
-    // 7) 추가 전술 소모품 (니트로 과적 무시 캡슐 / EMP 방전 코어)
-    { id: 'nitro_u', name: '전술 니트로 캡슐',    short: '니트로',       w: 1, h: 2, weight: 1.4, rarity: 'uncommon',  price: 110, cat: '소모품', spawns: ['gas','depot'],               icon: 'con_nitro', use: { ignoreWeightSec: 22, speedSec: 22, boostReset: true, desc: '22초간 무게/트레일러 감속 무시 + 고속 질주' } },
-    { id: 'nitro_e', name: '과급 아드레날린 니트로',short:'과급 니트로', w: 1, h: 2, weight: 1.8, rarity: 'epic',      price: 250, cat: '소모품', spawns: ['gas','depot','bank'],        icon: 'con_nitro', use: { ignoreWeightSec: 35, speedSec: 35, boostSec: 35, boostReset: true, desc: '35초간 무게 감속 완전 무시 + 부스터 폭주' } },
-    { id: 'emp_r',   name: 'EMP 방전 코어',       short: 'EMP 코어',     w: 2, h: 1, weight: 3.2, rarity: 'rare',      price: 165, cat: '투척',   spawns: ['police','depot','bank'],     icon: 'con_emp',   use: { empRadius: 270, empStun: 3.5, dmgMult: 6.0, desc: '반경 270 전원 3.5초 기절 + 전격 폭파' } },
-    { id: 'emp_e',   name: '초고압 EMP 펄스탄',   short: '초고압 EMP',   w: 2, h: 1, weight: 4.0, rarity: 'epic',      price: 310, cat: '투척',   spawns: ['depot','bank'],              icon: 'con_emp',   use: { empRadius: 365, empStun: 5.0, dmgMult: 10.5, desc: '반경 365 전원 5초 정지 + 초대형 뇌격!' } },
-
-    // --- ORIGINAL TARKOV VALUABLES, MEDICAL, PROVISIONS & GEAR (Multi-Tile Non-Stacking + Realistic Weight!) ---
-    { id: 'bandage',     name: '압박 붕대',        short: '붕대',       w: 1, h: 1, weight: 0.3,  rarity: 'common',    price: 25,  cat: '의료',   spawns: ['pharmacy','hospital','restaurant'], icon: 'med_band',   use: { healPct: 0.15, desc: '체력 15% 즉시 회복' } },
-    { id: 'painkiller',  name: '진통제',           short: '진통제',     w: 1, h: 1, weight: 0.2,  rarity: 'uncommon',  price: 55,  cat: '의료',   spawns: ['pharmacy','hospital'],              icon: 'med_pill',   use: { healPct: 0.20, speedSec: 12, desc: '체력 20% 회복 · 12초 이속 증가' } },
-    { id: 'ifak',        name: 'IFAK 구급상자',    short: 'IFAK',       w: 1, h: 2, weight: 1.2,  rarity: 'uncommon',  price: 115, cat: '의료',   spawns: ['pharmacy','hospital','police'],     icon: 'med_ifak',   use: { healPct: 0.45, desc: '체력 45% 즉시 회복' } },
-    { id: 'morphine',    name: '모르핀 주사기',    short: '모르핀',     w: 1, h: 1, weight: 0.2,  rarity: 'rare',      price: 150, cat: '의료',   spawns: ['pharmacy','hospital'],              icon: 'med_stim',   use: { healPct: 0.28, regenSec: 18, desc: '체력 28% 회복 · 18초 재생' } },
-    { id: 'cms_kit',     name: 'CMS 수술 키트',    short: 'CMS 키트',   w: 2, h: 1, weight: 2.1,  rarity: 'epic',      price: 265, cat: '의료',   spawns: ['pharmacy','hospital'],              icon: 'med_cms',    use: { healPct: 0.80, desc: '체력 80% 긴급 수술' } },
-    { id: 'med_case',    name: '응급 의료 가방',   short: '의료 가방',  w: 2, h: 2, weight: 4.8,  rarity: 'rare',      price: 245, cat: '의료',   spawns: ['hospital','pharmacy'],              icon: 'med_bag',    use: { healPct: 1.0, desc: '체력 100% 완전 회복' } },
-    { id: 'ledx',        name: 'LEDX 생체 스캐너', short: 'LEDX',       w: 1, h: 1, weight: 0.6,  rarity: 'legendary', price: 780, cat: '초희귀', spawns: ['hospital','pharmacy'],              icon: 'val_ledx' },
-
-    { id: 'water',       name: '생수병',           short: '생수',       w: 1, h: 2, weight: 1.0,  rarity: 'common',    price: 30,  cat: '식량',   spawns: ['restaurant','pharmacy','gas'],      icon: 'food_water', use: { healPct: 0.12, boostReset: true, desc: '체력 12% · 부스터 즉시 충전' } },
-    { id: 'canned',      name: '통조림 스튜',      short: '통조림',     w: 1, h: 1, weight: 0.8,  rarity: 'common',    price: 38,  cat: '식량',   spawns: ['restaurant','depot'],               icon: 'food_can',   use: { healPct: 0.18, desc: '체력 18% 즉시 회복' } },
-    { id: 'ramen',       name: '특제 컵라면',      short: '컵라면',     w: 1, h: 1, weight: 0.4,  rarity: 'uncommon',  price: 68,  cat: '식량',   spawns: ['restaurant','gas'],                 icon: 'food_ramen', use: { healPct: 0.24, speedSec: 15, desc: '체력 24% · 15초 이속 증가' } },
-    { id: 'mre',         name: '군용 전투식량',    short: 'MRE',        w: 2, h: 1, weight: 1.6,  rarity: 'rare',      price: 145, cat: '식량',   spawns: ['restaurant','depot','police'],      icon: 'food_mre',   use: { maxHp: 5, healPct: 0.35, desc: '최대 체력 +5 · 체력 35% 회복' } },
-    { id: 'energy_pack', name: '고열량 보급팩',    short: '보급팩',     w: 2, h: 2, weight: 3.4,  rarity: 'epic',      price: 240, cat: '식량',   spawns: ['restaurant'],                       icon: 'food_pack',  use: { maxHp: 8, speedSec: 30, crewSec: 30, desc: '최대 체력 +8 · 30초 이속/승무원 버프' } },
-
-    { id: 'ammo_box',    name: '경찰 탄약통',      short: '탄약통',     w: 2, h: 2, weight: 9.5,  rarity: 'uncommon',  price: 135, cat: '군수',   spawns: ['police','depot'],                   icon: 'tac_ammo' },
-    { id: 'radio',       name: '전술 무전기',      short: '무전기',     w: 1, h: 2, weight: 1.8,  rarity: 'uncommon',  price: 115, cat: '전술',   spawns: ['police','depot','gas'],             icon: 'tac_radio' },
-    { id: 'armor_plate', name: '세라믹 방탄판',    short: '방탄판',     w: 2, h: 2, weight: 7.2,  rarity: 'rare',      price: 225, cat: '군수',   spawns: ['police','depot'],                   icon: 'tac_plate',  use: { shield: 28, desc: '임시 방어막 +28 즉시 전개' } },
-    { id: 'nvg',         name: '군용 야간투시경',  short: '야간투시경', w: 2, h: 1, weight: 1.5,  rarity: 'epic',      price: 345, cat: '군수',   spawns: ['police','depot'],                   icon: 'tac_nvg' },
-    { id: 'rifle_case',  name: '군용 총열 케이스', short: '총열 함',    w: 4, h: 1, weight: 8.5,  rarity: 'epic',      price: 370, cat: '군수',   spawns: ['police','depot'],                   icon: 'tac_case' },
-    { id: 'tac_core',    name: '전술 발전 코어',   short: '발전 코어',  w: 2, h: 2, weight: 11.0, rarity: 'epic',      price: 420, cat: '군수',   spawns: ['depot','bank'],                     icon: 'tac_core' },
-    { id: 'blackbox',    name: '기밀 비행 블랙박스',short: '블랙박스',  w: 2, h: 2, weight: 14.5, rarity: 'legendary', price: 960, cat: '초희귀', spawns: ['police','depot','bank'],            icon: 'val_bbox' },
-
-    { id: 'cash_stack',  name: '현금 다발',        short: '현금',       w: 1, h: 1, weight: 0.2,  rarity: 'uncommon',  price: 95,  cat: '귀중품', spawns: ['bank','restaurant','gas','police'], icon: 'val_cash' },
-    { id: 'ssd',         name: '암호화 SSD',       short: 'SSD',        w: 1, h: 1, weight: 0.3,  rarity: 'rare',      price: 195, cat: '전자',   spawns: ['bank','police','hospital'],         icon: 'tech_ssd' },
-    { id: 'gpu',         name: '고성능 GPU',       short: 'GPU',        w: 2, h: 1, weight: 1.9,  rarity: 'epic',      price: 450, cat: '전자',   spawns: ['bank','gas','police'],              icon: 'tech_gpu' },
-    { id: 'gold_watch',  name: '황금 손목시계',    short: '금시계',     w: 1, h: 1, weight: 0.2,  rarity: 'legendary', price: 520, cat: '귀중품', spawns: ['bank','restaurant'],                icon: 'val_watch' },
-    { id: 'bitcoin',     name: '물리 비트코인',    short: '비트코인',   w: 1, h: 1, weight: 0.1,  rarity: 'legendary', price: 590, cat: '초희귀', spawns: ['bank'],                             icon: 'val_btc' },
-    { id: 'gold_bar',    name: '순금 골드바',      short: '골드바',     w: 2, h: 1, weight: 4.5,  rarity: 'legendary', price: 690, cat: '귀중품', spawns: ['bank'],                             icon: 'val_gold' },
-
-    { id: 'duct_tape',   name: '공업용 덕테이프',  short: '덕테이프',   w: 1, h: 1, weight: 0.5,  rarity: 'common',    price: 28,  cat: '공구',   spawns: ['gas','depot'],                      icon: 'ind_tape' },
-    { id: 'spark_plug',  name: '고압 점화 플러그', short: '플러그',     w: 1, h: 1, weight: 0.4,  rarity: 'uncommon',  price: 72,  cat: '공구',   spawns: ['gas','depot'],                      icon: 'ind_plug' },
-    { id: 'car_battery', name: '대형 차량 배터리', short: '배터리',     w: 3, h: 2, weight: 16.0, rarity: 'rare',      price: 205, cat: '공구',   spawns: ['gas','depot'],                      icon: 'ind_bat' },
-    { id: 'fuel_can',    name: '대형 금속 연료통', short: '연료통',     w: 2, h: 3, weight: 13.5, rarity: 'rare',      price: 215, cat: '공구',   spawns: ['gas','depot'],                      icon: 'ind_fuel',   use: { boostSec: 35, boostReset: true, desc: '부스터 즉시 충전 · 35초 쿨타임 −45%' } },
-    { id: 'toolbox',     name: '정밀 공구함',      short: '공구함',     w: 3, h: 2, weight: 9.0,  rarity: 'epic',      price: 295, cat: '공구',   spawns: ['gas','depot'],                      icon: 'ind_tool' }
+  // Consumable-Only Quick Belt Upgrade Ladder (4 slots -> up to 9 slots!)
+  const BELT_LEVELS = [
+    { level: 0, slots: 4, name: '기본 소모품 퀵 벨트', cost: 0,    materials: {} },
+    { level: 1, slots: 5, name: '확장 전술 벨트 I',   cost: 450,  materials: { duct_tape: 2, scrap_bolts: 1 } },
+    { level: 2, slots: 6, name: '확장 전술 벨트 II',  cost: 950,  materials: { duct_tape: 2, plate_u: 1, wrench_l: 1 } },
+    { level: 3, slots: 7, name: '군용 파우치 벨트 I', cost: 1650, materials: { toolbox: 1, plate_r: 1, copper_coil: 1 } },
+    { level: 4, slots: 8, name: '군용 파우치 벨트 II',cost: 2600, materials: { toolbox: 1, armor_plate: 1, welder: 1 } },
+    { level: 5, slots: 9, name: '최대 확장 풀 벨트',  cost: 4000, materials: { tac_core: 1, toolbox: 2, plate_r: 2 } }
   ];
+
+  // =========================================================================
+  // 2. EVERYDAY WORLD LOOT CONTAINERS (Different Grid Sizes & District Pools!)
+  // =========================================================================
+  const CONTAINER_TYPES = {
+    trash_can: {
+      id: 'trash_can', name: '거리 쓰레기통', short: '쓰레기통',
+      cols: 3, rows: 3, count: [1, 3], lootTable: 'cont_trash',
+      color: '#6e7c85', accent: '#9fb0ba', w: 18, d: 18, h: 24, shape: 'bin'
+    },
+    post_box: {
+      id: 'post_box', name: '우체국 택배함', short: '우체국 상자',
+      cols: 4, rows: 3, count: [2, 3], lootTable: 'cont_post',
+      color: '#b83b3b', accent: '#f2c86b', w: 22, d: 20, h: 32, shape: 'post'
+    },
+    toolbox_crate: {
+      id: 'toolbox_crate', name: '현장 공구상자', short: '공구상자',
+      cols: 5, rows: 3, count: [2, 4], lootTable: 'cont_tools',
+      color: '#a8342e', accent: '#f0b85c', w: 28, d: 20, h: 20, shape: 'toolbox'
+    },
+    fridge_unit: {
+      id: 'fridge_unit', name: '상가 식자재 보관함', short: '식자재함',
+      cols: 4, rows: 4, count: [2, 4], lootTable: 'cont_food',
+      color: '#c4cfd6', accent: '#6dd1b0', w: 26, d: 24, h: 36, shape: 'fridge'
+    },
+    dumpster: {
+      id: 'dumpster', name: '대형 쓰레기통', short: '대형 쓰레기통',
+      cols: 6, rows: 4, count: [2, 5], lootTable: 'cont_dumpster',
+      color: '#325c42', accent: '#85bf96', w: 48, d: 30, h: 30, shape: 'dumpster'
+    },
+    appliance_crate: {
+      id: 'appliance_crate', name: '가전제품 배송 팔레트', short: '가전 팔레트',
+      cols: 6, rows: 5, count: [1, 3], lootTable: 'cont_appliance',
+      color: '#8f6b46', accent: '#62b8e8', w: 46, d: 42, h: 32, shape: 'pallet'
+    },
+    cargo_truck: {
+      id: 'cargo_truck', name: '버려진 화물 트럭 짐칸', short: '화물 트럭',
+      cols: 8, rows: 5, count: [3, 5], lootTable: 'cont_truck',
+      color: '#5a6875', accent: '#f2c464', w: 86, d: 40, h: 42, shape: 'truck'
+    },
+    med_cabinet: {
+      id: 'med_cabinet', name: '응급 의료 보관함', short: '의료 보관함',
+      cols: 4, rows: 3, count: [2, 4], lootTable: 'pharmacy',
+      color: '#d4e2ea', accent: '#ff647c', w: 26, d: 20, h: 32, shape: 'cabinet'
+    },
+    police_locker: {
+      id: 'police_locker', name: '경찰 전술 장비함', short: '전술 장비함',
+      cols: 6, rows: 4, count: [2, 4], lootTable: 'police',
+      color: '#2e4159', accent: '#5cb2ff', w: 40, d: 24, h: 34, shape: 'locker'
+    },
+    vault_safe: {
+      id: 'vault_safe', name: '보안 금고 보관함', short: '금고 상자',
+      cols: 5, rows: 4, count: [2, 4], lootTable: 'bank',
+      color: '#3a414d', accent: '#ffd45c', w: 34, d: 30, h: 34, shape: 'safe'
+    },
+    depot_crate: {
+      id: 'depot_crate', name: '군수 보급 컨테이너', short: '군수 상자',
+      cols: 7, rows: 5, count: [3, 5], lootTable: 'depot',
+      color: '#464d3e', accent: '#c88aff', w: 54, d: 34, h: 34, shape: 'crate'
+    },
+    dept_pallet: {
+      id: 'dept_pallet', name: '백화점 대형 진열 컨테이너', short: '백화점 진열함',
+      cols: 7, rows: 5, count: [2, 4], lootTable: 'department',
+      color: '#4a3d59', accent: '#ff78da', w: 54, d: 38, h: 34, shape: 'pallet'
+    },
+    raider_wreck: {
+      id: 'raider_wreck', name: '파괴된 레이더 잔해', short: '레이더 잔해',
+      cols: 8, rows: 6, count: [3, 6], lootTable: 'raider_tier2',
+      color: '#4f2424', accent: '#ffb84d', w: 50, d: 34, h: 24, shape: 'wreck'
+    },
+    // --- Coastline-Border Containers (Seafood, Fishing, Cafe, Harbor, Shipwreck, Village!) ---
+    fish_icebox: {
+      id: 'fish_icebox', name: '수산시장 활어 아이스박스', short: '수산 아이스박스',
+      cols: 4, rows: 3, count: [2, 4], lootTable: 'cont_fish_icebox',
+      color: '#e0ecf5', accent: '#45c7ff', w: 30, d: 22, h: 22, shape: 'fridge'
+    },
+    fishing_shed: {
+      id: 'fishing_shed', name: '포구 어구·그물 보관함', short: '어구 보관함',
+      cols: 5, rows: 4, count: [2, 4], lootTable: 'cont_fishing_shed',
+      color: '#4d6f80', accent: '#7ce8d4', w: 38, d: 24, h: 28, shape: 'crate'
+    },
+    cafe_display: {
+      id: 'cafe_display', name: '감성카페 로스터리 진열함', short: '카페 진열함',
+      cols: 4, rows: 4, count: [2, 4], lootTable: 'cont_cafe',
+      color: '#8f6b52', accent: '#ffd699', w: 34, d: 24, h: 32, shape: 'cabinet'
+    },
+    ship_container: {
+      id: 'ship_container', name: '항구 해상 화물 컨테이너', short: '해상 컨테이너',
+      cols: 7, rows: 5, count: [3, 5], lootTable: 'cont_ship_container',
+      color: '#2d587a', accent: '#ffbe55', w: 66, d: 34, h: 36, shape: 'truck'
+    },
+    wreck_locker: {
+      id: 'wreck_locker', name: '좌초선 선장실 기밀 금고', short: '좌초선 금고',
+      cols: 6, rows: 4, count: [3, 5], lootTable: 'cont_wreck_locker',
+      color: '#5c3b2e', accent: '#ffd45c', w: 42, d: 28, h: 32, shape: 'safe'
+    },
+    village_crate: {
+      id: 'village_crate', name: '시골 상가 목재 반입상자', short: '시골 상자',
+      cols: 4, rows: 3, count: [2, 4], lootTable: 'cont_village',
+      color: '#7a6248', accent: '#d8be8a', w: 30, d: 22, h: 24, shape: 'pallet'
+    },
+    sea_boss_hoard: {
+      id: 'sea_boss_hoard', name: '심해 군체 상어 전리품 금고', short: '군체 상어 전리품',
+      cols: 8, rows: 5, count: [5, 7], lootTable: 'coast_shipwreck',
+      color: '#3a1a24', accent: '#ffa2b0', w: 54, d: 36, h: 32, shape: 'safe'
+    },
+    rock_stage_hoard: {
+      id: 'rock_stage_hoard', name: '부산 록페스티벌 VIP 장비함', short: '록페 VIP함',
+      cols: 7, rows: 5, count: [5, 6], lootTable: 'coast_shipwreck',
+      color: '#2d1842', accent: '#d46bff', w: 52, d: 34, h: 30, shape: 'safe', rarity: 'legendary'
+    }
+  };
+  const CONTAINER_ORDER = ['trash_can', 'post_box', 'toolbox_crate', 'fridge_unit', 'dumpster', 'appliance_crate', 'cargo_truck', 'med_cabinet', 'police_locker', 'vault_safe', 'depot_crate', 'dept_pallet', 'fish_icebox', 'fishing_shed', 'cafe_display', 'ship_container', 'wreck_locker', 'village_crate'];
+
+  const DISTRICT_CONTAINERS = {
+    residential: [['trash_can', 24], ['post_box', 24], ['fridge_unit', 18], ['dumpster', 16], ['appliance_crate', 12], ['cargo_truck', 6]],
+    villa:       [['trash_can', 22], ['post_box', 22], ['fridge_unit', 20], ['toolbox_crate', 16], ['appliance_crate', 12], ['dumpster', 8]],
+    alley:       [['dumpster', 28], ['trash_can', 24], ['fridge_unit', 22], ['toolbox_crate', 16], ['post_box', 10]],
+    commercial:  [['post_box', 24], ['appliance_crate', 22], ['trash_can', 18], ['fridge_unit', 16], ['dumpster', 12], ['cargo_truck', 8]],
+    industrial:  [['toolbox_crate', 28], ['cargo_truck', 22], ['dumpster', 22], ['appliance_crate', 14], ['depot_crate', 8], ['trash_can', 6]],
+    park:        [['trash_can', 42], ['post_box', 28], ['fridge_unit', 16], ['dumpster', 14]],
+    crossroads:  [['post_box', 24], ['cargo_truck', 22], ['trash_can', 22], ['toolbox_crate', 18], ['dumpster', 14]],
+    outskirts:   [['cargo_truck', 26], ['dumpster', 24], ['toolbox_crate', 24], ['trash_can', 16], ['post_box', 10]],
+    department:  [['dept_pallet', 40], ['appliance_crate', 35], ['fridge_unit', 15], ['post_box', 10]],
+    // Coastal-Border Districts (Rich Seafood, Fishing, Harbor & Rustic Village Loot!)
+    coast_beach:     [['fish_icebox', 32], ['fishing_shed', 28], ['wreck_locker', 14], ['trash_can', 16], ['village_crate', 10]],
+    coast_rock_stage:[['wreck_locker', 34], ['depot_crate', 26], ['cafe_display', 22], ['toolbox_crate', 18]],
+    coast_cafe:      [['cafe_display', 38], ['fish_icebox', 20], ['fridge_unit', 16], ['post_box', 14], ['village_crate', 12]],
+    coast_market:    [['fish_icebox', 42], ['fishing_shed', 26], ['village_crate', 16], ['fridge_unit', 10], ['dumpster', 6]],
+    coast_harbor:    [['ship_container', 32], ['fishing_shed', 28], ['fish_icebox', 18], ['toolbox_crate', 14], ['cargo_truck', 8]],
+    coast_shipwreck: [['wreck_locker', 40], ['ship_container', 28], ['fishing_shed', 20], ['fish_icebox', 12]],
+    coast_alley:     [['village_crate', 30], ['fish_icebox', 24], ['fishing_shed', 18], ['trash_can', 16], ['dumpster', 12]],
+    coast_village:   [['village_crate', 28], ['fish_icebox', 22], ['cafe_display', 14], ['post_box', 14], ['appliance_crate', 12], ['toolbox_crate', 10]],
+    coast_police:    [['police_locker', 36], ['village_crate', 22], ['toolbox_crate', 18], ['fish_icebox', 14], ['post_box', 10]]
+  };
+
+  // =========================================================================
+  // 3. REALISTIC ITEM CATALOG — POLYOMINO/TETRIS SHAPES + REALISTIC SIZES & WEIGHTS
+  //    - Consumables are compact (1×1 ~ 2×2) and light (0.15 ~ 5kg).
+  //    - Appliances (냉장고 4×3=12칸 88kg, 세탁기 3×3=9칸 74kg, 엔진블록 95kg) are huge & heavy!
+  //    - Diverse Tetris shapes: L, J, T, S, Z, +, U, I-bars, rectangles!
+  // =========================================================================
+  function parseShapePattern(rows) {
+    const cells = [];
+    for (let y = 0; y < rows.length; y++) {
+      for (let x = 0; x < rows[y].length; x++) {
+        if (rows[y][x] === '1' || rows[y][x] === '#') cells.push([x, y]);
+      }
+    }
+    return cells;
+  }
+
+  const RAW_ITEMS = [
+    // --- A) CONSUMABLES (Calibrated to 3×4 Fridge = 12 cells! Small handheld items = 1×1!) ---
+    { id: 'plate_c', name: '임시 용접 철판',     short: '철판(일반)', w: 1, h: 1, weight: 2.2, rarity: 'common',    price: 45,  cat: '소모품', icon: 'con_plate', use: { repairPlate: true, healPct: 0.25, shield: 0,  desc: '차체 내구도 25% 즉시 수리' } },
+    { id: 'plate_u', name: '강화 수리 철판',     short: '철판(고급)', w: 2, h: 1, weight: 3.4, rarity: 'uncommon',  price: 95,  cat: '소모품', icon: 'con_plate', use: { repairPlate: true, healPct: 0.45, shield: 8,  desc: '차체 내구도 45% 수리 · 방어막 +8' } },
+    { id: 'plate_r', name: '합금 장갑 철판',     short: '철판(희귀)', w: 2, h: 1, weight: 4.8, rarity: 'rare',      price: 180, cat: '소모품', icon: 'con_plate', use: { repairPlate: true, healPct: 0.70, shield: 16, desc: '차체 내구도 70% 수리 · 방어막 +16' } },
+    { id: 'plate_e', name: '나노 복합 수리 장갑',short: '철판(영웅)', w: 2, h: 1, weight: 5.5, rarity: 'epic',      price: 340, cat: '소모품', icon: 'con_plate', use: { repairPlate: true, healPct: 1.00, shield: 28, desc: '차체 100% 완치 · 방어막 +28' } },
+
+    { id: 'flare_extract', name: '탈출용 신호탄', short: '탈출 신호탄', w: 1, h: 1, weight: 0.4, rarity: 'legendary', price: 380, cat: '신호탄', icon: 'con_flare_ex', use: { extractFlare: 30, desc: '신호탄 발사 · 30초 후 외곽 폭격 + 아군 호송차 도착 (0초에 원 안에 있으면 탈출!)' } },
+    { id: 'flare_strike',  name: '공격용 신호탄', short: '공격 신호탄', w: 1, h: 1, weight: 0.4, rarity: 'epic',      price: 240, cat: '신호탄', icon: 'con_flare_st', use: { strikeFlare: true, desc: '레이더 공중 지원 폭격 즉시 발동!' } },
+
+    { id: 'reroll_u', name: '전술 새로고침 칩',   short: '새로고침+1',   w: 1, h: 1, weight: 0.2, rarity: 'uncommon',  price: 110, cat: '소모품', icon: 'con_reroll', use: { addRerolls: 1, desc: '레벨업 새로고침 횟수 +1 증가' } },
+    { id: 'reroll_r', name: '고급 리롤 모듈',     short: '새로고침+2',   w: 1, h: 1, weight: 0.3, rarity: 'rare',      price: 210, cat: '소모품', icon: 'con_reroll', use: { addRerolls: 2, desc: '레벨업 새로고침 횟수 +2 증가' } },
+    { id: 'reroll_l', name: '양자 리롤 코어',     short: '새로고침+4',   w: 1, h: 1, weight: 0.4, rarity: 'legendary', price: 440, cat: '소모품', icon: 'con_reroll', use: { addRerolls: 4, addKeystoneRerolls: 1, desc: '레벨업 새로고침 +4 · 키 파츠 새로고침 +1 증가' } },
+
+    { id: 'megaphone_c', name: '휴대용 확성기',    short: '확성기',       w: 1, h: 1, weight: 1.0, rarity: 'common',    price: 55,  cat: '소모품', icon: 'con_mega', use: { megaphone: 1.7, dur: 60, desc: '60초간 일반 몬스터 스폰량 ×1.7 증가' } },
+    { id: 'megaphone_r', name: '차량 사이렌 확성기',short:'사이렌 확성기',w: 1, h: 1, weight: 1.5, rarity: 'rare',      price: 135, cat: '소모품', icon: 'con_mega', use: { megaphone: 2.2, dur: 60, desc: '60초간 일반 몬스터 스폰량 ×2.2 증가' } },
+    { id: 'megaphone_l', name: '광역 경보 확성기', short: '광역 확성기',  w: 2, h: 1, weight: 2.4, rarity: 'legendary', price: 270, cat: '소모품', icon: 'con_mega', use: { megaphone: 2.9, dur: 60, desc: '60초간 일반 몬스터 스폰량 ×2.9 폭증!' } },
+
+    { id: 'frag_c', name: '고폭 수류탄',       short: '수류탄',       w: 1, h: 1, weight: 0.4, rarity: 'common',    price: 50,  cat: '투척', icon: 'con_frag', use: { fragBlast: 165, dmgMult: 7.5,  desc: '1회용 대형 폭발 (반경 165 · 초대형 피해)' } },
+    { id: 'frag_r', name: '파쇄 집속 수류탄',  short: '집속 수류탄',  w: 1, h: 1, weight: 0.5, rarity: 'rare',      price: 135, cat: '투척', icon: 'con_frag', use: { fragBlast: 220, dmgMult: 12.5, desc: '1회용 집속 대형 폭발 (반경 220 · 극대화)' } },
+    { id: 'frag_e', name: '열압력 전술 폭탄',  short: '열압력 폭탄',  w: 1, h: 1, weight: 1.2, rarity: 'epic',      price: 275, cat: '투척', icon: 'con_frag', use: { fragBlast: 285, dmgMult: 19.0, desc: '1회용 초거대 열압력 폭발 (반경 285!)' } },
+
+    { id: 'molotov_c', name: '사제 화염병',    short: '화염병',       w: 1, h: 1, weight: 0.6, rarity: 'common',    price: 48,  cat: '투척', icon: 'con_molo', use: { molotov: 145, dmgMult: 3.4, dur: 6.5, desc: '1회용 대형 화염 장판 (6.5초 지속 연소)' } },
+    { id: 'molotov_r', name: '네이팜 화염병',  short: '네이팜병',     w: 1, h: 1, weight: 0.8, rarity: 'rare',      price: 130, cat: '투척', icon: 'con_molo', use: { molotov: 195, dmgMult: 5.5, dur: 8.0, desc: '1회용 광역 네이팜 지대 (8초 대폭 연소)' } },
+    { id: 'molotov_e', name: '백린 소이탄',    short: '백린탄',       w: 1, h: 1, weight: 1.1, rarity: 'epic',      price: 260, cat: '투척', icon: 'con_molo', use: { molotov: 245, dmgMult: 8.5, dur: 9.5, desc: '1회용 초대형 백린 불바다 (9.5초 초토화!)' } },
+
+    { id: 'nitro_u', name: '전술 니트로 캡슐',     short: '니트로',     w: 1, h: 1, weight: 0.7, rarity: 'uncommon',  price: 110, cat: '소모품', icon: 'con_nitro', use: { ignoreWeightSec: 22, speedSec: 22, boostReset: true, desc: '22초간 무게/트레일러 감속 무시 + 고속 질주' } },
+    { id: 'nitro_e', name: '과급 아드레날린 니트로',short:'과급 니트로', w: 1, h: 1, weight: 0.9, rarity: 'epic',      price: 255, cat: '소모품', icon: 'con_nitro', use: { ignoreWeightSec: 35, speedSec: 35, boostSec: 35, boostReset: true, desc: '35초간 무게 감속 완전 무시 + 부스터 폭주' } },
+    { id: 'emp_r',   name: 'EMP 방전 코어',        short: 'EMP 코어',   w: 1, h: 1, weight: 1.4, rarity: 'rare',      price: 165, cat: '투척',   icon: 'con_emp',   use: { empRadius: 270, empStun: 3.5, dmgMult: 6.0, desc: '반경 270 전원 3.5초 기절 + 전격 폭파' } },
+    { id: 'emp_e',   name: '초고압 EMP 펄스탄',    short: '초고압 EMP', w: 1, h: 1, weight: 1.8, rarity: 'epic',      price: 315, cat: '투척',   icon: 'con_emp',   use: { empRadius: 365, empStun: 5.0, dmgMult: 10.5, desc: '반경 365 전원 5초 정지 + 초대형 뇌격!' } },
+
+    // --- B) MEDICAL (Small pouches/kits = 1×1, full paramedic duffel = 2×1) ---
+    { id: 'bandage',    name: '압박 붕대',        short: '붕대',      w: 1, h: 1, weight: 0.15, rarity: 'common',    price: 25,  cat: '의료',   icon: 'med_band', use: { healPct: 0.15, desc: '체력 15% 즉시 회복' } },
+    { id: 'painkiller', name: '진통제',           short: '진통제',    w: 1, h: 1, weight: 0.1,  rarity: 'uncommon',  price: 55,  cat: '의료',   icon: 'med_pill', use: { healPct: 0.20, speedSec: 12, desc: '체력 20% 회복 · 12초 이속 증가' } },
+    { id: 'ifak',       name: 'IFAK 구급상자',    short: 'IFAK',      w: 1, h: 1, weight: 0.6,  rarity: 'uncommon',  price: 115, cat: '의료',   icon: 'med_ifak', use: { healPct: 0.45, desc: '체력 45% 즉시 회복' } },
+    { id: 'morphine',   name: '모르핀 주사기',    short: '모르핀',    w: 1, h: 1, weight: 0.1,  rarity: 'rare',      price: 150, cat: '의료',   icon: 'med_stim', use: { healPct: 0.28, regenSec: 18, desc: '체력 28% 회복 · 18초 재생' } },
+    { id: 'cms_kit',    name: 'CMS 수술 키트',    short: 'CMS 키트',  w: 1, h: 1, weight: 1.0,  rarity: 'epic',      price: 265, cat: '의료',   icon: 'med_cms',  use: { healPct: 0.80, desc: '체력 80% 긴급 수술' } },
+    { id: 'med_case',   name: '응급 의료 가방',   short: '의료 가방', w: 2, h: 1, weight: 2.6,  rarity: 'rare',      price: 245, cat: '의료',   icon: 'med_bag',  use: { healPct: 1.0,  desc: '체력 100% 완전 회복' } },
+    { id: 'ledx',       name: 'LEDX 생체 스캐너', short: 'LEDX',      w: 1, h: 1, weight: 0.4,  rarity: 'legendary', price: 820, cat: '초희귀', icon: 'val_ledx' },
+
+    // --- C) FOOD & PROVISIONS (Small items 1×1; bulk grocery crates/sacks 2×1 ~ 2×2) ---
+    { id: 'snack_bar',   name: '초코 에너지바',    short: '에너지바',  w: 1, h: 1, weight: 0.15, rarity: 'common',   price: 24,  cat: '음식', icon: 'food_bar',   use: { healPct: 0.08, boostReset: true, desc: '체력 8% 회복 · 부스터 즉시 충전' } },
+    { id: 'water',       name: '생수병',           short: '생수',      w: 1, h: 1, weight: 0.5,  rarity: 'common',   price: 28,  cat: '음식', icon: 'food_water', use: { healPct: 0.12, boostReset: true, desc: '체력 12% · 부스터 즉시 충전' } },
+    { id: 'canned',      name: '통조림 스튜',      short: '통조림',    w: 1, h: 1, weight: 0.45, rarity: 'common',   price: 38,  cat: '음식', icon: 'food_can',   use: { healPct: 0.18, desc: '체력 18% 즉시 회복' } },
+    { id: 'ramen',       name: '특제 컵라면',      short: '컵라면',    w: 1, h: 1, weight: 0.2,  rarity: 'uncommon', price: 65,  cat: '음식', icon: 'food_ramen', use: { healPct: 0.24, speedSec: 15, desc: '체력 24% · 15초 이속 증가' } },
+    { id: 'mre',         name: '군용 전투식량',    short: 'MRE',       w: 1, h: 1, weight: 0.8,  rarity: 'rare',     price: 145, cat: '음식', icon: 'food_mre',   use: { maxHp: 5, healPct: 0.35, desc: '최대 체력 +5 · 체력 35% 회복' } },
+    { id: 'energy_pack', name: '고열량 보급팩',    short: '보급팩',    w: 1, h: 1, weight: 1.2,  rarity: 'epic',     price: 245, cat: '음식', icon: 'food_pack',  use: { maxHp: 8, speedSec: 30, crewSec: 30, desc: '최대 체력 +8 · 30초 이속/승무원 버프' } },
+    { id: 'coffee_tin',  name: '원두 커피 캔',     short: '커피캔',    w: 1, h: 1, weight: 0.6,  rarity: 'uncommon', price: 98,  cat: '음식', icon: 'food_coffee' },
+    { id: 'wine_bottle', name: '빈티지 와인병',    short: '와인',      w: 1, h: 1, weight: 1.2,  rarity: 'rare',     price: 230, cat: '음식', icon: 'food_wine' },
+    { id: 'spice_rack',  name: '식당 향신료 랙',   short: '향신료 랙', w: 1, h: 1, weight: 1.2,  rarity: 'common',   price: 66,  cat: '음식', icon: 'food_spice' },
+    { id: 'frying_pan',  name: '주철 프라이팬',    short: '프라이팬',  w: 2, h: 1, weight: 2.4,  rarity: 'common',   price: 58,  cat: '음식', icon: 'food_pan' },
+    { id: 'cooking_oil', name: '업소용 식용유 통', short: '식용유통',  w: 1, h: 2, weight: 9.0,  rarity: 'common',   price: 82,  cat: '음식', icon: 'food_oil' },
+    { id: 'soda_crate',  name: '음료수 묶음 박스', short: '음료 박스', w: 2, h: 2, weight: 5.5,  rarity: 'common',   price: 76,  cat: '음식', icon: 'food_soda' },
+    { id: 'rice_sack',   name: '20kg 쌀 포대',     short: '쌀 포대',   w: 2, h: 2, weight: 20.0, rarity: 'uncommon', price: 175, cat: '음식', icon: 'food_rice' },
+
+    // --- D) HOME APPLIANCES (Anchor Scale: Refrigerator = 3×4 = 12 cells!) ---
+    { id: 'fridge',      name: '양문형 대형 냉장고', short: '냉장고',     w: 3, h: 4, weight: 88.0, rarity: 'rare',     price: 560, cat: '가전', icon: 'app_fridge' },
+    { id: 'washer',      name: '드럼 세탁기',        short: '세탁기',     w: 3, h: 3, weight: 74.0, rarity: 'uncommon', price: 420, cat: '가전', icon: 'app_washer' },
+    { id: 'ac_unit',     name: '에어컨 실외기',      short: '실외기',     w: 3, h: 2, weight: 48.0, rarity: 'uncommon', price: 310, cat: '가전', icon: 'app_ac' },
+    { id: 'generator',   name: '산업용 발전기',      short: '발전기',     w: 3, h: 2, weight: 62.0, rarity: 'rare',     price: 465, cat: '가전', icon: 'app_gen' },
+    { id: 'tv_set',      name: '대형 평면 TV',       short: '평면 TV',    pattern: ['1111', '0110'], weight: 18.0, rarity: 'rare', price: 320, cat: '가전', icon: 'app_tv' },
+    { id: 'microwave',   name: '전자레인지',         short: '전자레인지', w: 2, h: 2, weight: 14.0, rarity: 'common',   price: 120, cat: '가전', icon: 'app_micro' },
+    { id: 'rice_cooker', name: '전기 압력밥솥',      short: '압력밥솥',   w: 2, h: 1, weight: 6.5,  rarity: 'common',   price: 108, cat: '가전', icon: 'app_cooker' },
+    { id: 'vacuum',      name: '업소용 진공청소기',  short: '진공청소기', pattern: ['10', '11'], weight: 9.5, rarity: 'common', price: 132, cat: '가전', icon: 'app_vac' },
+    { id: 'stand_fan',   name: '대형 스탠드 선풍기', short: '선풍기',     pattern: ['111', '010'], weight: 6.5, rarity: 'common', price: 88, cat: '가전', icon: 'app_fan' },
+
+    // --- E) TOOLS (Compact 1×1 small tools + proportional Tetris heavy tools!) ---
+    { id: 'duct_tape',   name: '공업용 덕테이프',   short: '덕테이프',   w: 1, h: 1, weight: 0.4,  rarity: 'common',   price: 28,  cat: '공구', icon: 'ind_tape' },
+    { id: 'spark_plug',  name: '고압 점화 플러그',  short: '플러그',     w: 1, h: 1, weight: 0.3,  rarity: 'uncommon', price: 72,  cat: '공구', icon: 'ind_plug' },
+    { id: 'screwdriver', name: '정밀 드라이버 세트',short: '드라이버',   w: 1, h: 1, weight: 0.6,  rarity: 'common',   price: 42,  cat: '공구', icon: 'tool_driver' },
+    { id: 'drill',       name: '충전 해머드릴',     short: '해머드릴',   w: 1, h: 1, weight: 2.2,  rarity: 'uncommon', price: 138, cat: '공구', icon: 'tool_drill' },
+    { id: 'hand_saw',    name: '목공용 톱',         short: '목공 톱',    w: 2, h: 1, weight: 1.2,  rarity: 'common',   price: 54,  cat: '공구', icon: 'tool_saw' },
+    { id: 'wrench_l',    name: '대형 파이프 렌치',  short: '파이프렌치', pattern: ['11', '10'], weight: 3.0, rarity: 'common', price: 68, cat: '공구', icon: 'tool_wrench' },
+    { id: 'crowbar',     name: '강철 쇠지렛대',     short: '쇠지렛대',   pattern: ['01', '11'], weight: 3.4, rarity: 'common', price: 62, cat: '공구', icon: 'tool_crowbar' },
+    { id: 'bolt_cutter', name: '대형 볼트 절단기',  short: '절단기',     w: 2, h: 1, weight: 3.6,  rarity: 'uncommon', price: 115, cat: '공구', icon: 'tool_cutter' },
+    { id: 'sledgehammer',name: '대형 오함마',       short: '오함마',     pattern: ['11', '01', '01'], weight: 6.8, rarity: 'uncommon', price: 125, cat: '공구', icon: 'tool_hammer' },
+    { id: 'car_battery', name: '대형 차량 배터리',  short: '배터리',     w: 2, h: 1, weight: 18.0, rarity: 'rare',     price: 210, cat: '공구', icon: 'ind_bat' },
+    { id: 'fuel_can',    name: '금속 연료통',       short: '연료통',     w: 2, h: 1, weight: 14.0, rarity: 'rare',     price: 215, cat: '공구', icon: 'ind_fuel', use: { boostSec: 35, boostReset: true, desc: '부스터 즉시 충전 · 35초 쿨타임 −45%' } },
+    { id: 'toolbox',     name: '정밀 공구함',       short: '공구함',     w: 2, h: 2, weight: 10.5, rarity: 'rare',     price: 285, cat: '공구', icon: 'ind_tool' },
+    { id: 'welder',      name: '휴대용 아크 용접기',short: '아크 용접기',w: 2, h: 2, weight: 22.0, rarity: 'rare',     price: 295, cat: '공구', icon: 'tool_welder' },
+
+    // --- F) METAL HARDWARE & INDUSTRIAL MATERIALS ---
+    { id: 'scrap_bolts',  name: '볼트·너트 철통',    short: '볼트통',    w: 1, h: 1, weight: 1.8,  rarity: 'common',   price: 34,  cat: '금속', icon: 'met_bolts' },
+    { id: 'steel_pipe',   name: '강철 엘보 배관',    short: '강철 배관', pattern: ['10', '11'], weight: 11.0, rarity: 'common', price: 82, cat: '금속', icon: 'met_pipe' },
+    { id: 'copper_coil',  name: '고순도 구리 코일',  short: '구리 코일', w: 2, h: 1, weight: 14.0, rarity: 'uncommon', price: 190, cat: '금속', icon: 'met_copper' },
+    { id: 'valve_wheel',  name: '주철 배관 밸브',    short: '배관 밸브', w: 2, h: 2, weight: 19.0, rarity: 'uncommon', price: 155, cat: '금속', icon: 'met_valve' },
+    { id: 'rebar_bundle', name: '건축용 철근 묶음',  short: '철근 묶음', w: 3, h: 1, weight: 36.0, rarity: 'uncommon', price: 175, cat: '금속', icon: 'met_rebar' },
+    { id: 'alloy_bracket',name: 'U형 강철 브래킷',   short: '강철 브래킷',pattern: ['101', '111'], weight: 30.0, rarity: 'rare', price: 260, cat: '금속', icon: 'met_bracket' },
+    { id: 'gear_shaft',   name: '중장비 기어 축',    short: '기어 축',   pattern: ['01', '11', '01'], weight: 26.0, rarity: 'rare', price: 250, cat: '금속', icon: 'met_gear' },
+    { id: 'engine_block', name: '폐차 엔진 블록',    short: '엔진 블록', w: 3, h: 2, weight: 95.0, rarity: 'rare',     price: 520, cat: '금속', icon: 'met_engine' },
+
+    // --- F2) AUTHENTIC REAL-WORLD INTERNAL COMPONENTS (All small real parts = 1×1!) ---
+    { id: 'steel_sheet',    name: '절단 철판 조각',     short: '철판조각',   w: 1, h: 1, weight: 2.0,  rarity: 'common',   price: 52,  cat: '부품', icon: 'comp_sheet' },
+    { id: 'wire_spool',     name: '절연 구리 전선',     short: '구리전선',   w: 1, h: 1, weight: 0.5,  rarity: 'common',   price: 48,  cat: '부품', icon: 'comp_wire' },
+    { id: 'alum_pipe',      name: '냉매 알루미늄 배관', short: '냉매배관',   w: 2, h: 1, weight: 1.2,  rarity: 'common',   price: 62,  cat: '부품', icon: 'comp_alum' },
+    { id: 'pcb_board',      name: '회로 기판 (PCB)',    short: '회로기판',   w: 1, h: 1, weight: 0.25, rarity: 'uncommon', price: 95,  cat: '부품', icon: 'comp_pcb' },
+    { id: 'alloy_gear',     name: '강화 합금 기어',     short: '합금기어',   w: 1, h: 1, weight: 1.1,  rarity: 'uncommon', price: 88,  cat: '부품', icon: 'comp_gear' },
+    { id: 'motor_core',     name: '구리 모터 코어',     short: '모터코어',   w: 1, h: 1, weight: 2.8,  rarity: 'uncommon', price: 145, cat: '부품', icon: 'comp_motor' },
+    { id: 'capacitor_pack', name: '고압 커패시터 모듈', short: '커패시터',   w: 1, h: 1, weight: 0.4,  rarity: 'rare',     price: 135, cat: '부품', icon: 'comp_cap' },
+
+    // --- G) MILITARY, TACTICAL, ELECTRONICS & VALUABLES (Small items = 1×1!) ---
+    { id: 'ammo_box',    name: '경찰 탄약통',        short: '탄약통',     w: 2, h: 1, weight: 7.5,  rarity: 'uncommon',  price: 140, cat: '군수',   icon: 'tac_ammo' },
+    { id: 'radio',       name: '전술 무전기',        short: '무전기',     w: 1, h: 1, weight: 0.8,  rarity: 'uncommon',  price: 120, cat: '전술',   icon: 'tac_radio' },
+    { id: 'armor_plate', name: '세라믹 방탄판',      short: '방탄판',     w: 2, h: 1, weight: 4.2,  rarity: 'rare',      price: 225, cat: '군수',   icon: 'tac_plate', use: { shield: 28, desc: '임시 방어막 +28 즉시 전개' } },
+    { id: 'nvg',         name: '군용 야간투시경',    short: '야간투시경', w: 1, h: 1, weight: 0.8,  rarity: 'epic',      price: 360, cat: '군수',   icon: 'tac_nvg' },
+    { id: 'rifle_case',  name: '군용 총열 케이스',   short: '총열 함',    w: 3, h: 1, weight: 6.2,  rarity: 'epic',      price: 390, cat: '군수',   icon: 'tac_case' },
+    { id: 'tac_core',    name: '전술 발전 코어',     short: '발전 코어',  w: 2, h: 2, weight: 9.0,  rarity: 'epic',      price: 440, cat: '군수',   icon: 'tac_core' },
+    { id: 'blackbox',    name: '기밀 비행 블랙박스', short: '블랙박스',   w: 2, h: 1, weight: 9.5,  rarity: 'legendary', price: 980, cat: '초희귀', icon: 'val_bbox' },
+
+    { id: 'cash_stack',  name: '현금 다발',          short: '현금',       w: 1, h: 1, weight: 0.15, rarity: 'uncommon',  price: 95,  cat: '귀중품', icon: 'val_cash' },
+    { id: 'ssd',         name: '암호화 SSD',         short: 'SSD',        w: 1, h: 1, weight: 0.2,  rarity: 'rare',      price: 195, cat: '전자',   icon: 'tech_ssd' },
+    { id: 'gpu',         name: '고성능 GPU',         short: 'GPU',        w: 1, h: 1, weight: 1.3,  rarity: 'epic',      price: 460, cat: '전자',   icon: 'tech_gpu' },
+    { id: 'gold_watch',  name: '황금 손목시계',      short: '금시계',     w: 1, h: 1, weight: 0.15, rarity: 'legendary', price: 540, cat: '귀중품', icon: 'val_watch' },
+    { id: 'bitcoin',     name: '물리 비트코인',      short: '비트코인',   w: 1, h: 1, weight: 0.1,  rarity: 'legendary', price: 620, cat: '초희귀', icon: 'val_btc' },
+    { id: 'gold_bar',    name: '순금 골드바',        short: '골드바',     w: 1, h: 1, weight: 4.0,  rarity: 'legendary', price: 720, cat: '귀중품', icon: 'val_gold' },
+
+    // --- H) COASTLINE-EXCLUSIVE SEAFOOD & FISHING / MARITIME GEAR (coastOnly: true!) ---
+    { id: 'anchovy_pack',   name: '해풍 멸치·건어물 꾸러미', short: '건어물',     w: 1, h: 1, weight: 0.35, rarity: 'common',    price: 48,  cat: '수산물', coastOnly: true, icon: 'sea_anchovy',  use: { healPct: 0.12, boostReset: true, desc: '체력 12% 회복 · 부스터 즉시 충전' } },
+    { id: 'dried_squid',    name: '반건조 해풍 오징어',      short: '오징어',     w: 1, h: 1, weight: 0.4,  rarity: 'common',    price: 64,  cat: '수산물', coastOnly: true, icon: 'sea_squid',    use: { healPct: 0.18, speedSec: 14, desc: '체력 18% 회복 · 14초 이속 증가' } },
+    { id: 'mackerel_fresh', name: '싱싱한 자반 고등어',      short: '고등어',     w: 1, h: 1, weight: 0.75, rarity: 'common',    price: 76,  cat: '수산물', coastOnly: true, icon: 'sea_mackerel', use: { healPct: 0.24, desc: '체력 24% 즉시 회복' } },
+    { id: 'sea_urchin',     name: '자연산 성게알 통',        short: '성게알',     w: 1, h: 1, weight: 0.35, rarity: 'rare',      price: 245, cat: '수산물', coastOnly: true, icon: 'sea_urchin',   use: { maxHp: 4, healPct: 0.35, desc: '최대 체력 +4 · 체력 35% 회복' } },
+    { id: 'flounder_live',  name: '활 광어',                 short: '활 광어',    w: 2, h: 1, weight: 2.3,  rarity: 'uncommon',  price: 158, cat: '수산물', coastOnly: true, icon: 'sea_flounder', use: { healPct: 0.38, regenSec: 15, desc: '체력 38% 회복 · 15초 재생' } },
+    { id: 'snow_crab_box',  name: '동해 대게 아이스박스',    short: '대게 박스',  w: 2, h: 2, weight: 6.2,  rarity: 'rare',      price: 365, cat: '수산물', coastOnly: true, icon: 'sea_crab' },
+    { id: 'bluefin_tuna',   name: '대형 참다랑어',           short: '참다랑어',   pattern: ['111', '010'], weight: 28.0, rarity: 'epic', price: 690, cat: '수산물', coastOnly: true, icon: 'sea_tuna' },
+    { id: 'king_lobster',   name: '황금 킹크랩 수조통',      short: '황금 킹크랩',w: 2, h: 2, weight: 5.8,  rarity: 'legendary', price: 940, cat: '수산물', coastOnly: true, icon: 'sea_lobster' },
+
+    { id: 'fishing_lure',   name: '루어·낚시바늘 태클통',    short: '낚시 태클',  w: 1, h: 1, weight: 0.25, rarity: 'common',    price: 46,  cat: '어업',   coastOnly: true, icon: 'fish_lure' },
+    { id: 'sashimi_knife',  name: '수산시장 사시미 회칼',    short: '회칼',       w: 1, h: 1, weight: 0.4,  rarity: 'uncommon',  price: 132, cat: '어업',   coastOnly: true, icon: 'fish_knife' },
+    { id: 'marine_compass', name: '황동 선박 나침반',        short: '선박 나침반',w: 1, h: 1, weight: 0.45, rarity: 'rare',      price: 240, cat: '어업',   coastOnly: true, icon: 'fish_compass' },
+    { id: 'buoy_beacon',    name: '해상 조난 신호부표',      short: '신호부표',   w: 1, h: 1, weight: 0.9,  rarity: 'uncommon',  price: 122, cat: '어업',   coastOnly: true, icon: 'fish_buoy' },
+    { id: 'rubber_boots',   name: '방수 어부 장화',          short: '어부 장화',  pattern: ['10', '11'], weight: 1.8, rarity: 'common', price: 68, cat: '어업', coastOnly: true, icon: 'fish_boots' },
+    { id: 'life_vest',      name: '선박 구명조끼',           short: '구명조끼',   w: 2, h: 1, weight: 1.4,  rarity: 'common',    price: 84,  cat: '어업',   coastOnly: true, icon: 'fish_vest', use: { shield: 20, desc: '임시 방어막 +20 즉시 전개' } },
+    { id: 'fishing_rod',    name: '카본 원투 낚싯대',        short: '원투 낚싯대',w: 3, h: 1, weight: 0.85, rarity: 'uncommon',  price: 158, cat: '어업',   coastOnly: true, icon: 'fish_rod' },
+    { id: 'crab_trap',      name: '접이식 통발 그물',        short: '통발 그물',  w: 2, h: 2, weight: 3.4,  rarity: 'uncommon',  price: 168, cat: '어업',   coastOnly: true, icon: 'fish_trap' },
+    { id: 'fish_finder',    name: '선박용 어군탐지기',       short: '어군탐지기', w: 2, h: 1, weight: 2.1,  rarity: 'rare',      price: 320, cat: '어업',   coastOnly: true, icon: 'fish_sonar' },
+    { id: 'ship_anchor',    name: '주철 선박 닻',            short: '선박 닻',    pattern: ['010', '010', '111'], weight: 44.0, rarity: 'rare', price: 375, cat: '어업', coastOnly: true, icon: 'fish_anchor' },
+    { id: 'outboard_motor', name: '선외기 보트 엔진',        short: '선외기 엔진',pattern: ['11', '10', '10'], weight: 48.0, rarity: 'epic', price: 630, cat: '어업', coastOnly: true, icon: 'fish_motor' }
+  ];
+
+  // Precompute normalized polyomino cells, bounding box (w, h), exact cell area & distinct rotation states!
+  function buildRotations(baseCells) {
+    const seen = new Set();
+    const rots = [];
+    let cur = baseCells.map(([x, y]) => [x, y]);
+    for (let r = 0; r < 4; r++) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const [x, y] of cur) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+      }
+      const norm = cur.map(([x, y]) => [x - minX, y - minY]).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+      for (const [x, y] of norm) {
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+      const w = maxX + 1, h = maxY + 1;
+      const sig = norm.map(([x, y]) => `${x},${y}`).join(';');
+      rots.push({ rot: r, cells: norm, w, h, area: norm.length, sig, unique: !seen.has(sig) });
+      seen.add(sig);
+      // 90° clockwise: (x, y) -> (h - 1 - y, x)
+      cur = norm.map(([x, y]) => [h - 1 - y, x]);
+    }
+    return rots;
+  }
+
+  const ITEM_LIST = RAW_ITEMS.map(raw => {
+    let baseCells;
+    if (raw.pattern) {
+      baseCells = parseShapePattern(raw.pattern);
+    } else {
+      baseCells = [];
+      for (let y = 0; y < raw.h; y++) {
+        for (let x = 0; x < raw.w; x++) baseCells.push([x, y]);
+      }
+    }
+    const rotations = buildRotations(baseCells);
+    const r0 = rotations[0];
+    const uniqueRots = rotations.filter(r => r.unique).map(r => r.rot);
+    const isPoly = r0.area < r0.w * r0.h;
+    return {
+      ...raw,
+      w: r0.w,
+      h: r0.h,
+      area: r0.area,
+      isPoly,
+      rotations,
+      uniqueRots,
+      canRotate: uniqueRots.length > 1
+    };
+  });
 
   const ITEMS = Object.fromEntries(ITEM_LIST.map(it => [it.id, it]));
 
+  // =========================================================================
+  // 3B. REALISTIC COMPONENT DISMANTLE & FIELD CRAFTING RECIPES
+  //     Every dismantle yields real internal physical parts (compressors, PCBs,
+  //     refrigerant aluminum tubing, alloy gears, capacitors, steel sheets)!
+  // =========================================================================
+  const DISMANTLE_RECIPES = {
+    fridge:       { note: '콤프레서·냉매배관·제어기판·외장철판 분리', outputs: [['motor_core', 1], ['alum_pipe', 1], ['pcb_board', 1], ['steel_sheet', 1]] },
+    washer:       { note: '드럼 모터·감속 기어·제어기판·외장철판 분리', outputs: [['motor_core', 1], ['alloy_gear', 1], ['pcb_board', 1], ['steel_sheet', 1]] },
+    ac_unit:      { note: '송풍 모터·냉매배관·고압 커패시터 분리', outputs: [['motor_core', 1], ['alum_pipe', 1], ['capacitor_pack', 1]] },
+    generator:    { note: '발전 코어·구리 코일·고압 커패시터·기어 분리', outputs: [['motor_core', 1], ['copper_coil', 1], ['capacitor_pack', 1], ['alloy_gear', 1]] },
+    tv_set:       { note: '메인 제어기판·전원 커패시터·배선 분리', outputs: [['pcb_board', 1], ['capacitor_pack', 1], ['wire_spool', 1]] },
+    microwave:    { note: '고압 마그네트론 커패시터·기판·전선 분리', outputs: [['capacitor_pack', 1], ['pcb_board', 1], ['wire_spool', 1]] },
+    rice_cooker:  { note: '히터 제어기판·전선·내솥 철판 분리', outputs: [['pcb_board', 1], ['wire_spool', 1], ['steel_sheet', 1]] },
+    vacuum:       { note: '흡입 모터 코어·전원선 분리', outputs: [['motor_core', 1], ['wire_spool', 1]] },
+    stand_fan:    { note: '회전 모터 코어·전원선 분리', outputs: [['motor_core', 1], ['wire_spool', 1]] },
+    engine_block: { note: '변속 합금 기어·점화 플러그·실린더 철판·볼트 분리', outputs: [['alloy_gear', 2], ['spark_plug', 2], ['steel_sheet', 1], ['scrap_bolts', 1]] },
+    gear_shaft:   { note: '중장비 합금 기어·체결 볼트 분리', outputs: [['alloy_gear', 2], ['scrap_bolts', 1]] },
+    alloy_bracket:{ note: '강철 판재·체결 볼트 절단 분리', outputs: [['steel_sheet', 2], ['scrap_bolts', 1]] },
+    rebar_bundle: { note: '강철 판재·철물 묶음 해체', outputs: [['steel_sheet', 2], ['scrap_bolts', 1]] },
+    valve_wheel:  { note: '주철 밸브 기어·볼트 분해', outputs: [['alloy_gear', 1], ['scrap_bolts', 1]] },
+    steel_pipe:   { note: '배관 절단 철판·볼트 분해', outputs: [['steel_sheet', 1], ['scrap_bolts', 1]] },
+    welder:       { note: '고압 변압 커패시터·구리 코일·전선 분해', outputs: [['capacitor_pack', 1], ['copper_coil', 1], ['wire_spool', 1]] },
+    drill:        { note: '소형 전동 모터·유성 기어 분해', outputs: [['motor_core', 1], ['alloy_gear', 1]] },
+    toolbox:      { note: '드라이버·덕테이프·볼트 철통 분류', outputs: [['screwdriver', 1], ['duct_tape', 1], ['scrap_bolts', 2]] },
+    car_battery:  { note: '전극 커패시터·구리 배선 회수', outputs: [['capacitor_pack', 1], ['wire_spool', 2]] },
+    radio:        { note: '송수신 회로 기판·안테나 전선 분리', outputs: [['pcb_board', 1], ['wire_spool', 1]] },
+    gpu:          { note: '고집적 PCB 기판·고압 커패시터 회수', outputs: [['pcb_board', 2], ['capacitor_pack', 2]] },
+    frying_pan:   { note: '주철 판재 절단', outputs: [['steel_sheet', 1]] },
+    outboard_motor:{ note: '선외기 모터 코어·합금 기어·점화 플러그·철판 분리', outputs: [['motor_core', 1], ['alloy_gear', 2], ['spark_plug', 1], ['steel_sheet', 1]] },
+    fish_finder:  { note: '어군 소나 PCB 기판·커패시터·전선 분리', outputs: [['pcb_board', 1], ['capacitor_pack', 1], ['wire_spool', 1]] },
+    ship_anchor:  { note: '중주철 절단 철판·대형 볼트 해체', outputs: [['steel_sheet', 3], ['scrap_bolts', 2]] },
+    buoy_beacon:  { note: '신호 회로 기판·구리 배선 회수', outputs: [['pcb_board', 1], ['wire_spool', 1]] },
+    crab_trap:    { note: '그물 프레임 절단 철판·볼트 회수', outputs: [['steel_sheet', 1], ['scrap_bolts', 1]] }
+  };
+
+  const CRAFT_RECIPES = [
+    { id: 'craft_plate_c', output: 'plate_c', qty: 1, note: '절단 철판에 덕테이프 보강 용접', inputs: [['steel_sheet', 1], ['duct_tape', 1]] },
+    { id: 'craft_plate_u', output: 'plate_u', qty: 1, note: '이중 철판 + 볼트 리벳 체결 보강', inputs: [['steel_sheet', 2], ['scrap_bolts', 1], ['duct_tape', 1]] },
+    { id: 'craft_plate_r', output: 'plate_r', qty: 1, note: '합금 기어·모터 코어 프레임 강화 장갑', inputs: [['steel_sheet', 2], ['alloy_gear', 1], ['motor_core', 1]] },
+    { id: 'craft_ifak',    output: 'ifak',    qty: 1, note: '압박 붕대와 진통제로 응급 키트 구성', inputs: [['bandage', 2], ['painkiller', 1]] },
+    { id: 'craft_molo_c',  output: 'molotov_c', qty: 1, note: '식용유 + 붕대 심지 사제 화염병', inputs: [['cooking_oil', 1], ['bandage', 1]] },
+    { id: 'craft_molo_r',  output: 'molotov_r', qty: 1, note: '연료통 + 점성 식용유 + 심지 네이팜', inputs: [['fuel_can', 1], ['cooking_oil', 1], ['bandage', 1]] },
+    { id: 'craft_frag_c',  output: 'frag_c',  qty: 1, note: '강철 배관 + 파편 볼트 + 점화 뇌관', inputs: [['steel_pipe', 1], ['scrap_bolts', 1], ['spark_plug', 1]] },
+    { id: 'craft_nitro_u', output: 'nitro_u', qty: 1, note: '알루미늄 가압관 + 점화 플러그 + 배선', inputs: [['alum_pipe', 1], ['spark_plug', 1], ['wire_spool', 1]] },
+    { id: 'craft_emp_r',   output: 'emp_r',   qty: 1, note: '고압 커패시터 + 구리 코일 방전 유도', inputs: [['capacitor_pack', 1], ['copper_coil', 1], ['wire_spool', 1]] },
+    { id: 'craft_reroll_u',output: 'reroll_u',qty: 1, note: '회로 기판 + 커패시터 + 구리 배선 조합', inputs: [['pcb_board', 1], ['capacitor_pack', 1], ['wire_spool', 1]] },
+    { id: 'craft_reroll_r',output: 'reroll_r',qty: 1, note: '이중 기판 + 커패시터 + 암호화 SSD 연산 모듈', inputs: [['pcb_board', 2], ['capacitor_pack', 1], ['ssd', 1]] }
+  ];
+
+  function previewDismantle(defId) {
+    const rec = DISMANTLE_RECIPES[defId];
+    const src = ITEMS[defId];
+    if (!rec || !src) return null;
+    const outputs = [];
+    let outKg = 0, outArea = 0, outVal = 0;
+    for (const [id, count] of rec.outputs) {
+      const def = ITEMS[id];
+      if (!def) continue;
+      outputs.push({ defId: id, def, count });
+      outKg += (def.weight || 0) * count;
+      outArea += (def.area || 1) * count;
+      outVal += (def.price || 0) * count;
+    }
+    return {
+      defId, src, note: rec.note, outputs,
+      outKg: +outKg.toFixed(2),
+      weightDelta: +(outKg - (src.weight || 0)).toFixed(2),
+      outArea,
+      areaDelta: outArea - (src.area || 1),
+      outVal
+    };
+  }
+
+  function inventoryCounts(inv) {
+    const map = {};
+    const add = id => { if (id) map[id] = (map[id] || 0) + 1; };
+    for (const it of activeBagGrid(inv)?.items || []) add(it.defId);
+    for (const it of inv?.safe?.items || []) add(it.defId);
+    for (const s of inv?.belt?.slots || []) if (s) add(s.defId);
+    return map;
+  }
+
+  function removeFromInventoryByDefId(inv, defId, count = 1) {
+    let left = count;
+    const bag = activeBagGrid(inv);
+    if (bag && left > 0) left -= removeByDefId(bag, defId, left);
+    if (inv?.safe && left > 0) left -= removeByDefId(inv.safe, defId, left);
+    if (inv?.belt?.slots && left > 0) {
+      for (let i = inv.belt.slots.length - 1; i >= 0 && left > 0; i--) {
+        if (inv.belt.slots[i]?.defId === defId) { inv.belt.slots[i] = null; left--; }
+      }
+    }
+    return count - left;
+  }
+
+  function canCraftWithCounts(counts, recipe) {
+    if (!recipe) return false;
+    return recipe.inputs.every(([id, need]) => (counts[id] || 0) >= need);
+  }
+
+  function craftInInventory(inv, recipeId, dropFn = null) {
+    const rec = CRAFT_RECIPES.find(r => r.id === recipeId);
+    if (!rec || !inv) return { ok: false, reason: '유효하지 않은 제작법입니다.' };
+    const counts = inventoryCounts(inv);
+    if (!canCraftWithCounts(counts, rec)) return { ok: false, reason: '제작에 필요한 부품이 부족합니다.' };
+    for (const [id, need] of rec.inputs) removeFromInventoryByDefId(inv, id, need);
+    const outDef = ITEMS[rec.output];
+    const placedWhere = [];
+    for (let i = 0; i < (rec.qty || 1); i++) {
+      const item = { uid: nextUid++, defId: rec.output, rot: 0, rotated: false };
+      const where = tryAutoLoot(inv, item);
+      if (where) placedWhere.push(where);
+      else if (dropFn) { dropFn(item); placedWhere.push('ground'); }
+    }
+    return { ok: true, output: outDef, placedWhere };
+  }
+
+  function craftInStash(stash, recipeId) {
+    const rec = CRAFT_RECIPES.find(r => r.id === recipeId);
+    if (!rec || !stash) return { ok: false, reason: '유효하지 않은 제작법입니다.' };
+    const counts = countsInGrid(stash);
+    if (!canCraftWithCounts(counts, rec)) return { ok: false, reason: '창고에 필요한 부품이 부족합니다.' };
+    const backup = stash.items.map(it => ({ ...it }));
+    for (const [id, need] of rec.inputs) removeByDefId(stash, id, need);
+    for (let i = 0; i < (rec.qty || 1); i++) {
+      if (!autoPlace(stash, { uid: nextUid++, defId: rec.output, rot: 0 })) {
+        stash.items = backup;
+        return { ok: false, reason: '창고에 완성품을 넣을 공간이 부족합니다.' };
+      }
+    }
+    return { ok: true, output: ITEMS[rec.output] };
+  }
+
+  // =========================================================================
+  // 4. BALANCED LOOT TABLES (Rich Everyday Goods + Reduced Consumables + 10x Rarer Epic/Legendary!)
+  //    Note: rollWeighted() automatically multiplies epic & legendary item weights by 0.1!
+  // =========================================================================
   const SPAWN_TABLES = {
-    pharmacy:      { count: [4, 5], pool: [['bandage', 15], ['painkiller', 18], ['ifak', 20], ['morphine', 15], ['plate_c', 10], ['water', 8], ['cms_kit', 10], ['med_case', 8], ['ledx', 5], ['flare_extract', 3]] },
-    hospital:      { count: [5, 6], pool: [['ifak', 18], ['morphine', 18], ['cms_kit', 16], ['med_case', 14], ['plate_r', 10], ['ssd', 8], ['flare_extract', 6], ['ledx', 13]] },
-    restaurant:    { count: [4, 5], pool: [['water', 15], ['canned', 14], ['ramen', 20], ['mre', 18], ['molotov_c', 14], ['megaphone_c', 10], ['randbox_u', 9], ['cash_stack', 12], ['energy_pack', 10], ['gold_watch', 5]] },
-    police:        { count: [5, 6], pool: [['ammo_box', 14], ['radio', 12], ['armor_plate', 14], ['frag_c', 14], ['frag_r', 12], ['megaphone_r', 10], ['flare_strike', 10], ['flare_extract', 7], ['plate_u', 12], ['emp_r', 10], ['randbox_r', 9], ['ssd', 12], ['nvg', 10], ['rifle_case', 10], ['blackbox', 5]] },
-    bank:          { count: [5, 6], pool: [['cash_stack', 16], ['ssd', 14], ['gpu', 14], ['gold_watch', 14], ['bitcoin', 13], ['gold_bar', 13], ['randbox_l', 8], ['flare_extract', 7], ['megaphone_l', 6], ['plate_e', 7], ['blackbox', 8]] },
-    gas:           { count: [4, 5], pool: [['plate_c', 16], ['plate_u', 16], ['molotov_c', 14], ['molotov_r', 12], ['nitro_u', 14], ['nitro_e', 8], ['fuel_can', 14], ['car_battery', 12], ['toolbox', 12], ['spark_plug', 14], ['duct_tape', 10], ['randbox_u', 8], ['gpu', 5]] },
-    depot:         { count: [5, 6], pool: [['plate_r', 14], ['plate_e', 9], ['frag_r', 12], ['frag_e', 9], ['molotov_r', 11], ['molotov_e', 8], ['flare_strike', 12], ['flare_extract', 8], ['randbox_r', 11], ['randbox_l', 6], ['emp_r', 10], ['emp_e', 7], ['nitro_e', 8], ['ammo_box', 10], ['armor_plate', 10], ['rifle_case', 10], ['blackbox', 6]] },
-    boss:          { count: [2, 3], pool: [['flare_extract', 14], ['flare_strike', 14], ['randbox_l', 14], ['plate_e', 12], ['frag_e', 10], ['molotov_e', 10], ['bitcoin', 12], ['gold_bar', 12], ['ledx', 12], ['blackbox', 10]] },
-    trailer_light: { count: [2, 3], pool: [['plate_c', 18], ['frag_c', 16], ['molotov_c', 16], ['megaphone_c', 12], ['bandage', 14], ['ramen', 14], ['duct_tape', 12], ['cash_stack', 12], ['randbox_u', 10]] },
-    trailer_med:   { count: [3, 4], pool: [['plate_u', 16], ['plate_r', 12], ['frag_r', 14], ['molotov_r', 14], ['nitro_u', 14], ['randbox_u', 14], ['randbox_r', 10], ['flare_strike', 10], ['ifak', 12], ['mre', 12], ['ssd', 12], ['car_battery', 10], ['fuel_can', 10]] },
-    trailer_mil:   { count: [3, 5], pool: [['plate_r', 14], ['plate_e', 10], ['frag_e', 12], ['molotov_e', 10], ['flare_strike', 14], ['flare_extract', 10], ['randbox_r', 12], ['randbox_l', 8], ['emp_r', 12], ['emp_e', 8], ['megaphone_r', 10], ['armor_plate', 12], ['nvg', 10], ['rifle_case', 10]] },
-    trailer_heavy: { count: [4, 6], pool: [['flare_extract', 14], ['flare_strike', 12], ['randbox_l', 12], ['plate_e', 12], ['frag_e', 12], ['molotov_e', 10], ['nitro_e', 12], ['emp_e', 10], ['megaphone_l', 10], ['gold_bar', 12], ['bitcoin', 12], ['gpu', 12], ['ledx', 10], ['blackbox', 10]] }
+    // --- Everyday World Containers ---
+    cont_trash: {
+      count: [1, 3],
+      pool: [
+        ['scrap_bolts', 20], ['duct_tape', 18], ['canned', 14], ['water', 14], ['snack_bar', 12],
+        ['screwdriver', 12], ['bandage', 10], ['spark_plug', 9], ['hand_saw', 8], ['frying_pan', 8],
+        ['spice_rack', 7], ['cash_stack', 6], ['coffee_tin', 5], ['plate_c', 5], ['frag_c', 3],
+        ['ssd', 2], ['gold_watch', 2]
+      ]
+    },
+    cont_post: {
+      count: [2, 3],
+      pool: [
+        ['screwdriver', 16], ['coffee_tin', 14], ['duct_tape', 14], ['snack_bar', 12], ['ramen', 12],
+        ['spice_rack', 12], ['microwave', 10], ['rice_cooker', 10], ['drill', 10], ['cash_stack', 10],
+        ['radio', 9], ['wine_bottle', 8], ['ssd', 8], ['painkiller', 7], ['reroll_u', 6],
+        ['gpu', 6], ['gold_watch', 4], ['bitcoin', 2]
+      ]
+    },
+    cont_tools: {
+      count: [2, 4],
+      pool: [
+        ['wrench_l', 18], ['crowbar', 18], ['screwdriver', 16], ['hand_saw', 14], ['duct_tape', 14],
+        ['scrap_bolts', 14], ['spark_plug', 12], ['drill', 14], ['sledgehammer', 12], ['bolt_cutter', 12],
+        ['steel_pipe', 12], ['copper_coil', 10], ['valve_wheel', 10], ['toolbox', 9], ['welder', 8],
+        ['plate_c', 7], ['plate_u', 5], ['car_battery', 7], ['plate_e', 4]
+      ]
+    },
+    cont_food: {
+      count: [2, 4],
+      pool: [
+        ['canned', 18], ['water', 18], ['snack_bar', 16], ['cooking_oil', 15], ['soda_crate', 15],
+        ['spice_rack', 14], ['frying_pan', 14], ['ramen', 12], ['rice_sack', 12], ['coffee_tin', 11],
+        ['rice_cooker', 10], ['microwave', 10], ['wine_bottle', 8], ['mre', 6], ['energy_pack', 6]
+      ]
+    },
+    cont_dumpster: {
+      count: [2, 5],
+      pool: [
+        ['scrap_bolts', 16], ['steel_pipe', 16], ['crowbar', 14], ['wrench_l', 14], ['hand_saw', 12],
+        ['frying_pan', 12], ['stand_fan', 12], ['vacuum', 12], ['microwave', 11], ['cooking_oil', 10],
+        ['rebar_bundle', 10], ['copper_coil', 10], ['valve_wheel', 10], ['sledgehammer', 9], ['ac_unit', 8],
+        ['washer', 7], ['alloy_bracket', 7], ['gear_shaft', 7], ['car_battery', 6], ['fridge', 4],
+        ['plate_c', 5], ['molotov_c', 4], ['toolbox', 5], ['gpu', 4]
+      ]
+    },
+    cont_appliance: {
+      count: [1, 3],
+      pool: [
+        ['microwave', 18], ['rice_cooker', 16], ['stand_fan', 16], ['vacuum', 16], ['ac_unit', 14],
+        ['tv_set', 14], ['washer', 14], ['fridge', 12], ['generator', 10], ['copper_coil', 8],
+        ['ssd', 6], ['gpu', 7]
+      ]
+    },
+    cont_truck: {
+      count: [3, 5],
+      pool: [
+        ['steel_pipe', 14], ['rebar_bundle', 14], ['rice_sack', 14], ['soda_crate', 14], ['cooking_oil', 12],
+        ['wrench_l', 12], ['bolt_cutter', 12], ['copper_coil', 12], ['valve_wheel', 11], ['alloy_bracket', 11],
+        ['gear_shaft', 11], ['ac_unit', 10], ['washer', 10], ['fridge', 9], ['generator', 9],
+        ['engine_block', 9], ['car_battery', 9], ['toolbox', 9], ['welder', 8], ['tv_set', 8],
+        ['fuel_can', 6], ['plate_u', 5], ['plate_r', 4], ['nitro_u', 4], ['tac_core', 5], ['blackbox', 3]
+      ]
+    },
+
+    // --- Coastline-Border Containers & Landmarks (Coast-Exclusive Seafood & Fishing Gear!) ---
+    cont_fish_icebox: {
+      count: [2, 4],
+      pool: [
+        ['mackerel_fresh', 22], ['anchovy_pack', 20], ['dried_squid', 18], ['flounder_live', 16],
+        ['snow_crab_box', 12], ['sea_urchin', 10], ['sashimi_knife', 10], ['fishing_lure', 8],
+        ['bluefin_tuna', 12], ['king_lobster', 8], ['water', 6]
+      ]
+    },
+    cont_fishing_shed: {
+      count: [2, 4],
+      pool: [
+        ['fishing_lure', 20], ['rubber_boots', 18], ['life_vest', 16], ['fishing_rod', 16],
+        ['crab_trap', 16], ['buoy_beacon', 14], ['sashimi_knife', 12], ['marine_compass', 12],
+        ['fish_finder', 11], ['ship_anchor', 10], ['outboard_motor', 12], ['duct_tape', 8], ['wrench_l', 8]
+      ]
+    },
+    cont_cafe: {
+      count: [2, 4],
+      pool: [
+        ['coffee_tin', 24], ['snack_bar', 16], ['water', 14], ['wine_bottle', 14], ['cash_stack', 14],
+        ['rice_cooker', 10], ['microwave', 10], ['dried_squid', 10], ['sea_urchin', 8],
+        ['marine_compass', 8], ['ssd', 6], ['gold_watch', 8], ['king_lobster', 6]
+      ]
+    },
+    cont_ship_container: {
+      count: [3, 5],
+      pool: [
+        ['crab_trap', 14], ['fishing_rod', 14], ['fish_finder', 14], ['ship_anchor', 14],
+        ['snow_crab_box', 13], ['flounder_live', 12], ['buoy_beacon', 12], ['marine_compass', 12],
+        ['outboard_motor', 14], ['bluefin_tuna', 12], ['generator', 10], ['welder', 9],
+        ['toolbox', 9], ['plate_r', 8], ['fuel_can', 8], ['tac_core', 7], ['king_lobster', 8]
+      ]
+    },
+    cont_wreck_locker: {
+      count: [3, 5],
+      pool: [
+        ['marine_compass', 18], ['fish_finder', 16], ['buoy_beacon', 14], ['sashimi_knife', 14],
+        ['ship_anchor', 12], ['life_vest', 12], ['sea_urchin', 12], ['snow_crab_box', 12],
+        ['outboard_motor', 16], ['bluefin_tuna', 14], ['king_lobster', 14], ['flare_extract', 12],
+        ['blackbox', 12], ['gold_bar', 10], ['gold_watch', 10], ['reroll_l', 8]
+      ]
+    },
+    cont_village: {
+      count: [2, 4],
+      pool: [
+        ['anchovy_pack', 18], ['dried_squid', 18], ['mackerel_fresh', 14], ['fishing_lure', 14],
+        ['rubber_boots', 12], ['canned', 12], ['ramen', 12], ['rice_sack', 10], ['cooking_oil', 10],
+        ['duct_tape', 10], ['screwdriver', 10], ['life_vest', 10], ['fishing_rod', 9],
+        ['sashimi_knife', 8], ['flounder_live', 9], ['cash_stack', 8], ['bandage', 8]
+      ]
+    },
+    coast_market: {
+      count: [3, 5],
+      pool: [
+        ['flounder_live', 18], ['snow_crab_box', 18], ['mackerel_fresh', 16], ['dried_squid', 14],
+        ['sea_urchin', 14], ['sashimi_knife', 14], ['anchovy_pack', 12], ['crab_trap', 12],
+        ['bluefin_tuna', 18], ['king_lobster', 14], ['cash_stack', 10], ['fridge', 6]
+      ]
+    },
+    coast_cafe: {
+      count: [3, 4],
+      pool: [
+        ['coffee_tin', 22], ['wine_bottle', 18], ['cash_stack', 16], ['sea_urchin', 12],
+        ['snack_bar', 12], ['marine_compass', 12], ['ssd', 10], ['energy_pack', 12],
+        ['gold_watch', 12], ['gpu', 10], ['reroll_r', 10]
+      ]
+    },
+    coast_harbor: {
+      count: [3, 5],
+      pool: [
+        ['fish_finder', 16], ['ship_anchor', 16], ['marine_compass', 14], ['crab_trap', 14],
+        ['fishing_rod', 14], ['buoy_beacon', 14], ['life_vest', 12], ['snow_crab_box', 12],
+        ['outboard_motor', 18], ['bluefin_tuna', 14], ['plate_r', 10], ['fuel_can', 10],
+        ['flare_strike', 10], ['flare_extract', 10], ['king_lobster', 10]
+      ]
+    },
+    coast_shipwreck: {
+      count: [4, 5],
+      pool: [
+        ['marine_compass', 16], ['fish_finder', 16], ['ship_anchor', 14], ['sea_urchin', 14],
+        ['outboard_motor', 18], ['bluefin_tuna', 16], ['king_lobster', 16], ['blackbox', 14],
+        ['flare_extract', 14], ['gold_bar', 12], ['bitcoin', 10], ['reroll_l', 10]
+      ]
+    },
+    coast_village_shop: {
+      count: [3, 4],
+      pool: [
+        ['anchovy_pack', 16], ['dried_squid', 16], ['mackerel_fresh', 14], ['flounder_live', 14],
+        ['fishing_rod', 14], ['fishing_lure', 14], ['rubber_boots', 12], ['sashimi_knife', 12],
+        ['ramen', 12], ['rice_sack', 10], ['ifak', 10], ['plate_u', 8], ['snow_crab_box', 10]
+      ]
+    },
+
+    // --- Landmarks (Containers spawned on raid pad!) ---
+    pharmacy: {
+      count: [2, 4],
+      pool: [
+        ['bandage', 22], ['painkiller', 20], ['water', 14], ['ifak', 16], ['snack_bar', 12],
+        ['morphine', 11], ['med_case', 8], ['coffee_tin', 8], ['cms_kit', 10], ['ledx', 6], ['flare_extract', 4]
+      ]
+    },
+    hospital: {
+      count: [3, 4],
+      pool: [
+        ['ifak', 20], ['painkiller', 16], ['bandage', 14], ['morphine', 16], ['med_case', 14],
+        ['ssd', 12], ['microwave', 8], ['cms_kit', 16], ['ledx', 12], ['flare_extract', 6]
+      ]
+    },
+    restaurant: {
+      count: [3, 4],
+      pool: [
+        ['canned', 16], ['water', 14], ['cooking_oil', 16], ['soda_crate', 16], ['rice_sack', 15],
+        ['spice_rack', 15], ['frying_pan', 14], ['ramen', 12], ['coffee_tin', 12], ['rice_cooker', 12],
+        ['microwave', 10], ['wine_bottle', 10], ['fridge', 8], ['mre', 8], ['cash_stack', 9],
+        ['energy_pack', 8], ['gold_watch', 5]
+      ]
+    },
+    police: {
+      count: [3, 4],
+      pool: [
+        ['ammo_box', 18], ['radio', 16], ['armor_plate', 14], ['bolt_cutter', 12], ['crowbar', 12],
+        ['ssd', 12], ['frag_c', 10], ['frag_r', 8], ['megaphone_c', 8], ['megaphone_r', 7],
+        ['plate_u', 9], ['emp_r', 7], ['reroll_r', 7], ['nvg', 10], ['rifle_case', 10],
+        ['flare_strike', 10], ['flare_extract', 7], ['blackbox', 5]
+      ]
+    },
+    bank: {
+      count: [3, 4],
+      pool: [
+        ['cash_stack', 24], ['ssd', 20], ['coffee_tin', 10], ['wine_bottle', 12], ['tv_set', 10],
+        ['gpu', 16], ['gold_watch', 14], ['bitcoin', 13], ['gold_bar', 13], ['reroll_l', 8],
+        ['flare_extract', 7], ['plate_e', 7], ['blackbox', 8]
+      ]
+    },
+    department: {
+      count: [3, 5],
+      pool: [
+        ['tv_set', 18], ['fridge', 14], ['washer', 14], ['microwave', 14], ['rice_cooker', 14],
+        ['vacuum', 12], ['stand_fan', 12], ['wine_bottle', 14], ['coffee_tin', 12], ['cash_stack', 14],
+        ['ssd', 12], ['gpu', 15], ['gold_watch', 14], ['gold_bar', 10], ['ledx', 8], ['reroll_l', 8]
+      ]
+    },
+    gas: {
+      count: [3, 4],
+      pool: [
+        ['wrench_l', 16], ['crowbar', 14], ['spark_plug', 16], ['duct_tape', 14], ['drill', 14],
+        ['car_battery', 14], ['toolbox', 12], ['welder', 10], ['steel_pipe', 12], ['copper_coil', 12],
+        ['engine_block', 9], ['generator', 9], ['fuel_can', 10], ['plate_c', 9], ['plate_u', 8],
+        ['nitro_u', 8], ['molotov_c', 7], ['nitro_e', 8], ['gpu', 5]
+      ]
+    },
+    depot: {
+      count: [3, 5],
+      pool: [
+        ['ammo_box', 16], ['armor_plate', 14], ['toolbox', 14], ['welder', 12], ['generator', 12],
+        ['alloy_bracket', 12], ['gear_shaft', 12], ['rebar_bundle', 12], ['car_battery', 10],
+        ['plate_r', 10], ['frag_r', 9], ['emp_r', 8], ['reroll_r', 8], ['plate_e', 10],
+        ['frag_e', 9], ['molotov_e', 8], ['flare_strike', 10], ['flare_extract', 8],
+        ['rifle_case', 10], ['tac_core', 10], ['blackbox', 6]
+      ]
+    },
+    boss: {
+      count: [2, 3],
+      pool: [
+        ['ssd', 16], ['armor_plate', 16], ['toolbox', 14], ['welder', 14], ['generator', 12],
+        ['med_case', 12], ['plate_r', 12], ['reroll_r', 12], ['wine_bottle', 10],
+        ['flare_extract', 14], ['flare_strike', 14], ['reroll_l', 14], ['plate_e', 12],
+        ['bitcoin', 12], ['gold_bar', 12], ['ledx', 12], ['blackbox', 10]
+      ]
+    },
+
+    // --- Trailer Interior Pre-Fill Tables ---
+    trailer_light: {
+      count: [2, 4],
+      pool: [
+        ['wrench_l', 16], ['crowbar', 14], ['duct_tape', 14], ['scrap_bolts', 14], ['steel_pipe', 12],
+        ['canned', 12], ['soda_crate', 12], ['cooking_oil', 10], ['stand_fan', 10], ['microwave', 10],
+        ['plate_c', 8], ['bandage', 8], ['cash_stack', 8], ['reroll_u', 6]
+      ]
+    },
+    trailer_med: {
+      count: [3, 5],
+      pool: [
+        ['drill', 14], ['sledgehammer', 12], ['bolt_cutter', 12], ['copper_coil', 12], ['rice_sack', 12],
+        ['vacuum', 12], ['ac_unit', 10], ['car_battery', 10], ['toolbox', 10], ['valve_wheel', 10],
+        ['plate_u', 9], ['plate_r', 7], ['fuel_can', 8], ['ssd', 9], ['ifak', 7], ['nitro_u', 7], ['reroll_r', 6]
+      ]
+    },
+    trailer_van: {
+      count: [4, 6],
+      pool: [
+        ['microwave', 14], ['rice_cooker', 14], ['tv_set', 14], ['vacuum', 12], ['ac_unit', 12],
+        ['washer', 11], ['fridge', 10], ['coffee_tin', 12], ['wine_bottle', 12], ['ssd', 12],
+        ['cash_stack', 12], ['drill', 10], ['gpu', 10], ['gold_watch', 6]
+      ]
+    },
+    trailer_mil: {
+      count: [4, 6],
+      pool: [
+        ['ammo_box', 16], ['armor_plate', 16], ['toolbox', 14], ['welder', 12], ['generator', 12],
+        ['alloy_bracket', 12], ['plate_r', 12], ['frag_r', 10], ['emp_r', 10], ['reroll_r', 10],
+        ['plate_e', 10], ['frag_e', 10], ['flare_strike', 12], ['flare_extract', 10],
+        ['nvg', 10], ['rifle_case', 10], ['tac_core', 10]
+      ]
+    },
+    trailer_heavy: {
+      count: [5, 7],
+      pool: [
+        ['fridge', 12], ['washer', 12], ['generator', 14], ['engine_block', 14], ['tv_set', 12],
+        ['welder', 12], ['toolbox', 12], ['armor_plate', 12], ['ssd', 12], ['med_case', 10],
+        ['flare_extract', 12], ['reroll_l', 12], ['plate_e', 12], ['gpu', 12],
+        ['gold_bar', 12], ['bitcoin', 12], ['ledx', 10], ['blackbox', 10]
+      ]
+    },
+    // --- Raider Archetype Cargo Pools (Strict Rarity Hierarchy: Tier 1 Mule > Tier 2 Truck/Tank > Tier 3 Hunter!) ---
+    raider_tier1: {
+      count: [4, 6],
+      rarityScale: { common: 0.2, uncommon: 0.5, rare: 1.4, epic: 1.0, legendary: 0.72 },
+      pool: [
+        ['gold_bar', 14], ['bitcoin', 13], ['ledx', 12], ['blackbox', 12], ['gold_watch', 12],
+        ['flare_extract', 12], ['reroll_l', 12], ['gpu', 15], ['tac_core', 14], ['nvg', 14],
+        ['rifle_case', 13], ['plate_e', 13], ['cms_kit', 11], ['emp_e', 10], ['frag_e', 10],
+        ['ssd', 12], ['armor_plate', 10], ['toolbox', 10], ['generator', 9], ['fridge', 8]
+      ]
+    },
+    raider_tier2: {
+      count: [3, 4],
+      rarityScale: { common: 0.5, uncommon: 1.0, rare: 1.35, epic: 0.35, legendary: 0.08 },
+      pool: [
+        ['armor_plate', 16], ['ssd', 15], ['plate_r', 14], ['toolbox', 14], ['welder', 13],
+        ['reroll_r', 13], ['emp_r', 12], ['frag_r', 12], ['car_battery', 12], ['fuel_can', 12],
+        ['engine_block', 11], ['generator', 11], ['alloy_bracket', 11], ['gear_shaft', 10],
+        ['med_case', 10], ['ammo_box', 12], ['nitro_u', 11], ['plate_u', 12],
+        ['gpu', 10], ['nvg', 10], ['plate_e', 9], ['tac_core', 8], ['gold_watch', 6]
+      ]
+    },
+    raider_tier3: {
+      count: [2, 4],
+      rarityScale: { common: 1.25, uncommon: 1.0, rare: 0.55, epic: 0.06, legendary: 0.01 },
+      pool: [
+        ['scrap_bolts', 14], ['duct_tape', 14], ['wrench_l', 14], ['crowbar', 13], ['steel_pipe', 13],
+        ['canned', 12], ['water', 12], ['rice_sack', 13], ['cooking_oil', 12], ['soda_crate', 12],
+        ['microwave', 11], ['vacuum', 11], ['ac_unit', 11], ['washer', 10], ['fridge', 9],
+        ['rebar_bundle', 12], ['copper_coil', 12], ['valve_wheel', 11], ['drill', 11], ['sledgehammer', 11],
+        ['ifak', 10], ['plate_c', 11], ['plate_u', 9], ['reroll_u', 10], ['car_battery', 9],
+        ['fuel_can', 8], ['toolbox', 7], ['engine_block', 8], ['ssd', 6], ['gpu', 4]
+      ]
+    }
+  };
+
+  // Monster-specific 0.1% random item drop tables (everyday items + 10x scaled epic/legendary!)
+  const MONSTER_DROP_RATE = 0.001;
+  const MONSTER_LOOT_TABLES = {
+    walker:   [['scrap_bolts', 18], ['duct_tape', 16], ['canned', 14], ['water', 14], ['snack_bar', 12], ['bandage', 10], ['screwdriver', 10], ['wrench_l', 8], ['plate_c', 6], ['cash_stack', 5]],
+    crawler:  [['scrap_bolts', 18], ['duct_tape', 16], ['spark_plug', 14], ['crowbar', 12], ['hand_saw', 10], ['canned', 10], ['painkiller', 8], ['plate_c', 7], ['frag_c', 4]],
+    runner:   [['snack_bar', 14], ['water', 12], ['coffee_tin', 14], ['cash_stack', 14], ['painkiller', 10], ['nitro_u', 10], ['ramen', 10], ['drill', 8], ['ssd', 6], ['nitro_e', 4]],
+    beast:    [['rice_sack', 12], ['cooking_oil', 12], ['sledgehammer', 12], ['steel_pipe', 12], ['ifak', 10], ['mre', 10], ['morphine', 8], ['reroll_u', 8], ['fuel_can', 8], ['energy_pack', 6]],
+    shambler: [['wrench_l', 14], ['crowbar', 14], ['steel_pipe', 14], ['copper_coil', 12], ['plate_u', 12], ['spark_plug', 10], ['radio', 10], ['car_battery', 8], ['toolbox', 6]],
+    splitter: [['ifak', 14], ['morphine', 12], ['spice_rack', 12], ['coffee_tin', 12], ['ssd', 12], ['plate_u', 10], ['med_case', 10], ['cms_kit', 8], ['energy_pack', 6]],
+    roller:   [['spark_plug', 14], ['wrench_l', 14], ['copper_coil', 14], ['valve_wheel', 12], ['car_battery', 12], ['fuel_can', 10], ['nitro_u', 10], ['toolbox', 8], ['nitro_e', 5]],
+    bomber:   [['steel_pipe', 14], ['scrap_bolts', 14], ['frag_c', 12], ['molotov_c', 12], ['frag_r', 12], ['molotov_r', 10], ['emp_r', 10], ['frag_e', 8], ['molotov_e', 7], ['flare_strike', 4]],
+    sniper:   [['ammo_box', 18], ['radio', 16], ['bolt_cutter', 12], ['cash_stack', 12], ['armor_plate', 12], ['ssd', 12], ['reroll_r', 6], ['nvg', 6]],
+    sniper2:  [['ammo_box', 16], ['armor_plate', 16], ['ssd', 14], ['welder', 10], ['emp_r', 10], ['reroll_r', 8], ['nvg', 8], ['rifle_case', 8], ['gpu', 6]],
+    sniper3:  [['armor_plate', 16], ['ssd', 16], ['welder', 12], ['emp_r', 10], ['reroll_r', 10], ['nvg', 14], ['rifle_case', 12], ['gpu', 10], ['flare_strike', 8], ['blackbox', 4]],
+    sniper4:  [['ssd', 14], ['armor_plate', 14], ['generator', 12], ['tv_set', 10], ['nvg', 14], ['rifle_case', 14], ['gpu', 14], ['emp_e', 12], ['flare_extract', 8], ['ledx', 6]],
+    brute:    [['engine_block', 14], ['rebar_bundle', 14], ['alloy_bracket', 14], ['gear_shaft', 14], ['sledgehammer', 12], ['plate_r', 12], ['toolbox', 10], ['plate_e', 10], ['gold_bar', 6]],
+    raider:   [['fuel_can', 16], ['car_battery', 16], ['nitro_u', 16], ['wrench_l', 14], ['plate_u', 14], ['armor_plate', 12], ['frag_r', 10], ['toolbox', 10], ['engine_block', 10], ['nitro_e', 8], ['plate_e', 6]],
+    elite:    [['ssd', 14], ['armor_plate', 14], ['toolbox', 14], ['welder', 12], ['wine_bottle', 12], ['plate_r', 12], ['plate_e', 14], ['gpu', 10], ['tac_core', 8], ['flare_extract', 6], ['ledx', 4]],
+    boss:     [['ssd', 14], ['armor_plate', 14], ['toolbox', 14], ['generator', 12], ['med_case', 12], ['flare_extract', 14], ['reroll_l', 14], ['bitcoin', 14], ['gold_bar', 14], ['ledx', 14], ['blackbox', 12]]
   };
 
   let nextUid = 1;
   let nextTrailerId = 1;
+  let nextContainerId = 1;
 
-  function rollWeighted(pool, rand = Math.random) {
+  function rollWeighted(pool, rand = Math.random, rarityScale = RARITY_DROP_SCALE) {
     let total = 0;
-    for (const [, w] of pool) total += w;
+    for (const [id, w] of pool) {
+      const def = ITEMS[id];
+      if (!def) continue;
+      const scale = rarityScale[def.rarity] ?? 1.0;
+      total += w * scale;
+    }
+    if (total <= 0) return pool[0]?.[0] || 'scrap_bolts';
     let pick = rand() * total;
     for (const [id, w] of pool) {
-      pick -= w;
+      const def = ITEMS[id];
+      if (!def) continue;
+      const scale = rarityScale[def.rarity] ?? 1.0;
+      pick -= w * scale;
       if (pick <= 0) return id;
     }
     return pool[pool.length - 1][0];
   }
 
+  // 5-Tier Raider Convoy Strength <-> Trailer & Loot Grade Ladder!
+  // Better towed trailer + rarer cargo = dramatically stronger, bigger, more heavily armored raider!
+  const RAIDER_GRADES = [
+    {
+      grade: 1, rarity: 'common', label: '일반', stars: '★', title: 'T1 경량',
+      trailerType: 'utility', color: '#a5b2c2', trim: '#d9b45b',
+      hpMult: 1.00, dmgMult: 1.00, rateMult: 1.00, sizeMult: 0.96, speedMult: 1.00,
+      xpMult: 1.0, creditReward: 6, lootTable: 'trailer_light', extraItems: [1, 2], guaranteeRarity: null
+    },
+    {
+      grade: 2, rarity: 'uncommon', label: '고급', stars: '★★', title: 'T2 정예',
+      trailerType: 'covered', color: '#5fe397', trim: '#5fe397',
+      hpMult: 1.48, dmgMult: 1.25, rateMult: 1.10, sizeMult: 1.04, speedMult: 1.03,
+      xpMult: 1.35, creditReward: 10, lootTable: 'trailer_med', extraItems: [1, 2], guaranteeRarity: 'uncommon'
+    },
+    {
+      grade: 3, rarity: 'rare', label: '희귀', stars: '★★★', title: 'T3 중장갑',
+      trailerType: 'van', color: '#5cb2ff', trim: '#5cb2ff',
+      hpMult: 2.15, dmgMult: 1.55, rateMult: 1.20, sizeMult: 1.11, speedMult: 1.05,
+      xpMult: 1.80, creditReward: 16, lootTable: 'trailer_van', extraItems: [1, 3], guaranteeRarity: 'rare'
+    },
+    {
+      grade: 4, rarity: 'epic', label: '영웅', stars: '★★★★', title: 'T4 군용 지휘',
+      trailerType: 'military', color: '#c88aff', trim: '#c88aff',
+      hpMult: 3.20, dmgMult: 1.95, rateMult: 1.32, sizeMult: 1.19, speedMult: 1.08,
+      xpMult: 2.50, creditReward: 26, lootTable: 'trailer_mil', extraItems: [2, 3], guaranteeRarity: 'epic'
+    },
+    {
+      grade: 5, rarity: 'legendary', label: '전설', stars: '★★★★★', title: 'T5 황금 컨보이',
+      trailerType: 'heavy_rig', color: '#ffc64a', trim: '#ffc64a',
+      hpMult: 4.65, dmgMult: 2.50, rateMult: 1.45, sizeMult: 1.28, speedMult: 1.10,
+      xpMult: 3.60, creditReward: 42, lootTable: 'trailer_heavy', extraItems: [2, 4], guaranteeRarity: 'legendary'
+    }
+  ];
+
+  function rollRaiderGrade(archetype, threat = 0, timeSec = 0, forcedGrade = null, rand = Math.random) {
+    if (forcedGrade >= 1 && forcedGrade <= 5) return RAIDER_GRADES[forcedGrade - 1];
+    const tFactor = Math.min(1, Math.max(0, timeSec / 720) * 0.55 + Math.max(0, Math.min(1, threat)) * 0.65);
+    // Weight curves per archetype: Mule carries the best convoys, Truck/Tank mid-high, Hunter light-mid!
+    let weights;
+    if (archetype === 'raider_mule') {
+      weights = [0, 24 - tFactor * 12, 34 - tFactor * 6, 28 + tFactor * 8, 14 + tFactor * 14];
+    } else if (archetype === 'raider_truck' || archetype === 'raider_tank' || archetype === 'raider_squad') {
+      weights = [10 - tFactor * 8, 28 - tFactor * 10, 34, 20 + tFactor * 12, 8 + tFactor * 12];
+    } else {
+      weights = [34 - tFactor * 18, 34 - tFactor * 6, 22 + tFactor * 10, 8 + tFactor * 10, 2 + tFactor * 6];
+    }
+    const clamped = weights.map(w => Math.max(0, w));
+    const sum = clamped.reduce((a, b) => a + b, 0) || 1;
+    let pick = rand() * sum;
+    for (let i = 0; i < clamped.length; i++) {
+      pick -= clamped[i];
+      if (pick <= 0) return RAIDER_GRADES[i];
+    }
+    return RAIDER_GRADES[2];
+  }
+
+  function createRaiderTrailer(archetype, gradeSpec, x, y, angle, rand = Math.random) {
+    const gs = gradeSpec || RAIDER_GRADES[0];
+    const tr = createTrailerObject(gs.trailerType, x, y, angle, false);
+    // Fill trailer grid with grade-matched cargo + archetype-specific bonus items!
+    const baseTbl = SPAWN_TABLES[gs.lootTable] || SPAWN_TABLES.trailer_light;
+    const archKey = archetype === 'raider_mule' ? 'raider_tier1'
+      : (archetype === 'raider_truck' || archetype === 'raider_tank' || archetype === 'raider_squad') ? 'raider_tier2'
+      : 'raider_tier3';
+    const archTbl = SPAWN_TABLES[archKey] || SPAWN_TABLES.raider_tier3;
+
+    const baseN = (baseTbl.count[0] || 2) + Math.floor(rand() * ((baseTbl.count[1] || 4) - (baseTbl.count[0] || 2) + 1));
+    const extraN = gs.extraItems[0] + Math.floor(rand() * (gs.extraItems[1] - gs.extraItems[0] + 1));
+    const rarityBoost = gs.grade >= 5 ? { common: 0.4, uncommon: 0.7, rare: 1.2, epic: 1.0, legendary: 0.85 }
+      : gs.grade === 4 ? { common: 0.5, uncommon: 0.85, rare: 1.2, epic: 0.75, legendary: 0.35 }
+      : gs.grade === 3 ? { common: 0.75, uncommon: 1.0, rare: 1.15, epic: 0.30, legendary: 0.14 }
+      : RARITY_DROP_SCALE;
+
+    const picked = [];
+    for (let i = 0; i < baseN; i++) {
+      const id = rollWeighted(baseTbl.pool, rand, rarityBoost);
+      if (ITEMS[id]) picked.push({ uid: nextUid++, defId: id, rot: 0, rotated: false });
+    }
+    for (let i = 0; i < extraN; i++) {
+      const id = rollWeighted(archTbl.pool, rand, rarityBoost);
+      if (ITEMS[id]) picked.push({ uid: nextUid++, defId: id, rot: 0, rotated: false });
+    }
+
+    // Guarantee at least 1 signature high-rarity reward matching the Raider Convoy grade!
+    if (gs.guaranteeRarity) {
+      const rankOrd = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5 };
+      const minOrd = rankOrd[gs.guaranteeRarity] || 1;
+      const hasMin = picked.some(it => (rankOrd[ITEMS[it.defId]?.rarity] || 1) >= minOrd);
+      if (!hasMin) {
+        const merged = [...baseTbl.pool, ...archTbl.pool].filter(([id]) => (rankOrd[ITEMS[id]?.rarity] || 1) >= minOrd);
+        if (merged.length) {
+          const gId = rollWeighted(merged, rand, { common: 1, uncommon: 1, rare: 1, epic: 1, legendary: 1 });
+          if (ITEMS[gId]) picked[0] = { uid: nextUid++, defId: gId, rot: 0, rotated: false };
+        }
+      }
+    }
+
+    const cargoItems = [];
+    let totalKg = 0, totalValue = 0;
+    for (const it of picked) {
+      if (autoPlace(tr.grid, it)) {
+        cargoItems.push(it);
+        const def = ITEMS[it.defId];
+        if (def) { totalKg += def.weight || 0; totalValue += def.price || 0; }
+      }
+    }
+    tr.fromRaider = true;
+    tr.raiderGrade = gs.grade;
+    tr.inspected = false;
+    return { trailer: tr, cargoItems, totalKg, totalValue };
+  }
+
+  function rollRaiderCargo(archetype, rand = Math.random) {
+    const key = archetype === 'raider_mule' ? 'raider_tier1'
+      : (archetype === 'raider_truck' || archetype === 'raider_tank' || archetype === 'raider_squad') ? 'raider_tier2'
+      : 'raider_tier3';
+    const tbl = SPAWN_TABLES[key] || SPAWN_TABLES.raider_tier3;
+    const n = tbl.count[0] + Math.floor(rand() * (tbl.count[1] - tbl.count[0] + 1));
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      const defId = rollWeighted(tbl.pool, rand, tbl.rarityScale || RARITY_DROP_SCALE);
+      const def = ITEMS[defId];
+      if (def) items.push({ uid: nextUid++, defId: def.id, rot: 0, rotated: false });
+    }
+    // Guarantee Tier 1 Mule always carries at least 1 Epic or Legendary high-value item!
+    if (key === 'raider_tier1' && !items.some(it => ['epic', 'legendary'].includes(ITEMS[it.defId]?.rarity))) {
+      const highPool = tbl.pool.filter(([id]) => ['epic', 'legendary'].includes(ITEMS[id]?.rarity));
+      if (highPool.length) {
+        const pickId = rollWeighted(highPool, rand, { epic: 1.0, legendary: 0.85 });
+        items[0] = { uid: nextUid++, defId: pickId, rot: 0, rotated: false };
+      }
+    }
+    let totalKg = 0, totalValue = 0;
+    for (const it of items) {
+      const def = ITEMS[it.defId];
+      if (!def) continue;
+      totalKg += def.weight || 0;
+      totalValue += def.price || 0;
+    }
+    return { items, totalKg, totalValue, tier: key === 'raider_tier1' ? 1 : key === 'raider_tier2' ? 2 : 3 };
+  }
+
+  function createRaiderWreckContainer(x, y, angle, cargoItems, label = '파괴된 레이더 잔해') {
+    const baseSpec = CONTAINER_TYPES.raider_wreck;
+    const spec = { ...baseSpec, name: label, short: label };
+    const grid = createGrid(spec.cols, spec.rows, label);
+    for (const it of cargoItems || []) {
+      autoPlace(grid, { uid: it.uid || nextUid++, defId: it.defId, rot: 0 });
+    }
+    return {
+      cid: nextContainerId++,
+      type: 'raider_wreck',
+      spec,
+      grid,
+      x, y, angle,
+      inspected: false
+    };
+  }
+
+  function createSeaBossRewardContainer(x, y, rand = Math.random) {
+    const spec = CONTAINER_TYPES.sea_boss_hoard;
+    const grid = createGrid(spec.cols, spec.rows, spec.name);
+    // Guaranteed apex-tier maritime & extraction rewards worthy of slaying a 20m Final Boss!
+    const guaranteed = [
+      'king_lobster',
+      'bluefin_tuna',
+      'outboard_motor',
+      rand() < 0.55 ? 'flare_extract' : 'reroll_l',
+      rand() < 0.5 ? 'blackbox' : 'gold_bar',
+      'fish_finder',
+      'sea_urchin'
+    ];
+    for (const defId of guaranteed) {
+      if (ITEMS[defId]) autoPlace(grid, { uid: nextUid++, defId, rot: 0 });
+    }
+    return {
+      cid: nextContainerId++,
+      type: 'sea_boss_hoard',
+      spec,
+      grid,
+      x, y, angle: 0,
+      inspected: false
+    };
+  }
+
+  function createRockStageRewardContainer(x, y, rand = Math.random) {
+    const spec = CONTAINER_TYPES.rock_stage_hoard;
+    const grid = createGrid(spec.cols, spec.rows, spec.name);
+    // 100% GUARANTEED Heroic (epic) & Legendary (전설) Busan Rock Festival Stage Jackpot!
+    const pickOne = arr => arr[Math.floor(rand() * arr.length)];
+    const legPool = ['ledx', 'bitcoin', 'gold_bar', 'blackbox', 'king_lobster', 'reroll_l', 'flare_extract'];
+    const epicGearPool = ['gpu', 'nvg', 'tac_core', 'rifle_case', 'bluefin_tuna', 'outboard_motor'];
+    const epicTacPool = ['plate_e', 'cms_kit', 'emp_e', 'frag_e', 'nitro_e', 'flare_strike', 'molotov_e'];
+    const legA = pickOne(legPool);
+    const epicA = pickOne(epicGearPool);
+    const epicB = pickOne(epicGearPool.filter(id => id !== epicA));
+    const epicC = pickOne(epicTacPool);
+    const bonus = rand() < 0.48 ? pickOne(legPool.filter(id => id !== legA)) : pickOne(epicTacPool.filter(id => id !== epicC));
+    for (const defId of [legA, epicA, epicB, epicC, bonus]) {
+      if (ITEMS[defId]) autoPlace(grid, { uid: nextUid++, defId, rot: 0 });
+    }
+    return {
+      cid: nextContainerId++,
+      type: 'rock_stage_hoard',
+      spec,
+      grid,
+      x, y, angle: 0,
+      inspected: false,
+      rockStageLoot: true
+    };
+  }
+
+  // Evaluates the quality/rarity of items currently carried by the player (drives Pattern 2 Monster Truck & Tank spawn rates!)
+  function playerLootThreat(inv) {
+    if (!inv) return { score: 0, value: 0, rareCount: 0, epicCount: 0, legendCount: 0, threat: 0 };
+    const rarityScore = { common: 1, uncommon: 3, rare: 9, epic: 26, legendary: 64 };
+    let score = 0, value = 0, rareCount = 0, epicCount = 0, legendCount = 0;
+    const visit = entry => {
+      if (!entry) return;
+      const def = ITEMS[entry.defId];
+      if (!def) return;
+      score += rarityScore[def.rarity] || 1;
+      value += def.price || 0;
+      if (def.rarity === 'rare') rareCount++;
+      else if (def.rarity === 'epic') epicCount++;
+      else if (def.rarity === 'legendary') legendCount++;
+    };
+    for (const it of activeBagGrid(inv)?.items || []) visit(it);
+    for (const it of inv.safe?.items || []) visit(it);
+    for (const it of inv.belt?.slots || []) visit(it);
+    score += value / 220;
+    const threat = Math.max(0, Math.min(1, score / 145));
+    return { score: Math.round(score), value, rareCount, epicCount, legendCount, threat };
+  }
+
+  function hasLegendaryContent(obj) {
+    if (!obj) return false;
+    if (obj.spec?.rarity === 'legendary') return true;
+    if (obj.defId && ITEMS[obj.defId]?.rarity === 'legendary') return true;
+    if (obj.grid?.items?.some(it => ITEMS[it.defId]?.rarity === 'legendary')) return true;
+    return false;
+  }
+
+  function rollMonsterDrop(enemy, rand = Math.random) {
+    const key = enemy?.kind === 'boss' ? 'boss' : (enemy?.elite ? 'elite' : (enemy?.kind || 'walker'));
+    const pool = MONSTER_LOOT_TABLES[key] || MONSTER_LOOT_TABLES.walker;
+    const defId = rollWeighted(pool, rand);
+    const def = ITEMS[defId];
+    if (!def) return null;
+    return { uid: nextUid++, defId: def.id, rot: 0, rotated: false, sourceKind: key };
+  }
+
   function rollLandmarkLoot(type, rand = Math.random) {
-    const tbl = SPAWN_TABLES[type] || SPAWN_TABLES.pharmacy;
+    const tbl = SPAWN_TABLES[type] || SPAWN_TABLES.cont_dumpster;
     const n = tbl.count[0] + Math.floor(rand() * (tbl.count[1] - tbl.count[0] + 1));
     const out = [];
     for (let i = 0; i < n; i++) {
       const def = ITEMS[rollWeighted(tbl.pool, rand)];
-      if (def) out.push({ uid: nextUid++, defId: def.id, rotated: false });
+      if (def) out.push({ uid: nextUid++, defId: def.id, rot: 0, rotated: false });
     }
     return out;
   }
 
   // =========================================================================
-  // 3. TOP-LEFT FIRST GRID ENGINE, WEIGHT & TRAILER HELPERS
+  // 5. POLYOMINO / TETRIS GRID ENGINE (4-Way Rotation + Interlocking Occupancy!)
   // =========================================================================
-  function createGrid(cols, rows, name) {
-    return { cols, rows, name, items: [] };
+  function entryRot(entry) {
+    if (!entry) return 0;
+    if (Number.isFinite(entry.rot)) return ((Math.floor(entry.rot) % 4) + 4) % 4;
+    return entry.rotated ? 1 : 0;
+  }
+
+  function getShapeCells(defId, rot = 0) {
+    const def = ITEMS[defId];
+    if (!def) return { cells: [[0, 0]], w: 1, h: 1, area: 1, rot: 0 };
+    const r = ((Math.floor(rot || 0) % 4) + 4) % 4;
+    return def.rotations[r] || def.rotations[0];
   }
 
   function dims(entry) {
-    const def = ITEMS[entry.defId];
-    return entry.rotated ? { w: def.h, h: def.w } : { w: def.w, h: def.h };
+    const sh = getShapeCells(entry.defId, entryRot(entry));
+    return { w: sh.w, h: sh.h, cells: sh.cells, area: sh.area };
+  }
+
+  function nextDistinctRot(defId, curRot) {
+    const def = ITEMS[defId];
+    if (!def || !def.canRotate) return curRot;
+    const list = def.uniqueRots;
+    const idx = list.indexOf(((curRot % 4) + 4) % 4);
+    return list[(idx + 1) % list.length];
+  }
+
+  function createGrid(cols, rows, name) {
+    return { cols, rows, name, items: [] };
   }
 
   function buildOccupancy(grid, ignoreUid = null) {
     const occ = new Uint8Array(grid.cols * grid.rows);
     for (const it of grid.items) {
       if (it.uid === ignoreUid) continue;
-      const { w, h } = dims(it);
-      for (let r = it.y; r < it.y + h; r++) {
-        for (let c = it.x; c < it.x + w; c++) {
-          if (r >= 0 && r < grid.rows && c >= 0 && c < grid.cols) occ[r * grid.cols + c] = 1;
-        }
+      const sh = getShapeCells(it.defId, entryRot(it));
+      for (const [cx, cy] of sh.cells) {
+        const gx = it.x + cx, gy = it.y + cy;
+        if (gy >= 0 && gy < grid.rows && gx >= 0 && gx < grid.cols) occ[gy * grid.cols + gx] = 1;
       }
     }
     return occ;
   }
 
-  function canPlace(grid, x, y, w, h, ignoreUid = null, occ = null) {
-    if (x < 0 || y < 0 || x + w > grid.cols || y + h > grid.rows) return false;
+  // Supports BOTH new signature canPlace(grid, x, y, defId, rot, ignoreUid, occ)
+  // AND legacy rectangular signature canPlace(grid, x, y, w, h, ignoreUid, occ)!
+  function canPlace(grid, x, y, wOrDefId, hOrRot, ignoreUid = null, occ = null) {
+    if (!grid) return false;
     const map = occ || buildOccupancy(grid, ignoreUid);
+    if (typeof wOrDefId === 'string') {
+      const sh = getShapeCells(wOrDefId, hOrRot || 0);
+      if (x < 0 || y < 0 || x + sh.w > grid.cols || y + sh.h > grid.rows) return false;
+      for (const [cx, cy] of sh.cells) {
+        if (map[(y + cy) * grid.cols + (x + cx)]) return false;
+      }
+      return true;
+    }
+    const w = wOrDefId, h = hOrRot;
+    if (x < 0 || y < 0 || x + w > grid.cols || y + h > grid.rows) return false;
     for (let r = y; r < y + h; r++) {
       for (let c = x; c < x + w; c++) {
         if (map[r * grid.cols + c]) return false;
@@ -219,19 +1265,20 @@
     return true;
   }
 
-  function findFirstFit(grid, defId, preferRotated = false, ignoreUid = null) {
+  function findFirstFit(grid, defId, preferRot = 0, ignoreUid = null) {
     const def = ITEMS[defId];
     if (!def || !grid) return null;
     const occ = buildOccupancy(grid, ignoreUid);
-    const tries = preferRotated && def.w !== def.h
-      ? [[def.h, def.w, true], [def.w, def.h, false]]
-      : def.w !== def.h
-        ? [[def.w, def.h, false], [def.h, def.w, true]]
-        : [[def.w, def.h, false]];
-    for (const [w, h, rotated] of tries) {
-      for (let r = 0; r <= grid.rows - h; r++) {
-        for (let c = 0; c <= grid.cols - w; c++) {
-          if (canPlace(grid, c, r, w, h, ignoreUid, occ)) return { x: c, y: r, rotated };
+    const pref = typeof preferRot === 'boolean' ? (preferRot ? 1 : 0) : (((Math.floor(preferRot || 0) % 4) + 4) % 4);
+    const rotOrder = [pref, ...def.uniqueRots.filter(r => r !== pref)];
+    for (const rot of rotOrder) {
+      const sh = getShapeCells(defId, rot);
+      if (sh.w > grid.cols || sh.h > grid.rows) continue;
+      for (let r = 0; r <= grid.rows - sh.h; r++) {
+        for (let c = 0; c <= grid.cols - sh.w; c++) {
+          if (canPlace(grid, c, r, defId, rot, ignoreUid, occ)) {
+            return { x: c, y: r, rot, rotated: rot % 2 === 1 };
+          }
         }
       }
     }
@@ -239,10 +1286,12 @@
   }
 
   function autoPlace(grid, item) {
-    if (!grid) return false;
-    const fit = findFirstFit(grid, item.defId, !!item.rotated);
+    if (!grid || !item) return false;
+    const fit = findFirstFit(grid, item.defId, entryRot(item));
     if (!fit) return false;
-    grid.items.push({ uid: item.uid || nextUid++, defId: item.defId, x: fit.x, y: fit.y, rotated: fit.rotated });
+    const entry = { uid: item.uid || nextUid++, defId: item.defId, x: fit.x, y: fit.y, rot: fit.rot, rotated: fit.rotated };
+    if (item.fromBase) entry.fromBase = true;
+    grid.items.push(entry);
     return true;
   }
 
@@ -258,17 +1307,53 @@
     let used = 0, value = 0, weight = 0;
     for (const it of grid.items) {
       const def = ITEMS[it.defId];
-      used += def.w * def.h;
+      if (!def) continue;
+      used += def.area;
       value += def.price;
       weight += def.weight || 0;
     }
     return { used, total: grid.cols * grid.rows, count: grid.items.length, value, weight };
   }
 
+  // =========================================================================
+  // 6. WORLD CONTAINERS, TRAILERS, CONSUMABLE QUICK BELT & REALISTIC WEIGHT
+  // =========================================================================
+  function createContainerObject(typeId, x = 0, y = 0, angle = 0, tableOverride = null, rand = Math.random) {
+    const spec = CONTAINER_TYPES[typeId] || CONTAINER_TYPES.dumpster;
+    const grid = createGrid(spec.cols, spec.rows, spec.name);
+    const tblKey = tableOverride || spec.lootTable;
+    const tbl = SPAWN_TABLES[tblKey] || SPAWN_TABLES.cont_dumpster;
+    const [minC, maxC] = spec.count || tbl.count || [2, 4];
+    const target = minC + Math.floor(rand() * (maxC - minC + 1));
+    let attempts = 0;
+    while (grid.items.length < target && attempts++ < target * 6) {
+      const defId = rollWeighted(tbl.pool, rand);
+      const def = ITEMS[defId];
+      if (!def) continue;
+      // Ensure the item can physically fit inside this container's dimensions!
+      if (Math.min(def.w, def.h) > Math.min(grid.cols, grid.rows) || Math.max(def.w, def.h) > Math.max(grid.cols, grid.rows)) continue;
+      autoPlace(grid, { uid: nextUid++, defId, rot: 0 });
+    }
+    // Guarantee at least 1 fitting item if possible
+    if (grid.items.length === 0) {
+      for (const [id] of tbl.pool) {
+        if (autoPlace(grid, { uid: nextUid++, defId: id, rot: 0 })) break;
+      }
+    }
+    return {
+      cid: nextContainerId++,
+      type: spec.id,
+      spec,
+      grid,
+      x, y, angle,
+      inspected: false
+    };
+  }
+
   function createTrailerObject(typeId, x = 0, y = 0, angle = 0, prefill = true, rand = Math.random) {
     const spec = TRAILER_TYPES[typeId] || TRAILER_TYPES.utility;
     const grid = createGrid(spec.cols, spec.rows, spec.name);
-    if (prefill) {
+    if (prefill && spec.lootTable) {
       const rolled = rollLandmarkLoot(spec.lootTable, rand);
       for (const item of rolled) autoPlace(grid, item);
     }
@@ -283,18 +1368,182 @@
     };
   }
 
-  // Player starts WITHOUT a towed Cargo Trailer on city (hitch min 8×4=32 slots with [E]),
-  // or with a 8×4 (32-slot) default vehicle trunk when defaultBag=true!
-  function createInventory(chassisTier = 1, defaultBag = false) {
-    const safeCols = chassisTier >= 3 ? 3 : 2;
-    const safeRows = chassisTier >= 2 ? 2 : 1;
+  // Persistent 3-Slot Base Garage Trailer Bay (2nd Stash + Sortie Towing Persistence!)
+  function createTrailerBay() {
+    return { maxSlots: GARAGE_TRAILER_SLOTS, selectedSlot: null, slots: Array.from({ length: GARAGE_TRAILER_SLOTS }, () => null) };
+  }
+
+  function cleanSavedTrailer(raw, legacyMap = null) {
+    if (!raw || typeof raw !== 'object') return null;
+    const typeId = Object.hasOwn(TRAILER_TYPES, raw.type) ? raw.type : null;
+    if (!typeId) return null;
+    const spec = TRAILER_TYPES[typeId];
+    const uid = Number.isFinite(raw.uid) && raw.uid >= 1 ? Math.floor(raw.uid) : nextTrailerId++;
+    if (uid >= nextTrailerId) nextTrailerId = uid + 1;
+    const grid = createGrid(spec.cols, spec.rows, spec.name);
+    const list = Array.isArray(raw.items) ? raw.items : [];
+    for (const entry of list) {
+      const defId = ITEMS[entry?.defId] ? entry.defId : (legacyMap?.[entry?.defId] || null);
+      if (!defId || !ITEMS[defId]) continue;
+      const itemUid = Number.isFinite(entry.uid) && entry.uid >= 1 ? Math.floor(entry.uid) : nextUid++;
+      if (itemUid >= nextUid) nextUid = itemUid + 1;
+      const rot = entryRot(entry);
+      const x = Number.isFinite(entry.x) ? Math.floor(entry.x) : -1;
+      const y = Number.isFinite(entry.y) ? Math.floor(entry.y) : -1;
+      if (x >= 0 && y >= 0 && canPlace(grid, x, y, defId, rot)) {
+        grid.items.push({ uid: itemUid, defId, x, y, rot, rotated: rot % 2 === 1, fromBase: true });
+      } else {
+        autoPlace(grid, { uid: itemUid, defId, rot, fromBase: true });
+      }
+    }
+    return { uid, type: spec.id, cols: spec.cols, rows: spec.rows, name: spec.name, items: grid.items };
+  }
+
+  function cleanTrailerBay(raw, legacyMap = null) {
+    const bay = createTrailerBay();
+    const rawSlots = Array.isArray(raw?.slots) ? raw.slots : [];
+    for (let i = 0; i < GARAGE_TRAILER_SLOTS; i++) {
+      bay.slots[i] = cleanSavedTrailer(rawSlots[i], legacyMap);
+    }
+    const sel = Number.isInteger(raw?.selectedSlot) ? raw.selectedSlot : null;
+    bay.selectedSlot = (sel !== null && sel >= 0 && sel < GARAGE_TRAILER_SLOTS && bay.slots[sel]) ? sel : null;
+    return bay;
+  }
+
+  function cloneTrailerBay(bay) {
+    const clean = cleanTrailerBay(bay);
     return {
-      trailer: defaultBag ? createTrailerObject('utility', 0, 0, 0, false) : null,
-      safe: createGrid(safeCols, safeRows, '차체 안전 금고')
+      maxSlots: GARAGE_TRAILER_SLOTS,
+      selectedSlot: clean.selectedSlot,
+      slots: clean.slots.map(s => s ? {
+        uid: s.uid, type: s.type, cols: s.cols, rows: s.rows, name: s.name,
+        items: s.items.map(it => ({ ...it, fromBase: true }))
+      } : null)
     };
   }
 
-  // Persistent 200-Slot Base Stash (10×20 = 200 slots, non-stacking, upgradeable!)
+  function serializeTrailerForBay(tr, existingUid = null) {
+    if (!tr) return null;
+    const spec = TRAILER_TYPES[tr.type] || tr.spec || TRAILER_TYPES.micro;
+    const uid = Number.isFinite(existingUid) && existingUid >= 1 ? Math.floor(existingUid)
+      : (Number.isFinite(tr.garageUid) && tr.garageUid >= 1 ? Math.floor(tr.garageUid) : nextTrailerId++);
+    if (uid >= nextTrailerId) nextTrailerId = uid + 1;
+    const items = (tr.grid?.items || []).map(it => ({
+      uid: it.uid || nextUid++,
+      defId: it.defId,
+      x: it.x,
+      y: it.y,
+      rot: entryRot(it),
+      rotated: entryRot(it) % 2 === 1,
+      fromBase: true
+    }));
+    return { uid, type: spec.id, cols: spec.cols, rows: spec.rows, name: spec.name, items };
+  }
+
+  function createTrailerFromSaved(saved, x = 0, y = 0, angle = 0) {
+    const cleaned = cleanSavedTrailer(saved);
+    if (!cleaned) return null;
+    const spec = TRAILER_TYPES[cleaned.type] || TRAILER_TYPES.micro;
+    const grid = { cols: spec.cols, rows: spec.rows, name: spec.name, items: cleaned.items.map(it => ({ ...it, fromBase: true })) };
+    return {
+      tid: nextTrailerId++,
+      garageUid: cleaned.uid,
+      type: spec.id,
+      spec,
+      grid,
+      x, y, angle,
+      odometer: 0,
+      inspected: true
+    };
+  }
+
+  function trailerBayStats(bay) {
+    const b = cleanTrailerBay(bay);
+    let count = 0, totalItems = 0;
+    for (const s of b.slots) {
+      if (!s) continue;
+      count++;
+      totalItems += s.items.length;
+    }
+    return {
+      count,
+      maxSlots: GARAGE_TRAILER_SLOTS,
+      selectedSlot: b.selectedSlot,
+      selected: b.selectedSlot !== null ? b.slots[b.selectedSlot] : null,
+      totalItems
+    };
+  }
+
+  // Dedicated Consumable-Only Quick Belt (4 slots default, upgradeable up to 9 slots; 1 slot per consumable regardless of size!)
+  function isConsumable(defId) {
+    return !!(ITEMS[defId]?.use);
+  }
+
+  function createBelt(maxSlots = 4) {
+    const n = Math.max(4, Math.min(9, Math.floor(maxSlots || 4)));
+    return { maxSlots: n, slots: Array.from({ length: n }, () => null) };
+  }
+
+  function ensureBelt(inv, maxSlots = null) {
+    if (!inv) return createBelt(maxSlots || 4);
+    if (!inv.belt) inv.belt = createBelt(maxSlots || 4);
+    if (maxSlots != null) {
+      const target = Math.max(4, Math.min(9, Math.floor(maxSlots)));
+      while (inv.belt.slots.length < target) inv.belt.slots.push(null);
+      if (inv.belt.slots.length > target) inv.belt.slots.length = target;
+      inv.belt.maxSlots = target;
+    }
+    return inv.belt;
+  }
+
+  function equipBelt(inv, slotIdx, item) {
+    const belt = ensureBelt(inv);
+    if (!item || !isConsumable(item.defId)) return { ok: false, reason: '퀵 벨트에는 소모품만 넣을 수 있습니다.' };
+    if (slotIdx < 0 || slotIdx >= belt.maxSlots) return { ok: false, reason: '유효하지 않은 퀵 벨트 번호입니다.' };
+    const prev = belt.slots[slotIdx];
+    belt.slots[slotIdx] = { uid: item.uid || nextUid++, defId: item.defId };
+    return { ok: true, replaced: prev };
+  }
+
+  function findEmptyBeltSlot(inv) {
+    const belt = ensureBelt(inv);
+    return belt.slots.findIndex(s => !s);
+  }
+
+  function removeBelt(inv, slotIdx) {
+    const belt = ensureBelt(inv);
+    if (slotIdx < 0 || slotIdx >= belt.maxSlots || !belt.slots[slotIdx]) return null;
+    const item = belt.slots[slotIdx];
+    belt.slots[slotIdx] = null;
+    return item;
+  }
+
+  function beltStats(inv) {
+    const belt = ensureBelt(inv);
+    let count = 0, value = 0, weight = 0;
+    for (const s of belt.slots) {
+      if (!s) continue;
+      const def = ITEMS[s.defId];
+      if (!def) continue;
+      count++;
+      value += def.price;
+      weight += def.weight || 0;
+    }
+    return { used: count, total: belt.maxSlots, count, value, weight };
+  }
+
+  function createInventory(chassisTier = 1, defaultBag = false, beltSlots = 4) {
+    const safeCols = chassisTier >= 3 ? 3 : 2;
+    const safeRows = chassisTier >= 2 ? 2 : 1;
+    return {
+      chassisTier: Math.max(1, Math.min(3, Math.floor(chassisTier || 1))),
+      trailer: defaultBag ? createTrailerObject('utility', 0, 0, 0, false) : null,
+      safe: createGrid(safeCols, safeRows, '차체 안전 금고'),
+      belt: createBelt(beltSlots)
+    };
+  }
+
+  // Persistent 200-Slot Base Stash (10×20 = 200 slots, non-stacking, polyomino-aware!)
   function createStash(level = 1) {
     const lv = Math.max(1, Math.min(STASH_LEVELS.length, Math.floor(level || 1)));
     const spec = STASH_LEVELS[lv - 1];
@@ -310,15 +1559,13 @@
       if (!defId || !ITEMS[defId]) continue;
       const uid = Number.isFinite(entry.uid) && entry.uid >= 1 ? Math.floor(entry.uid) : nextUid++;
       if (uid >= nextUid) nextUid = uid + 1;
-      const rot = !!entry.rotated;
-      const def = ITEMS[defId];
-      const w = rot ? def.h : def.w, h = rot ? def.w : def.h;
+      const rot = entryRot(entry);
       const x = Number.isFinite(entry.x) ? Math.floor(entry.x) : -1;
       const y = Number.isFinite(entry.y) ? Math.floor(entry.y) : -1;
-      if (x >= 0 && y >= 0 && canPlace(stash, x, y, w, h)) {
-        stash.items.push({ uid, defId, x, y, rotated: rot });
+      if (x >= 0 && y >= 0 && canPlace(stash, x, y, defId, rot)) {
+        stash.items.push({ uid, defId, x, y, rot, rotated: rot % 2 === 1 });
       } else {
-        autoPlace(stash, { uid, defId, rotated: rot });
+        autoPlace(stash, { uid, defId, rot });
       }
     }
     return stash;
@@ -361,14 +1608,14 @@
     const backup = grid.items.map(it => ({ ...it }));
     const sorted = backup.slice().sort((a, b) => {
       const da = ITEMS[a.defId], db = ITEMS[b.defId];
-      return (RARITY_RANK[db.rarity] - RARITY_RANK[da.rarity])
-        || ((db.w * db.h) - (da.w * da.h))
+      return (db.area - da.area)
+        || (RARITY_RANK[db.rarity] - RARITY_RANK[da.rarity])
         || (db.price - da.price)
         || a.defId.localeCompare(b.defId);
     });
     grid.items = [];
     for (const it of sorted) {
-      if (!autoPlace(grid, { uid: it.uid, defId: it.defId, rotated: false })) {
+      if (!autoPlace(grid, { uid: it.uid, defId: it.defId, rot: 0 })) {
         grid.items = backup;
         return false;
       }
@@ -381,62 +1628,75 @@
   }
 
   function tryAutoLoot(inv, item) {
+    if (!inv || !item) return null;
+    // Consumables with an open Quick Belt slot can also go straight into bag first, or belt if no bag!
     const bag = activeBagGrid(inv);
     if (bag && autoPlace(bag, item)) return 'bag';
+    if (isConsumable(item.defId)) {
+      const bIdx = findEmptyBeltSlot(inv);
+      if (bIdx >= 0) {
+        equipBelt(inv, bIdx, item);
+        return 'belt';
+      }
+    }
     if (autoPlace(inv.safe, item)) return 'safe';
     return null;
   }
 
-  // Combined Trailer Base Drag + Item Weight Drag!
-  function speedPenaltyInfo(inv, ignorePenalty = false) {
+  // Realistic Armored Vehicle Weight Capacity & Speed Penalty:
+  // Everyday consumables & small tools (< freeKg) cause 0% weight slowdown!
+  // Only heavy cargo like refrigerators (88kg), washing machines (74kg), engine blocks (95kg) weigh the vehicle down!
+  const CHASSIS_FREE_KG = [120, 180, 260];
+  function speedPenaltyInfo(inv, ignorePenalty = false, chassisTier = null) {
+    const tier = Math.max(1, Math.min(3, Math.floor(chassisTier || inv?.chassisTier || 1)));
+    const freeKg = CHASSIS_FREE_KG[tier - 1] || 150;
     const bagSt = gridStats(activeBagGrid(inv));
     const safeSt = gridStats(inv?.safe);
-    const totalKg = bagSt.weight + safeSt.weight;
+    const beltSt = beltStats(inv);
+    const totalKg = bagSt.weight + safeSt.weight + beltSt.weight;
+    const excessKg = Math.max(0, totalKg - freeKg);
     const trailerDrag = inv?.trailer ? inv.trailer.spec.speedPenalty : 0;
-    const weightDrag = Math.min(0.32, totalKg * 0.0028);
-    const rawTotal = Math.min(0.52, trailerDrag + weightDrag);
+    const weightDrag = Math.min(0.36, excessKg * 0.0012);
+    const rawTotal = Math.min(0.46, trailerDrag + weightDrag);
     return {
       totalKg,
+      freeKg,
+      excessKg,
+      overloaded: excessKg > 0,
       trailerDrag,
       weightDrag,
       totalDrag: ignorePenalty ? 0 : rawTotal,
-      mult: ignorePenalty ? 1 : Math.max(0.48, 1 - rawTotal)
+      mult: ignorePenalty ? 1 : Math.max(0.54, 1 - rawTotal)
     };
   }
 
-  // Up to 4 quick-use consumables currently in Safe or Trailer for [1]-[4] combat hotkeys!
+  // Returns fixed-length array of Quick Belt slots (length = 4..9), each { slot, uid, defId, def } or null!
   function quickConsumables(inv) {
-    const out = [], seen = new Set();
-    const scan = (grid, source) => {
-      if (!grid) return;
-      for (const it of grid.items) {
-        const def = ITEMS[it.defId];
-        if (!def?.use || seen.has(def.id)) continue;
-        seen.add(def.id);
-        out.push({ uid: it.uid, defId: def.id, def, source });
-        if (out.length >= 4) return;
-      }
-    };
-    scan(inv?.safe, 'safe');
-    if (out.length < 4) scan(activeBagGrid(inv), 'bag');
-    return out;
+    const belt = ensureBelt(inv);
+    return belt.slots.map((entry, idx) => {
+      if (!entry) return null;
+      const def = ITEMS[entry.defId];
+      if (!def?.use) return null;
+      return { slot: idx, uid: entry.uid, defId: entry.defId, def, source: 'belt' };
+    });
   }
 
   // =========================================================================
-  // 4. CRISP TARKOV-STYLE SVG ITEM ILLUSTRATIONS
+  // 7. CRISP SVG ITEM ILLUSTRATIONS (All Original + 30+ New Urban Items!)
   // =========================================================================
   function itemSvg(def) {
     const col = RARITIES[def.rarity].color;
     let body = '';
     switch (def.icon) {
+      // --- Consumables & Medical ---
       case 'con_plate':
         body = `<rect x="8" y="16" width="48" height="32" rx="3" fill="#46515e" stroke="${col}" stroke-width="2.4"/><path d="M14 22h36M14 42h36" stroke="#8ea1b5" stroke-width="1.8"/><circle cx="14" cy="22" r="2.2" fill="#e6eff7"/><circle cx="50" cy="22" r="2.2" fill="#e6eff7"/><circle cx="14" cy="42" r="2.2" fill="#e6eff7"/><circle cx="50" cy="42" r="2.2" fill="#e6eff7"/><path d="M26 32h12M32 26v12" stroke="#7dffbe" stroke-width="3.2" stroke-linecap="round"/>`; break;
       case 'con_flare_ex':
         body = `<rect x="24" y="18" width="16" height="36" rx="3" fill="#1d5940" stroke="#7dffbe" stroke-width="2.2"/><rect x="26" y="12" width="12" height="7" rx="1.5" fill="#d8ffe9"/><path d="M32 4l4 8h-8z" fill="#52ffa8"/><circle cx="32" cy="11" r="6" fill="#52ffa8" fill-opacity=".45"/><path d="M24 32h16M24 40h16" stroke="#ffe182" stroke-width="2.4"/>`; break;
       case 'con_flare_st':
         body = `<rect x="24" y="18" width="16" height="36" rx="3" fill="#7a1e2e" stroke="#ff7a8f" stroke-width="2.2"/><rect x="26" y="12" width="12" height="7" rx="1.5" fill="#ffe2e6"/><path d="M32 4l5 8H27z" fill="#ff3658"/><circle cx="32" cy="11" r="6" fill="#ff3658" fill-opacity=".45"/><path d="M24 34h16" stroke="#ffcb6b" stroke-width="2.8"/>`; break;
-      case 'con_box':
-        body = `<rect x="12" y="14" width="40" height="36" rx="4" fill="#2c2438" stroke="${col}" stroke-width="2.4"/><path d="M12 24h40M32 14v36" stroke="${col}" stroke-width="2"/><text x="32" y="42" text-anchor="middle" fill="#fff5cc" font-size="18" font-weight="900" font-family="Arial">?</text>`; break;
+      case 'con_reroll':
+        body = `<rect x="12" y="12" width="40" height="40" rx="8" fill="#182a3c" stroke="${col}" stroke-width="2.4"/><path d="M44 26a13 13 0 0 0-23-4M20 38a13 13 0 0 0 23 4" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><path d="M44 17v10h-10M20 47V37h10" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`; break;
       case 'con_mega':
         body = `<path d="M14 28h14l22-12v32L28 36H14z" fill="#3a4554" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/><rect x="18" y="36" width="6" height="14" rx="2" fill="#232a35"/><path d="M54 24c4 4 4 12 0 16M58 19c6 7 6 19 0 26" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`; break;
       case 'con_frag':
@@ -461,6 +1721,10 @@
         body = `<rect x="10" y="16" width="44" height="36" rx="5" fill="#9c2c38" stroke="#ffb0ba" stroke-width="2"/><path d="M23 16v-5h18v5" fill="none" stroke="#dbe4ed" stroke-width="2.6"/><path d="M25 34h14M32 27v14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`; break;
       case 'val_ledx':
         body = `<rect x="15" y="12" width="34" height="40" rx="6" fill="#252c38" stroke="${col}" stroke-width="2.4"/><circle cx="32" cy="28" r="10" fill="#18222e" stroke="#ff5e7a" stroke-width="2.2"/><circle cx="32" cy="28" r="4.5" fill="#ff3858"/><rect x="23" y="42" width="18" height="4" rx="1.5" fill="${col}"/>`; break;
+
+      // --- Food & Groceries ---
+      case 'food_bar':
+        body = `<rect x="12" y="22" width="40" height="20" rx="3" fill="#6b3d24" stroke="#f0b86e" stroke-width="2"/><path d="M22 22v20M42 22v20" stroke="#d9904c" stroke-width="2"/><path d="M26 32h12" stroke="#ffe7a6" stroke-width="3"/>`; break;
       case 'food_water':
         body = `<rect x="22" y="14" width="20" height="40" rx="5" fill="#3a86b8" stroke="#a6e1ff" stroke-width="2"/><rect x="26" y="8" width="12" height="6" rx="1.5" fill="#e6f5ff"/><rect x="22" y="26" width="20" height="12" fill="#e8f6ff" fill-opacity=".45"/>`; break;
       case 'food_can':
@@ -471,6 +1735,94 @@
         body = `<rect x="8" y="16" width="48" height="32" rx="4" fill="#6b5d3f" stroke="#d4bd85" stroke-width="2"/><path d="M14 25h36M14 33h24" stroke="#f2e2b8" stroke-width="2.5"/><text x="32" y="44" text-anchor="middle" fill="#ffe6a3" font-size="10" font-weight="800" font-family="Arial">MRE</text>`; break;
       case 'food_pack':
         body = `<rect x="10" y="12" width="44" height="40" rx="5" fill="#4f3e2e" stroke="${col}" stroke-width="2.2"/><rect x="16" y="18" width="14" height="28" rx="2" fill="#d48842"/><rect x="34" y="18" width="14" height="12" rx="2" fill="#5cb2ff"/><rect x="34" y="34" width="14" height="12" rx="2" fill="#7ae3a2"/>`; break;
+      case 'food_coffee':
+        body = `<rect x="18" y="14" width="28" height="36" rx="4" fill="#593524" stroke="#d9a66c" stroke-width="2.2"/><ellipse cx="32" cy="16" rx="14" ry="3.5" fill="#d9a66c"/><circle cx="32" cy="34" r="7" fill="#2b170e" stroke="#f0c88a" stroke-width="1.6"/>`; break;
+      case 'food_wine':
+        body = `<path d="M28 8h8v14l6 8v24H22V30l6-8z" fill="#4a1628" stroke="#c96b8c" stroke-width="2"/><rect x="24" y="32" width="16" height="12" fill="#f0e4c8"/><path d="M27 38h10" stroke="#7a1e38" stroke-width="2"/>`; break;
+      case 'food_oil':
+        body = `<rect x="16" y="16" width="32" height="38" rx="5" fill="#d49b2a" stroke="#ffe18c" stroke-width="2"/><rect x="24" y="10" width="16" height="6" rx="2" fill="#c94638"/><rect x="20" y="28" width="24" height="14" fill="#fff2c2" fill-opacity=".6"/>`; break;
+      case 'food_soda':
+        body = `<rect x="8" y="18" width="48" height="30" rx="3" fill="#2a4d75" stroke="#8cc8ff" stroke-width="2"/><circle cx="20" cy="28" r="5" fill="#ff5a66"/><circle cx="32" cy="28" r="5" fill="#ff5a66"/><circle cx="44" cy="28" r="5" fill="#ff5a66"/><rect x="12" y="36" width="40" height="8" fill="#dcecff" fill-opacity=".75"/>`; break;
+      case 'food_rice':
+        body = `<path d="M16 14h32l4 38H12z" fill="#cbb791" stroke="#f0e1c2" stroke-width="2.2"/><path d="M22 14l4-6h12l4 6" fill="#a89068"/><circle cx="32" cy="33" r="9" fill="#8c3b2e"/><text x="32" y="37" text-anchor="middle" fill="#fff5d6" font-size="11" font-weight="900">米</text>`; break;
+      case 'food_spice':
+        body = `<rect x="10" y="30" width="24" height="18" rx="3" fill="#8a4b28" stroke="#e6b078" stroke-width="2"/><rect x="30" y="16" width="24" height="18" rx="3" fill="#a83632" stroke="#f0a098" stroke-width="2"/><circle cx="22" cy="39" r="4" fill="#ffe084"/><circle cx="42" cy="25" r="4" fill="#98f0a4"/>`; break;
+      case 'food_pan':
+        body = `<circle cx="26" cy="32" r="15" fill="#2b313a" stroke="#9aa8ba" stroke-width="2.4"/><circle cx="26" cy="32" r="10" fill="#1b2026"/><path d="M40 32h18" stroke="#7d8a9c" stroke-width="5" stroke-linecap="round"/>`; break;
+
+      // --- Appliances ---
+      case 'app_fridge':
+        body = `<rect x="12" y="8" width="40" height="48" rx="3" fill="#cfd9e3" stroke="${col}" stroke-width="2.4"/><path d="M32 8v48M12 36h40" stroke="#5d6e82" stroke-width="2"/><path d="M27 16v14M37 16v14M27 40v10M37 40v10" stroke="#3c4c5e" stroke-width="2.5" stroke-linecap="round"/>`; break;
+      case 'app_washer':
+        body = `<rect x="12" y="10" width="40" height="44" rx="4" fill="#d2dce6" stroke="${col}" stroke-width="2.2"/><rect x="12" y="10" width="40" height="10" fill="#9fb0c2"/><circle cx="32" cy="36" r="12" fill="#24384a" stroke="#6d8399" stroke-width="3"/><circle cx="32" cy="36" r="6" fill="#5cb2ff" fill-opacity=".45"/>`; break;
+      case 'app_ac':
+        body = `<rect x="8" y="16" width="48" height="32" rx="3" fill="#bfc8d2" stroke="${col}" stroke-width="2.2"/><circle cx="24" cy="32" r="11" fill="#2c3540" stroke="#647488" stroke-width="2"/><path d="M16 32h16M24 24v16" stroke="#9ab0c7" stroke-width="2"/><path d="M40 22h11M40 28h11M40 34h11M40 40h11" stroke="#4f5f73" stroke-width="2.2"/>`; break;
+      case 'app_gen':
+        body = `<rect x="8" y="18" width="48" height="30" rx="4" fill="#c94632" stroke="#ffd278" stroke-width="2.4"/><rect x="14" y="24" width="22" height="18" rx="2" fill="#2c333d"/><path d="M44 23l-5 9h5l-2 9 7-10h-5z" fill="#ffe166"/>`; break;
+      case 'app_tv':
+        body = `<rect x="6" y="14" width="52" height="28" rx="2" fill="#182230" stroke="${col}" stroke-width="2.4"/><path d="M12 20l14 14M26 20l8 8" stroke="#62b4ff" stroke-width="2" stroke-opacity=".45"/><path d="M24 42h16v6H20v4h24v-4h-4" fill="#58677a"/>`; break;
+      case 'app_micro':
+        body = `<rect x="10" y="18" width="44" height="28" rx="3" fill="#cbd5e0" stroke="#6e7e91" stroke-width="2.2"/><rect x="14" y="22" width="26" height="20" rx="2" fill="#1d2733"/><circle cx="47" cy="27" r="3" fill="#465668"/><circle cx="47" cy="37" r="3" fill="#e89a42"/>`; break;
+      case 'app_cooker':
+        body = `<ellipse cx="32" cy="36" rx="18" ry="15" fill="#d8dfe8" stroke="#6c7d91" stroke-width="2.2"/><ellipse cx="32" cy="24" rx="14" ry="5" fill="#495768"/><rect x="25" y="34" width="14" height="6" rx="1.5" fill="#1e2a36"/><circle cx="32" cy="37" r="2" fill="#5fe397"/>`; break;
+      case 'app_vac':
+        body = `<ellipse cx="40" cy="44" rx="13" ry="10" fill="#c9463c" stroke="#f0a098" stroke-width="2"/><path d="M28 42C16 42 16 14 24 14h10" fill="none" stroke="#9eb0c4" stroke-width="4" stroke-linecap="round"/><rect x="28" y="11" width="14" height="6" rx="2" fill="#4e5c6e"/>`; break;
+      case 'app_fan':
+        body = `<circle cx="32" cy="22" r="14" fill="#2a3848" stroke="#8fb8d8" stroke-width="2.2"/><path d="M32 11v22M21 22h22" stroke="#cfe8ff" stroke-width="2"/><path d="M32 36v16M20 52h24" stroke="#8898ab" stroke-width="4" stroke-linecap="round"/>`; break;
+
+      // --- Tools ---
+      case 'tool_driver':
+        body = `<rect x="26" y="10" width="12" height="18" rx="3" fill="#d94c3d" stroke="#ffb0a6" stroke-width="2"/><path d="M32 28v24M29 52h6" stroke="#cfd8e3" stroke-width="3.2" stroke-linecap="round"/>`; break;
+      case 'tool_wrench':
+        body = `<path d="M18 14h24v10H28v28H18z" fill="#c44438" stroke="#f2a696" stroke-width="2"/><rect x="34" y="12" width="12" height="14" rx="2" fill="#8b9bae"/>`; break;
+      case 'tool_crowbar':
+        body = `<path d="M38 10v34c0 6-6 10-14 10H14" fill="none" stroke="#c94c3c" stroke-width="6" stroke-linecap="round"/><path d="M38 10l8 6" stroke="#a6b6c8" stroke-width="4" stroke-linecap="round"/>`; break;
+      case 'tool_saw':
+        body = `<path d="M10 34l32-16 8 10-32 16z" fill="#9fb0c4" stroke="#e4eef8" stroke-width="1.8"/><rect x="40" y="14" width="14" height="16" rx="3" fill="#a86432" stroke="#f0be8a" stroke-width="2"/>`; break;
+      case 'tool_drill':
+        body = `<rect x="12" y="16" width="32" height="14" rx="3" fill="#d99626" stroke="#ffe08c" stroke-width="2"/><path d="M44 23h14" stroke="#cfd8e3" stroke-width="3.5" stroke-linecap="round"/><rect x="24" y="30" width="10" height="18" rx="2" fill="#35404e"/><rect x="20" y="45" width="18" height="7" rx="2" fill="#1e2630"/>`; break;
+      case 'tool_hammer':
+        body = `<rect x="12" y="12" width="40" height="14" rx="3" fill="#4f5d6e" stroke="#b6c6d8" stroke-width="2.2"/><rect x="28" y="26" width="8" height="28" rx="2" fill="#a8703c" stroke="#e6be8c" stroke-width="1.8"/>`; break;
+      case 'tool_cutter':
+        body = `<path d="M10 26l20 6-20 6" fill="none" stroke="#d44a3d" stroke-width="5" stroke-linecap="round"/><path d="M30 32l24-8M30 32l24 8" stroke="#a8b8c8" stroke-width="4" stroke-linecap="round"/>`; break;
+      case 'tool_welder':
+        body = `<rect x="12" y="16" width="40" height="34" rx="4" fill="#c98026" stroke="${col}" stroke-width="2.2"/><rect x="18" y="22" width="14" height="10" fill="#18222e"/><circle cx="42" cy="27" r="4" fill="#323d4a"/><path d="M22 40h20" stroke="#7ceeff" stroke-width="3"/>`; break;
+
+      // --- Metal Hardware ---
+      case 'met_bolts':
+        body = `<rect x="16" y="16" width="32" height="34" rx="4" fill="#465260" stroke="#a4b4c6" stroke-width="2"/><polygon points="26,26 32,23 38,26 38,32 32,35 26,32" fill="#cfd8e3"/><circle cx="32" cy="29" r="2.2" fill="#232c36"/>`; break;
+      case 'met_pipe':
+        body = `<path d="M20 10v34h30" fill="none" stroke="#7d8f9e" stroke-width="10" stroke-linecap="square"/><path d="M20 10v34h30" fill="none" stroke="#b6c8d6" stroke-width="3"/>`; break;
+      case 'met_copper':
+        body = `<circle cx="32" cy="32" r="18" fill="none" stroke="#c96b3b" stroke-width="9"/><circle cx="32" cy="32" r="18" fill="none" stroke="#f2a672" stroke-width="2.5"/>`; break;
+      case 'met_valve':
+        body = `<circle cx="32" cy="32" r="18" fill="none" stroke="#c93c3c" stroke-width="5"/><path d="M32 14v36M14 32h36" stroke="#d95858" stroke-width="4"/><circle cx="32" cy="32" r="5" fill="#9fb0c2"/>`; break;
+      case 'met_rebar':
+        body = `<path d="M8 22h48M8 32h48M8 42h48" stroke="#6e7c8c" stroke-width="4.5" stroke-linecap="round"/><path d="M22 18v28M42 18v28" stroke="#d99a42" stroke-width="2.5"/>`; break;
+      case 'met_bracket':
+        body = `<path d="M14 14v34h36V14" fill="none" stroke="#5c7694" stroke-width="10" stroke-linejoin="miter"/><path d="M14 14v34h36V14" fill="none" stroke="#9ec4e8" stroke-width="2.5"/>`; break;
+      case 'met_gear':
+        body = `<circle cx="32" cy="32" r="15" fill="#526275" stroke="${col}" stroke-width="3.5" stroke-dasharray="6 4"/><circle cx="32" cy="32" r="6" fill="#161d28" stroke="#c4d4e4" stroke-width="2"/>`; break;
+      case 'met_engine':
+        body = `<rect x="10" y="18" width="44" height="30" rx="4" fill="#46515e" stroke="${col}" stroke-width="2.4"/><rect x="16" y="12" width="10" height="8" fill="#7c8c9e"/><rect x="38" y="12" width="10" height="8" fill="#7c8c9e"/><circle cx="24" cy="33" r="6" fill="#232c38" stroke="#a8b8c8" stroke-width="2"/><circle cx="40" cy="33" r="6" fill="#232c38" stroke="#a8b8c8" stroke-width="2"/>`; break;
+
+      // --- Authentic Internal Salvage Components ---
+      case 'comp_sheet':
+        body = `<path d="M8 18h44l4 26H12z" fill="#6c7987" stroke="${col}" stroke-width="2.2"/><path d="M14 24h34M16 38h32" stroke="#b7c6d4" stroke-width="1.8"/><circle cx="16" cy="24" r="1.8" fill="#1e252e"/><circle cx="46" cy="24" r="1.8" fill="#1e252e"/><circle cx="18" cy="38" r="1.8" fill="#1e252e"/><circle cx="48" cy="38" r="1.8" fill="#1e252e"/>`; break;
+      case 'comp_wire':
+        body = `<circle cx="32" cy="32" r="17" fill="none" stroke="#c96f32" stroke-width="7"/><circle cx="32" cy="32" r="17" fill="none" stroke="#f0a868" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#252c36" stroke="${col}" stroke-width="2"/><path d="M44 42l10 8" stroke="#c96f32" stroke-width="3.5" stroke-linecap="round"/>`; break;
+      case 'comp_alum':
+        body = `<path d="M10 24h36c6 0 8 4 8 8s-2 8-8 8H18" fill="none" stroke="#b8c9d6" stroke-width="7" stroke-linecap="round"/><path d="M10 24h36c6 0 8 4 8 8s-2 8-8 8H18" fill="none" stroke="#eef6fc" stroke-width="2" stroke-linecap="round"/>`; break;
+      case 'comp_pcb':
+        body = `<rect x="12" y="12" width="40" height="40" rx="3" fill="#1c5438" stroke="${col}" stroke-width="2.2"/><rect x="22" y="22" width="16" height="16" fill="#202630" stroke="#9ab0c4" stroke-width="1.5"/><path d="M12 20h10M12 32h10M38 26h14M30 12v10M30 38v14" stroke="#f0c862" stroke-width="2"/>`; break;
+      case 'comp_gear':
+        body = `<circle cx="32" cy="32" r="16" fill="#5e6b78" stroke="${col}" stroke-width="2.2"/><path d="M32 10v44M10 32h44M17 17l30 30M47 17L17 47" stroke="#9fb0c2" stroke-width="4.5"/><circle cx="32" cy="32" r="11" fill="#46525e" stroke="#d0dce8" stroke-width="1.8"/><circle cx="32" cy="32" r="4.5" fill="#181f28"/>`; break;
+      case 'comp_motor':
+        body = `<rect x="12" y="18" width="34" height="28" rx="5" fill="#3a4452" stroke="${col}" stroke-width="2.2"/><rect x="20" y="22" width="18" height="20" fill="#b8642c" stroke="#f0a868" stroke-width="1.6"/><path d="M46 28h10v8H46z" fill="#9fb0c2"/><path d="M24 22v20M29 22v20M34 22v20" stroke="#6b3412" stroke-width="1.6"/>`; break;
+      case 'comp_cap':
+        body = `<rect x="18" y="14" width="28" height="34" rx="5" fill="#213b61" stroke="${col}" stroke-width="2.2"/><rect x="18" y="20" width="28" height="7" fill="#5cb2ff" fill-opacity=".45"/><path d="M26 48v10M38 48v10" stroke="#dce8f5" stroke-width="3" stroke-linecap="round"/><path d="M33 25l-5 8h4l-2 7 6-8h-4z" fill="#ffe878"/>`; break;
+
+      // --- Tactical, Electronics & Valuables ---
       case 'tac_ammo':
         body = `<rect x="10" y="16" width="44" height="34" rx="3" fill="#3a4c3e" stroke="#9ec4a3" stroke-width="2"/><path d="M18 16v-4h28v4" fill="none" stroke="#c8d8c8" stroke-width="2.5"/><path d="M20 28h24M24 36h16" stroke="#f2ca68" stroke-width="3"/>`; break;
       case 'tac_radio':
@@ -507,25 +1859,118 @@
         body = `<rect x="14" y="14" width="36" height="40" rx="4" fill="#a8342a" stroke="#f09a84" stroke-width="2"/><path d="M22 14v-5h14v5" fill="none" stroke="#f09a84" stroke-width="2.4"/><path d="M22 24l20 20M42 24L22 44" stroke="#6e1e18" stroke-width="3.2"/>`; break;
       case 'ind_tool':
         body = `<rect x="8" y="20" width="48" height="30" rx="4" fill="#a63e36" stroke="${col}" stroke-width="2"/><path d="M22 20v-6h20v6" fill="none" stroke="#dce4ed" stroke-width="2.6"/><rect x="28" y="29" width="8" height="8" rx="1" fill="#f5d27a"/>`; break;
+      // --- Coastline Seafood & Fishing/Maritime Icons ---
+      case 'sea_anchovy':
+        body = `<rect x="12" y="14" width="40" height="36" rx="5" fill="#2c4e6b" stroke="#9be2ff" stroke-width="2"/><path d="M20 26c6-4 14-4 20 0l6-3v6l-6-3c-6 4-14 4-20 0z" fill="#c9e2f0"/><path d="M18 39c6-4 14-4 20 0l6-3v6l-6-3c-6 4-14 4-20 0z" fill="#a8c9de"/>`; break;
+      case 'sea_squid':
+        body = `<path d="M32 10l12 18-5 8H25l-5-8z" fill="#e6c8b8" stroke="#ffb899" stroke-width="2"/><path d="M24 36l-4 16M29 36l-1 17M35 36l1 17M40 36l4 16" stroke="#d9a896" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="30" r="2" fill="#182028"/><circle cx="36" cy="30" r="2" fill="#182028"/>`; break;
+      case 'sea_mackerel':
+        body = `<path d="M10 32c10-12 28-12 38 0l8-8v16l-8-8c-10 12-28 12-38 0z" fill="#3a6b8c" stroke="#9ee0ff" stroke-width="2.2"/><path d="M22 25l4 5M28 24l4 6M34 25l4 5" stroke="#183247" stroke-width="2.4"/><circle cx="18" cy="30" r="2.3" fill="#ffffff"/><circle cx="18" cy="30" r="1.1" fill="#0d1520"/>`; break;
+      case 'sea_urchin':
+        body = `<rect x="14" y="16" width="36" height="34" rx="5" fill="#2c2420" stroke="${col}" stroke-width="2.2"/><circle cx="32" cy="33" r="11" fill="#ff9e2c" stroke="#ffe084" stroke-width="2"/><circle cx="27" cy="31" r="3" fill="#ffd264"/><circle cx="36" cy="35" r="3" fill="#ffd264"/>`; break;
+      case 'sea_flounder':
+        body = `<ellipse cx="30" cy="32" rx="20" ry="13" fill="#7a6852" stroke="#d9c6a3" stroke-width="2.2"/><path d="M48 32l10-9v18z" fill="#5e4e3c" stroke="#d9c6a3" stroke-width="1.8"/><circle cx="19" cy="28" r="2.2" fill="#fff"/><circle cx="19" cy="35" r="2.2" fill="#fff"/><circle cx="33" cy="29" r="3" fill="#4f4030"/>`; break;
+      case 'sea_crab':
+        body = `<rect x="10" y="16" width="44" height="34" rx="4" fill="#d4e6f2" stroke="${col}" stroke-width="2.2"/><ellipse cx="32" cy="34" rx="11" ry="8" fill="#e84a38" stroke="#ffb0a0" stroke-width="1.8"/><path d="M21 30l-7-6M21 36l-8 4M43 30l7-6M43 36l8 4" stroke="#e84a38" stroke-width="3" stroke-linecap="round"/>`; break;
+      case 'sea_tuna':
+        body = `<path d="M6 32c12-14 32-14 44 0l10-10v20L50 32c-12 14-32 14-44 0z" fill="#1e4976" stroke="${col}" stroke-width="2.4"/><path d="M12 34c12 8 28 8 36 0" fill="#a8d8f0" fill-opacity=".65"/><path d="M28 20l5-8 4 8" fill="#ffd45c"/><circle cx="16" cy="29" r="2.5" fill="#fff"/>`; break;
+      case 'sea_lobster':
+        body = `<rect x="10" y="12" width="44" height="40" rx="5" fill="#1b3a4f" stroke="#ffc64a" stroke-width="2.4"/><ellipse cx="32" cy="34" rx="12" ry="9" fill="#ff9824" stroke="#fff2b0" stroke-width="2"/><path d="M20 28l-6-8 6-2M44 28l6-8-6-2M22 40l-7 6M42 40l7 6" stroke="#ffc64a" stroke-width="3" stroke-linecap="round"/>`; break;
+      case 'fish_lure':
+        body = `<rect x="12" y="16" width="40" height="32" rx="4" fill="#2c3e4a" stroke="#7cd8ff" stroke-width="2"/><path d="M18 32c6-6 14-6 20 0-6 6-14 6-20 0z" fill="#ff6852"/><path d="M38 32h7c2 0 3 4 0 6-2 1-4 0-4-2" fill="none" stroke="#dce8f2" stroke-width="2.2"/>`; break;
+      case 'fish_knife':
+        body = `<path d="M10 40l30-24 6 6-24 24z" fill="#d8e6f2" stroke="#ffffff" stroke-width="1.8"/><rect x="40" y="12" width="14" height="8" rx="2" transform="rotate(45 45 17)" fill="#9c6838" stroke="#f0c488" stroke-width="1.8"/>`; break;
+      case 'fish_compass':
+        body = `<circle cx="32" cy="32" r="20" fill="#2e2414" stroke="#f0c458" stroke-width="3.2"/><circle cx="32" cy="32" r="14" fill="#182633" stroke="#9ec4e0" stroke-width="1.5"/><polygon points="32,18 36,32 32,30 28,32" fill="#ff5454"/><polygon points="32,46 36,32 32,34 28,32" fill="#e6f2ff"/>`; break;
+      case 'fish_buoy':
+        body = `<circle cx="32" cy="36" r="14" fill="#ff6228" stroke="#ffe49e" stroke-width="2.2"/><path d="M18 36h28" stroke="#ffffff" stroke-width="4"/><path d="M32 22V10" stroke="#cfd8e3" stroke-width="3"/><circle cx="32" cy="10" r="4" fill="#ffe666"/>`; break;
+      case 'fish_boots':
+        body = `<path d="M22 10h16v28h12v12H20V10z" fill="#2b5a78" stroke="#8cd8ff" stroke-width="2.2"/><rect x="20" y="44" width="30" height="6" fill="#1a242c"/>`; break;
+      case 'fish_vest':
+        body = `<path d="M16 12h12v8h8v-8h12l4 14v24H12V26z" fill="#f06a24" stroke="#ffe09e" stroke-width="2.2"/><path d="M12 32h40M12 40h40" stroke="#24303c" stroke-width="3"/><rect x="28" y="30" width="8" height="12" rx="1.5" fill="#dce6f0"/>`; break;
+      case 'fish_rod':
+        body = `<path d="M10 48L54 12" stroke="#5cb2ff" stroke-width="3.6" stroke-linecap="round"/><path d="M10 48l10-8" stroke="#303842" stroke-width="6.5" stroke-linecap="round"/><circle cx="24" cy="40" r="5" fill="#c9d6e2" stroke="#202830" stroke-width="1.8"/><path d="M54 12v22" stroke="#b8ecff" stroke-width="1.4" stroke-dasharray="3 2"/>`; break;
+      case 'fish_trap':
+        body = `<rect x="12" y="14" width="40" height="36" rx="4" fill="#203b38" stroke="#6ce8c4" stroke-width="2.2"/><path d="M12 26h40M12 38h40M25 14v36M39 14v36" stroke="#7cf0d0" stroke-width="1.6" stroke-opacity=".7"/>`; break;
+      case 'fish_sonar':
+        body = `<rect x="10" y="14" width="44" height="34" rx="4" fill="#1c2a3a" stroke="${col}" stroke-width="2.2"/><rect x="15" y="19" width="34" height="20" rx="2" fill="#0d2630"/><path d="M18 33q8-10 16-4t12-5" fill="none" stroke="#52ffa8" stroke-width="2.2"/><circle cx="32" cy="27" r="2.6" fill="#ffe066"/>`; break;
+      case 'fish_anchor':
+        body = `<path d="M32 14v34M22 22h20M14 36c2 10 10 14 18 14s16-4 18-14" fill="none" stroke="#8ea0b2" stroke-width="5.5" stroke-linecap="round"/><circle cx="32" cy="12" r="5" fill="none" stroke="#c8d8e6" stroke-width="2.8"/>`; break;
+      case 'fish_motor':
+        body = `<rect x="16" y="10" width="28" height="20" rx="5" fill="#2d4866" stroke="${col}" stroke-width="2.2"/><rect x="24" y="30" width="12" height="18" fill="#5b6d80"/><path d="M16 48h28l-6 6H22z" fill="#c9d6e2"/><circle cx="44" cy="48" r="5" fill="#ff9838"/>`; break;
       default:
         body = `<rect x="14" y="14" width="36" height="36" rx="5" fill="#2c3442" stroke="${col}" stroke-width="2"/>`;
     }
     return `<svg class="loot-item-svg" viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
   }
 
+  // Shared Polyomino Item Tile HTML Renderer (true Tetris interlocking cells!)
+  function renderPlacedItemHtml(it, cellPx, isSelected, attrs) {
+    const def = ITEMS[it.defId], rar = RARITIES[def.rarity];
+    const rot = entryRot(it);
+    const sh = getShapeCells(it.defId, rot);
+    const sizeText = def.isPoly ? `${sh.area}칸` : `${sh.w}×${sh.h}`;
+    const title = `${def.name} (${sizeText} · ${def.weight}kg · ${rar.label} · ${def.price} C)${def.use ? '\n사용: ' + def.use.desc : ''}`;
+
+    if (!def.isPoly) {
+      const tiny = sh.w === 1 && sh.h === 1;
+      const narrow = sh.w === 1;
+      return `<div class="loot-placed${isSelected ? ' is-selected' : ''}${tiny ? ' is-tiny' : ''}" draggable="true" ${attrs}
+        style="left:${it.x * cellPx + 2}px;top:${it.y * cellPx + 2}px;width:${sh.w * cellPx - 4}px;height:${sh.h * cellPx - 4}px;--rar:${rar.color};--rar-bg:${rar.bg};--rar-b:${rar.border}"
+        title="${title}">
+        ${tiny ? '' : `<span class="loot-size-badge">${sizeText}</span>`}
+        <span class="loot-wt-badge">${def.weight}kg</span>
+        ${itemSvg(def)}
+        <span class="loot-placed-name" style="${narrow ? 'max-width:calc(100% - 6px)' : ''}">${def.short}</span>
+        ${narrow ? '' : `<span class="loot-placed-price">${def.price}C</span>`}
+      </div>`;
+    }
+
+    // Interlocking Polyomino / Tetris Piece: wrapper has pointer-events:none; each occupied sub-cell handles clicks & drag!
+    const cellSet = new Set(sh.cells.map(([cx, cy]) => `${cx},${cy}`));
+    let sumX = 0, sumY = 0;
+    const subHtml = sh.cells.map(([cx, cy]) => {
+      sumX += cx; sumY += cy;
+      const top = !cellSet.has(`${cx},${cy - 1}`) ? ' bt' : '';
+      const right = !cellSet.has(`${cx + 1},${cy}`) ? ' br' : '';
+      const bottom = !cellSet.has(`${cx},${cy + 1}`) ? ' bb' : '';
+      const left = !cellSet.has(`${cx - 1},${cy}`) ? ' bl' : '';
+      return `<div class="loot-poly-cell${top}${right}${bottom}${left}" draggable="true" ${attrs}
+        style="left:${cx * cellPx}px;top:${cy * cellPx}px;width:${cellPx}px;height:${cellPx}px" title="${title}"></div>`;
+    }).join('');
+    // Place badge & icon nicely on the first / centroid occupied cell
+    const anchor = sh.cells[0];
+    const avgX = sumX / sh.cells.length, avgY = sumY / sh.cells.length;
+    let bestCell = sh.cells[0], bestD = Infinity;
+    for (const c of sh.cells) {
+      const d = Math.hypot(c[0] - avgX, c[1] - avgY);
+      if (d < bestD) { bestD = d; bestCell = c; }
+    }
+    const lastCell = sh.cells[sh.cells.length - 1];
+    return `<div class="loot-placed is-poly${isSelected ? ' is-selected' : ''}"
+      style="left:${it.x * cellPx}px;top:${it.y * cellPx}px;width:${sh.w * cellPx}px;height:${sh.h * cellPx}px;--rar:${rar.color};--rar-bg:${rar.bg};--rar-b:${rar.border}">
+      ${subHtml}
+      <span class="loot-size-badge" style="left:${anchor[0] * cellPx + 3}px;top:${anchor[1] * cellPx + 2}px">${sizeText}</span>
+      <div class="loot-poly-icon" style="left:${bestCell[0] * cellPx}px;top:${bestCell[1] * cellPx}px;width:${cellPx}px;height:${cellPx}px">${itemSvg(def)}</div>
+      <span class="loot-placed-name" style="left:${lastCell[0] * cellPx + 3}px;top:${(lastCell[1] + 1) * cellPx - 14}px;bottom:auto;max-width:${cellPx - 6}px">${def.short}</span>
+    </div>`;
+  }
+
   // =========================================================================
-  // 5. 3-MODE INTERACTIVE UI:
-  //    - 'pickup'  (E full):  LEFT = Current Trailer + Safe, RIGHT = Target + Nearby Ground
-  //    - 'trailer' (E swap):  LEFT = Current Trailer + Safe, RIGHT = New Parked Trailer + [Swap]
-  //    - 'loadout' (F key):   LEFT = Current Weapon + Stats, RIGHT = Current Trailer + Safe
+  // 8. 4-MODE INTERACTIVE UI:
+  //    - 'container' (E box):   LEFT = Quick Belt + Trailer + Safe, RIGHT = World Container Grid!
+  //    - 'trailer'   (E swap):  LEFT = Quick Belt + Trailer + Safe, RIGHT = New Parked Trailer + [Swap]
+  //    - 'pickup'    (E drop):  LEFT = Quick Belt + Trailer + Safe, RIGHT = Nearby Ground Items
+  //    - 'loadout'   (F key):   LEFT = Current Weapon + Stats,      RIGHT = Quick Belt + Trailer + Safe
   // =========================================================================
   class LootUI {
     constructor(api) {
       this.api = api;
-      this.mode = null; // 'pickup' | 'trailer' | 'loadout'
+      this.mode = null; // 'container' | 'pickup' | 'trailer' | 'loadout'
       this.targetUid = null;
       this.otherTrailer = null;
-      this.selected = null; // { source: 'bag'|'safe'|'other'|'ground', uid, defId, rotated }
+      this.activeContainer = null;
+      this.selected = null; // { source: 'bag'|'safe'|'other'|'container'|'belt'|'ground', uid, defId, rot, beltSlot? }
       this.drag = null;
       this.open = false;
       this.el = document.createElement('div');
@@ -552,17 +1997,19 @@
         e.dataTransfer.setData('text/plain', String(this.drag.uid));
       });
       this.el.addEventListener('dragover', e => {
-        if (e.target.closest('[data-grid-cell]') || e.target.closest('[data-drop-ground]')) {
+        if (e.target.closest('[data-grid-cell]') || e.target.closest('[data-belt-slot]') || e.target.closest('[data-drop-ground]')) {
           e.preventDefault();
           e.dataTransfer.dropEffect = 'move';
         }
       });
       this.el.addEventListener('drop', e => {
+        const beltEl = e.target.closest('[data-belt-slot]');
         const cell = e.target.closest('[data-grid-cell]');
         const dropGround = e.target.closest('[data-drop-ground]');
         if (!this.drag) return;
         e.preventDefault();
-        if (cell) this.placeSelectedAt(cell.dataset.gridId, Number(cell.dataset.col), Number(cell.dataset.row));
+        if (beltEl) this.placeSelectedInBelt(Number(beltEl.dataset.beltSlot));
+        else if (cell) this.placeSelectedAt(cell.dataset.gridId, Number(cell.dataset.col), Number(cell.dataset.row));
         else if (dropGround && this.drag.source !== 'ground') this.dropSelected();
         this.drag = null;
       });
@@ -572,9 +2019,11 @@
       this.mode = mode;
       this.targetUid = mode === 'pickup' ? (payload?.uid || null) : null;
       this.otherTrailer = mode === 'trailer' ? payload : null;
+      this.activeContainer = mode === 'container' ? payload : null;
       if (this.otherTrailer) this.otherTrailer.inspected = true;
+      if (this.activeContainer) this.activeContainer.inspected = true;
       this.selected = mode === 'pickup' && payload
-        ? { source: 'ground', uid: payload.uid, defId: payload.defId, rotated: !!payload.rotated }
+        ? { source: 'ground', uid: payload.uid, defId: payload.defId, rot: entryRot(payload) }
         : null;
       this.open = true;
       this.el.hidden = false;
@@ -587,13 +2036,14 @@
       this.selected = null;
       this.drag = null;
       this.otherTrailer = null;
+      this.activeContainer = null;
       this.el.hidden = true;
       this.api.onClose();
     }
 
     handleKey(e) {
       if (!this.open) return false;
-      if (e.code === 'Escape' || (this.mode === 'loadout' && e.code === 'KeyF') || ((this.mode === 'pickup' || this.mode === 'trailer') && e.code === 'KeyE')) {
+      if (e.code === 'Escape' || (this.mode === 'loadout' && e.code === 'KeyF') || ((this.mode === 'pickup' || this.mode === 'trailer' || this.mode === 'container') && e.code === 'KeyE')) {
         e.preventDefault();
         this.hide();
         return true;
@@ -610,16 +2060,36 @@
       if (id === 'bag') return activeBagGrid(inv);
       if (id === 'safe') return inv.safe;
       if (id === 'other') return this.otherTrailer?.grid || null;
+      if (id === 'container') return this.activeContainer?.grid || null;
       return null;
     }
 
     selectFromDom(card) {
       const uid = Number(card.dataset.itemUid);
       const source = card.dataset.source;
+      if (source === 'belt') {
+        const slotIdx = Number(card.dataset.beltIdx);
+        const inv = this.api.getInventory();
+        const entry = ensureBelt(inv).slots[slotIdx];
+        if (entry) this.selected = { source: 'belt', beltSlot: slotIdx, uid: entry.uid, defId: entry.defId, rot: 0 };
+        return;
+      }
       let entry = null;
       if (source === 'ground') entry = this.api.getNearbyGround().find(i => i.uid === uid);
       else entry = this.gridFor(source)?.items.find(i => i.uid === uid) || null;
-      if (entry) this.selected = { source, uid: entry.uid, defId: entry.defId, rotated: !!entry.rotated };
+      if (entry) this.selected = { source, uid: entry.uid, defId: entry.defId, rot: entryRot(entry) };
+    }
+
+    removeSelectedFromSource() {
+      if (!this.selected) return null;
+      if (this.selected.source === 'ground') {
+        this.api.removeGround(this.selected.uid);
+        return { uid: this.selected.uid, defId: this.selected.defId, rot: this.selected.rot || 0 };
+      }
+      if (this.selected.source === 'belt') {
+        return removeBelt(this.api.getInventory(), this.selected.beltSlot);
+      }
+      return removeItem(this.gridFor(this.selected.source), this.selected.uid);
     }
 
     onClick(e) {
@@ -629,21 +2099,44 @@
         const act = btn.dataset.lootAct;
         if (act === 'close') { this.hide(); return; }
         if (act === 'workshop') { this.hide(); this.api.openWorkshop(); return; }
+        if (act === 'toggleCraft') { this.craftOpen = !this.craftOpen; this.render(); return; }
+        if (act === 'craftRecipe') { this.craftRecipe(btn.dataset.recipeId); return; }
+        if (act === 'dismantle') { this.dismantleSelected(); return; }
         if (act === 'rotate') { this.rotateSelected(); return; }
         if (act === 'transfer') { this.transferSelected(); return; }
         if (act === 'toSafe') { this.moveSelectedTo('safe'); return; }
+        if (act === 'toBelt') { this.moveSelectedToBelt(); return; }
         if (act === 'drop') { this.dropSelected(); return; }
         if (act === 'use') { this.useSelected(); return; }
         if (act === 'unhitch') { this.api.unhitchTrailer(); this.selected = null; this.render(); return; }
         if (act === 'swapTrailer') { this.swapTrailers(); return; }
         if (act === 'pullAllFromOther') { this.transferAll('other', 'bag'); return; }
         if (act === 'pushAllToOther') { this.transferAll('bag', 'other'); return; }
+        if (act === 'pullAllFromContainer') { this.pullAllFromContainer(); return; }
         if (act === 'quickPick') { this.quickPickGround(Number(btn.dataset.uid)); return; }
+      }
+      const beltSlotEl = e.target.closest('[data-belt-slot]');
+      if (beltSlotEl) {
+        const idx = Number(beltSlotEl.dataset.beltSlot);
+        const inv = this.api.getInventory();
+        const existing = ensureBelt(inv).slots[idx];
+        if (this.selected && (this.selected.source !== 'belt' || this.selected.beltSlot !== idx)) {
+          if (!existing || isConsumable(this.selected.defId)) {
+            this.placeSelectedInBelt(idx);
+            return;
+          }
+        }
+        if (existing) {
+          this.selected = { source: 'belt', beltSlot: idx, uid: existing.uid, defId: existing.defId, rot: 0 };
+          this.render();
+        }
+        return;
       }
       const card = e.target.closest('[data-item-uid]');
       if (card) {
         const uid = Number(card.dataset.itemUid), source = card.dataset.source;
         if (this.selected && this.selected.uid === uid && source === 'ground') { this.quickPickGround(uid); return; }
+        if (this.selected && this.selected.uid === uid && source === 'container') { this.transferSelected(); return; }
         this.selectFromDom(card);
         this.render();
         return;
@@ -654,26 +2147,78 @@
       }
     }
 
+    placeSelectedInBelt(slotIdx) {
+      if (!this.selected) return;
+      const inv = this.api.getInventory();
+      if (!isConsumable(this.selected.defId)) {
+        this.api.toast('소모품 전용 퀵 벨트에는 소모품만 넣을 수 있습니다!');
+        return;
+      }
+      const belt = ensureBelt(inv);
+      if (this.selected.source === 'belt') {
+        const fromIdx = this.selected.beltSlot;
+        if (fromIdx === slotIdx) return;
+        const tmp = belt.slots[slotIdx];
+        belt.slots[slotIdx] = belt.slots[fromIdx];
+        belt.slots[fromIdx] = tmp;
+        this.selected = { source: 'belt', beltSlot: slotIdx, uid: belt.slots[slotIdx].uid, defId: belt.slots[slotIdx].defId, rot: 0 };
+        this.api.onChanged();
+        this.render();
+        return;
+      }
+      const existing = belt.slots[slotIdx];
+      const srcGrid = this.selected.source === 'ground' ? null : this.gridFor(this.selected.source);
+      const removed = this.removeSelectedFromSource();
+      if (!removed) return;
+      belt.slots[slotIdx] = { uid: removed.uid, defId: removed.defId };
+      if (existing) {
+        // Put displaced belt consumable back into source grid or bag/safe
+        if (!(srcGrid && autoPlace(srcGrid, existing)) && !tryAutoLoot(inv, existing)) {
+          this.api.dropToGround(existing);
+        }
+      }
+      const def = ITEMS[removed.defId];
+      this.selected = { source: 'belt', beltSlot: slotIdx, uid: removed.uid, defId: removed.defId, rot: 0 };
+      this.api.toast(`[${slotIdx + 1}] 퀵 벨트에 ${def.name} 장착 (크기 무관 1칸)`);
+      this.api.onChanged();
+      this.render();
+    }
+
+    moveSelectedToBelt() {
+      if (!this.selected) return;
+      if (!isConsumable(this.selected.defId)) {
+        this.api.toast('소모품 전용 퀵 벨트에는 소모품만 넣을 수 있습니다!');
+        return;
+      }
+      const idx = findEmptyBeltSlot(this.api.getInventory());
+      if (idx < 0) {
+        this.api.toast('퀵 벨트에 빈 슬롯이 없습니다. 원하는 슬롯을 직접 클릭해 교체하세요.');
+        return;
+      }
+      this.placeSelectedInBelt(idx);
+    }
+
     placeSelectedAt(targetGridId, col, row) {
       if (!this.selected) return;
       const targetGrid = this.gridFor(targetGridId);
       const def = ITEMS[this.selected.defId];
       if (!targetGrid || !def) return;
       const ignore = this.selected.source === targetGridId ? this.selected.uid : null;
-      let rot = !!this.selected.rotated;
-      let w = rot ? def.h : def.w, h = rot ? def.w : def.h;
-      if (!canPlace(targetGrid, col, row, w, h, ignore)) {
-        if (def.w !== def.h && canPlace(targetGrid, col, row, h, w, ignore)) {
-          rot = !rot; const tmp = w; w = h; h = tmp;
-        } else {
+      let rot = this.selected.rot || 0;
+      if (!canPlace(targetGrid, col, row, def.id, rot, ignore)) {
+        let fitted = -1;
+        for (const r of def.uniqueRots) {
+          if (r !== rot && canPlace(targetGrid, col, row, def.id, r, ignore)) { fitted = r; break; }
+        }
+        if (fitted >= 0) rot = fitted;
+        else {
           this.api.toast('해당 칸에 공간이 부족합니다. 다른 위치를 누르거나 R로 회전하세요.');
           return;
         }
       }
-      if (this.selected.source === 'ground') this.api.removeGround(this.selected.uid);
-      else removeItem(this.gridFor(this.selected.source), this.selected.uid);
-      targetGrid.items.push({ uid: this.selected.uid, defId: this.selected.defId, x: col, y: row, rotated: rot });
-      this.selected = { source: targetGridId, uid: this.selected.uid, defId: this.selected.defId, rotated: rot };
+      this.removeSelectedFromSource();
+      targetGrid.items.push({ uid: this.selected.uid, defId: this.selected.defId, x: col, y: row, rot, rotated: rot % 2 === 1 });
+      this.selected = { source: targetGridId, uid: this.selected.uid, defId: this.selected.defId, rot };
       this.api.onChanged();
       this.render();
     }
@@ -682,12 +2227,11 @@
       if (!this.selected || this.selected.source === targetGridId) return;
       const toGrid = this.gridFor(targetGridId);
       if (!toGrid) { this.api.toast('장착된 카고 트레일러가 없습니다.'); return; }
-      const fit = findFirstFit(toGrid, this.selected.defId, this.selected.rotated);
+      const fit = findFirstFit(toGrid, this.selected.defId, this.selected.rot || 0);
       if (!fit) { this.api.toast(`${toGrid.name}에 빈 공간이 부족합니다.`); return; }
-      if (this.selected.source === 'ground') this.api.removeGround(this.selected.uid);
-      else removeItem(this.gridFor(this.selected.source), this.selected.uid);
-      toGrid.items.push({ uid: this.selected.uid, defId: this.selected.defId, x: fit.x, y: fit.y, rotated: fit.rotated });
-      this.selected = { source: targetGridId, uid: this.selected.uid, defId: this.selected.defId, rotated: fit.rotated };
+      this.removeSelectedFromSource();
+      toGrid.items.push({ uid: this.selected.uid, defId: this.selected.defId, x: fit.x, y: fit.y, rot: fit.rot, rotated: fit.rotated });
+      this.selected = { source: targetGridId, uid: this.selected.uid, defId: this.selected.defId, rot: fit.rot };
       this.api.onChanged();
       this.render();
     }
@@ -695,6 +2239,23 @@
     transferSelected() {
       if (!this.selected) return;
       if (this.selected.source === 'ground') { this.quickPickGround(this.selected.uid); return; }
+      if (this.selected.source === 'belt') {
+        const dest = activeBagGrid(this.api.getInventory()) ? 'bag' : 'safe';
+        this.moveSelectedTo(dest);
+        return;
+      }
+      if (this.mode === 'container') {
+        if (this.selected.source === 'container') {
+          const inv = this.api.getInventory();
+          const bag = activeBagGrid(inv);
+          if (bag && findFirstFit(bag, this.selected.defId, this.selected.rot || 0)) { this.moveSelectedTo('bag'); return; }
+          if (isConsumable(this.selected.defId) && findEmptyBeltSlot(inv) >= 0) { this.moveSelectedToBelt(); return; }
+          this.moveSelectedTo('safe');
+        } else {
+          this.moveSelectedTo('container');
+        }
+        return;
+      }
       if (this.mode === 'trailer') {
         const dest = this.selected.source === 'other' ? 'bag' : 'other';
         this.moveSelectedTo(dest);
@@ -717,6 +2278,20 @@
       this.render();
     }
 
+    pullAllFromContainer() {
+      const fromGrid = this.activeContainer?.grid;
+      if (!fromGrid) return;
+      const inv = this.api.getInventory();
+      let moved = 0;
+      for (const it of fromGrid.items.slice()) {
+        if (tryAutoLoot(inv, it)) { removeItem(fromGrid, it.uid); moved++; }
+      }
+      this.selected = null;
+      this.api.onChanged();
+      this.api.toast(moved ? `${this.activeContainer.spec.name}에서 ${moved}개를 회수했습니다.` : '트레일러·벨트·금고에 빈 공간이 없습니다.');
+      this.render();
+    }
+
     swapTrailers() {
       if (!this.otherTrailer) return;
       const prev = this.api.swapTrailer(this.otherTrailer);
@@ -732,36 +2307,37 @@
       const inv = this.api.getInventory();
       const where = tryAutoLoot(inv, ground);
       if (!where) {
-        this.selected = { source: 'ground', uid: ground.uid, defId: ground.defId, rotated: !!ground.rotated };
-        this.api.toast('트레일러와 금고에 빈 공간이 없습니다. 좌측에서 버리거나 정리하세요.');
+        this.selected = { source: 'ground', uid: ground.uid, defId: ground.defId, rot: entryRot(ground) };
+        this.api.toast('트레일러·벨트·금고에 빈 공간이 없습니다. 좌측에서 정리하세요.');
         this.render();
         return;
       }
       this.api.removeGround(uid);
       const def = ITEMS[ground.defId];
-      this.api.toast(`${def.name} 획득 (${where === 'safe' ? '안전 금고' : '카고 트레일러'})`);
+      const label = where === 'safe' ? '안전 금고' : where === 'belt' ? '소모품 퀵 벨트' : '카고 트레일러';
+      this.api.toast(`${def.name} 획득 (${label})`);
       if (this.selected?.uid === uid) this.selected = null;
       this.api.onChanged();
       this.render();
     }
 
     rotateSelected() {
-      if (!this.selected) return;
+      if (!this.selected || this.selected.source === 'belt') return;
       const def = ITEMS[this.selected.defId];
-      if (!def || def.w === def.h) return;
-      if (this.selected.source === 'ground') { this.selected.rotated = !this.selected.rotated; this.render(); return; }
+      if (!def || !def.canRotate) return;
+      const nextRot = nextDistinctRot(def.id, this.selected.rot || 0);
+      if (this.selected.source === 'ground') { this.selected.rot = nextRot; this.render(); return; }
       const grid = this.gridFor(this.selected.source);
       const entry = grid?.items.find(i => i.uid === this.selected.uid);
       if (!entry) return;
-      const nextRot = !entry.rotated;
-      const w = nextRot ? def.h : def.w, h = nextRot ? def.w : def.h;
-      if (canPlace(grid, entry.x, entry.y, w, h, entry.uid)) {
-        entry.rotated = nextRot; this.selected.rotated = nextRot; this.api.onChanged(); this.render();
+      if (canPlace(grid, entry.x, entry.y, def.id, nextRot, entry.uid)) {
+        entry.rot = nextRot; entry.rotated = nextRot % 2 === 1;
+        this.selected.rot = nextRot; this.api.onChanged(); this.render();
       } else {
         const fit = findFirstFit(grid, entry.defId, nextRot, entry.uid);
-        if (fit && fit.rotated === nextRot) {
-          entry.x = fit.x; entry.y = fit.y; entry.rotated = nextRot;
-          this.selected.rotated = nextRot; this.api.onChanged(); this.render();
+        if (fit && fit.rot === nextRot) {
+          entry.x = fit.x; entry.y = fit.y; entry.rot = nextRot; entry.rotated = fit.rotated;
+          this.selected.rot = nextRot; this.api.onChanged(); this.render();
         } else {
           this.api.toast('회전할 공간이 부족합니다.');
         }
@@ -770,7 +2346,7 @@
 
     dropSelected() {
       if (!this.selected || this.selected.source === 'ground') return;
-      const entry = removeItem(this.gridFor(this.selected.source), this.selected.uid);
+      const entry = this.removeSelectedFromSource();
       if (!entry) return;
       this.api.dropToGround(entry);
       this.selected = null;
@@ -782,9 +2358,8 @@
       if (!this.selected) return;
       const def = ITEMS[this.selected.defId];
       if (!def?.use) return;
-      if (this.selected.source === 'ground') this.api.removeGround(this.selected.uid);
-      else removeItem(this.gridFor(this.selected.source), this.selected.uid);
-      const closeAfter = !!(def.use.randomBox || def.use.extractFlare || def.use.strikeFlare || def.use.fragBlast || def.use.molotov || def.use.empRadius);
+      this.removeSelectedFromSource();
+      const closeAfter = !!(def.use.extractFlare || def.use.strikeFlare || def.use.fragBlast || def.use.molotov || def.use.empRadius);
       this.selected = null;
       if (closeAfter) {
         this.hide();
@@ -796,15 +2371,143 @@
       }
     }
 
+    dismantleSelected() {
+      if (!this.selected || this.selected.source === 'ground' || this.selected.source === 'container' || this.selected.source === 'other') return;
+      const prev = previewDismantle(this.selected.defId);
+      if (!prev) return;
+      const inv = this.api.getInventory();
+      const srcGrid = this.selected.source === 'belt' ? null : this.gridFor(this.selected.source);
+      const removed = this.removeSelectedFromSource();
+      if (!removed) return;
+      let dropped = 0;
+      const partsList = [];
+      for (const out of prev.outputs) {
+        partsList.push(`${out.def.short}×${out.count}`);
+        for (let i = 0; i < out.count; i++) {
+          const entry = { uid: nextUid++, defId: out.defId, rot: 0, rotated: false };
+          if (srcGrid && autoPlace(srcGrid, entry)) continue;
+          if (tryAutoLoot(inv, entry)) continue;
+          this.api.dropToGround(entry);
+          dropped++;
+        }
+      }
+      this.selected = null;
+      this.api.onDismantle?.();
+      this.api.onChanged();
+      this.api.toast(`${prev.src.name} 분해 완료 → ${partsList.join(', ')}${dropped ? ` (공간 부족 ${dropped}개 바닥 드롭)` : ''}`);
+      this.render();
+    }
+
+    craftRecipe(recipeId) {
+      const inv = this.api.getInventory();
+      const res = craftInInventory(inv, recipeId, entry => this.api.dropToGround(entry));
+      if (!res.ok) { this.api.toast(res.reason); return; }
+      this.api.onCraft?.();
+      this.api.onChanged();
+      const toGround = res.placedWhere.includes('ground');
+      this.api.toast(`🔧 ${res.output.name} 현장 제작 완료!${toGround ? ' (공간 부족으로 바닥에 배치)' : ''}`);
+      this.render();
+    }
+
+    renderDismantlePreviewHtml(defId, canExecute) {
+      const prev = previewDismantle(defId);
+      if (!prev) return '';
+      const chips = prev.outputs.map(o => {
+        const rar = RARITIES[o.def.rarity];
+        return `<span class="dismantle-part-chip" style="border-color:${rar.border};background:${rar.bg}">
+          <span class="dismantle-mini-svg">${itemSvg(o.def)}</span>
+          <b style="color:${rar.color}">${o.def.name}</b>
+          <em>×${o.count}</em>
+          <small>${o.def.w}×${o.def.h} · ${(o.def.weight * o.count).toFixed(1)}kg</small>
+        </span>`;
+      }).join('');
+      const wtClass = prev.weightDelta < 0 ? 'lighter' : '';
+      const wtTxt = prev.weightDelta < 0
+        ? `${prev.src.weight}kg → ${prev.outKg}kg (${prev.weightDelta}kg 경량화!)`
+        : `${prev.src.weight}kg → ${prev.outKg}kg`;
+      return `<div class="dismantle-preview-bar">
+        <div class="dismantle-preview-head">
+          <strong>🔧 분해 시 획득 부품 미리보기</strong>
+          <span class="dismantle-note">${prev.note}</span>
+          <span class="dismantle-wt ${wtClass}">${wtTxt} · 합계 ${prev.outVal} C</span>
+          ${canExecute
+            ? `<button type="button" class="dismantle-exec-btn" data-loot-act="dismantle">🔧 분해 실행</button>`
+            : `<span class="dismantle-hint">가방/금고로 회수 후 분해 가능</span>`}
+        </div>
+        <div class="dismantle-chip-row">${chips}</div>
+      </div>`;
+    }
+
+    renderCraftPane(inv) {
+      const counts = inventoryCounts(inv);
+      const cards = CRAFT_RECIPES.map(rec => {
+        const out = ITEMS[rec.output], outRar = RARITIES[out.rarity];
+        const ok = canCraftWithCounts(counts, rec);
+        const inputsHtml = rec.inputs.map(([id, need]) => {
+          const d = ITEMS[id], own = counts[id] || 0, enough = own >= need;
+          return `<span class="craft-ing ${enough ? 'ok' : 'lack'}">
+            <span class="craft-mini-svg">${itemSvg(d)}</span>
+            <span>${d.short}</span>
+            <b>${own}/${need}</b>
+          </span>`;
+        }).join('<span class="craft-plus">+</span>');
+        return `<div class="craft-card ${ok ? 'is-ready' : ''}">
+          <div class="craft-out" style="border-color:${outRar.border};background:${outRar.bg}">
+            <div class="craft-out-svg">${itemSvg(out)}</div>
+            <div>
+              <strong style="color:${outRar.color}">${out.name}</strong>
+              <small>${out.w}×${out.h} · ${out.weight}kg · ${out.use ? out.use.desc : out.price + ' C'}</small>
+            </div>
+          </div>
+          <div class="craft-formula">
+            <div class="craft-inputs">${inputsHtml}</div>
+            <button type="button" class="craft-go-btn" data-loot-act="craftRecipe" data-recipe-id="${rec.id}" ${ok ? '' : 'disabled'}>제작</button>
+          </div>
+          <div class="craft-note">${rec.note}</div>
+        </div>`;
+      }).join('');
+      return `<section class="craft-drawer">
+        <div class="loot-pane-head">
+          <strong>🔧 현장 간이 제작 (분해 부품 + 일상 재료 조합)</strong>
+          <span>필요 재료 보유 현황을 미리 확인하고 즉시 제작하세요</span>
+        </div>
+        <div class="craft-grid">${cards}</div>
+      </section>`;
+    }
+
+    renderBeltHtml(inv) {
+      const belt = ensureBelt(inv);
+      const st = beltStats(inv);
+      const slotsHtml = belt.slots.map((entry, idx) => {
+        const def = entry ? ITEMS[entry.defId] : null;
+        const rar = def ? RARITIES[def.rarity] : null;
+        const sel = this.selected?.source === 'belt' && this.selected?.beltSlot === idx;
+        return `<div class="loot-belt-slot${entry ? ' filled' : ''}${sel ? ' is-selected' : ''}" data-belt-slot="${idx}"
+          ${entry ? `draggable="true" data-item-uid="${entry.uid}" data-source="belt" data-belt-idx="${idx}"` : ''}
+          style="${rar ? `--rar:${rar.color};--rar-bg:${rar.bg};--rar-b:${rar.border}` : ''}"
+          title="${def ? `[${idx + 1}] ${def.name} · ${def.use.desc}` : `[${idx + 1}] 빈 퀵 벨트 슬롯 (소모품 전용 · 크기 무관 1칸)`}">
+          <span class="belt-keycap">${idx + 1}</span>
+          ${def ? `${itemSvg(def)}<span class="belt-slot-name">${def.short}</span>` : '<span class="belt-empty-txt">소모품</span>'}
+        </div>`;
+      }).join('');
+      return `<section class="loot-grid-section belt-section">
+        <div class="loot-grid-head">
+          <strong>소모품 전용 퀵 벨트 <em class="belt-tag">숫자키 1~${belt.maxSlots} · 크기 무관 1칸</em></strong>
+          <span>${st.used}/${belt.maxSlots}칸 · ${st.weight.toFixed(1)}kg</span>
+        </div>
+        <div class="loot-belt-slots">${slotsHtml}</div>
+      </section>`;
+    }
+
     renderGridHtml(grid, gridId, subtitle = '', extraBtn = '') {
       if (!grid) {
         return `<section class="loot-grid-section empty-trailer">
           <div class="loot-grid-head"><strong>카고 트레일러 미장착</strong><span class="risk-tag">가방 없음</span></div>
-          <p class="no-trailer-note">차량 뒤에 연결된 카고 트레일러가 없습니다.<br>도심 거리의 주차된 트레일러 옆에서 <kbd>E</kbd>를 눌러 즉시 연결하세요!</p>
+          <p class="no-trailer-note">차량 뒤에 연결된 카고 트레일러가 없습니다.<br>도심 거리의 주차된 트레일러 옆에서 <kbd>E</kbd>를 눌러 연결하세요!<br>안전 금고와 소모품 퀵 벨트는 트레일러 없이도 사용할 수 있습니다.</p>
         </section>`;
       }
       const st = gridStats(grid);
-      const cellPx = grid.cols >= 10 ? 38 : grid.cols >= 8 ? 42 : 48;
+      const cellPx = grid.cols >= 10 ? 36 : grid.cols >= 8 ? 40 : 44;
       const cells = [];
       for (let r = 0; r < grid.rows; r++) {
         for (let c = 0; c < grid.cols; c++) {
@@ -812,21 +2515,12 @@
         }
       }
       const itemsHtml = grid.items.map(it => {
-        const def = ITEMS[it.defId], rar = RARITIES[def.rarity];
-        const { w, h } = dims(it);
         const sel = this.selected?.uid === it.uid && this.selected?.source === gridId;
-        return `<div class="loot-placed${sel ? ' is-selected' : ''}" draggable="true" data-item-uid="${it.uid}" data-source="${gridId}"
-          style="left:${it.x * cellPx + 2}px;top:${it.y * cellPx + 2}px;width:${w * cellPx - 4}px;height:${h * cellPx - 4}px;--rar:${rar.color};--rar-bg:${rar.bg};--rar-b:${rar.border}"
-          title="${def.name} (${w}×${h} · ${def.weight}kg · ${rar.label} · ${def.price} C)${def.use ? '\n사용: ' + def.use.desc : ''}">
-          <span class="loot-size-badge">${w}×${h}</span>
-          <span class="loot-wt-badge">${def.weight}kg</span>
-          ${itemSvg(def)}
-          <span class="loot-placed-name">${def.short}</span>
-          <span class="loot-placed-price">${def.price}C</span>
-        </div>`;
+        return renderPlacedItemHtml(it, cellPx, sel, `data-item-uid="${it.uid}" data-source="${gridId}"`);
       }).join('');
       const badge = gridId === 'safe' ? '<em class="safe-tag">사망 시 보존</em>'
         : gridId === 'other' ? '<em class="other-tag">신규 트레일러</em>'
+        : gridId === 'container' ? '<em class="cont-tag">현장 수색 상자</em>'
         : '<em class="risk-tag">사망 시 트레일러째 유실</em>';
       return `<section class="loot-grid-section ${gridId}">
         <div class="loot-grid-head">
@@ -843,29 +2537,38 @@
 
     renderSelectedBar() {
       if (!this.selected) {
-        return `<div class="loot-action-bar is-empty">아이템 클릭 또는 드래그로 정리 · 빈 칸 클릭으로 배치 · <kbd>R</kbd> 회전 · <kbd>X</kbd> 바닥에 버리기</div>`;
+        return `<div class="loot-action-bar is-empty">아이템 클릭·드래그로 정리 · 빈 칸 클릭으로 배치 · <kbd>R</kbd> 90° 회전 · 소모품은 퀵 벨트 [1~N]에 1칸 장착</div>`;
       }
       const def = ITEMS[this.selected.defId], rar = RARITIES[def.rarity];
-      const w = this.selected.rotated ? def.h : def.w, h = this.selected.rotated ? def.w : def.h;
+      const sh = getShapeCells(def.id, this.selected.rot || 0);
+      const sizeStr = def.isPoly ? `테트리스 ${sh.area}칸 (${sh.w}×${sh.h})` : `${sh.w}×${sh.h}`;
       const inGround = this.selected.source === 'ground';
-      const canRot = def.w !== def.h;
+      const inBelt = this.selected.source === 'belt';
+      const canRot = def.canRotate && !inBelt;
       let transferLabel = '자동 줍기';
-      if (this.mode === 'trailer') transferLabel = this.selected.source === 'other' ? '내 트레일러로 옮기기' : '새 트레일러로 옮기기';
+      if (this.mode === 'container') transferLabel = this.selected.source === 'container' ? '내 가방으로 회수' : '상자에 넣기';
+      else if (this.mode === 'trailer') transferLabel = this.selected.source === 'other' ? '내 트레일러로 옮기기' : '새 트레일러로 옮기기';
+      else if (inBelt) transferLabel = '벨트 해제 → 가방';
       else if (!inGround) transferLabel = this.selected.source === 'safe' ? '트레일러로 이동' : '안전 금고로 보호';
+
+      const canDismantleHere = !inGround && this.selected.source !== 'container' && this.selected.source !== 'other';
+      const dismantleHtml = this.renderDismantlePreviewHtml(def.id, canDismantleHere);
+
       return `<div class="loot-action-bar" style="--rar:${rar.color}">
         <div class="loot-sel-info">
-          <b class="loot-rar-pill" style="background:${rar.bg};border-color:${rar.border};color:${rar.color}">${rar.label}</b>
+          <b class="loot-rar-pill" style="background:${rar.bg};border-color:${rar.border};color:${rar.color}">${rar.label} · ${def.cat}</b>
           <strong>${def.name}</strong>
-          <span>${w}×${h} · ${def.weight}kg · ${def.price} C${def.use ? ' · ' + def.use.desc : ''}</span>
+          <span>${sizeStr} · ${def.weight}kg · ${def.price} C${def.use ? ' · ' + def.use.desc : ''}</span>
         </div>
         <div class="loot-sel-btns">
           ${canRot ? `<button type="button" data-loot-act="rotate">회전 <kbd>R</kbd></button>` : ''}
           <button type="button" class="primary" data-loot-act="transfer">${transferLabel}</button>
-          ${this.mode === 'trailer' && this.selected.source !== 'safe' ? `<button type="button" data-loot-act="toSafe">안전 금고</button>` : ''}
+          ${def.use && !inBelt ? `<button type="button" class="belt-btn" data-loot-act="toBelt">퀵 벨트 장착 (1칸)</button>` : ''}
+          ${(this.mode === 'trailer' || this.mode === 'container') && this.selected.source !== 'safe' ? `<button type="button" data-loot-act="toSafe">안전 금고</button>` : ''}
           ${def.use ? `<button type="button" class="use-btn" data-loot-act="use">즉시 사용</button>` : ''}
           ${!inGround ? `<button type="button" class="danger" data-loot-act="drop">버리기 <kbd>X</kbd></button>` : ''}
         </div>
-      </div>`;
+      </div>${dismantleHtml}`;
     }
 
     renderWeaponPane() {
@@ -903,6 +2606,7 @@
         const def = ITEMS[g.defId], rar = RARITIES[def.rarity];
         const isTarget = g.uid === this.targetUid;
         const sel = this.selected?.uid === g.uid && this.selected?.source === 'ground';
+        const dimTxt = def.isPoly ? `테트리스 ${def.area}칸` : `${def.w}×${def.h}`;
         return `<div class="loot-ground-card${isTarget ? ' is-target' : ''}${sel ? ' is-selected' : ''}" draggable="true" data-item-uid="${g.uid}" data-source="ground"
           style="--rar:${rar.color};--rar-bg:${rar.bg};--rar-b:${rar.border}">
           <div class="loot-ground-icon">${itemSvg(def)}</div>
@@ -910,7 +2614,7 @@
             <div class="loot-ground-top">
               ${isTarget ? '<em class="target-tag">먹으려는 아이템</em>' : ''}
               <span class="loot-rar-text" style="color:${rar.color}">${rar.label}</span>
-              <span class="loot-dim-text">${def.w}×${def.h} · ${def.weight}kg</span>
+              <span class="loot-dim-text">${dimTxt} · ${def.weight}kg</span>
             </div>
             <strong>${def.name}</strong>
             <small>${def.price} C · ${def.cat}${def.use ? ' · ' + def.use.desc : ''}</small>
@@ -925,11 +2629,25 @@
       </section>`;
     }
 
+    renderContainerPane() {
+      const box = this.activeContainer;
+      if (!box) return '';
+      const sp = box.spec;
+      const sub = `<span>${sp.cols}×${sp.rows} (${sp.cols * sp.rows}칸) · 아이템 더블클릭 또는 드래그로 회수</span>`;
+      const bulk = `<div class="trailer-swap-actions">
+        <button type="button" class="trailer-swap-btn" data-loot-act="pullAllFromContainer" ${box.grid.items.length ? '' : 'disabled'}>← 들어있는 물품 모두 회수 (${box.grid.items.length}개)</button>
+      </div>`;
+      return `<div class="loot-inv-column">
+        ${this.renderGridHtml(box.grid, 'container', sub)}
+        ${bulk}
+      </div>`;
+    }
+
     renderOtherTrailerPane() {
       const tr = this.otherTrailer;
       if (!tr) return '';
       const sp = tr.spec, rar = RARITIES[sp.rarity];
-      const sub = `<span style="color:${rar.color}">${rar.label} · ${sp.cols}×${sp.rows} (${sp.cols * sp.rows}칸) · 견인 감속 −${Math.round(sp.speedPenalty * 100)}%</span>`;
+      const sub = `<span style="color:${rar.color}">${rar.label} · ${sp.cols}×${sp.rows} (${sp.cols * sp.rows}칸) · 기본 견인 감속 −${Math.round(sp.speedPenalty * 100)}%</span>`;
       const actions = `<div class="trailer-swap-actions">
         <button type="button" class="trailer-swap-btn" data-loot-act="swapTrailer">⇄ 이 카고 트레일러로 교체 장착</button>
         <div class="trailer-bulk-row">
@@ -945,26 +2663,32 @@
 
     render() {
       const inv = this.api.getInventory();
-      const bagSt = gridStats(activeBagGrid(inv)), safeSt = gridStats(inv.safe);
+      const bagSt = gridStats(activeBagGrid(inv)), safeSt = gridStats(inv.safe), beltSt = beltStats(inv);
       const extCash = this.api.getCashCredits();
-      const totalVal = bagSt.value + safeSt.value + extCash;
+      const totalVal = bagSt.value + safeSt.value + beltSt.value + extCash;
       const pen = speedPenaltyInfo(inv, this.api.isWeightIgnored?.());
       const curSpec = inv.trailer?.spec;
       const curSub = curSpec
-        ? `<span>${curSpec.cols}×${curSpec.rows} · 견인 감속 −${Math.round(curSpec.speedPenalty * 100)}%</span>`
+        ? `<span>${curSpec.cols}×${curSpec.rows} · 기본 견인 감속 −${Math.round(curSpec.speedPenalty * 100)}%</span>`
         : '';
       const unhitchBtn = curSpec && this.mode !== 'trailer'
         ? `<button type="button" class="secondary-mini danger-mini" data-loot-act="unhitch">트레일러 분리</button>`
         : '';
 
       const invPane = `<div class="loot-inv-column">
+        ${this.renderBeltHtml(inv)}
         ${this.renderGridHtml(activeBagGrid(inv), 'bag', curSub, unhitchBtn)}
         ${this.renderGridHtml(inv.safe, 'safe')}
       </div>`;
 
-      let title = '현재 무기 및 전술 인벤토리', eyebrow = 'TACTICAL LOADOUT & CARGO TRAILER', closeKey = 'F / ESC', bodyHtml = '';
-      if (this.mode === 'pickup') {
-        title = '적재 공간 부족 · 카고 트레일러 정리 및 전리품 회수';
+      let title = '현재 무기 및 전술 인벤토리', eyebrow = 'TACTICAL LOADOUT & QUICK BELT', closeKey = 'F / ESC', bodyHtml = '';
+      if (this.mode === 'container') {
+        title = `${this.activeContainer?.spec?.name || '보관 상자'} 수색`;
+        eyebrow = 'WORLD CONTAINER LOOTING';
+        closeKey = 'E / ESC';
+        bodyHtml = `<div class="loot-split trailer-mode">${invPane}${this.renderContainerPane()}</div>`;
+      } else if (this.mode === 'pickup') {
+        title = '적재 공간 정리 및 바닥 전리품 회수';
         eyebrow = 'EXTRACTION LOOT ORGANIZER';
         closeKey = 'E / ESC';
         bodyHtml = `<div class="loot-split pickup-mode">${invPane}${this.renderGroundPane()}</div>`;
@@ -977,7 +2701,12 @@
         bodyHtml = `<div class="loot-split loadout-mode">${this.renderWeaponPane()}${invPane}</div>`;
       }
 
-      const dragText = `총 무게 ${pen.totalKg.toFixed(1)}kg · 속도 −${Math.round(pen.totalDrag * 100)}%`;
+      const counts = inventoryCounts(inv);
+      const readyCraftCount = CRAFT_RECIPES.filter(r => canCraftWithCounts(counts, r)).length;
+      const extractMult = Number(this.api.getExtractMult?.()) || 1.4;
+      const dragText = pen.overloaded
+        ? `과적 ${pen.totalKg.toFixed(1)} / ${pen.freeKg}kg · 속도 −${Math.round(pen.totalDrag * 100)}%`
+        : `적재 ${pen.totalKg.toFixed(1)} / ${pen.freeKg}kg${pen.totalDrag > 0 ? ` · 트레일러 −${Math.round(pen.totalDrag * 100)}%` : ' (여유)'}`;
       this.el.innerHTML = `<div class="loot-modal-card">
         <header class="loot-modal-header">
           <div>
@@ -985,25 +2714,32 @@
             <h2>${title}</h2>
           </div>
           <div class="loot-header-totals">
-            <span class="wt-chip ${pen.totalDrag >= 0.28 ? 'heavy' : ''}">${dragText}</span>
-            <span>총 가치 <b class="gold">${totalVal.toLocaleString()} C</b> (탈출 ×1.4: <b>${Math.round(totalVal * 1.4).toLocaleString()} C</b>)</span>
+            <span class="wt-chip ${pen.overloaded ? 'heavy' : ''}">${dragText}</span>
+            <span>총 가치 <b class="gold">${totalVal.toLocaleString()} C</b> (탈출 ×${extractMult.toFixed(2)}: <b>${Math.round(totalVal * extractMult).toLocaleString()} C</b>)</span>
+            <button type="button" class="craft-toggle-btn ${this.craftOpen ? 'is-open' : ''} ${readyCraftCount ? 'has-ready' : ''}" data-loot-act="toggleCraft">🔧 현장 제작${readyCraftCount ? ` (${readyCraftCount})` : ''}</button>
             <button type="button" class="loot-close-btn" data-loot-act="close">닫기 <kbd>${closeKey}</kbd></button>
           </div>
         </header>
         ${this.renderSelectedBar()}
+        ${this.craftOpen ? this.renderCraftPane(inv) : ''}
         ${bodyHtml}
       </div>`;
     }
   }
 
   // =========================================================================
-  // 6. PERSISTENT 200-SLOT BASE STASH UI (10×20 -> 260 -> 320 slots, Tarkov Grid!)
+  // 9. PERSISTENT 200-SLOT BASE STASH UI (Polyomino Grid + Stash & Quick Belt Upgrades!)
+  // =========================================================================
+  // 9. PERSISTENT BASE STASH + 3-SLOT GARAGE TRAILER BAY DUAL-PANE UI
   // =========================================================================
   class StashUI {
     constructor(api) {
       this.api = api;
+      this.viewMode = 'stash'; // 'stash' | 'trailers'
+      this.activeTrailerSlot = 0;
+      this.selectedSource = 'stash'; // 'stash' | 'trailer'
       this.selectedUid = null;
-      this.dragUid = null;
+      this.dragInfo = null; // { source: 'stash' | 'trailer', uid }
       this.open = false;
       this.el = document.createElement('div');
       this.el.className = 'loot-modal-backdrop stash-backdrop';
@@ -1017,16 +2753,18 @@
         const card = e.target.closest('[data-stash-uid]');
         if (!card) return;
         e.preventDefault();
+        this.selectedSource = card.dataset.paneSource || 'stash';
         this.selectedUid = Number(card.dataset.stashUid);
         this.rotateSelected();
       });
       this.el.addEventListener('dragstart', e => {
         const card = e.target.closest('[data-stash-uid]');
         if (!card) return;
+        this.selectedSource = card.dataset.paneSource || 'stash';
         this.selectedUid = Number(card.dataset.stashUid);
-        this.dragUid = this.selectedUid;
+        this.dragInfo = { source: this.selectedSource, uid: this.selectedUid };
         e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', String(this.dragUid));
+        e.dataTransfer.setData('text/plain', String(this.selectedUid));
       });
       this.el.addEventListener('dragover', e => {
         if (e.target.closest('[data-stash-cell]')) {
@@ -1036,16 +2774,33 @@
       });
       this.el.addEventListener('drop', e => {
         const cell = e.target.closest('[data-stash-cell]');
-        if (!this.dragUid || !cell) return;
+        if (!this.dragInfo || !cell) return;
         e.preventDefault();
-        this.moveSelectedAt(Number(cell.dataset.col), Number(cell.dataset.row));
-        this.dragUid = null;
+        const targetSource = cell.dataset.paneSource || 'stash';
+        this.placeSelectedAt(targetSource, Number(cell.dataset.col), Number(cell.dataset.row));
+        this.dragInfo = null;
       });
     }
 
-    show() {
+    getBay() {
+      return cleanTrailerBay(this.api.getTrailerBay ? this.api.getTrailerBay() : null);
+    }
+
+    pickBestTrailerSlot(bay, preferred = null) {
+      if (Number.isInteger(preferred) && preferred >= 0 && preferred < GARAGE_TRAILER_SLOTS && bay.slots[preferred]) return preferred;
+      if (bay.selectedSlot !== null && bay.slots[bay.selectedSlot]) return bay.selectedSlot;
+      const first = bay.slots.findIndex(Boolean);
+      return first >= 0 ? first : 0;
+    }
+
+    show(mode = 'stash', focusSlot = null) {
       this.open = true;
+      this.viewMode = mode === 'trailers' ? 'trailers' : 'stash';
+      const bay = this.getBay();
+      this.activeTrailerSlot = this.pickBestTrailerSlot(bay, focusSlot);
+      this.selectedSource = 'stash';
       this.selectedUid = null;
+      this.dragInfo = null;
       this.el.hidden = false;
       this.render();
     }
@@ -1054,14 +2809,14 @@
       if (!this.open) return;
       this.open = false;
       this.selectedUid = null;
-      this.dragUid = null;
+      this.dragInfo = null;
       this.el.hidden = true;
       this.api.onClose();
     }
 
     handleKey(e) {
       if (!this.open) return false;
-      if (e.code === 'Escape' || e.code === 'KeyI') {
+      if (e.code === 'Escape' || (this.viewMode === 'stash' && e.code === 'KeyI') || (this.viewMode === 'trailers' && e.code === 'KeyT')) {
         e.preventDefault();
         this.hide();
         return true;
@@ -1077,63 +2832,199 @@
       if (btn) {
         const act = btn.dataset.stashAct;
         if (act === 'close') { this.hide(); return; }
-        if (act === 'sort') { this.sortStash(); return; }
+        if (act === 'mode') {
+          this.viewMode = btn.dataset.mode === 'trailers' ? 'trailers' : 'stash';
+          this.activeTrailerSlot = this.pickBestTrailerSlot(this.getBay(), this.activeTrailerSlot);
+          this.selectedUid = null;
+          this.render();
+          return;
+        }
+        if (act === 'sort') { this.sortTarget('stash'); return; }
+        if (act === 'sortTrailer') { this.sortTarget('trailer'); return; }
+        if (act === 'unloadTrailer') { this.unloadActiveTrailer(); return; }
+        if (act === 'selectTrailerSlot') { this.toggleSortieTrailer(Number(btn.dataset.slot)); return; }
+        if (act === 'inspectTrailerSlot') { this.activeTrailerSlot = Number(btn.dataset.slot); this.selectedUid = null; this.render(); return; }
+        if (act === 'scrapTrailerSlot') { this.scrapTrailerSlot(Number(btn.dataset.slot)); return; }
+        if (act === 'transfer') { this.quickTransferSelected(); return; }
         if (act === 'rotate') { this.rotateSelected(); return; }
+        if (act === 'dismantle') { this.dismantleSelected(); return; }
+        if (act === 'craftRecipe') { this.craftRecipe(btn.dataset.recipeId); return; }
+        if (act === 'toggleCraft') { this.craftOpen = !this.craftOpen; this.render(); return; }
         if (act === 'sell') { this.sellSelected(); return; }
         if (act === 'discard') { this.discardSelected(); return; }
         if (act === 'upgrade') { this.upgradeStash(); return; }
+        if (act === 'upgradeBelt') { this.upgradeBelt(); return; }
+      }
+      const slotCard = e.target.closest('[data-trailer-card-slot]');
+      if (slotCard) {
+        const idx = Number(slotCard.dataset.trailerCardSlot);
+        if (this.getBay().slots[idx]) {
+          this.activeTrailerSlot = idx;
+          this.selectedUid = null;
+          this.render();
+        }
+        return;
       }
       const card = e.target.closest('[data-stash-uid]');
       if (card) {
+        this.selectedSource = card.dataset.paneSource || 'stash';
         this.selectedUid = Number(card.dataset.stashUid);
         this.render();
         return;
       }
       const cell = e.target.closest('[data-stash-cell]');
       if (cell && this.selectedUid) {
-        this.moveSelectedAt(Number(cell.dataset.col), Number(cell.dataset.row));
+        this.placeSelectedAt(cell.dataset.paneSource || 'stash', Number(cell.dataset.col), Number(cell.dataset.row));
       }
     }
 
-    mutateStash(fn) {
-      const next = cloneStash(this.api.getStash());
-      const res = fn(next);
+    mutateStorage(fn) {
+      const nextStash = cloneStash(this.api.getStash());
+      const nextBay = cloneTrailerBay(this.getBay());
+      const res = fn(nextStash, nextBay);
       if (res !== false) {
-        this.api.commitStash(next, res?.creditsDelta || 0, res?.notice || '');
+        if (this.api.commitBaseStorage) {
+          this.api.commitBaseStorage(nextStash, nextBay, res?.creditsDelta || 0, res?.notice || '', res?.beltLevel ?? null);
+        } else {
+          this.api.commitStash(nextStash, res?.creditsDelta || 0, res?.notice || '', res?.beltLevel ?? null);
+        }
         this.render();
       }
     }
 
-    moveSelectedAt(col, row) {
-      this.mutateStash(stash => {
-        const entry = stash.items.find(i => i.uid === this.selectedUid);
+    mutateStash(fn) {
+      return this.mutateStorage(stash => fn(stash));
+    }
+
+    activeGridFor(source, stash, bay) {
+      if (source === 'trailer') return bay.slots[this.activeTrailerSlot] || null;
+      return stash;
+    }
+
+    toggleSortieTrailer(slotIdx) {
+      this.mutateStorage((_, bay) => {
+        if (!bay.slots[slotIdx]) return false;
+        const spec = TRAILER_TYPES[bay.slots[slotIdx].type];
+        if (bay.selectedSlot === slotIdx) {
+          bay.selectedSlot = null;
+          return { notice: `슬롯 ${slotIdx + 1} (${spec.short}) 출격 장착 해제 · 다음 출격 시 3×3 빈 초소형 트레일러 자동 지급` };
+        }
+        bay.selectedSlot = slotIdx;
+        this.activeTrailerSlot = slotIdx;
+        return { notice: `슬롯 ${slotIdx + 1} · ${spec.name} 다음 출격 장착 완료!` };
+      });
+    }
+
+    scrapTrailerSlot(slotIdx) {
+      this.mutateStorage((_, bay) => {
+        const slot = bay.slots[slotIdx];
+        if (!slot) return false;
+        if (slot.items.length > 0) {
+          this.api.toast('트레일러 내부에 아이템이 남아 있습니다. 먼저 창고로 옮기거나 [전체 하역]을 눌러주세요.');
+          return false;
+        }
+        const spec = TRAILER_TYPES[slot.type] || TRAILER_TYPES.micro;
+        const refund = spec.scrapValue || 100;
+        bay.slots[slotIdx] = null;
+        if (bay.selectedSlot === slotIdx) bay.selectedSlot = null;
+        this.activeTrailerSlot = this.pickBestTrailerSlot(bay);
+        if (this.selectedSource === 'trailer') this.selectedUid = null;
+        return { creditsDelta: refund, notice: `${spec.name} 해체 완료 (+${refund.toLocaleString()} C)` };
+      });
+    }
+
+    unloadActiveTrailer() {
+      this.mutateStorage((stash, bay) => {
+        const tr = bay.slots[this.activeTrailerSlot];
+        if (!tr || !tr.items.length) { this.api.toast('하역할 아이템이 없습니다.'); return false; }
+        let moved = 0;
+        const keep = [];
+        for (const it of tr.items) {
+          const placed = autoPlace(stash, { uid: it.uid || nextUid++, defId: it.defId, rot: entryRot(it) });
+          if (placed) moved++;
+          else keep.push(it);
+        }
+        tr.items = keep;
+        if (this.selectedSource === 'trailer') this.selectedUid = null;
+        if (!moved) { this.api.toast('기지 창고 공간이 부족합니다.'); return false; }
+        return { notice: keep.length ? `${moved}개 창고로 하역 (${keep.length}개는 창고 공간 부족으로 남음)` : `트레일러 화물 ${moved}개 전량 기지 창고로 하역 완료!` };
+      });
+    }
+
+    placeSelectedAt(targetSource, col, row) {
+      this.mutateStorage((stash, bay) => {
+        const srcGrid = this.activeGridFor(this.selectedSource, stash, bay);
+        const dstGrid = this.activeGridFor(targetSource, stash, bay);
+        if (!srcGrid || !dstGrid) return false;
+        const entry = srcGrid.items.find(i => i.uid === this.selectedUid);
         if (!entry) return false;
         const def = ITEMS[entry.defId];
-        let rot = !!entry.rotated, w = rot ? def.h : def.w, h = rot ? def.w : def.h;
-        if (!canPlace(stash, col, row, w, h, entry.uid)) {
-          if (def.w !== def.h && canPlace(stash, col, row, h, w, entry.uid)) { rot = !rot; }
+        let rot = entryRot(entry);
+        const ignoreUid = srcGrid === dstGrid ? entry.uid : -1;
+        if (!canPlace(dstGrid, col, row, def.id, rot, ignoreUid)) {
+          let fitted = -1;
+          for (const r of def.uniqueRots) {
+            if (r !== rot && canPlace(dstGrid, col, row, def.id, r, ignoreUid)) { fitted = r; break; }
+          }
+          if (fitted >= 0) rot = fitted;
           else { this.api.toast('해당 칸에 공간이 부족합니다.'); return false; }
         }
-        entry.x = col; entry.y = row; entry.rotated = rot;
+        if (srcGrid === dstGrid) {
+          entry.x = col; entry.y = row; entry.rot = rot; entry.rotated = rot % 2 === 1;
+          if (targetSource === 'trailer') entry.fromBase = true;
+        } else {
+          removeItem(srcGrid, entry.uid);
+          const placed = { uid: entry.uid, defId: entry.defId, x: col, y: row, rot, rotated: rot % 2 === 1 };
+          if (targetSource === 'trailer') placed.fromBase = true;
+          dstGrid.items.push(placed);
+          this.selectedSource = targetSource;
+        }
         return {};
       });
     }
 
+    moveSelectedAt(col, row) {
+      return this.placeSelectedAt(this.selectedSource || 'stash', col, row);
+    }
+
+    quickTransferSelected() {
+      this.mutateStorage((stash, bay) => {
+        const targetSource = this.selectedSource === 'trailer' ? 'stash' : 'trailer';
+        const srcGrid = this.activeGridFor(this.selectedSource, stash, bay);
+        const dstGrid = this.activeGridFor(targetSource, stash, bay);
+        if (!srcGrid || !dstGrid) {
+          this.api.toast('보관된 트레일러가 없습니다. 도심에서 트레일러를 견인해 탈출해 보세요.');
+          return false;
+        }
+        const entry = srcGrid.items.find(i => i.uid === this.selectedUid);
+        if (!entry) return false;
+        const placed = autoPlace(dstGrid, { uid: entry.uid, defId: entry.defId, rot: entryRot(entry), fromBase: targetSource === 'trailer' });
+        if (!placed) {
+          this.api.toast(targetSource === 'trailer' ? '트레일러 내부 공간이 부족합니다.' : '기지 창고 공간이 부족합니다.');
+          return false;
+        }
+        removeItem(srcGrid, entry.uid);
+        this.selectedSource = targetSource;
+        return { notice: targetSource === 'trailer' ? `${ITEMS[entry.defId].name} → 트레일러 적재` : `${ITEMS[entry.defId].name} → 기지 창고 이동` };
+      });
+    }
+
     rotateSelected() {
-      this.mutateStash(stash => {
-        const entry = stash.items.find(i => i.uid === this.selectedUid);
+      this.mutateStorage((stash, bay) => {
+        const grid = this.activeGridFor(this.selectedSource, stash, bay);
+        if (!grid) return false;
+        const entry = grid.items.find(i => i.uid === this.selectedUid);
         if (!entry) return false;
         const def = ITEMS[entry.defId];
-        if (def.w === def.h) return false;
-        const nextRot = !entry.rotated;
-        const w = nextRot ? def.h : def.w, h = nextRot ? def.w : def.h;
-        if (canPlace(stash, entry.x, entry.y, w, h, entry.uid)) {
-          entry.rotated = nextRot;
+        if (!def?.canRotate) return false;
+        const nextRot = nextDistinctRot(def.id, entryRot(entry));
+        if (canPlace(grid, entry.x, entry.y, def.id, nextRot, entry.uid)) {
+          entry.rot = nextRot; entry.rotated = nextRot % 2 === 1;
           return {};
         }
-        const fit = findFirstFit(stash, entry.defId, nextRot, entry.uid);
-        if (fit && fit.rotated === nextRot) {
-          entry.x = fit.x; entry.y = fit.y; entry.rotated = nextRot;
+        const fit = findFirstFit(grid, entry.defId, nextRot, entry.uid);
+        if (fit && fit.rot === nextRot) {
+          entry.x = fit.x; entry.y = fit.y; entry.rot = nextRot; entry.rotated = fit.rotated;
           return {};
         }
         this.api.toast('회전할 공간이 부족합니다.');
@@ -1141,16 +3032,23 @@
       });
     }
 
-    sortStash() {
-      this.mutateStash(stash => {
-        if (!sortGrid(stash)) { this.api.toast('정렬 공간이 부족합니다.'); return false; }
-        return { notice: '창고 아이템을 희귀도·크기 순으로 자동 정리했습니다.' };
+    sortTarget(source = 'stash') {
+      this.mutateStorage((stash, bay) => {
+        const grid = this.activeGridFor(source, stash, bay);
+        if (!grid) return false;
+        if (!sortGrid(grid)) { this.api.toast('정렬 공간이 부족합니다.'); return false; }
+        if (source === 'trailer') for (const it of grid.items) it.fromBase = true;
+        return { notice: source === 'trailer' ? '트레일러 내부 아이템을 자동 정리했습니다.' : '창고 아이템을 크기·희귀도 순으로 자동 정리했습니다.' };
       });
     }
 
+    sortStash() { return this.sortTarget('stash'); }
+
     sellSelected() {
-      this.mutateStash(stash => {
-        const entry = removeItem(stash, this.selectedUid);
+      this.mutateStorage((stash, bay) => {
+        const grid = this.activeGridFor(this.selectedSource, stash, bay);
+        if (!grid) return false;
+        const entry = removeItem(grid, this.selectedUid);
         if (!entry) return false;
         const def = ITEMS[entry.defId];
         this.selectedUid = null;
@@ -1158,9 +3056,48 @@
       });
     }
 
-    discardSelected() {
+    dismantleSelected() {
+      this.mutateStorage((stash, bay) => {
+        const grid = this.activeGridFor(this.selectedSource, stash, bay);
+        if (!grid) return false;
+        const entry = grid.items.find(i => i.uid === this.selectedUid);
+        if (!entry) return false;
+        const prev = previewDismantle(entry.defId);
+        if (!prev) return false;
+        const backup = grid.items.map(it => ({ ...it }));
+        removeItem(grid, this.selectedUid);
+        const partsList = [];
+        for (const out of prev.outputs) {
+          partsList.push(`${out.def.short}×${out.count}`);
+          for (let i = 0; i < out.count; i++) {
+            const placed = autoPlace(grid, { uid: nextUid++, defId: out.defId, rot: 0, fromBase: this.selectedSource === 'trailer' });
+            if (!placed) {
+              grid.items = backup;
+              this.api.toast('공간이 부족해 분해할 수 없습니다.');
+              return false;
+            }
+          }
+        }
+        this.selectedUid = null;
+        this.api.onDismantle?.();
+        return { notice: `${prev.src.name} 분해 완료 → ${partsList.join(', ')}` };
+      });
+    }
+
+    craftRecipe(recipeId) {
       this.mutateStash(stash => {
-        const entry = removeItem(stash, this.selectedUid);
+        const res = craftInStash(stash, recipeId);
+        if (!res.ok) { this.api.toast(res.reason); return false; }
+        this.api.onCraft?.();
+        return { notice: `🔧 ${res.output.name} 제작 완료!` };
+      });
+    }
+
+    discardSelected() {
+      this.mutateStorage((stash, bay) => {
+        const grid = this.activeGridFor(this.selectedSource, stash, bay);
+        if (!grid) return false;
+        const entry = removeItem(grid, this.selectedUid);
         if (!entry) return false;
         const def = ITEMS[entry.defId];
         this.selectedUid = null;
@@ -1190,66 +3127,254 @@
       });
     }
 
-    render() {
-      const stash = this.api.getStash();
-      const st = gridStats(stash);
+    upgradeBelt() {
+      const curLv = Math.max(0, Math.min(BELT_LEVELS.length - 1, this.api.getBeltLevel?.() || 0));
+      const nextBelt = BELT_LEVELS[curLv + 1];
+      if (!nextBelt) return;
+      const cur = this.api.getStash();
       const credits = this.api.getCredits();
-      const counts = countsInGrid(stash);
-      const nextSpec = STASH_LEVELS[stash.level] || null;
-      const cellPx = 44;
+      const counts = countsInGrid(cur);
+      const hasMats = Object.entries(nextBelt.materials).every(([id, need]) => (counts[id] || 0) >= need);
+      if (credits < nextBelt.cost || !hasMats) {
+        this.api.toast('퀵 벨트 확장에 필요한 크레딧 또는 재료가 부족합니다.');
+        return;
+      }
+      this.mutateStash(stash => {
+        for (const [id, need] of Object.entries(nextBelt.materials)) removeByDefId(stash, id, need);
+        this.selectedUid = null;
+        return {
+          creditsDelta: -nextBelt.cost,
+          beltLevel: nextBelt.level,
+          notice: `소모품 퀵 벨트 확장 완료 · ${nextBelt.slots}칸 (숫자키 1~${nextBelt.slots})!`
+        };
+      });
+    }
 
+    renderGridMarkup(grid, source, cellPx) {
       const cells = [];
-      for (let r = 0; r < stash.rows; r++) {
-        for (let c = 0; c < stash.cols; c++) {
-          cells.push(`<div class="loot-cell" data-stash-cell="1" data-col="${c}" data-row="${r}"></div>`);
+      for (let r = 0; r < grid.rows; r++) {
+        for (let c = 0; c < grid.cols; c++) {
+          cells.push(`<div class="loot-cell" data-stash-cell="1" data-pane-source="${source}" data-col="${c}" data-row="${r}"></div>`);
         }
       }
-      const itemsHtml = stash.items.map(it => {
-        const def = ITEMS[it.defId], rar = RARITIES[def.rarity];
-        const { w, h } = dims(it);
-        const sel = this.selectedUid === it.uid;
-        return `<div class="loot-placed${sel ? ' is-selected' : ''}" draggable="true" data-stash-uid="${it.uid}"
-          style="left:${it.x * cellPx + 2}px;top:${it.y * cellPx + 2}px;width:${w * cellPx - 4}px;height:${h * cellPx - 4}px;--rar:${rar.color};--rar-bg:${rar.bg};--rar-b:${rar.border}"
-          title="${def.name} (${w}×${h} · ${def.weight}kg · ${rar.label} · ${def.price} C)">
-          <span class="loot-size-badge">${w}×${h}</span>
-          <span class="loot-wt-badge">${def.weight}kg</span>
-          ${itemSvg(def)}
-          <span class="loot-placed-name">${def.short}</span>
-          <span class="loot-placed-price">${def.price}C</span>
+      const itemsHtml = grid.items.map(it => {
+        const sel = this.selectedUid === it.uid && this.selectedSource === source;
+        return renderPlacedItemHtml(it, cellPx, sel, `data-stash-uid="${it.uid}" data-pane-source="${source}"`);
+      }).join('');
+      return `<div class="loot-grid-board stash-grid-board" style="width:${grid.cols * cellPx}px;height:${grid.rows * cellPx}px;grid-template-columns:repeat(${grid.cols},${cellPx}px);grid-template-rows:repeat(${grid.rows},${cellPx}px)">
+        ${cells.join('')}
+        ${itemsHtml}
+      </div>`;
+    }
+
+    renderTrailersDualMode(stash, bay, credits) {
+      const baySt = trailerBayStats(bay);
+      const activeSlot = bay.slots[this.activeTrailerSlot] || null;
+      const stashSt = gridStats(stash);
+      const cellPx = 42;
+
+      const slotCards = bay.slots.map((slot, i) => {
+        if (!slot) {
+          return `<div class="trailer-slot-card is-empty">
+            <div class="trailer-slot-top"><span class="trailer-slot-num">GARAGE BAY 0${i + 1}</span><span class="trailer-slot-pill" style="border-color:#3a4c63;color:#7d92ab">비어 있음</span></div>
+            <p class="trailer-slot-empty-copy">도심에서 트레일러를 견인한 채 탈출하면 이 슬롯에 자동 저장됩니다.</p>
+          </div>`;
+        }
+        const spec = TRAILER_TYPES[slot.type] || TRAILER_TYPES.micro;
+        const rar = RARITIES[spec.rarity];
+        const st = gridStats(slot);
+        const isSel = bay.selectedSlot === i;
+        const isInsp = this.activeTrailerSlot === i;
+        return `<div class="trailer-slot-card${isSel ? ' is-selected' : ''}${isInsp ? ' is-inspected' : ''}" data-trailer-card-slot="${i}">
+          <div class="trailer-slot-top">
+            <span class="trailer-slot-num">GARAGE BAY 0${i + 1}</span>
+            ${isSel
+              ? `<span class="trailer-slot-pill equipped">★ 다음 출격 장착</span>`
+              : `<span class="trailer-slot-pill" style="border-color:${rar.border};color:${rar.color};background:${rar.bg}">${rar.label}</span>`}
+          </div>
+          <div class="trailer-slot-name" style="color:${isSel ? '#ffd98a' : rar.color}">${spec.name}</div>
+          <div class="trailer-slot-meta">${spec.cols}×${spec.rows} (${st.used}/${st.total}칸) · 화물 ${st.count}개 · ${st.weight.toFixed(1)}kg · 감속 −${Math.round(spec.speedPenalty * 100)}%</div>
+          <div class="trailer-slot-actions">
+            <button type="button" class="${isSel ? 'select-off' : 'select-go'}" data-stash-act="selectTrailerSlot" data-slot="${i}">${isSel ? '장착 해제' : '출격 장착'}</button>
+            <button type="button" data-stash-act="inspectTrailerSlot" data-slot="${i}">${isInsp ? '열람 중' : '내부 열기'}</button>
+            <button type="button" class="scrap-btn" data-stash-act="scrapTrailerSlot" data-slot="${i}" title="빈 트레일러를 해체하고 크레딧 환전">해체 +${spec.scrapValue || 100}C</button>
+          </div>
         </div>`;
       }).join('');
+
+      const activeGrid = this.selectedSource === 'trailer' ? activeSlot : stash;
+      const selEntry = activeGrid?.items?.find(i => i.uid === this.selectedUid) || null;
+      const selDef = selEntry ? ITEMS[selEntry.defId] : null;
+      const selRar = selDef ? RARITIES[selDef.rarity] : null;
+      const selSh = selEntry ? getShapeCells(selEntry.defId, entryRot(selEntry)) : null;
+      const selSizeTxt = selDef ? (selDef.isPoly ? `테트리스 ${selSh.area}칸 (${selSh.w}×${selSh.h})` : `${selSh.w}×${selSh.h}`) : '';
+      const selDismantle = selDef ? previewDismantle(selDef.id) : null;
+      const dismantleBarHtml = selDismantle ? `<div class="dismantle-preview-bar">
+        <span class="dismantle-preview-label">🔧 분해 시 획득 부품 <small>(${selDismantle.src.weight}kg → ${selDismantle.outKg}kg)</small></span>
+        <div class="dismantle-chip-row">${selDismantle.outputs.map(o => {
+          const r = RARITIES[o.def.rarity];
+          return `<span class="dismantle-part-chip" style="border-color:${r.border};background:${r.bg}"><span class="dismantle-mini-svg">${itemSvg(o.def)}</span><b style="color:${r.color}">${o.def.short}</b><em>×${o.count}</em></span>`;
+        }).join('')}</div>
+        <button type="button" class="dismantle-exec-btn" data-stash-act="dismantle">분해 실행</button>
+      </div>` : '';
+
+      const actionBar = selDef ? `<div class="loot-action-bar" style="--rar:${selRar.color}">
+        <div class="loot-sel-info">
+          <b class="loot-rar-pill" style="background:${selRar.bg};border-color:${selRar.border};color:${selRar.color}">${selRar.label} · ${this.selectedSource === 'trailer' ? '트레일러 적재품' : '기지 창고 보관품'}</b>
+          <strong>${selDef.name}</strong>
+          <span>${selSizeTxt} · ${selDef.weight}kg · ${selDef.price.toLocaleString()} C</span>
+        </div>
+        <div class="loot-sel-btns">
+          ${activeSlot ? `<button type="button" class="primary" data-stash-act="transfer">${this.selectedSource === 'trailer' ? '기지 창고로 이동 →' : '← 트레일러에 적재'}</button>` : ''}
+          ${selDef.canRotate ? `<button type="button" data-stash-act="rotate">회전 <kbd>R</kbd></button>` : ''}
+          <button type="button" class="use-btn" data-stash-act="sell">판매 (+${selDef.price.toLocaleString()} C)</button>
+          <button type="button" class="danger" data-stash-act="discard">폐기 <kbd>X</kbd></button>
+        </div>
+      </div>${dismantleBarHtml}` : `<div class="loot-action-bar is-empty">아이템 클릭·드래그로 트레일러(제2 창고) ↔ 기지 창고 간 자유롭게 이동·정리하세요 · <kbd>R</kbd> 90° 회전 · 탈출 시 미견인/사망이면 출격 트레일러가 유실됩니다</div>`;
+
+      const statusText = baySt.selected
+        ? `다음 출격 견인 예정: <strong>슬롯 ${baySt.selectedSlot + 1} · ${TRAILER_TYPES[baySt.selected.type].name}</strong> (${baySt.selected.cols}×${baySt.selected.rows} · 적재 ${baySt.selected.items.length}개 · 미견인 탈출/게임오버 시 유실)`
+        : `<span class="bay-fallback">출격 트레일러 미선택</span> · 이 상태로 출발하면 <b>3×3 비어있는 초소형 기본 트레일러</b>가 자동 지급됩니다.`;
+
+      let trailerPaneHtml = '';
+      if (activeSlot) {
+        const sp = TRAILER_TYPES[activeSlot.type] || TRAILER_TYPES.micro;
+        const trSt = gridStats(activeSlot);
+        trailerPaneHtml = `<section class="trailer-pane">
+          <div class="dual-pane-head">
+            <div>
+              <strong>슬롯 ${this.activeTrailerSlot + 1} · ${sp.name} (제2 창고)</strong>
+              <div><span>${trSt.used}/${trSt.total}칸 · ${trSt.weight.toFixed(1)}kg · 가치 <b>${trSt.value.toLocaleString()} C</b></span></div>
+            </div>
+            <div class="dual-pane-tools">
+              <button type="button" class="secondary-mini" data-stash-act="sortTrailer">자동 정리</button>
+              <button type="button" class="secondary-mini" data-stash-act="unloadTrailer">전체 하역 →</button>
+            </div>
+          </div>
+          <div class="dual-pane-scroll">${this.renderGridMarkup(activeSlot, 'trailer', cellPx)}</div>
+        </section>`;
+      } else {
+        trailerPaneHtml = `<section class="trailer-pane">
+          <div class="trailer-empty-pane">
+            <strong>보관된 트레일러가 없습니다 (0 / 3)</strong>
+            <p>도심 익스트랙션에 출격하면 <b>3×3 빈 초소형 트레일러</b>가 기본 제공되며,<br>필드에서 더 큰 트레일러로 교체하거나 그대로 견인해 탈출하면 차고지에 영구 저장됩니다.</p>
+          </div>
+        </section>`;
+      }
+
+      const stashPaneHtml = `<section class="stash-dual-pane">
+        <div class="dual-pane-head">
+          <div>
+            <strong>${stash.name}</strong>
+            <div><span>${stashSt.used}/${stashSt.total}칸 · ${stashSt.count}개 · 가치 <b>${stashSt.value.toLocaleString()} C</b></span></div>
+          </div>
+          <div class="dual-pane-tools">
+            <button type="button" class="secondary-mini" data-stash-act="sort">자동 정리</button>
+          </div>
+        </div>
+        <div class="dual-pane-scroll">${this.renderGridMarkup(stash, 'stash', cellPx)}</div>
+      </section>`;
+
+      this.el.innerHTML = `<div class="loot-modal-card trailer-dual-card">
+        <header class="loot-modal-header">
+          <div>
+            <small>RUSTBELT GARAGE TRAILER BAY · 2ND STASH &amp; SORTIE LOADOUT</small>
+            <h2>차고지 트레일러 보관소 (${baySt.count} / ${GARAGE_TRAILER_SLOTS}) · 제2 창고 정리</h2>
+          </div>
+          <div class="loot-header-totals">
+            <div class="stash-mode-tabs">
+              <button type="button" class="stash-mode-tab is-active" data-stash-act="mode" data-mode="trailers">차고지 트레일러 (${baySt.count}/3)</button>
+              <button type="button" class="stash-mode-tab" data-stash-act="mode" data-mode="stash">창고 · 제작 · 확장</button>
+            </div>
+            <span>보유 <b class="gold">${credits.toLocaleString()} C</b></span>
+            <button type="button" class="loot-close-btn" data-stash-act="close">닫기 <kbd>T / ESC</kbd></button>
+          </div>
+        </header>
+        <div class="trailer-bay-strip">
+          <div class="trailer-bay-status"><span>${statusText}</span></div>
+          <div class="trailer-slot-grid">${slotCards}</div>
+        </div>
+        ${actionBar}
+        <div class="trailer-dual-body">
+          ${trailerPaneHtml}
+          ${stashPaneHtml}
+        </div>
+      </div>`;
+    }
+
+    render() {
+      const stash = this.api.getStash();
+      const bay = this.getBay();
+      const credits = this.api.getCredits();
+      if (this.viewMode === 'trailers') {
+        this.renderTrailersDualMode(stash, bay, credits);
+        return;
+      }
+
+      this.selectedSource = 'stash';
+      const st = gridStats(stash);
+      const baySt = trailerBayStats(bay);
+      const counts = countsInGrid(stash);
+      const nextSpec = STASH_LEVELS[stash.level] || null;
+      const curBeltLv = Math.max(0, Math.min(BELT_LEVELS.length - 1, this.api.getBeltLevel?.() || 0));
+      const curBeltSpec = BELT_LEVELS[curBeltLv];
+      const nextBeltSpec = BELT_LEVELS[curBeltLv + 1] || null;
+      const cellPx = 44;
 
       const selEntry = stash.items.find(i => i.uid === this.selectedUid) || null;
       const selDef = selEntry ? ITEMS[selEntry.defId] : null;
       const selRar = selDef ? RARITIES[selDef.rarity] : null;
-      const selDims = selEntry ? dims(selEntry) : null;
+      const selSh = selEntry ? getShapeCells(selEntry.defId, entryRot(selEntry)) : null;
+      const selSizeTxt = selDef ? (selDef.isPoly ? `테트리스 ${selSh.area}칸 (${selSh.w}×${selSh.h})` : `${selSh.w}×${selSh.h}칸`) : '';
+
+      const selDismantle = selDef ? previewDismantle(selDef.id) : null;
+      const selDismantleHtml = selDismantle ? `<div class="stash-dismantle-box">
+        <div class="stash-dismantle-head"><strong>🔧 분해 시 획득 부품</strong><span>${selDismantle.src.weight}kg → ${selDismantle.outKg}kg</span></div>
+        <small>${selDismantle.note}</small>
+        <div class="dismantle-chip-row">${selDismantle.outputs.map(o => {
+          const r = RARITIES[o.def.rarity];
+          return `<span class="dismantle-part-chip" style="border-color:${r.border};background:${r.bg}"><span class="dismantle-mini-svg">${itemSvg(o.def)}</span><b style="color:${r.color}">${o.def.short}</b><em>×${o.count}</em></span>`;
+        }).join('')}</div>
+      </div>` : '';
       const inspectorHtml = selDef ? `<section class="stash-inspector" style="--rar:${selRar.color}">
         <div class="stash-insp-top">
           <div class="stash-insp-icon" style="background:${selRar.bg};border-color:${selRar.border}">${itemSvg(selDef)}</div>
           <div>
             <span class="loot-rar-pill" style="background:${selRar.bg};border-color:${selRar.border};color:${selRar.color}">${selRar.label} · ${selDef.cat}</span>
             <h3>${selDef.name}</h3>
-            <p>${selDims.w}×${selDims.h}칸 (비중첩) · ${selDef.weight}kg · <b>${selDef.price.toLocaleString()} C</b></p>
+            <p>${selSizeTxt} · ${selDef.weight}kg · <b>${selDef.price.toLocaleString()} C</b></p>
           </div>
         </div>
-        ${selDef.use ? `<p class="stash-insp-desc">전투 효과: ${selDef.use.desc}</p>` : '<p class="stash-insp-desc">기지 업그레이드, 차량 교체, 의뢰 납품 및 판매에 사용할 수 있는 회수 물품입니다.</p>'}
+        ${selDef.use ? `<p class="stash-insp-desc">소모품 효과 (퀵 벨트 1칸 장착 가능): ${selDef.use.desc}</p>` : '<p class="stash-insp-desc">기지 업그레이드, 부품 분해·제작, 의뢰 납품 및 판매에 사용할 수 있습니다.</p>'}
+        ${selDismantleHtml}
         <div class="stash-insp-actions">
-          ${selDef.w !== selDef.h ? `<button type="button" data-stash-act="rotate">회전 <kbd>R</kbd></button>` : ''}
+          ${selDef.canRotate ? `<button type="button" data-stash-act="rotate">회전 <kbd>R</kbd></button>` : ''}
+          ${selDismantle ? `<button type="button" class="dismantle-exec-btn" data-stash-act="dismantle">🔧 분해</button>` : ''}
           <button type="button" class="primary" data-stash-act="sell">판매 (+${selDef.price.toLocaleString()} C)</button>
           <button type="button" class="danger" data-stash-act="discard">폐기 <kbd>X</kbd></button>
         </div>
       </section>` : `<section class="stash-inspector is-empty">
-        <p>좌측 ${st.total}칸 창고에서 아이템을 클릭해 상세 정보를 확인하거나 드래그하여 정리하세요.</p>
-        <small>모든 아이템은 칸 크기가 다르며, 동일한 아이템도 중첩되지 않습니다 · 우클릭/<kbd>R</kbd> 회전</small>
+        <p>좌측 ${st.total}칸 창고에서 아이템을 클릭해 상세 정보·분해 부품을 확인하거나 드래그하여 정리하세요.</p>
+        <small>가전·공구·금속은 실제 내부 부품으로 분해하고 소모품을 제작할 수 있습니다 · 우클릭/<kbd>R</kbd> 90° 회전</small>
       </section>`;
 
-      // Upgrade Materials Readiness Panel (Chassis + Stash Expansion!)
+      // Quick Belt Expansion Card (4 -> 9 slots!)
+      const beltUpgOk = nextBeltSpec && credits >= nextBeltSpec.cost && Object.entries(nextBeltSpec.materials).every(([id, need]) => (counts[id] || 0) >= need);
+      const beltUpgHtml = nextBeltSpec ? `<section class="stash-upgrade-card">
+        <div class="stash-upg-head"><strong>소모품 퀵 벨트 확장 (${curBeltSpec.slots}칸 → ${nextBeltSpec.slots}칸)</strong><span>${nextBeltSpec.cost.toLocaleString()} C</span></div>
+        <ul class="stash-mat-list">${Object.entries(nextBeltSpec.materials).map(([id, need]) => {
+          const own = counts[id] || 0, def = ITEMS[id];
+          return `<li class="${own >= need ? 'ok' : ''}"><span>${def?.name || id}</span><b>${own} / ${need}</b></li>`;
+        }).join('')}</ul>
+        <button type="button" class="trailer-swap-btn" data-stash-act="upgradeBelt" ${beltUpgOk ? '' : 'disabled'}>퀵 벨트 슬롯 +1 (숫자키 1~${nextBeltSpec.slots})</button>
+      </section>` : `<section class="stash-upgrade-card"><div class="stash-upg-head"><strong>소모품 퀵 벨트 최대 확장</strong><span>9칸 (1~9)</span></div></section>`;
+
       const nextUpgOk = nextSpec && credits >= nextSpec.cost && Object.entries(nextSpec.materials).every(([id, need]) => (counts[id] || 0) >= need);
       const stashUpgHtml = nextSpec ? `<section class="stash-upgrade-card">
         <div class="stash-upg-head"><strong>창고 확장 · Lv.${nextSpec.level} (${nextSpec.cols}×${nextSpec.rows} = ${nextSpec.cols * nextSpec.rows}칸)</strong><span>${nextSpec.cost.toLocaleString()} C</span></div>
         <ul class="stash-mat-list">${Object.entries(nextSpec.materials).map(([id, need]) => {
           const own = counts[id] || 0, def = ITEMS[id];
-          return `<li class="${own >= need ? 'ok' : ''}"><span>${def.name}</span><b>${own} / ${need}</b></li>`;
+          return `<li class="${own >= need ? 'ok' : ''}"><span>${def?.name || id}</span><b>${own} / ${need}</b></li>`;
         }).join('')}</ul>
         <button type="button" class="trailer-swap-btn" data-stash-act="upgrade" ${nextUpgOk ? '' : 'disabled'}>창고 확장 적용 (+${nextSpec.cols * nextSpec.rows - st.total}칸)</button>
       </section>` : `<section class="stash-upgrade-card"><div class="stash-upg-head"><strong>창고 최대 확장 완료</strong><span>${st.total}칸</span></div></section>`;
@@ -1263,13 +3388,29 @@
         }).join('')}</ul>
       </section>` : '';
 
+      const readyCraftCount = CRAFT_RECIPES.filter(r => canCraftWithCounts(counts, r)).length;
+      const stashCraftHtml = this.craftOpen ? `<section class="stash-upgrade-card stash-craft-panel">
+        <div class="stash-upg-head"><strong>🔧 창고 부품 제작 (${readyCraftCount}개 가능)</strong><button type="button" class="secondary-mini" data-stash-act="toggleCraft">접기</button></div>
+        <div class="stash-craft-list">${CRAFT_RECIPES.map(rec => {
+          const out = ITEMS[rec.output], r = RARITIES[out.rarity], ok = canCraftWithCounts(counts, rec);
+          return `<div class="stash-craft-row ${ok ? 'ok' : ''}">
+            <div class="stash-craft-info"><b style="color:${r.color}">${out.name}</b><small>${rec.inputs.map(([id, n]) => `${ITEMS[id].short} ${counts[id] || 0}/${n}`).join(' + ')}</small></div>
+            <button type="button" class="craft-go-btn" data-stash-act="craftRecipe" data-recipe-id="${rec.id}" ${ok ? '' : 'disabled'}>제작</button>
+          </div>`;
+        }).join('')}</div>
+      </section>` : `<button type="button" class="craft-toggle-btn stash-craft-open ${readyCraftCount ? 'has-ready' : ''}" data-stash-act="toggleCraft">🔧 창고 부품 제작 열기${readyCraftCount ? ` (${readyCraftCount}개 제작 가능)` : ''}</button>`;
+
       this.el.innerHTML = `<div class="loot-modal-card stash-modal-card">
         <header class="loot-modal-header">
           <div>
-            <small>RUSTBELT BASE STASH · NON-STACKING GRID</small>
+            <small>RUSTBELT BASE STASH · POLYOMINO GRID</small>
             <h2>기지 전술 창고 · ${stash.name} (${stash.cols}×${stash.rows} = ${st.total}칸)</h2>
           </div>
           <div class="loot-header-totals">
+            <div class="stash-mode-tabs">
+              <button type="button" class="stash-mode-tab" data-stash-act="mode" data-mode="trailers">차고지 트레일러 (${baySt.count}/3)</button>
+              <button type="button" class="stash-mode-tab is-active" data-stash-act="mode" data-mode="stash">창고 · 제작 · 확장</button>
+            </div>
             <span class="wt-chip">사용 ${st.used} / ${st.total}칸 · ${st.count}개</span>
             <span>총 가치 <b class="gold">${st.value.toLocaleString()} C</b> · 보유 <b class="gold">${credits.toLocaleString()} C</b></span>
             <button type="button" class="secondary-mini" data-stash-act="sort">자동 정리</button>
@@ -1278,13 +3419,12 @@
         </header>
         <div class="stash-body">
           <div class="stash-grid-scroll">
-            <div class="loot-grid-board stash-grid-board" style="width:${stash.cols * cellPx}px;height:${stash.rows * cellPx}px;grid-template-columns:repeat(${stash.cols},${cellPx}px);grid-template-rows:repeat(${stash.rows},${cellPx}px)">
-              ${cells.join('')}
-              ${itemsHtml}
-            </div>
+            ${this.renderGridMarkup(stash, 'stash', cellPx)}
           </div>
           <aside class="stash-sidebar">
             ${inspectorHtml}
+            ${stashCraftHtml}
+            ${beltUpgHtml}
             ${stashUpgHtml}
             ${matTrackHtml}
           </aside>
@@ -1294,10 +3434,17 @@
   }
 
   globalThis.IronLoot = {
-    RARITIES, TRAILER_TYPES, TRAILER_ORDER, STASH_LEVELS, ITEMS, ITEM_LIST, SPAWN_TABLES,
-    rollLandmarkLoot, createTrailerObject, createInventory, activeBagGrid, createGrid,
+    RARITIES, RARITY_DROP_SCALE, GARAGE_TRAILER_SLOTS, TRAILER_TYPES, TRAILER_ORDER, CONTAINER_TYPES, CONTAINER_ORDER, DISTRICT_CONTAINERS,
+    STASH_LEVELS, BELT_LEVELS, ITEMS, ITEM_LIST, SPAWN_TABLES, DISMANTLE_RECIPES, CRAFT_RECIPES,
+    previewDismantle, inventoryCounts, canCraftWithCounts, craftInInventory, craftInStash,
+    MONSTER_DROP_RATE, MONSTER_LOOT_TABLES, rollMonsterDrop,
+    RAIDER_GRADES, rollRaiderGrade, createRaiderTrailer,
+    rollLandmarkLoot, rollRaiderCargo, createContainerObject, createRaiderWreckContainer, createSeaBossRewardContainer, createRockStageRewardContainer, createTrailerObject, createInventory, activeBagGrid, createGrid,
+    createTrailerBay, cleanTrailerBay, cloneTrailerBay, serializeTrailerForBay, createTrailerFromSaved, trailerBayStats,
+    playerLootThreat, hasLegendaryContent,
+    isConsumable, createBelt, ensureBelt, equipBelt, findEmptyBeltSlot, removeBelt, beltStats,
     createStash, cleanStash, cloneStash, countInGrid, countsInGrid, removeByDefId, sortGrid,
-    dims, canPlace, findFirstFit, autoPlace, removeItem, gridStats, tryAutoLoot,
+    entryRot, getShapeCells, dims, canPlace, findFirstFit, autoPlace, removeItem, gridStats, tryAutoLoot,
     speedPenaltyInfo, quickConsumables, itemSvg, LootUI, StashUI
   };
 })();

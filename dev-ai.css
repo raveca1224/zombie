@@ -1,0 +1,39 @@
+#devAI {
+  position:fixed; top:12px; left:14px; z-index:100000;
+  width:max-content; max-width:calc(100vw - 28px); color:#e5eff3;
+  font:13px/1.5 "Malgun Gothic",sans-serif; background:#101b25f7;
+  border:1px solid #475966; border-radius:6px; box-shadow:0 8px 30px #0007;
+  text-align:left; font-variant-numeric:tabular-nums;
+}
+#devAI summary {
+  cursor:pointer; padding:9px 12px; user-select:none; color:#e3edf2;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#devAI summary::marker {color:#f6b951}
+#devAI summary b {letter-spacing:.1em; font-size:11px; color:#f6b951; margin-right:10px}
+#devAI section {
+  width:min(420px,calc(100vw - 30px)); max-height:calc(100dvh - 74px);
+  overflow:auto; border-top:1px solid #394855; padding:12px;
+}
+#devAI p {color:#b5c7d0; font-size:12px; margin:0 0 10px}
+#devAI #devNote {margin:10px 0 0; color:#a6e9d2}
+#devAI fieldset {
+  display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:9px 12px;
+  margin:0; padding:0; border:0; min-width:0;
+}
+#devAI label {font-size:12px; color:#aabeca; min-width:0}
+#devAI strong {color:#ffd17e; padding-top:18px}
+#devAI :is(select,input,button) {
+  height:34px; font:inherit; border:1px solid #435462; border-radius:3px;
+  padding:0 7px; background:#1b2a38; color:#eef5f6; min-width:0;
+}
+#devAI :is(select,input) {margin-top:3px; width:100%; display:block}
+#devAI .dev-actions {display:flex; flex-wrap:wrap; gap:6px; margin-top:14px}
+#devAI button {cursor:pointer; font-weight:700; flex:auto; white-space:nowrap}
+#devAI button:enabled:hover {border-color:#f6b951}
+#devAI #devStart {color:#1b2126; background:#f6b951; border-color:#f6b951}
+#devAI :disabled {opacity:.55; cursor:default}
+#devAI table {border-collapse:collapse; font-size:12px; width:100%; margin:12px 0 8px}
+#devAI th,#devAI td {text-align:right; border-bottom:1px solid #384652; padding:5px 2px}
+#devAI th:first-child {text-align:left; color:#ffd17e}
+#devAI small {display:block; color:#aabeca; font-size:11px}

@@ -70,6 +70,7 @@
         <button type="button" id="garageDeploy" class="garage-deploy">출격 준비</button>
         <p class="garage-save-note" id="garageSave" hidden>브라우저에 진행 상황을 저장할 수 없습니다.</p>
       </aside><div class="garage-workbench">
+        <div id="garageTrailerBay"></div>
         <section aria-labelledby="garageSkinHeading">
           <div class="garage-section-head"><h3 id="garageSkinHeading">차량 스킨</h3><span>출격 성능은 해금한 최고 차량 단계의 강화를 따릅니다.</span></div>
           <div id="garageFleet" class="garage-fleet"></div>
@@ -97,7 +98,24 @@
       });
     }
     act(button){
-      const {upgrade,vehicleReplace,vehicleSkin}=button.dataset,profile=this.api.getProfile();
+      const {upgrade,vehicleReplace,vehicleSkin,garageTrailerSelect,garageTrailerOpen}=button.dataset,profile=this.api.getProfile();
+      if(garageTrailerOpen!==undefined){
+        const slotIdx=garageTrailerOpen===''?null:Number(garageTrailerOpen);
+        this.api.onOpenTrailerBay?.(slotIdx);
+        return;
+      }
+      if(garageTrailerSelect!==undefined){
+        const idx=Number(garageTrailerSelect);
+        const bay=IronLoot.cloneTrailerBay(profile.data.base.trailerBay);
+        if(!bay.slots[idx])return;
+        const spec=IronLoot.TRAILER_TYPES[bay.slots[idx].type];
+        bay.selectedSlot=bay.selectedSlot===idx?null:idx;
+        profile.commit({...profile.data,base:{...profile.data.base,trailerBay:bay}});
+        this.render();
+        this.notify(bay.selectedSlot===idx?`슬롯 ${idx+1} · ${spec.name} 다음 출격 장착 완료!`:`트레일러 출격 장착 해제 · 다음 출격 시 3×3 초소형 빈 트레일러 지급`);
+        this.api.onPurchase?.();
+        return;
+      }
       let result,message,focus;
       if(upgrade){
         result=profile.buy(upgrade);
@@ -150,6 +168,7 @@
         <div><span>피해 감소</span><strong>${Math.round(v.reduction*100)}%</strong></div>
         <div><span>짐칸 정원</span><strong>${career.cargo}명</strong></div>`;
       $('garageFleet').innerHTML=fleet(tier,skin);
+      $('garageTrailerBay').innerHTML=this.renderTrailerBaySection(d.base.trailerBay);
       $('garageExchange').innerHTML=exchange(CHASSIS[tier],d.base.items,progress);
       $('garageUpgradeHeading').textContent=`${tier}단계 차량 강화`;
       $('garageTierProgress').textContent=`${progress.bought} / ${progress.total} 완료`;
@@ -158,6 +177,40 @@
       for(const preview of $('garageFleet').querySelectorAll('canvas')){
         IronQuarter.paintVehiclePreview(preview,preview.dataset.chassisArt);
       }
+    }
+    renderTrailerBaySection(rawBay){
+      if(!globalThis.IronLoot)return '';
+      const bay=IronLoot.cleanTrailerBay(rawBay),st=IronLoot.trailerBayStats(bay);
+      const cards=bay.slots.map((slot,i)=>{
+        if(!slot){
+          return `<div class="trailer-slot-card is-empty">
+            <div class="trailer-slot-top"><span class="trailer-slot-num">BAY 0${i+1}</span><span class="trailer-slot-pill" style="border-color:#3a4c63;color:#7d92ab">비어 있음</span></div>
+            <p class="trailer-slot-empty-copy">트레일러를 견인해 탈출하면 자동 보관됩니다.</p>
+          </div>`;
+        }
+        const spec=IronLoot.TRAILER_TYPES[slot.type]||IronLoot.TRAILER_TYPES.micro;
+        const rar=IronLoot.RARITIES[spec.rarity],gs=IronLoot.gridStats(slot);
+        const isSel=bay.selectedSlot===i;
+        return `<div class="trailer-slot-card${isSel?' is-selected':''}">
+          <div class="trailer-slot-top"><span class="trailer-slot-num">BAY 0${i+1}</span>${isSel?'<span class="trailer-slot-pill equipped">★ 출격 장착</span>':`<span class="trailer-slot-pill" style="border-color:${rar.border};color:${rar.color};background:${rar.bg}">${rar.label}</span>`}</div>
+          <div class="trailer-slot-name" style="color:${isSel?'#ffd98a':rar.color}">${spec.name}</div>
+          <div class="trailer-slot-meta">${spec.cols}×${spec.rows} · 적재 ${gs.count}개 (${gs.used}/${gs.total}칸) · ${gs.weight.toFixed(1)}kg</div>
+          <div class="trailer-slot-actions">
+            <button type="button" class="${isSel?'select-off':'select-go'}" data-garage-trailer-select="${i}">${isSel?'장착 해제':'출격 선택'}</button>
+            <button type="button" data-garage-trailer-open="${i}">내부 + 창고 열기</button>
+          </div>
+        </div>`;
+      }).join('');
+      const sub=st.selected
+        ?`다음 출격 견인: 슬롯 ${st.selectedSlot+1} (${IronLoot.TRAILER_TYPES[st.selected.type].short}) · 미견인 탈출/사망 시 유실`
+        :'출격 트레일러 미선택 · 출발 시 3×3 빈 초소형 트레일러 자동 생성';
+      return `<section class="garage-trailer-section" aria-label="차고지 트레일러 보관소">
+        <div class="garage-trailer-head">
+          <div><h3>차고지 트레일러 보관소 (${st.count} / 3)</h3><span>${sub}</span></div>
+          <button type="button" class="garage-trailer-open-btn" data-garage-trailer-open="">트레일러 내부 + 창고 정리 열기</button>
+        </div>
+        <div class="garage-trailer-grid">${cards}</div>
+      </section>`;
     }
   }
   globalThis.GarageView=GarageView;

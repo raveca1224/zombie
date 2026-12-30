@@ -54,7 +54,7 @@
     const store=storageFor(storage,slot);
     const levels=Object.fromEntries(Object.entries(IronProgress.UPGRADES).map(([id,u])=>[id,u.max]));
     const stash=IronLoot.createStash(1);
-    const seedIds=['plate_u','plate_u','plate_r','plate_r','car_battery','toolbox','tac_core','armor_plate','armor_plate','ssd','ssd','radio','ifak','ifak','cms_kit','duct_tape','duct_tape','spark_plug','fuel_can','flare_extract','flare_strike','randbox_l','megaphone_r','frag_e','molotov_e','nitro_e','emp_e','ledx','bitcoin','gold_bar','gpu','blackbox','rifle_case'];
+    const seedIds=['plate_u','plate_u','plate_r','plate_r','car_battery','toolbox','tac_core','armor_plate','armor_plate','ssd','ssd','radio','ifak','ifak','cms_kit','duct_tape','duct_tape','spark_plug','fuel_can','flare_extract','flare_strike','reroll_l','megaphone_r','frag_e','molotov_e','nitro_e','emp_e','ledx','bitcoin','gold_bar','gpu','blackbox','rifle_case'];
     for(const defId of seedIds)IronLoot.autoPlace(stash,{defId});
     const items=IronLoot.countsInGrid(stash);
     const quests={};
@@ -74,11 +74,14 @@
         damage:3,critChance:3,reloadSpeed:2,critDamage:2,bossRound:1
       }
     };
+    const trailerBay=IronLoot.createTrailerBay();
+    trailerBay.slots[0]=IronLoot.serializeTrailerForBay(IronLoot.createTrailerObject('utility',0,0,0,false));
+    trailerBay.selectedSlot=0;
     const saveData={
       version:2,credits:999999,earned:999999,
       levels,garage:{tier:IronProgress.CHASSIS.length,skin:IronProgress.CHASSIS.at(-1).id},
       base:{
-        stash,items,quests,memory,career,questProgress:{},rewardStages,
+        stash,items,quickBeltLevel:5,trailerBay,quests,memory,career,questProgress:{},rewardStages,
         merchant:{tickets:99,unlocked:unlockedMerchant,unclaimedKills:0},
         guns:{owned:ownedGuns,loadouts:{pistol:{model:'p21',skin:null},shotgun:{model:'s99',skin:null},chainsaw:{model:'cs99',skin:null},rifle:{model:'m36',skin:null}}},
         forestCleared:true,
@@ -104,7 +107,7 @@
       version:2,credits:0,earned:0,
       levels,garage:{tier:1,skin:IronProgress.CHASSIS[0].id},
       base:{
-        stash,items:{},quests:{},memory:{},career:{xp:0,ranks:{}},questProgress:{},rewardStages:{},
+        stash,items:{},quickBeltLevel:0,quests:{},memory:{},career:{xp:0,ranks:{}},questProgress:{},rewardStages:{},
         merchant:{tickets:0,unlocked:[],unclaimedKills:0},
         guns:{owned:ownedGuns,loadouts:{pistol:{model:'p08',skin:null},shotgun:{model:'s12',skin:null},chainsaw:{model:'cs09',skin:null},rifle:{model:'m01',skin:null}}},
         forestCleared:false,
@@ -184,13 +187,34 @@
       ${selected.length?'<button class="sortie-clear-tags" id="clearSortieTags">전체 포함</button>':''}
     </details>`;
   }
-  const canDeploy=(map,base)=>Object.hasOwn(IronBattleMaps.maps,map)&&(map!=='coast'||base.forestCleared);
+  const canDeploy=(map,base)=>Object.hasOwn(IronBattleMaps.maps,map);
   const canUseWeapon=(id,base)=>weapons.some(weapon=>weapon.id===id&&weapon.available)&&(id!=='rifle'||IronBaseCampaign.rifleUnlocked(base));
+  function trailerPicker(base){
+    if(!globalThis.IronLoot)return '';
+    const bay=IronLoot.cleanTrailerBay(base?.trailerBay),st=IronLoot.trailerBayStats(bay);
+    const activeLabel=st.selected
+      ?`슬롯 ${st.selectedSlot+1} · ${IronLoot.TRAILER_TYPES[st.selected.type].name} (${st.selected.cols}×${st.selected.rows} · 화물 ${st.selected.items.length}개)`
+      :'미선택 → 3×3 빈 초소형 트레일러 자동 지급';
+    const picks=[
+      `<button type="button" class="sortie-trailer-pick" data-sortie-trailer="none" aria-pressed="${bay.selectedSlot===null}"><strong>빈 출격 (기본)</strong><small>3×3 초소형 빈 트레일러</small></button>`,
+      ...bay.slots.map((slot,i)=>{
+        if(!slot)return `<button type="button" class="sortie-trailer-pick" disabled><strong>차고 슬롯 ${i+1}</strong><small>비어 있음</small></button>`;
+        const sp=IronLoot.TRAILER_TYPES[slot.type]||IronLoot.TRAILER_TYPES.micro;
+        return `<button type="button" class="sortie-trailer-pick" data-sortie-trailer="${i}" aria-pressed="${bay.selectedSlot===i}"><strong>슬롯 ${i+1} · ${sp.short}</strong><small>${sp.cols}×${sp.rows} · 적재 ${slot.items.length}개</small></button>`;
+      })
+    ].join('');
+    return `<section class="sortie-trailer-bar" id="sortieTrailerBar" aria-label="출격 트레일러 선택">
+      <div class="sortie-trailer-head"><strong>출격 트레일러 (익스트랙션 작전)</strong><span>${activeLabel}</span></div>
+      <div class="sortie-trailer-picks">${picks}</div>
+      <p class="sortie-trailer-note">선택한 트레일러는 내부 아이템과 함께 출격합니다. 트레일러를 들고 탈출하면 차고지에 자동 저장되어 다음 출격에 이어서 쓰며, 두고 탈출하거나 게임오버 시 유실됩니다.</p>
+    </section>`;
+  }
   function deployment(selectedMap,selectedWeapon,base,plan={},excluded=[],vehicle=null){
     const maps=IronBattleMaps.maps;
     const appearance=vehicle?IronProgress.CHASSIS.find(chassis=>chassis.id===vehicle.skin):null;
-    return `${close('cancelSortie','기지로 돌아가기')}<h2 class="modal-title" id="modalTitle">출격 준비</h2><p class="modal-copy sortie-note">개인 의뢰의 전장 목표는 숲에서 진행됩니다.</p>
+    return `${close('cancelSortie','기지로 돌아가기')}<h2 class="modal-title" id="modalTitle">출격 준비</h2><p class="modal-copy sortie-note">감염체는 해가 뜨면 시력이 예리해집니다. 심야에 잠입해 노을이 지고 아침이 밝기 전에 탈출하세요.</p>
       ${appearance?`<div class="sortie-vehicle"><strong>${vehicle.tier}단계 차체</strong><span>${appearance.name} 스킨 · 짐칸 ${IronCareer.sortie(base.career,vehicle.cargo).cargo}명</span></div>`:''}
+      ${trailerPicker(base)}
       <section class="sortie-section" aria-labelledby="sortieMapHeading"><h3 id="sortieMapHeading">맵</h3><div class="sortie-map-grid">
         ${Object.entries(maps).map(([id,map])=>{
           const available=canDeploy(id,base);
@@ -214,5 +238,5 @@
       <section class="sortie-section sortie-crew" id="sortieCrew" aria-labelledby="sortieCrewHeading">${crewBoard(base,plan,selectedWeapon)}</section>
       <div class="action-row"><button class="primary-btn" id="confirmSortie">출격</button><button class="secondary-btn" id="practiceSortie">무적 연습</button><button class="secondary-btn" id="cancelSortieButton">기지로 돌아가기</button></div>`;
   }
-  globalThis.IronSortie={slots,weapons,storageFor,record,recordKey,mark,slotStatus,erase,createUnlockedSave,createWeaponsOnlySave,title,settings,saves,deleteConfirmation,deployment,crewBoard,exclusionControls,canDeploy,canUseWeapon};
+  globalThis.IronSortie={slots,weapons,storageFor,record,recordKey,mark,slotStatus,erase,createUnlockedSave,createWeaponsOnlySave,title,settings,saves,deleteConfirmation,deployment,trailerPicker,crewBoard,exclusionControls,canDeploy,canUseWeapon};
 })();

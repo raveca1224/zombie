@@ -27,12 +27,12 @@
 
 /* Live DPS & Damage Analysis panel on combat battlefield */
 .dps-hud{
-  position:absolute;right:26px;top:104px;z-index:3;width:206px;
+  position:absolute;right:26px;top:184px;z-index:3;width:236px;
   background:#111722e0;border:1px solid #415064;border-radius:4px;
   color:#dbe5f0;pointer-events:auto;box-shadow:0 6px 20px #0007;
   transition:top .18s ease;
 }
-.dps-hud.below-quests{top:188px}
+.dps-hud.below-quests{top:272px}
 .dps-toggle{
   width:100%;display:flex;align-items:center;gap:7px;padding:7px 10px;
   text-align:left;color:#eef2f7;border-radius:4px;
@@ -54,8 +54,8 @@
 .dps-bar-track{height:4px;background:#1d2736;border-radius:2px;overflow:hidden}
 .dps-bar-track span{display:block;height:100%;border-radius:2px;transition:width .16s linear}
 .base-open .dps-hud{display:none!important}
-@media(max-width:860px){.dps-hud{right:17px;top:92px;width:180px}.dps-hud.below-quests{top:164px}}
-@media(max-width:560px){.dps-hud{right:10px;top:84px;width:154px}.dps-hud.below-quests{top:150px}.dps-sub{font-size:10px}}
+@media(max-width:860px){.dps-hud{right:17px;top:168px;width:204px}.dps-hud.below-quests{top:248px}}
+@media(max-width:560px){.dps-hud{right:10px;top:158px;width:174px}.dps-hud.below-quests{top:232px}.dps-sub{font-size:10px}}
 
 /* Results modal score & damage analysis card */
 .modal.end-modal{max-width:680px;max-height:calc(100dvh - 70px);overflow:auto;scrollbar-width:thin}

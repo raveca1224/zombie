@@ -20,8 +20,8 @@
   const legacyCaps={hull:8,engine:5,magnet:6,boost:5,plating:5};
   const price=(base,level)=>Math.ceil(base*1.65**level);
   const upgradesPerTier=Object.values(UPGRADES).reduce((sum,u)=>sum+u.perTier,0);
-  const BOUNTIES={walker:1,runner:1,roller:1,shambler:1,brute:1,beast:1,splitter:1,crawler:1,bomber:1,sniper:1,sniper2:1,sniper3:1,sniper4:1,boss:1};
-  const XP_REWARDS={walker:.45,runner:.45,roller:.45,shambler:.90,crawler:1.5,beast:2.2,splitter:2.4,bomber:2.6,sniper:1.8,sniper2:2.6,sniper3:3.8,sniper4:5.5,brute:4.5,boss:55};
+  const BOUNTIES={walker:1,runner:1,roller:1,shambler:1,brute:1,beast:1,splitter:1,crawler:1,bomber:1,raider:4,raider_mule:8,raider_truck:5,raider_tank:6,raider_hunter:4,raider_squad:5,sniper:1,sniper2:1,sniper3:1,sniper4:1,boss:1};
+  const XP_REWARDS={walker:.45,runner:.45,roller:.45,shambler:.90,crawler:1.5,beast:2.2,splitter:2.4,bomber:2.6,raider:55,raider_mule:55,raider_truck:55,raider_tank:55,raider_hunter:55,raider_squad:55,sniper:1.8,sniper2:2.6,sniper3:3.8,sniper4:5.5,brute:4.5,boss:55};
   const integer=(x,max)=>Number.isFinite(x)?Math.min(max,Math.max(0,Math.floor(x))):0;
   function clean(data){
     const current=data?.version===2;

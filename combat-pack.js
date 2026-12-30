@@ -70,8 +70,54 @@
   const hitMultiplier=(scope,distance)=>1+(scope&&((scope.near&&distance<=scope.near)||(scope.far&&distance>=scope.far))?scope.damage:0);
   const ENEMIES={
     walker:[12,24,73],runner:[9.7,14,145],roller:[11.5,1,228],brute:[18,145,43],shambler:[13.2,48,66],beast:[14,38,155],splitter:[14,82,64],crawler:[11,35,108],bomber:[13,36,96],
+    raider:[24,220,235],
+    raider_mule:[27,440,128],
+    raider_truck:[36,480,248],
+    raider_tank:[42,640,94],
+    raider_hunter:[24,220,235],
+    raider_squad:[25,245,226],
     sniper:[12.5,36,50],sniper2:[14,72,44],sniper3:[15.5,135,38],sniper4:[17.2,230,32]
   };
+  const RAIDER={
+    name:'레이더',range:460,fireCooldown:2.1,burstCount:3,burstGap:.13,
+    projSpeed:560,projRadius:6.2,damage:10,boostCooldown:5.2,boostDur:1.35,boostMult:1.52,maxActive:5
+  };
+  const RAIDER_TYPES={
+    raider_mule:{
+      id:'raider_mule',tier:1,name:'수송 레이더',badge:'💰 수송 레이더',color:'#ffd24c',
+      role:'flee',maxActive:1,panicCooldown:6.5,panicDur:.95,panicMult:1.38
+    },
+    raider_truck:{
+      id:'raider_truck',tier:2,name:'몬스터 트럭',badge:'🔥 몬스터 트럭',color:'#ff5842',
+      role:'ram',maxActive:1,chargeRange:460,windup:.55,chargeDur:1.0,chargeMult:1.88,recover:.75,cooldown:3.1,ramDamage:28
+    },
+    raider_tank:{
+      id:'raider_tank',tier:2,name:'레이더 탱크',badge:'🎯 레이더 탱크',color:'#ff9238',
+      role:'cannon',maxActive:1,range:740,minRange:220,aimTime:1.55,lockTime:.35,cooldown:2.9,projSpeed:980,projRadius:14,damage:32
+    },
+    raider_hunter:{
+      id:'raider_hunter',tier:3,name:'사냥 레이더',badge:'🔫 사냥 레이더',color:'#58d6b8',
+      role:'hunt',maxActive:2,range:440,fireCooldown:1.35,burstCount:3,burstGap:.12,projSpeed:620,zombieDmg:48
+    },
+    raider_squad:{
+      id:'raider_squad',tier:2,name:'레이더 스쿼드',badge:'⚔ 레이더 스쿼드',color:'#ff4c70',
+      role:'squad',maxActive:3,squadSize:3,range:470,fireCooldown:1.55,burstCount:3,burstGap:.11,projSpeed:620,damage:8.5,zombieDmg:44
+    }
+  };
+  const isRaider=kind=>kind==='raider'||Object.hasOwn(RAIDER_TYPES,kind);
+  function chooseRaiderArchetype(threat=0,roll=Math.random()){
+    // Pattern 2 (Monster Truck / Tank) climbs with loot threat; Raider Squad (3-car team), Mule & Hunter mix in!
+    const p2=Math.max(.08,Math.min(.54,.10+threat*.44));
+    const pSquad=.22;
+    const p1=.16;
+    if(roll<p2){
+      const sub=roll/p2;
+      return sub<.52?'raider_truck':'raider_tank';
+    }
+    if(roll<p2+pSquad)return 'raider_squad';
+    if(roll<p2+pSquad+p1)return 'raider_mule';
+    return 'raider_hunter';
+  }
   const SNIPERS={
     sniper:{tier:1,name:'스포어 저격수',aimTime:2.25,lockTime:.28,cooldown:2.3,damage:10,projSpeed:740,range:560,projRadius:7.2},
     sniper2:{tier:2,name:'장갑 사수',aimTime:1.80,lockTime:.24,cooldown:2.0,damage:15,projSpeed:830,range:620,projRadius:8.4},
@@ -108,17 +154,23 @@
     const specialChance=.08;
     if(roll<specialChance){
       const specials=['sniper','roller','beast'];
+      if(time>=45)specials.push('raider');
       if(time>=95)specials.push('splitter');
       if(time>=110)specials.push('brute');
       if(time>=130)specials.push('bomber');
       const scaled=(roll/specialChance)*specials.length;
       const idx=Math.min(specials.length-1,Math.floor(scaled));
       const pick=specials[idx];
+      if(pick==='raider'){
+        // Halve normal-wave raider spawn frequency (50% chance to convert to regular zombie)
+        const frac=scaled-idx;
+        return frac<.5?'raider':chooseNormalZombie(time,(frac-.5)*2);
+      }
       return pick==='sniper'?chooseSniperTier(time,scaled-idx):pick;
     }
     const nr=(roll-specialChance)/(1-specialChance);
     return chooseNormalZombie(time,nr);
   }
   function companionPose(vehicle,side){if(globalThis.IronCrew)return IronCrew.pose(vehicle,side===-1?'rearLeft':'rearRight');const h=vehicle.hull;return {x:vehicle.x-27*Math.cos(h)-side*18*Math.sin(h),y:vehicle.y-27*Math.sin(h)+side*18*Math.cos(h)};}
-  globalThis.IronCombat={MODULES,COLORS,barrels,scopes,partDetail,barrelStats,scopeStats,hitMultiplier,ENEMIES,SNIPERS,chooseSniperTier,chooseEnemy,companionPose};
+  globalThis.IronCombat={MODULES,COLORS,barrels,scopes,partDetail,barrelStats,scopeStats,hitMultiplier,ENEMIES,SNIPERS,RAIDER,RAIDER_TYPES,isRaider,chooseRaiderArchetype,chooseSniperTier,chooseEnemy,companionPose};
 })();

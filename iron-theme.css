@@ -1,0 +1,1055 @@
+/* ==========================================================================
+ * IRON CIRCUIT — Unified 6-Sheet Tactical Industrial UI Theme (iron-theme.css)
+ * Harmonized across all 6 screens from iron-drafts/design-system.css:
+ * 01 Title & Sortie · 02 Combat HUD · 03 Weapon Workbench
+ * 04 Level-Up Draft · 05 Rustbelt Base & Garage · 06 Grid Inventory & Trailer Bay
+ * ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg: #090d13;
+  --bg-void: #090d13;
+  --bg-navy: #0e141e;
+  --panel: #131b27;
+  --panel-hi: #1b2636;
+  --recess: #0b1018;
+  --line: #34465e;
+  --line-dim: #253346;
+  --line-bright: #5e7796;
+
+  --text: #eef4fc;
+  --muted: #8ea1b8;
+  --amber: #f2bc67;
+  --amber-hi: #ffd98a;
+  --cyan: #67c8e6;
+  --mint: #5fe397;
+  --red: #ea5b65;
+
+  --rar-common: #9fb0c4;
+  --rar-uncommon: #5fe397;
+  --rar-rare: #5cb2ff;
+  --rar-epic: #c88aff;
+  --rar-legendary: #ffc64a;
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text);
+}
+
+kbd {
+  color: #e4eef9;
+  background: linear-gradient(180deg, #2b384b, #1a2432);
+  border: 1px solid #566b87;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+ * TOP APP HEADER & RIGHT WEAPON ENGINEERING SIDEBAR (Draft 01 / 03)
+ * ========================================================================== */
+header {
+  background: linear-gradient(180deg, #131b27 0%, #0d131d 100%);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+.emblem {
+  border: 1px solid rgba(242, 188, 103, 0.72);
+  background: linear-gradient(180deg, #212c3c, #131a25);
+  color: var(--amber);
+  box-shadow: 0 0 14px rgba(242, 188, 103, 0.2), inset 0 1px 0 rgba(255, 224, 150, 0.2);
+}
+.brand-name { color: #f4f8fe; letter-spacing: 2.2px; }
+.brand-name span { color: var(--amber); }
+.brand-sub { color: #7f95ae; }
+.status-chip { color: #9db3ca; }
+.status-chip i { background: var(--mint); box-shadow: 0 0 10px rgba(95, 227, 151, 0.65); }
+
+.icon-btn,
+.header-codex,
+.header-garage,
+.header-hof {
+  background: linear-gradient(180deg, #222e3f, #151e2b);
+  border: 1px solid #445873;
+  color: #e4eef9;
+  box-shadow: inset 0 1px 0 rgba(200, 224, 255, 0.08);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.icon-btn:hover:not(:disabled),
+.header-codex:hover:not(:disabled),
+.header-garage:hover:not(:disabled),
+.header-hof:hover:not(:disabled) {
+  background: linear-gradient(180deg, #2b3a4f, #1c2738);
+  border-color: var(--amber);
+  color: var(--amber-hi);
+  filter: none;
+}
+.header-garage b { color: var(--amber-hi); }
+.header-hof { border-color: rgba(242, 188, 103, 0.6); color: #f6d591; }
+.icon-btn.on { color: var(--amber-hi); border-color: var(--amber); box-shadow: 0 0 10px rgba(242, 188, 103, 0.25); }
+
+.combat { background: #0c1119; }
+
+.sidebar {
+  background:
+    linear-gradient(rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, #131b27 0%, #0e141e 100%);
+  background-size: 28px 28px, 28px 28px, auto;
+  border-left: 1px solid var(--line);
+  scrollbar-color: #3f536d transparent;
+}
+.section-eyebrow { color: #879eb8; }
+.section-eyebrow span:first-child:before { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.section-desc { color: #8fa3ba; }
+
+.gun-card {
+  background:
+    linear-gradient(rgba(96, 134, 178, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.07) 1px, transparent 1px),
+    linear-gradient(180deg, #162030, #0d141f);
+  background-size: 20px 20px, 20px 20px, auto;
+  border: 1px solid #435772;
+  box-shadow: inset 0 1px 0 rgba(196, 222, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.gun-info small { color: var(--amber); }
+.gun-info strong { color: #f4f8fe; }
+.gun-info em { color: #8da2ba; }
+
+.compact-mount,
+.slot {
+  background: linear-gradient(180deg, #182231, #111824);
+  border: 1px solid #384a63;
+  color: #dbe6f4;
+}
+.compact-mount.filled,
+.slot.filled {
+  background: linear-gradient(180deg, #1d2a3c, #141e2c);
+  border-color: #4f6b8a;
+}
+.compact-mount:hover,
+.slot.selected,
+.slot.filled.selected {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, #2d291d, #1c1a14);
+  box-shadow: 0 0 12px rgba(242, 188, 103, 0.2);
+}
+.compact-mount .part-icon { color: #89b4d4; }
+.compact-mount small, .compact-number { color: #7e93ad; }
+.compact-mount strong { color: #e8f0fa; }
+.slot-note { color: #8fa4bc; }
+.slot-note strong { color: #eef4fc; }
+
+.workshop-btn {
+  background: linear-gradient(180deg, #ffd988 0%, #eba843 60%, #cc8627 100%);
+  color: #161108;
+  border: 1px solid #ffebb8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 18px rgba(242, 188, 103, 0.25);
+  border-radius: 2px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.workshop-btn kbd { background: rgba(20, 16, 8, 0.22); border-color: rgba(20, 16, 8, 0.42); color: #161108; }
+
+.metric-row { border-bottom-color: var(--line-dim); }
+.metric-row small, .inventory-head span, .inventory-hint, .sidebar-footer { color: #8397af; }
+.metric-row strong { color: #f2f7fd; }
+.metric-row strong span { color: var(--amber); }
+
+.inventory-button {
+  background: #141c28;
+  border: 1px solid #324359;
+}
+.inventory-button.equipped {
+  background: #192a36;
+  border-color: #4f7f98;
+}
+.inventory-button.equipped:after { background: var(--mint); }
+.inventory-button .module-icon { color: #9fc2de; }
+.inventory-button small { color: #bfd0e2; }
+
+/* ==========================================================================
+ * MODALS, RIVETED CORNER BRACKETS & PRIMARY/SECONDARY BUTTONS (Draft 01 / 04)
+ * ========================================================================== */
+.overlay {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(14, 22, 34, 0.72), rgba(6, 9, 14, 0.90) 82%);
+}
+.modal {
+  position: relative;
+  background:
+    linear-gradient(rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(24, 33, 47, 0.97) 0%, rgba(13, 19, 28, 0.98) 100%);
+  background-size: 32px 32px, 32px 32px, auto;
+  border: 1px solid #475c78;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(196, 222, 255, 0.12),
+    inset 0 0 0 1px rgba(6, 10, 16, 0.7),
+    0 24px 80px rgba(0, 0, 0, 0.78);
+}
+.modal:before {
+  width: 84px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--amber-hi), var(--amber), transparent);
+  border-radius: 0;
+}
+.modal:after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 14px;
+  height: 14px;
+  border-right: 2px solid var(--amber);
+  border-bottom: 2px solid var(--amber);
+  pointer-events: none;
+}
+.modal.sortie-title-modal { background: transparent; border: 0; box-shadow: none; }
+.modal.sortie-title-modal:before, .modal.sortie-title-modal:after { display: none; }
+.modal.escort-end-modal {
+  background: linear-gradient(180deg, rgba(19, 28, 40, 0.88), rgba(11, 17, 25, 0.90));
+  border-color: rgba(95, 227, 151, 0.75);
+}
+
+.modal-close {
+  background: linear-gradient(180deg, #253345, #17202d);
+  border: 1px solid #4c617d;
+  color: #dce7f5;
+  border-radius: 2px;
+}
+.modal-close:hover { border-color: var(--amber); color: var(--amber-hi); }
+
+.primary-btn {
+  background: linear-gradient(180deg, #ffda88 0%, #eca944 58%, #cf8929 100%);
+  border: 1px solid #ffebb8;
+  color: #161108;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 22px rgba(242, 188, 103, 0.3),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.secondary-btn {
+  background: linear-gradient(180deg, #253345, #182230);
+  border: 1px solid #4c617d;
+  color: #e4eef9;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(200, 224, 255, 0.1);
+}
+.secondary-btn:hover:not(:disabled) {
+  border-color: var(--amber);
+  color: var(--amber-hi);
+  background: linear-gradient(180deg, #2e3e54, #1e2a3c);
+  filter: none;
+}
+
+.hero-copy, .modal-copy { color: #a8bbd1; }
+.briefing-line { border-color: #2e3e54; }
+.briefing-line small { color: #8ea3bb; }
+.controls { color: #a7bacf; }
+.resume-info { background: #141d2a; border-left: 2px solid var(--amber); color: #cddbe9; }
+.results > div { background: #131c28; border: 1px solid #2d3d52; border-radius: 3px; }
+.results small { color: #8ea3bb; }
+.results strong { color: #f4f8fe; }
+.help-grid div { background: #131c28; border: 1px solid #2d3d52; }
+.help-grid strong { color: #eef4fc; }
+.help-grid p { color: #9db0c7; }
+.best-line { color: #7e94ae; }
+.toast {
+  background: linear-gradient(180deg, rgba(22, 31, 45, 0.96), rgba(13, 19, 28, 0.96));
+  border: 1px solid rgba(242, 188, 103, 0.58);
+  color: #eef4fc;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+ * 01 · TITLE & SORTIE DEPLOYMENT LOBBY (Draft 01)
+ * ========================================================================== */
+.sortie-title {
+  color: #f4f8fe;
+  text-shadow: 0 8px 36px rgba(0, 0, 0, 0.8);
+}
+.sortie-title span {
+  color: var(--amber);
+  text-shadow: 0 0 32px rgba(242, 188, 103, 0.35);
+}
+.sortie-save, .sortie-setting {
+  background: linear-gradient(180deg, #1b2535, #131b27);
+  border: 1px solid #3f526b;
+  border-radius: 2px;
+}
+.sortie-save:hover { border-color: var(--amber); background: linear-gradient(180deg, #243247, #182231); }
+.sortie-vehicle {
+  background: linear-gradient(90deg, #182334, #121a26);
+  border: 1px solid #41556f;
+  border-left: 3px solid var(--amber);
+}
+.sortie-section h3 {
+  color: #9cb2ca;
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sortie-map,
+.sortie-weapon {
+  border-color: #3d4f67;
+  border-radius: 2px;
+}
+.sortie-map[aria-pressed="true"],
+.sortie-weapon[aria-pressed="true"] {
+  border-color: var(--amber);
+  box-shadow: inset 0 0 0 1px rgba(242, 188, 103, 0.7), 0 0 16px rgba(242, 188, 103, 0.2);
+}
+.sortie-seat {
+  background: #131c29;
+  border: 1px solid #374961;
+  border-radius: 2px;
+}
+.sortie-seat[data-occupied="true"] {
+  border-color: rgba(242, 188, 103, 0.52);
+  background: linear-gradient(180deg, #1b2636, #121a26);
+}
+.sortie-seat select {
+  background: #0d141e;
+  border: 1px solid #41546d;
+  color: #eef4fc;
+}
+
+/* Sortie Trailer Selector Bar inside Deployment Modal */
+.sortie-trailer-bar {
+  margin: 12px 0 6px;
+  padding: 11px 13px;
+  background: linear-gradient(180deg, #172233, #101723);
+  border: 1px solid #425670;
+  border-left: 3px solid var(--cyan);
+  display: grid;
+  gap: 8px;
+}
+.sortie-trailer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sortie-trailer-head strong { font-size: 13px; color: #eef4fc; }
+.sortie-trailer-head span { font: 700 11px var(--mono); color: var(--amber-hi); }
+.sortie-trailer-note { margin: 0; font-size: 11.5px; color: #9cb0c7; line-height: 1.45; }
+.sortie-trailer-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 680px) { .sortie-trailer-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sortie-trailer-pick {
+  display: grid;
+  gap: 3px;
+  padding: 8px 9px;
+  text-align: left;
+  background: #111824;
+  border: 1px solid #384961;
+  border-radius: 2px;
+  color: #dbe6f4;
+  font-size: 11px;
+}
+.sortie-trailer-pick strong { font-size: 11.5px; color: #f2f7fd; }
+.sortie-trailer-pick small { color: #8ea2ba; font: 600 10px var(--mono); }
+.sortie-trailer-pick[aria-pressed="true"] {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, #2b271a, #191812);
+  box-shadow: inset 0 0 0 1px rgba(242, 188, 103, 0.5);
+}
+.sortie-trailer-pick[aria-pressed="true"] strong { color: var(--amber-hi); }
+.sortie-trailer-pick:disabled { opacity: 0.4; cursor: default; }
+
+/* ==========================================================================
+ * 02 · IN-GAME COMBAT HUD (Draft 02)
+ * ========================================================================== */
+.xp-track { background: #0d131d; height: 4px; }
+.xp-track span { background: linear-gradient(90deg, var(--cyan), var(--amber)); box-shadow: 0 0 12px rgba(242, 188, 103, 0.55); }
+
+.hud-top > div:first-child {
+  padding: 8px 14px 7px;
+  background: linear-gradient(180deg, rgba(16, 23, 34, 0.88), rgba(10, 15, 23, 0.88));
+  border: 1px solid #3c4f69;
+  border-left: 3px solid var(--amber);
+  border-radius: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.mission-name { color: #9db2c9; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.mission-name span { color: var(--amber); margin-right: 2px; }
+.dawn-phase {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  margin-left: 4px;
+  border: 1px solid #486694;
+  background: rgba(20, 33, 58, 0.92);
+  color: #a9c8f5;
+  white-space: nowrap;
+  transition: background 0.6s ease, border-color 0.6s ease, color 0.6s ease, box-shadow 0.6s ease;
+}
+.dawn-phase.phase-predawn {
+  border-color: #9e6ba8;
+  background: rgba(43, 28, 54, 0.92);
+  color: #ebb8f2;
+}
+.dawn-phase.phase-sunrise {
+  border-color: #f07a42;
+  background: rgba(66, 26, 18, 0.94);
+  color: #ffbe82;
+  box-shadow: 0 0 10px rgba(240, 114, 58, 0.35);
+}
+.dawn-phase.phase-morning {
+  border-color: #ffbe4f;
+  background: rgba(76, 36, 16, 0.95);
+  color: #ffe79e;
+  box-shadow: 0 0 12px rgba(255, 178, 66, 0.48);
+}
+.timer { margin-top: 2px; font-size: 30px; line-height: 1.1; color: #f4f8fe; }
+.timer small { color: var(--mint); }
+
+.battle-stats {
+  padding: 7px 12px;
+  background: linear-gradient(180deg, rgba(16, 23, 34, 0.88), rgba(10, 15, 23, 0.88));
+  border: 1px solid #3c4f69;
+  border-radius: 3px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  gap: 16px;
+}
+.battle-stats label { color: #8da2ba; }
+.battle-stats strong { color: #f4f8fe; font-size: 19px; }
+.battle-stats .run-credits strong { color: var(--amber-hi); }
+.pause-btn {
+  background: linear-gradient(180deg, #243245, #161f2d);
+  border: 1px solid #485d78;
+  color: #e4eef9;
+}
+.pause-btn:hover { border-color: var(--amber); color: var(--amber-hi); }
+
+.objective {
+  top: 98px;
+  background: rgba(13, 19, 29, 0.88);
+  border: 1px solid #33455d;
+  border-left: 3px solid var(--amber);
+  color: #d6e2f0;
+  border-radius: 2px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.objective i { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+
+/* Segmented Hull Integrity & Boost Module (Draft 02 bottom-left) */
+.vehicle-health {
+  padding: 9px 12px 9px;
+  background: linear-gradient(180deg, rgba(16, 23, 34, 0.90), rgba(10, 15, 23, 0.92));
+  border: 1px solid #3e526c;
+  border-left: 3px solid var(--mint);
+  border-radius: 3px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.health-title { margin-bottom: 6px; color: #a7bbd1; }
+.health-title b { color: #f4f8fe; font-size: 12px; }
+.bar {
+  position: relative;
+  height: 10px;
+  background: #0b1018;
+  border: 1px solid #2b3a4f;
+  border-radius: 2px;
+}
+.bar > span {
+  position: relative;
+  box-shadow: 0 0 10px rgba(95, 227, 151, 0.45);
+}
+/* Crisp Draft-02 segmented armor cells overlay */
+.bar:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(9, 13, 19, 0.78) 11px 13px);
+}
+.boost-row { margin-top: 7px; color: #95a9c0; }
+.boost-bar { height: 4px; background: #0b1018; border: 1px solid #263448; }
+.boost-bar span { background: linear-gradient(90deg, #e29d38, #ffd988); box-shadow: 0 0 8px rgba(242, 188, 103, 0.45); }
+
+.key-guide {
+  padding: 5px 10px;
+  background: rgba(12, 18, 28, 0.84);
+  border: 1px solid #2d3d52;
+  border-radius: 3px;
+  color: #9cb0c7;
+}
+.arena-coordinate { color: #879eb8; }
+
+/* Ammo rack, Weapon Status, Active Reload, Companion Cards */
+.ammo-hud,
+.weapon-status,
+.launcher-hud,
+.active-reload-hud,
+.foregrip-hud {
+  background: linear-gradient(180deg, rgba(16, 23, 34, 0.90), rgba(10, 15, 23, 0.92)) !important;
+  border: 1px solid #3c4f69 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.48);
+}
+.active-reload-hud { border-color: rgba(242, 188, 103, 0.7) !important; }
+.companion-hud .seat-card,
+.companion-hud .cargo-card {
+  background: linear-gradient(180deg, rgba(18, 26, 38, 0.92), rgba(11, 16, 25, 0.94)) !important;
+  border-color: #3f526c !important;
+}
+
+/* ==========================================================================
+ * 03 · WEAPON WORKBENCH / ARMORY & GUNSMITH (Draft 03)
+ * ========================================================================== */
+.armory {
+  --bench-bg: #0b1018;
+  --bench-line: #32445c;
+  --bench-muted: #8fa3ba;
+  background: #0b1018;
+  color: #eef4fc;
+}
+.armory-top {
+  background: linear-gradient(180deg, #151e2c, #0f1621);
+  border-bottom: 1px solid #3e526c;
+}
+.armory-eyebrow { color: #90a6bf; }
+.armory-eyebrow .live-dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.bench-version { color: var(--amber-hi); border-left-color: #41556f; }
+.armory-top h2 > span { color: #7f95ae; }
+.bench-return {
+  background: linear-gradient(180deg, #253345, #17202e);
+  border: 1px solid #4f6684;
+  color: #eef4fc;
+}
+.bench-return:hover { border-color: var(--amber); color: var(--amber-hi); }
+
+.part-tree-panel,
+.stash-panel {
+  background: #101723;
+  border-color: #2e3f56;
+  scrollbar-color: #41556f transparent;
+}
+.tree-root {
+  background: linear-gradient(180deg, #1b2637, #131c29);
+  border: 1px solid #475d79;
+}
+.tree-root small, .tree-index, .tree-text small, .tree-legend { color: #8ca0b8; }
+.tree-node:before { background: rgba(94, 122, 158, 0.35); }
+.tree-node:hover { background: #1a2535; }
+.tree-node.selected,
+.tree-node.selected:hover {
+  background: linear-gradient(90deg, rgba(242, 188, 103, 0.18), rgba(242, 188, 103, 0.06));
+  border-color: var(--amber);
+}
+.tree-node.selected:before { background: var(--amber); }
+
+.bench-center {
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(30, 46, 68, 0.55) 0%, rgba(14, 21, 32, 0.92) 60%, #0b1018 100%);
+}
+.turret-stage {
+  background-color: #0d1420;
+  background-image:
+    linear-gradient(rgba(96, 134, 178, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.11) 1px, transparent 1px),
+    linear-gradient(rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.04) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  border: 1px solid #2b3c52;
+}
+.stage-corner { border-color: var(--amber); }
+.view-tools { background: #131b28; border-color: #3d5069; }
+.view-tools button { color: #a7bbd1; }
+.view-tools button + button { border-left-color: #3d5069; }
+.mount-lines path { stroke: rgba(114, 162, 206, 0.55); }
+.mount-lines circle { fill: var(--cyan); stroke: #0d1420; }
+.mount-lines path.selected { stroke: var(--amber-hi); stroke-width: 1.8; }
+.mount-lines circle.selected { fill: var(--amber-hi); }
+.mount-point {
+  background: rgba(16, 23, 34, 0.94);
+  border: 1px solid #445873;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+.mount-point:hover:not(:disabled) { background: #212e42; border-color: var(--cyan); }
+.mount-point.selected {
+  background: linear-gradient(180deg, rgba(56, 44, 24, 0.95), rgba(30, 24, 14, 0.96));
+  border-color: var(--amber);
+  box-shadow: 0 0 18px rgba(242, 188, 103, 0.25), 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+.mount-point strong { color: #eef4fc; }
+.mount-point small, .mount-code { color: #8da2ba; }
+
+.part-detail {
+  background: #111825;
+  border-top: 1px solid #35475f;
+}
+.detail-part-art { background: #162030; border-color: #3e526c; color: #a9c7e2; }
+.detail-copy h3 { color: #f4f8fe; }
+.detail-copy p, .detail-breadcrumb { color: #9cb0c7; }
+.detail-specs { border-top-color: #2b3a4f; }
+.detail-specs small { color: #7e94ae; }
+.detail-specs strong { color: #d5e2f0; }
+.equip-button {
+  background: linear-gradient(180deg, #ffda88, #e6a43f);
+  border-color: #ffebb8;
+  color: #161108;
+}
+.remove-button { border-color: #465a75; color: #b6c7db; background: #17202e; }
+.stash-search { background: #0c121c; border-color: #3a4d66; }
+.stash-filters { border-bottom-color: #2f4056; }
+.stash-filters button { color: #8ca1b8; }
+.stash-filters .active { color: var(--amber-hi); border-bottom-color: var(--amber); }
+.stash-part { background: #151e2c; border-color: #364860; }
+.stash-part:hover { border-color: var(--cyan); }
+.stash-part.inspected { background: #26241b; border-color: var(--amber); box-shadow: inset 3px 0 var(--amber); }
+.stash-part-art { background: #0d141f; border-color: #2f4056; }
+.armory-bottom { background: #121a27; border-top-color: #364860; }
+
+/* ==========================================================================
+ * 04 · LEVEL-UP REWARD DRAFT & SYNERGY TRACKER (Draft 04)
+ * ========================================================================== */
+.reward {
+  position: relative;
+  background: linear-gradient(180deg, #1b2535 0%, #121925 100%);
+  border: 1.5px solid #445873;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(200, 224, 255, 0.1), 0 10px 26px rgba(0, 0, 0, 0.5);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.reward:hover {
+  transform: translateY(-3px);
+  border-color: var(--rarity-color, var(--amber));
+  background: linear-gradient(180deg, #233146 0%, #16202f 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 22px color-mix(in srgb, var(--rarity-color, #f2bc67) 28%, transparent);
+}
+.reward[data-rarity="rare"],
+.illustrated-reward[data-rarity="rare"] {
+  border-color: #4b9be6;
+  box-shadow: inset 0 0 20px rgba(92, 178, 255, 0.12), 0 10px 26px rgba(0, 0, 0, 0.55);
+}
+.reward[data-rarity="epic"],
+.illustrated-reward[data-rarity="epic"] {
+  border-color: #ad6eeb;
+  box-shadow: inset 0 0 24px rgba(200, 138, 255, 0.16), 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+.reward[data-rarity="legendary"],
+.illustrated-reward[data-rarity="legendary"] {
+  border-color: #ffc64a;
+  background: linear-gradient(180deg, #2b2416 0%, #1a1610 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 168, 0.35),
+    inset 0 0 28px rgba(255, 198, 74, 0.18),
+    0 0 26px rgba(255, 198, 74, 0.30),
+    0 14px 34px rgba(0, 0, 0, 0.68);
+}
+.synergy-panel {
+  background: linear-gradient(180deg, rgba(22, 31, 45, 0.96), rgba(13, 19, 28, 0.97)) !important;
+  border: 1px solid #465c78 !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+}
+
+/* ==========================================================================
+ * 05 · RUSTBELT BASE HUB, GARAGE, CONTACTS, MERCHANT, CODEX (Draft 05)
+ * ========================================================================== */
+.base-nameplate,
+.base-agenda,
+.base-career,
+.base-map,
+.base-hud-button {
+  background: linear-gradient(180deg, rgba(20, 29, 42, 0.93), rgba(12, 18, 28, 0.95));
+  border: 1px solid #425670;
+  box-shadow: inset 0 1px 0 rgba(196, 222, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.52);
+  border-radius: 2px;
+}
+.base-nameplate {
+  border-left: 3px solid var(--amber);
+}
+.base-nameplate h1 { color: #f4f8fe; }
+.base-nameplate p { color: #9cb0c7; }
+.base-agenda { color: #d6e2f0; border-left: 2px solid var(--cyan); }
+.base-hud-button { color: #e4eef9; }
+.base-hud-button:hover {
+  background: linear-gradient(180deg, #27364c, #182334);
+  border-color: var(--amber);
+  color: var(--amber-hi);
+  filter: none;
+}
+#baseDeploy {
+  background: linear-gradient(180deg, #ffda88, #e6a43f);
+  border-color: #ffebb8;
+  color: #161108;
+  font-weight: 800;
+}
+.base-trailers-button {
+  border-color: rgba(103, 200, 230, 0.65);
+  color: #d6f1fc;
+}
+.base-trailers-button b {
+  margin-left: 6px;
+  color: var(--amber-hi);
+  font: 700 12px var(--mono);
+}
+.base-trailers-button kbd { margin-left: 6px; font-size: 10px; }
+.base-map {
+  background-color: #0c121c;
+  background-image:
+    linear-gradient(rgba(96, 134, 178, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.16) 1px, transparent 1px);
+  background-size: 17px 17px;
+}
+.base-interact {
+  background: linear-gradient(180deg, #ffda88, #e6a43f);
+  color: #161108;
+  border: 1px solid #ffebb8;
+  border-radius: 2px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.62), 0 0 18px rgba(242, 188, 103, 0.3);
+}
+.base-interact kbd { background: #192230; color: var(--amber-hi); border-color: #3e516b; }
+.base-control-hint {
+  background: rgba(12, 18, 28, 0.88);
+  border: 1px solid #32445c;
+  color: #bfd0e3;
+}
+.modal.base-modal {
+  background: linear-gradient(180deg, #172130, #0f1621);
+  border-color: #465c78;
+}
+.base-quest-card { background: #151f2d; border-color: #394d66; }
+.base-quest-track { background: #0c121b; }
+.base-quest-track i { background: linear-gradient(90deg, var(--cyan), var(--mint)); }
+
+/* Garage Modal (정비소 + 차고지 트레일러 보관소) */
+.garage {
+  --workshop-bg: #0b1018;
+  --workshop-panel: #131c29;
+  --workshop-line: #384c66;
+  --workshop-text: #eef4fc;
+  --workshop-muted: #93a7be;
+  --workshop-gold: #f2bc67;
+  background:
+    linear-gradient(rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.04) 1px, transparent 1px),
+    #0b1018;
+  background-size: 32px 32px, 32px 32px, auto;
+}
+.garage-top {
+  background: linear-gradient(180deg, #162030, #0f1622);
+  border-bottom-color: #3d516b;
+}
+.garage-vehicle {
+  background:
+    linear-gradient(rgba(96, 134, 178, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.08) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 56%, rgba(74, 108, 146, 0.34), #0d1420 74%);
+  background-size: 24px 24px, 24px 24px, auto;
+  border-color: #425772;
+}
+.garage-deploy {
+  background: linear-gradient(180deg, #ffda88, #e6a43f);
+  color: #161108;
+  border: 1px solid #ffebb8;
+  font-weight: 800;
+}
+
+/* Garage Trailer Bay summary widget inside GarageView */
+.garage-trailer-section {
+  padding: 15px 16px;
+  margin-bottom: 18px;
+  background: linear-gradient(180deg, #172233, #111824);
+  border: 1px solid #445a75;
+  border-left: 3px solid var(--amber);
+  border-radius: 3px;
+}
+.garage-trailer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.garage-trailer-head h3 { margin: 0; font-size: 1.05rem; color: #f4f8fe; }
+.garage-trailer-head span { font-size: 0.8rem; color: #9db2c8; }
+.garage-trailer-open-btn {
+  padding: 7px 13px;
+  border: 1px solid rgba(103, 200, 230, 0.72);
+  background: linear-gradient(180deg, #1d354a, #132434);
+  color: #dff4ff;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 2px;
+}
+.garage-trailer-open-btn:hover { border-color: var(--amber); color: var(--amber-hi); }
+.garage-trailer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 760px) { .garage-trailer-grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+ * 06 · EXTRACTION GRID INVENTORY, BASE STASH & DUAL TRAILER BAY (Draft 06)
+ * ========================================================================== */
+.loot-modal-backdrop {
+  background: rgba(6, 9, 14, 0.88);
+  backdrop-filter: blur(2px);
+}
+.loot-modal-card {
+  position: relative;
+  background:
+    linear-gradient(rgba(96, 134, 178, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(96, 134, 178, 0.035) 1px, transparent 1px),
+    linear-gradient(180deg, #131c29 0%, #0c121c 100%);
+  background-size: 28px 28px, 28px 28px, auto;
+  border: 1px solid #455a75;
+  box-shadow:
+    inset 0 1px 0 rgba(196, 222, 255, 0.10),
+    0 24px 80px rgba(0, 0, 0, 0.82);
+}
+.loot-modal-card::before,
+.loot-modal-card::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 4;
+}
+.loot-modal-card::before {
+  top: -1px; left: -1px;
+  border-top: 2px solid var(--amber);
+  border-left: 2px solid var(--amber);
+}
+.loot-modal-card::after {
+  bottom: -1px; right: -1px;
+  border-bottom: 2px solid var(--amber);
+  border-right: 2px solid var(--amber);
+}
+.loot-modal-header {
+  background: linear-gradient(90deg, #1b2738, #121a27);
+  border-bottom: 1px solid #354760;
+}
+.loot-modal-header small { color: var(--amber); font-family: var(--mono); }
+.loot-grid-board {
+  background: #080c13 !important;
+  border-color: #364962 !important;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.72);
+}
+.loot-cell {
+  border-color: #1c2838 !important;
+  background: rgba(15, 22, 33, 0.58) !important;
+}
+.loot-cell:hover { background: rgba(92, 178, 255, 0.16) !important; }
+
+/* Stash / Garage Trailer Bay Mode Switch Tabs */
+.stash-mode-tabs {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.stash-mode-tab {
+  padding: 6px 12px;
+  border: 1px solid #445873;
+  background: #172130;
+  color: #b7c8dd;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 2px;
+}
+.stash-mode-tab:hover { border-color: var(--amber); color: var(--amber-hi); }
+.stash-mode-tab.is-active {
+  background: linear-gradient(180deg, #ffda88, #e6a43f);
+  border-color: #ffebb8;
+  color: #161108;
+}
+
+/* 3-Slot Trailer Parking Bay Strip (shared between StashUI Trailers mode & GarageView) */
+.trailer-bay-strip {
+  padding: 12px 16px;
+  background: #0f1622;
+  border-bottom: 1px solid #2e3f56;
+  display: grid;
+  gap: 10px;
+}
+.trailer-bay-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #c2d2e5;
+}
+.trailer-bay-status strong { color: var(--amber-hi); }
+.trailer-bay-status .bay-fallback { color: var(--cyan); font-weight: 700; }
+
+.trailer-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 820px) { .trailer-slot-grid { grid-template-columns: 1fr; } }
+
+.trailer-slot-card {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  background: linear-gradient(180deg, #182334, #111824);
+  border: 1px solid #3b4e68;
+  border-radius: 3px;
+  color: #e4eef9;
+  cursor: pointer;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.trailer-slot-card:hover { border-color: var(--cyan); }
+.trailer-slot-card.is-inspected {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px rgba(103, 200, 230, 0.45);
+}
+.trailer-slot-card.is-selected {
+  border-color: var(--amber);
+  background: linear-gradient(180deg, #282419, #171510);
+  box-shadow: inset 0 0 0 1px rgba(242, 188, 103, 0.55), 0 0 16px rgba(242, 188, 103, 0.18);
+}
+.trailer-slot-card.is-empty {
+  border-style: dashed;
+  border-color: #34465d;
+  background: rgba(14, 20, 30, 0.65);
+  cursor: default;
+  min-height: 102px;
+  align-content: center;
+}
+.trailer-slot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.trailer-slot-num {
+  font: 800 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: #8ca2bc;
+}
+.trailer-slot-pill {
+  font: 700 10px var(--mono);
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid;
+}
+.trailer-slot-pill.equipped {
+  background: rgba(242, 188, 103, 0.2);
+  border-color: var(--amber);
+  color: var(--amber-hi);
+}
+.trailer-slot-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #f4f8fe;
+}
+.trailer-slot-meta {
+  font: 600 11px var(--mono);
+  color: #9bb0c7;
+}
+.trailer-slot-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.trailer-slot-actions button {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #485d78;
+  background: #1b2636;
+  color: #e4eef9;
+  border-radius: 2px;
+}
+.trailer-slot-actions button:hover:not(:disabled) { border-color: var(--amber); color: var(--amber-hi); }
+.trailer-slot-actions button.select-go {
+  background: linear-gradient(180deg, #ffda88, #e6a43f);
+  border-color: #ffebb8;
+  color: #161108;
+}
+.trailer-slot-actions button.select-off {
+  background: #2f2818;
+  border-color: var(--amber);
+  color: var(--amber-hi);
+}
+.trailer-slot-actions button.scrap-btn {
+  border-color: #8d4951;
+  background: #361b20;
+  color: #ffbec5;
+  margin-left: auto;
+}
+.trailer-slot-empty-copy {
+  font-size: 11.5px;
+  color: #7d92ab;
+  line-height: 1.5;
+}
+
+/* Dual-Pane Trailer Interior + Base Stash Interior Organizer (Draft 06!) */
+.trailer-dual-card {
+  width: min(1320px, 100%);
+  max-height: min(95dvh, 880px);
+}
+.trailer-dual-body {
+  display: grid;
+  grid-template-columns: minmax(340px, auto) minmax(420px, 1fr);
+  gap: 16px;
+  padding: 14px 16px;
+  overflow-y: auto;
+  flex: 1;
+  align-items: start;
+}
+@media (max-width: 1020px) {
+  .trailer-dual-body { grid-template-columns: 1fr; }
+}
+.trailer-pane,
+.stash-dual-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: #101723;
+  border: 1px solid #354760;
+  border-radius: 3px;
+}
+.trailer-pane { border-top: 2px solid var(--amber); }
+.stash-dual-pane { border-top: 2px solid var(--cyan); }
+.dual-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dual-pane-head strong { font-size: 13.5px; color: #f4f8fe; }
+.dual-pane-head span { font: 600 11px var(--mono); color: #9db2c8; }
+.dual-pane-head b { color: var(--amber-hi); }
+.dual-pane-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.dual-pane-scroll {
+  overflow: auto;
+  max-height: 460px;
+  scrollbar-width: thin;
+  scrollbar-color: #41556f transparent;
+}
+.trailer-empty-pane {
+  padding: 36px 20px;
+  text-align: center;
+  border: 1px dashed #3d5069;
+  background: rgba(11, 16, 24, 0.72);
+  color: #93a7be;
+  display: grid;
+  gap: 8px;
+}
+.trailer-empty-pane strong { font-size: 14px; color: #eef4fc; }
+.trailer-empty-pane p { margin: 0; font-size: 12px; line-height: 1.6; }

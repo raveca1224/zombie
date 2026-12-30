@@ -19,6 +19,7 @@
     {id:'garage',name:'정비소',prompt:'차량 영구 강화',x:-156,y:122,color:'#78cbc0',type:'wrench',direction:.7,
       look:{fit:1.08,gear:'goggles',coat:'#44595c',vest:'#334144',trim:'#78cbc0',hair:'#38302b',shade:'#615147',skin:'#cfa082',pants:'#3b4245'}},
     {id:'stash',name:'보관 창고',prompt:'200칸 창고 정리 · 업그레이드 재료',x:-52,y:128,color:'#f2c66d',type:'stash',locker:true},
+    {id:'trailerBay',name:'트레일러 차고지',prompt:'트레일러 보관(3칸) · 제2 창고 정리',x:-154,y:212,color:'#67c8e6',type:'trailer',bay:true},
     {id:'story',name:'통신소',prompt:'메인 스토리 · 기지 의뢰',x:-224,y:-162,color:'#c1b9ef',type:'radio',direction:.95,
       look:{fit:.94,gear:'headset',coat:'#4c4e70',vest:'#343652',trim:'#c1b9ef',hair:'#252638',shade:'#55587a',skin:'#e6c2b0',pants:'#35384d'}},
     {id:'gunsmith',name:'무기점 · 총기 상인',prompt:'총기 제작 · 외형 변경',x:208,y:-88,color:'#93c9b0',type:'gunsmith',direction:1.35,
@@ -28,35 +29,38 @@
     gate
   ];
   const buildings=[
-    {x:-108,y:-420,w:64,d:64,h:192,roof:'#3d3839',wall:'#312c2d',rust:'#7c4b35',kind:'pylon'},
-    {x:-12,y:-404,w:84,d:84,h:126,roof:'#444a48',wall:'#323a3a',rust:'#6e4938',kind:'tank'},
-    {x:344,y:-418,w:68,d:68,h:186,roof:'#3d3839',wall:'#312c2d',rust:'#7c4b35',kind:'pylon'},
-    {x:-350,y:-336,w:202,d:130,h:106,roof:'#4f4743',wall:'#3a3437',rust:'#8f533a',kind:'relay'},
-    {x:-488,y:-202,w:96,d:158,h:72,roof:'#6e4c3c',wall:'#4a3832',rust:'#965339',kind:'traincar'},
-    {x:-352,y:-16,w:162,d:140,h:78,roof:'#6c5342',wall:'#3d3c3b',rust:'#96583e',kind:'garage'},
-    {x:112,y:-252,w:200,d:122,h:98,roof:'#694a3c',wall:'#43332d',rust:'#9d573b',kind:'weaponshop'},
-    {x:382,y:-282,w:124,d:134,h:112,roof:'#634c43',wall:'#3a3536',rust:'#8d513b',kind:'tavern'},
-    {x:204,y:10,w:112,d:84,h:66,roof:'#725942',wall:'#453d34',rust:'#9a5d3d',kind:'partsstall'},
-    {x:408,y:-32,w:92,d:96,h:58,roof:'#685948',wall:'#423c36',rust:'#8a523c',kind:'shack'}
+    {x:-124,y:-426,w:86,d:80,h:276,roof:'#3d3839',wall:'#312c2d',rust:'#7c4b35',kind:'pylon'},
+    {x:-24,y:-414,w:112,d:102,h:196,roof:'#444a48',wall:'#323a3a',rust:'#6e4938',kind:'tank'},
+    {x:334,y:-424,w:88,d:82,h:268,roof:'#3d3839',wall:'#312c2d',rust:'#7c4b35',kind:'pylon'},
+    {x:-392,y:-380,w:252,d:174,h:176,roof:'#4f4743',wall:'#3a3437',rust:'#8f533a',kind:'relay'},
+    {x:-496,y:-222,w:112,d:184,h:120,roof:'#6e4c3c',wall:'#4a3832',rust:'#965339',kind:'traincar'},
+    {x:-412,y:-42,w:222,d:174,h:146,roof:'#6c5342',wall:'#3d3c3b',rust:'#96583e',kind:'garage'},
+    {x:96,y:-302,w:248,d:168,h:168,roof:'#694a3c',wall:'#43332d',rust:'#9d573b',kind:'weaponshop'},
+    {x:364,y:-326,w:152,d:174,h:188,roof:'#634c43',wall:'#3a3536',rust:'#8d513b',kind:'tavern'},
+    {x:196,y:-22,w:154,d:116,h:118,roof:'#725942',wall:'#453d34',rust:'#9a5d3d',kind:'partsstall'},
+    {x:382,y:-64,w:128,d:132,h:114,roof:'#685948',wall:'#423c36',rust:'#8a523c',kind:'shack'}
   ];
   const crates=[
-    [-322,166,36,30,24],[-280,168,30,28,18],[-456,18,28,30,32],
-    [116,-296,34,34,26],[156,-304,32,30,32],[328,18,30,34,22],
-    [360,14,32,28,30],[188,294,36,34,20],[-328,292,46,28,30],
+    [-322,166,36,30,24],[-280,168,30,28,18],[-456,144,28,30,32],
+    [60,-290,34,34,26],[106,-338,32,30,32],[354,76,30,34,22],
+    [388,80,32,28,30],[188,294,36,34,20],[-328,292,46,28,30],
     [-278,296,44,34,24]
   ].map(([x,y,w,d,h])=>({x,y,w,d,h}));
   const barrels=[
     {x:56,y:52,w:22,d:22,h:28,lit:true},
     {x:-248,y:228,w:22,d:22,h:28,lit:true},
-    {x:342,y:-96,w:22,d:22,h:28,lit:true}
+    {x:356,y:-96,w:22,d:22,h:28,lit:true}
   ];
+  // Korean KEPCO single-side curb utility poles lining the Base's main avenue & east shopfront alley (2 storm-broken poles)!
   const posts=[
-    {x:-248,y:-176,color:'#c2b4ff'},
-    {x:-146,y:164,color:'#ffb969'},
-    {x:88,y:-106,color:'#ffbe73'},
-    {x:86,y:112,color:'#ffb766'},
-    {x:148,y:318,color:'#f2c67c'},
-    {x:-128,y:-322,color:'#63e6ab'}
+    {x:-152,y:-186,color:'#c2b4ff',h:168,broken:false}, // 0: West-curb north (Comms)
+    {x:-152,y:164,color:'#ffb969',h:162,broken:false},  // 1: West-curb south (Garage/Trailer)
+    {x:86,y:-114,color:'#ffbe73',h:168,broken:false},   // 2: East-curb mid-north (Weapon Shop)
+    {x:86,y:112,color:'#ffb766',h:160,broken:false},    // 3: East-curb mid-south (Parts Stall)
+    {x:86,y:318,color:'#f2c67c',h:158,broken:false},    // 4: East-curb south (Exit Gate)
+    {x:-152,y:-332,color:'#63e6ab',h:170,broken:false}, // 5: West-curb far north (Tank)
+    {x:-358,y:164,color:'#7ef2ff',h:148,broken:true,leanX:20,leanY:10},  // 6: Broken pole behind Garage
+    {x:368,y:102,color:'#7ef2ff',h:146,broken:true,leanX:-18,leanY:12}   // 7: Broken pole by Parts/Shack
   ];
   const barriers=[
     {x:-486,y:-420,w:370,d:12,h:34},{x:82,y:-420,w:254,d:12,h:34},{x:418,y:-420,w:102,d:12,h:34},
@@ -232,7 +236,7 @@
     }
     gateButtonPoint(width,height){
       const zoom=baseZoom(width);
-      const p=project((gateFrame.left+gateFrame.right)/2-this.camera.x,gateFrame.y-this.camera.y,77);
+      const p=project((gateFrame.left+gateFrame.right)/2-this.camera.x,gateFrame.y-this.camera.y,124);
       return {x:width/2+p.x*zoom,y:height*.51+p.y*zoom};
     }
     box(x,y,w,d,h,top,wall,z=0,edge='#1b1819'){
@@ -446,56 +450,57 @@
         }
         for(let j=10;j<d-4;j+=14)s.line([[right+.5,y+j,10],[right+.5,y+j,h-5]],'#281f1d',1.1);
 
-        // Open-air illuminated Weapon Display Alcove on the left/center-left of the facade!
-        const winL=x+16,winR=x+108,winB=26,winT=68;
+        // Open-air illuminated Weapon Display Alcove on the left/center-left of the enlarged 2-story facade!
+        const winL=x+18,winR=x+132,winB=30,winT=84;
         s.polygon([[winL,front+.6,winB],[winR,front+.6,winB],[winR,front+.6,winT],[winL,front+.6,winT]],'#241a15','#8d6b4c',2);
-        // Warm recessed pegboard back wall
         s.polygon([[winL+3,front+.8,winB+2],[winR-3,front+.8,winB+2],[winR-3,front+.8,winT-3],[winL+3,front+.8,winT-3]],'#453023');
         // Mounted weapon silhouettes on the display rack (rifles & pistols!)
-        // Top rifle
-        s.line([[winL+12,front+1.1,56],[winR-14,front+1.1,56]],'#1a1c20',5);
-        s.line([[winL+14,front+1.2,56],[winL+42,front+1.2,56]],'#a7875c',2.6);
-        s.line([[winL+42,front+1.2,56],[winR-16,front+1.2,56]],'#b6c4c6',2.2);
-        s.line([[winL+44,front+1.2,56],[winL+41,front+1.2,49]],'#7d8d91',2.6);
-        // Second rifle below
-        s.line([[winL+16,front+1.1,44],[winR-18,front+1.1,44]],'#1a1c20',4.5);
-        s.line([[winL+18,front+1.2,44],[winR-20,front+1.2,44]],'#8cb5a8',2.2);
-        s.line([[winL+48,front+1.2,44],[winL+46,front+1.2,37]],'#d6a667',2.4);
-        // Sidearm pistols on lower right
-        s.line([[winL+22,front+1.1,33],[winL+38,front+1.1,33]],'#d1b07d',3.2);
-        s.line([[winL+24,front+1.1,33],[winL+22,front+1.1,28]],'#5e4a38',2.4);
-        s.line([[winL+58,front+1.1,33],[winL+74,front+1.1,33]],'#9fb8b6',3.2);
-        s.line([[winL+60,front+1.1,33],[winL+58,front+1.1,28]],'#5e4a38',2.4);
+        s.line([[winL+14,front+1.1,68],[winR-16,front+1.1,68]],'#1a1c20',5.5);
+        s.line([[winL+16,front+1.2,68],[winL+52,front+1.2,68]],'#a7875c',3);
+        s.line([[winL+52,front+1.2,68],[winR-18,front+1.2,68]],'#b6c4c6',2.5);
+        s.line([[winL+54,front+1.2,68],[winL+51,front+1.2,59]],'#7d8d91',2.8);
+        s.line([[winL+18,front+1.1,53],[winR-22,front+1.1,53]],'#1a1c20',5);
+        s.line([[winL+20,front+1.2,53],[winR-24,front+1.2,53]],'#8cb5a8',2.4);
+        s.line([[winL+56,front+1.2,53],[winL+54,front+1.2,44]],'#d6a667',2.6);
+        s.line([[winL+26,front+1.1,39],[winL+46,front+1.1,39]],'#d1b07d',3.4);
+        s.line([[winL+28,front+1.1,39],[winL+26,front+1.1,33]],'#5e4a38',2.5);
+        s.line([[winL+70,front+1.1,39],[winL+90,front+1.1,39]],'#9fb8b6',3.4);
+        s.line([[winL+72,front+1.1,39],[winL+70,front+1.1,33]],'#5e4a38',2.5);
         // Display showcase glass sheen & counter ledge
-        s.line([[winL+8,front+1.3,winT-4],[winL+22,front+1.3,winB+4]],'#ffd99a30',3);
-        this.box(winL-4,front-1,winR-winL+8,14,19,'#7d5c40','#4c3726',8,'#211712');
-        s.line([[winL-4,front+13,27],[winR+4,front+13,27]],'#caa06e',1.8);
+        s.line([[winL+8,front+1.3,winT-4],[winL+24,front+1.3,winB+4]],'#ffd99a30',3.2);
+        this.box(winL-4,front-1,winR-winL+8,16,22,'#7d5c40','#4c3726',8,'#211712');
+        s.line([[winL-4,front+15,30],[winR+4,front+15,30]],'#caa06e',1.8);
+        // Second-story illuminated loft windows above awning!
+        for(const uwx of [x+46,x+112,x+184]){
+          s.polygon([[uwx-16,front+.8,h-48],[uwx+16,front+.8,h-48],[uwx+16,front+.8,h-20],[uwx-16,front+.8,h-20]],'#ffbe6899','#2b201b',2);
+          s.line([[uwx,front+.9,h-48],[uwx,front+.9,h-20]],'#2b201b',1.6);
+        }
 
-        // Shop Entrance Door (right half of facade) with warm interior light spilling out
-        const doorX=x+148;
-        s.polygon([[doorX-22,front+.6,9],[doorX+22,front+.6,9],[doorX+22,front+.6,60],[doorX-22,front+.6,60]],'#261b14','#a27c54',1.8);
-        s.polygon([[doorX-16,front+.9,36],[doorX+16,front+.9,36],[doorX+16,front+.9,54],[doorX-16,front+.9,54]],'#ffb866a8','#2c2019',1.6);
-        s.line([[doorX,front+1,36],[doorX,front+1,54]],'#2e221b',1.6);
-        for(let j=14;j<34;j+=6)s.line([[doorX-19,front+.9,j],[doorX+19,front+.9,j]],'#5d4838',1.3);
+        // Tall Shop Entrance Door (right half of facade) with warm interior light spilling out
+        const doorX=x+184;
+        s.polygon([[doorX-26,front+.6,9],[doorX+26,front+.6,9],[doorX+26,front+.6,76],[doorX-26,front+.6,76]],'#261b14','#a27c54',2);
+        s.polygon([[doorX-19,front+.9,44],[doorX+19,front+.9,44],[doorX+19,front+.9,68],[doorX-19,front+.9,68]],'#ffb866a8','#2c2019',1.6);
+        s.line([[doorX,front+1,44],[doorX,front+1,68]],'#2e221b',1.6);
+        for(let j=15;j<41;j+=7)s.line([[doorX-22,front+.9,j],[doorX+22,front+.9,j]],'#5d4838',1.4);
 
         // Projecting Striped Rusty Corrugated Awning spanning the full shopfront!
-        s.polygon([[x+6,front+.8,76],[right-6,front+.8,76],[right-4,front+36,64],[x+4,front+36,64]],'#8d442d','#301c16',1.8);
+        s.polygon([[x+6,front+.8,96],[right-6,front+.8,96],[right-4,front+42,80],[x+4,front+42,80]],'#8d442d','#301c16',1.8);
         for(let j=10;j<w-10;j+=14){
           const stripe=Math.floor(j/14)%2===0;
-          s.line([[x+j,front+1.5,76],[x+j,front+35,64]],stripe?'#d9935755':'#2e1a1466',stripe?4:1.6);
+          s.line([[x+j,front+1.5,96],[x+j,front+41,80]],stripe?'#d9935755':'#2e1a1466',stripe?4:1.6);
         }
         // Iron awning support struts & hanging warm tungsten shop bulbs
-        s.line([[x+14,front+33,9],[x+14,front+33,64]],'#3c3634',2.6);
-        s.line([[right-14,front+33,9],[right-14,front+33,64]],'#3c3634',2.6);
-        this.glow(x+58,front+24,62,'#ffbe69',24+flicker*4);
-        this.glow(doorX,front+24,62,'#ffaa54',20+flicker*3);
+        s.line([[x+14,front+39,9],[x+14,front+39,80]],'#3c3634',2.8);
+        s.line([[right-14,front+39,9],[right-14,front+39,80]],'#3c3634',2.8);
+        this.glow(x+72,front+28,78,'#ffbe69',28+flicker*4);
+        this.glow(doorX,front+28,78,'#ffaa54',24+flicker*3);
 
         // Side exhaust stack & rooftop gun-shop crates
-        this.box(x+14,y+16,16,16,32,'#5a5650','#383533',h+6);
-        this.box(x+w-38,y+14,24,24,18,'#6c5d49','#473d31',h+6);
+        this.box(x+16,y+18,22,22,42,'#5a5650','#383533',h+6);
+        this.box(x+w-46,y+16,30,30,24,'#6c5d49','#473d31',h+6);
 
         // ★ Iconic FF7 Rooftop Neon Signboard: "WEAPON" ★
-        const sx0=x+30,sx1=x+w-22,sy=front-12,sz0=h+12,sz1=h+42;
+        const sx0=x+36,sx1=x+w-28,sy=front-14,sz0=h+14,sz1=h+50;
         s.line([[sx0+14,sy,h+5],[sx0+14,sy,sz0+2]],'#3a393a',3);
         s.line([[sx1-14,sy,h+5],[sx1-14,sy,sz0+2]],'#3a393a',3);
         s.polygon([[sx0,sy,sz0],[sx1,sy,sz0],[sx1,sy,sz1],[sx0,sy,sz1]],'#1b2324','#d99b56',2.2);
@@ -522,20 +527,20 @@
         // Slanted corrugated tarp roof
         this.box(x-5,y-4,w+10,d+10,6,'#7d5f43','#443528',h-2);
         for(let j=6;j<w;j+=12)s.line([[x+j,y-4,h+4],[x+j,front+6,h+4]],'#30241b70',1.1);
-        // Open salvage shelf counter facing south
-        s.polygon([[x+10,front+.6,24],[right-10,front+.6,24],[right-10,front+.6,52],[x+10,front+.6,52]],'#231c18','#9b7850',1.8);
-        // Glowing salvage jars & parts boxes on the shelf
-        for(let i=0;i<5;i++){
-          const px=x+18+i*18,col=['#eab763','#75c7bd','#aebbf6','#ed9e78','#a9d68b'][i];
-          s.polygon([[px,front+1,36],[px+10,front+1,36],[px+10,front+1,45],[px,front+1,45]],col+'c8','#241d19',1);
-          s.polygon([[px+1,front+1,26],[px+11,front+1,26],[px+11,front+1,33],[px+1,front+1,33]],'#6b5540','#241d19',1);
+        // Enlarged open salvage shelf counter facing south
+        s.polygon([[x+12,front+.6,28],[right-12,front+.6,28],[right-12,front+.6,74],[x+12,front+.6,74]],'#231c18','#9b7850',2);
+        // Glowing salvage jars & parts boxes on 2 tiers of shelves
+        for(let i=0;i<6;i++){
+          const px=x+18+i*20,col=['#eab763','#75c7bd','#aebbf6','#ed9e78','#a9d68b','#f2b068'][i];
+          s.polygon([[px,front+1,50],[px+12,front+1,50],[px+12,front+1,62],[px,front+1,62]],col+'c8','#241d19',1);
+          s.polygon([[px+1,front+1,32],[px+13,front+1,32],[px+13,front+1,43],[px+1,front+1,43]],'#6b5540','#241d19',1);
         }
-        // Striped market awning
-        s.polygon([[x-2,front+.8,58],[right+2,front+.8,58],[right+4,front+28,48],[x-4,front+28,48]],'#9b6a3b','#392718',1.6);
-        for(let j=8;j<w;j+=16)s.line([[x+j,front+1,58],[x+j,front+27,48]],'#f0c67d66',4);
-        this.glow(x+w*.5,front+16,46,'#ffc573',22+flicker*3);
-        // Small rooftop "PARTS" sign
-        const sx0=x+18,sx1=right-18,sy=front-6,sz0=h+6,sz1=h+26;
+        // Tall striped market awning
+        s.polygon([[x-2,front+.8,86],[right+2,front+.8,86],[right+4,front+34,70],[x-4,front+34,70]],'#9b6a3b','#392718',1.6);
+        for(let j=8;j<w;j+=16)s.line([[x+j,front+1,86],[x+j,front+33,70]],'#f0c67d66',4);
+        this.glow(x+w*.5,front+20,66,'#ffc573',26+flicker*3);
+        // Rooftop "PARTS" sign
+        const sx0=x+24,sx1=right-24,sy=front-8,sz0=h+8,sz1=h+34;
         s.polygon([[sx0,sy,sz0],[sx1,sy,sz0],[sx1,sy,sz1],[sx0,sy,sz1]],'#26201c','#e0ae6a',1.8);
         const pL=s.at(sx0+6,sy+1,(sz0+sz1)*.5),pR=s.at(sx1-6,sy+1,(sz0+sz1)*.5);
         c.save();
@@ -562,47 +567,52 @@
       for(let j=8;j<d-3;j+=15)s.line([[right+.4,y+j,7],[right+.4,y+j,h-5]],'#272426',1);
       const door=x+w*.48;
       if(o.kind==='garage'){
-        // Wide open-bay auto garage door with warm workbench light inside
-        s.polygon([[door-38,front+.5,8],[door+38,front+.5,8],[door+38,front+.5,54],[door-38,front+.5,54]],'#1c1c1e','#967554',1.6);
-        s.polygon([[door-34,front+.8,44],[door+34,front+.8,44],[door+34,front+.8,52],[door-34,front+.8,52]],'#5b574f');
-        // Warm overhead bay lamp
-        s.line([[door-18,front+1,41],[door+18,front+1,41]],'#ffd288',2.8);
-        this.glow(door,front+8,42,'#ffbe6b',22);
+        // Wide tall armored-vehicle bay door with warm workbench light inside!
+        s.polygon([[door-52,front+.5,8],[door+52,front+.5,8],[door+52,front+.5,78],[door-52,front+.5,78]],'#1c1c1e','#967554',1.8);
+        s.polygon([[door-48,front+.8,64],[door+48,front+.8,64],[door+48,front+.8,75],[door-48,front+.8,75]],'#5b574f');
+        s.line([[door-26,front+1,60],[door+26,front+1,60]],'#ffd288',3.2);
+        this.glow(door,front+10,62,'#ffbe6b',28);
       }else{
-        s.polygon([[door-22,front+.5,8],[door+22,front+.5,8],[door+22,front+.5,52],[door-22,front+.5,52]],'#211d1d','#9a7352',1.4);
-        for(let j=14;j<47;j+=7)s.line([[door-19,front+.8,j],[door+19,front+.8,j]],'#5d4e44',1.2);
+        s.polygon([[door-26,front+.5,8],[door+26,front+.5,8],[door+26,front+.5,72],[door-26,front+.5,72]],'#211d1d','#9a7352',1.6);
+        for(let j=16;j<66;j+=8)s.line([[door-22,front+.8,j],[door+22,front+.8,j]],'#5d4e44',1.3);
       }
       const light=o.kind==='relay'&&networkOn?'#b8b5ff':o.kind==='garage'?'#7dd8c5':o.kind==='tavern'?'#ffae5c':'#e0a059';
-      const windows=o.kind==='garage'?[x+w*.14]:[x+w*.17,x+w*.8];
-      for(const wx of windows){
-        s.polygon([[wx-14,front+1,h*.54],[wx+14,front+1,h*.54],[wx+14,front+1,h*.72],[wx-14,front+1,h*.72]],light+'ab','#2b2523',2);
-        s.line([[wx,front+1,h*.54],[wx,front+1,h*.72]],'#2c2624',1.7);
-        s.line([[wx-14,front+1,h*.63],[wx+14,front+1,h*.63]],'#2c2624',1.3);
-      }
-      // Corrugated scrap porch awning
-      const aw=o.kind==='garage'?46:34;
-      s.polygon([[door-aw,front+1,60],[door+aw,front+1,60],[door+aw+2,front+36,50],[door-aw-2,front+36,50]],o.rust,'#3d2922',1.5);
-      for(let j=-aw+4;j<aw;j+=10)s.line([[door+j,front+2,60],[door+j,front+35,50]],'#e6ac7445',1.2);
-      // Rooftop junk/vents
-      this.box(x+w*.64,y+12,24,26,16,'#7c766b','#44423e',h+5);
-      this.box(x+14,y+16,14,16,26,'#5d5852','#383838',h+5);
-      if(o.kind==='relay'){
-        // Comms Shack upper tier & radio mast
-        const ax=x+w*.5,ay=y+d*.42;
-        this.box(x+28,y+18,w-56,d-40,22,'#46444c','#33323a',h+4);
-        s.line([[ax,ay,h+24],[ax,ay,h+98]],'#8f9b9e',3.2);
-        for(let j=38;j<86;j+=18){
-          s.line([[ax-22,ay,h+j],[ax+26,ay,h+j]],'#aba9a0',1.6);
-          s.line([[ax-8,ay-15,h+j],[ax+8,ay+15,h+j]],'#7f8a89',1.5);
+      const windows=o.kind==='garage'?[x+w*.14,x+w*.86]:[x+w*.18,x+w*.52,x+w*.82];
+      // Multi-story illuminated windows across the tall human-scale upper floors!
+      const tiers=h>=140?[h*.56,h*.77]:[h*.64];
+      for(const wz of tiers){
+        for(const wx of windows){
+          if(wz<88&&Math.abs(wx-door)<(o.kind==='garage'?58:32))continue;
+          s.polygon([[wx-16,front+1,wz],[wx+16,front+1,wz],[wx+16,front+1,wz+22],[wx-16,front+1,wz+22]],light+'ab','#2b2523',2);
+          s.line([[wx,front+1,wz],[wx,front+1,wz+22]],'#2c2624',1.7);
+          s.line([[wx-16,front+1,wz+11],[wx+16,front+1,wz+11]],'#2c2624',1.3);
         }
-        this.glow(ax,ay,h+98,networkOn?'#b2ccff':'#e07b63',11);
+      }
+      // Tall corrugated scrap porch awning
+      const aw=o.kind==='garage'?62:44;
+      const awZ=o.kind==='garage'?88:82;
+      s.polygon([[door-aw,front+1,awZ],[door+aw,front+1,awZ],[door+aw+2,front+42,awZ-14],[door-aw-2,front+42,awZ-14]],o.rust,'#3d2922',1.6);
+      for(let j=-aw+4;j<aw;j+=10)s.line([[door+j,front+2,awZ],[door+j,front+41,awZ-14]],'#e6ac7445',1.2);
+      // Rooftop junk/vents
+      this.box(x+w*.64,y+16,32,32,22,'#7c766b','#44423e',h+5);
+      this.box(x+16,y+20,18,20,34,'#5d5852','#383838',h+5);
+      if(o.kind==='relay'){
+        // Comms Shack upper tier & towering radio mast
+        const ax=x+w*.5,ay=y+d*.42;
+        this.box(x+32,y+22,w-64,d-48,30,'#46444c','#33323a',h+4);
+        s.line([[ax,ay,h+32],[ax,ay,h+122]],'#8f9b9e',3.5);
+        for(let j=48;j<108;j+=20){
+          s.line([[ax-28,ay,h+j],[ax+30,ay,h+j]],'#aba9a0',1.8);
+          s.line([[ax-10,ay-18,h+j],[ax+10,ay+18,h+j]],'#7f8a89',1.6);
+        }
+        this.glow(ax,ay,h+122,networkOn?'#b2ccff':'#e07b63',13);
       }
       if(o.kind==='tavern'){
-        // Seventh Heaven-style vertical slum neon sign & rooftop water tank
-        this.box(x+24,y+24,38,38,34,'#5c524a','#3e3936',h+5);
-        s.polygon([[x-2,front-18,38],[x-2,front-2,38],[x-2,front-2,84],[x-2,front-18,84]],'#231c20','#f09654',1.8);
-        this.glow(x-3,front-10,68,'#ff964f',16);
-        this.glow(x-3,front-10,48,'#60e6b4',14);
+        // Tall vertical slum neon sign & rooftop water tank
+        this.box(x+28,y+28,46,46,44,'#5c524a','#3e3936',h+5);
+        s.polygon([[x-2,front-22,56],[x-2,front-2,56],[x-2,front-2,132],[x-2,front-22,132]],'#231c20','#f09654',2);
+        this.glow(x-3,front-12,110,'#ff964f',20);
+        this.glow(x-3,front-12,76,'#60e6b4',18);
       }
     }
     glow(x,y,z,color,radius){
@@ -613,34 +623,101 @@
       c.fillStyle=color;c.fillRect(p.x-1.5,p.y-1.5,3,3);
     }
     infrastructure(lampsOn){
-      const s=this.scene;
-      // Overhead steel pipes spanning the north Midgar wall
-      s.line([[-490,-385,122],[515,-385,122]],'#262426',7);
-      s.line([[-490,-385,124],[515,-385,124]],'#635750',2);
-      s.line([[-490,-368,108],[515,-368,108]],'#2a3634',5);
-      s.line([[-490,-368,110],[515,-368,110]],'#4f967c',1.4);
+      const s=this.scene,clk=this.clock||0;
+      // High overhead steel pipes spanning the north Midgar wall
+      s.line([[-490,-385,186],[515,-385,186]],'#262426',8);
+      s.line([[-490,-385,188],[515,-385,188]],'#635750',2.2);
+      s.line([[-490,-368,168],[515,-368,168]],'#2a3634',6);
+      s.line([[-490,-368,170],[515,-368,170]],'#4f967c',1.6);
 
-      for(const p of posts){
-        this.box(p.x-5,p.y-5,10,10,10,'#5c534c','#342f2d');
-        s.line([[p.x,p.y,9],[p.x,p.y,112],[p.x,p.y+18,116]],'#252224',4.2);
-        s.line([[p.x+1,p.y,14],[p.x+1,p.y,112]],'#7d6b5c',1.25);
-        this.glow(p.x,p.y+18,115,p.color,lampsOn?27:20);
+      const poleTop=p=>p.broken
+        ? [p.x+(p.leanX||24),p.y+(p.leanY||12),(p.h||146)-16]
+        : [p.x,p.y,p.h||164];
+
+      // Tall Working Utility Poles + Tilted Broken Sparking Utility Poles with Crossarms & Transformers!
+      for(let i=0;i<posts.length;i++){
+        const p=posts[i],[tx,ty,tz]=poleTop(p);
+        this.box(p.x-6,p.y-6,12,12,14,'#5c534c','#342f2d');
+        if(p.broken){
+          // Snapped & leaning concrete utility pole with exposed rusted rebar & crooked crossarm!
+          s.line([[p.x,p.y,12],[tx,ty,tz]],'#232125',5.2);
+          s.line([[p.x+1.5,p.y,14],[tx+1.5,ty,tz]],'#7d7772',1.6);
+          // Cracked break band & protruding bent rebar
+          const mx=(p.x+tx)*.42,my=(p.y+ty)*.42,mz=58;
+          s.line([[mx-4,my,mz],[mx+10,my-6,mz+12]],'#b5633c',2);
+          s.line([[mx+3,my,mz+4],[mx-9,my+7,mz+14]],'#965031',1.8);
+          // Crooked steel crossarm + damaged pole transformer
+          s.line([[tx-24,ty-6,tz-4],[tx+26,ty+8,tz-16]],'#363b42',3.4);
+          this.box(tx-6,ty-4,12,12,18,'#4f5861','#2c3138',tz-30);
+          // Snapped dangling fine loose wires swaying down from the crooked crossarm + crisp electric sparks!
+          const sway=Math.sin(clk*2.6+i*2.1)*5;
+          const wire1=[[tx-16,ty-4,tz-6],[tx-20+sway*.5,ty+6,tz*.55],[tx-14+sway,ty+14,32]];
+          const wire2=[[tx+16,ty+6,tz-14],[tx+20-sway*.4,ty+12,tz*.48],[tx+15-sway*.8,ty+18,26]];
+          s.line(wire1,'#181c24cc',1.05); s.line(wire2,'#181c24aa',.85);
+          const spark=((Math.sin(clk*17+i*5.3)+Math.cos(clk*29+i*3.1))>1.05);
+          if(spark){
+            this.glow(tx-14+sway,ty+14,32,'#7ef2ff',18);
+            this.glow(tx,ty,tz-16,'#b8fbff',14);
+          }else{
+            this.glow(tx,ty,tz-18,'#48a8c9',7);
+          }
+        }else{
+          // Tall working utility pole with twin crossarms, ceramic insulators, transformer & glowing streetlamp!
+          s.line([[p.x,p.y,12],[tx,ty,tz]],'#252224',4.4);
+          s.line([[p.x+1.2,p.y,16],[tx+1.2,ty,tz]],'#857566',1.2);
+          // Dual horizontal steel crossarms + tiny porcelain insulators
+          for(const cz of [tz-8,tz-22]){
+            s.line([[tx-22,ty,cz],[tx+22,ty,cz]],'#363a40',2.4);
+            for(const ix of [-18,-8,8,18])s.line([[tx+ix,ty,cz],[tx+ix,ty,cz+4.5]],'#9fd4e0',1.8);
+          }
+          // Cylindrical pole transformer drum
+          if(i%2===0)this.box(tx+4,ty-5,11,11,18,'#5c646d','#333940',tz-42);
+          // Curved streetlamp bracket + warm glowing lamp!
+          s.line([[tx,ty,tz-14],[tx,ty+20,tz-8]],'#2a282c',2.4);
+          this.glow(tx,ty+20,tz-9,p.color,lampsOn?28:20);
+        }
       }
-      // Sagging slum power lines & warm hanging string bulbs across the plaza
-      const spans=[[0,2],[2,3],[3,1],[3,4],[2,5],[5,0]];
-      for(const [ia,ib] of spans){
-        const a=posts[ia],b=posts[ib],points=[];
+
+      // Authentic Korean Curb-Row Hairline Power Lines (fine 0.8-1.05px cables along road rows + clean building service drops!)
+      const drawCable=(pA,pB,sag,col='#1a1e26bb',w=1.0,bulbs=false)=>{
+        const pts=[];
         for(let j=0;j<=10;j++){
           const t=j/10;
-          points.push([a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,116-24*Math.sin(t*Math.PI)]);
+          pts.push([pA[0]+(pB[0]-pA[0])*t,pA[1]+(pB[1]-pA[1])*t,pA[2]+(pB[2]-pA[2])*t-sag*Math.sin(t*Math.PI)]);
         }
-        s.line(points,'#19171a',2.4);s.line(points,'#8a6d5548',.85);
-        if(lampsOn&&(ia===2&&ib===3||ia===3&&ib===1)){
+        s.line(pts,col,w);
+        if(bulbs&&lampsOn){
           for(const j of [3,5,7]){
-            const [bx,by,bz]=points[j];
-            this.glow(bx,by,bz-2,j===5?'#6be8b8':'#ffc470',11);
+            const [bx,by,bz]=pts[j];
+            this.glow(bx,by,bz-2,j===5?'#6be8b8':'#ffc470',10);
           }
         }
+      };
+      // Linear Korean curb rows: West row (5 -> 0 -> 1 -> 6), East row (2 -> 3 -> 4), Shop alley branch (3 -> 7)
+      const spans=[[5,0,false],[0,1,true],[1,6,false],[2,3,true],[3,4,false],[3,7,false]];
+      for(const [ia,ib,hasBulbs] of spans){
+        const a=posts[ia],b=posts[ib],ta=poleTop(a),tb=poleTop(b);
+        const brokenSpan=a.broken||b.broken;
+        // 3 fine upper high-voltage strands + 1 thin lower telecom strand (no thick black crisscrossing bars!)
+        drawCable([ta[0]-10,ta[1],ta[2]-8],[tb[0]-10,tb[1],tb[2]-8],brokenSpan?34:16,'#191d25b8',1.0,hasBulbs);
+        drawCable([ta[0],ta[1],ta[2]-8],[tb[0],tb[1],tb[2]-8],brokenSpan?38:17,'#1d212aa8',.85,false);
+        drawCable([ta[0]+10,ta[1],ta[2]-8],[tb[0]+10,tb[1],tb[2]-8],brokenSpan?36:16,'#191d25b8',.90,false);
+        drawCable([ta[0],ta[1],ta[2]-22],[tb[0],tb[1],tb[2]-22],brokenSpan?48:24,'#20242e99',.80,false);
+      }
+      // Fine service-drop cables hooking cleanly from each curb pole into the adjacent building directly behind it!
+      const drops=[
+        [0,[-240,-212,162]],  // West-north pole -> Comms Relay
+        [1,[-205,112,138]],   // West-south pole -> Garage
+        [6,[-310,126,136]],   // Broken west pole -> Garage corner
+        [2,[145,-140,156]],   // East-north pole -> Weapon Shop
+        [3,[204,88,108]],     // East-mid pole -> Parts Stall
+        [7,[330,40,110]],     // Broken east pole -> Parts Stall
+        [7,[405,-155,168]]    // Broken east pole -> Tavern
+      ];
+      for(const [pi,dest] of drops){
+        const tp=poleTop(posts[pi]);
+        drawCable([tp[0],tp[1],tp[2]-18],dest,20,'#1b1f2899',.80,false);
+        drawCable([tp[0]+4,tp[1],tp[2]-22],[dest[0]+6,dest[1],dest[2]-6],25,'#21253080',.68,false);
       }
     }
     person(p,isPlayer=false){
@@ -703,21 +780,41 @@
           draw:()=>{s.shadow(parked.x,parked.y,68,35,.6);s.parkedVehicle({...parked,upgrades,skin});}},
         ...stations.filter(station=>station.id!=='gate').map(o=>o.locker
           ?propBox({x:o.x-22,y:o.y-16,w:44,d:32},()=>{this.box(o.x-22,o.y-16,44,32,36,'#596678','#2b3442');this.box(o.x-20,o.y-14,40,28,5,'#f2c66d','#9a7a3a',36);this.glow(o.x,o.y+12,26,'#f2c66d',14);})
+          :o.bay
+          ?propBox({x:o.x-54,y:o.y-20,w:108,d:40},()=>{
+            // 3-Slot Trailer Parking Bay apron + miniature 3D parked trailers!
+            const bayData=globalThis.IronLoot?IronLoot.cleanTrailerBay(baseProgress?.trailerBay):{selectedSlot:null,slots:[null,null,null]};
+            this.box(o.x-56,o.y-22,112,44,3,'#253244','#131a25',0,'#465b76');
+            for(let bi=0;bi<3;bi++){
+              const bx=o.x-36+bi*36,by=o.y;
+              const slot=bayData.slots[bi],isSel=bayData.selectedSlot===bi;
+              s.polygon([[bx-14,by-15,3.5],[bx+14,by-15,3.5],[bx+14,by+15,3.5],[bx-14,by+15,3.5]],isSel?'rgba(242,188,103,.20)':'rgba(14,22,34,.55)',isSel?'#f2bc67':'#4a627f',1.3);
+              if(slot&&globalThis.IronLoot){
+                const sp=IronLoot.TRAILER_TYPES[slot.type]||IronLoot.TRAILER_TYPES.micro;
+                const rarCol=IronLoot.RARITIES[sp.rarity]?.color||'#9fb0c4';
+                const mh=Math.max(9,Math.round((sp.height||14)*.45));
+                this.box(bx-11,by-9,22,18,mh,sp.top||'#7b8899',sp.side||'#3c4654',4,rarCol);
+                this.box(bx-9,by-7,18,14,2,rarCol,sp.body||'#556272',4+mh,rarCol);
+                if(isSel)this.glow(bx,by,8+mh,'#ffd98a',16);
+              }
+            }
+            this.glow(o.x,o.y+18,12,'#67c8e6',15);
+          })
           :propActor(o,11,()=>this.person(o))),
         ...this.contacts.map(npc=>propActor(npc,11,()=>this.person(npc))),
         propActor(this.player,11,()=>this.person(this.player,true))
       ]);
       for(const o of props)o.draw();
       this.infrastructure(lampsOn);
-      // Heavy riveted Midgar Exit Gate frame
+      // Towering Heavy Riveted Midgar Exit Gate frame
       const {left,right,y}=gateFrame;
       for(const x of [left,right]){
-        this.box(x,y-6,13,14,66,'#675d52','#3f3b38');
-        s.polygon([[x,y+8.5,10],[x+13,y+8.5,10],[x+13,y+8.5,22],[x,y+8.5,22]],'#cf9c44','#221c18',1);
-        this.glow(x+6,y+1,68,networkOn?'#76eba8':'#eba959',19);
+        this.box(x,y-8,18,18,114,'#675d52','#3f3b38');
+        s.polygon([[x,y+10.5,14],[x+18,y+10.5,14],[x+18,y+10.5,32],[x,y+10.5,32]],'#cf9c44','#221c18',1.2);
+        this.glow(x+9,y+1,116,networkOn?'#76eba8':'#eba959',24);
       }
-      s.line([[left+6,y,62],[right+6,y,62]],'#524c47',8);
-      s.line([[left+6,y,65],[right+6,y,65]],'#d19f54',2.2);
+      s.line([[left+9,y,108],[right+9,y,108]],'#524c47',10);
+      s.line([[left+9,y,112],[right+9,y,112]],'#d19f54',2.6);
       if(usePixel){
         IronPixelShader.pipeline().present(mainCtx,width,height,dpr,pixelMode);
         this.ctx=mainCtx;s.ctx=mainCtx;
