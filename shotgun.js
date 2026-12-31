@@ -37,7 +37,7 @@
     ['magazine','buck','산탄 증량 약실','c',[['projectiles',2],['fan',.16]],['multishot','sweep']],
     ['magazine','slug','대구경 슬러그 약실','r',[['damage',.24],['width',.70]],['impact','ballistic']],
     ['magazine','flechette','철갑 플레셰트 약실','e','full/pierce',2,['pierce','precision'],[['crit',.14]]],
-    ['magazine','thunder','고압 뇌격 약실','l','crowd/arc',1.05,['shock','multishot'],[['projectiles',2]]],
+    ['magazine','heavy_slug','중량 충격 약실','l','crowd/push',48,['impact','multishot'],[['projectiles',2]]],
     ['trigger','heavy','헤비 해머 방아쇠','c',[['rate',.16],['crit',.12]],['barrage','precision']],
     ['trigger','hair','더블 시어 방아쇠','r',[['projectiles',1],['velocity',.18]],['multishot','ballistic']],
     ['trigger','doom','심판의 해머 트리거','l','critical/nova',1.05,['explosion','barrage'],[['rate',.22]]],
@@ -65,9 +65,9 @@
     ['core','commander12','전술 지휘 산탄 코어','l','always/crew',.56,['crew','barrage'],[['rate',.22]]],
 
     // --- Pierce (관통) Elite Line ---
-    ['barrel','railpipe','철근 레일 관통 포신','r','shock/pierceHit',2,['pierce','shock'],[['velocity',.22]]],
+    ['barrel','railpipe','철근 레일 관통 포신','r','full/pierce',2,['pierce','ballistic'],[['velocity',.22]]],
     ['magazine','rebar12','철근 묶음 약실','r','full/pierce',2,['pierce','barrage'],[['rate',.16]]],
-    ['scope','xray','투시 철갑 조준경','e','elite/pierceHit',2,['pierce','reaction']],
+    ['scope','xray','투시 철갑 조준경','e','elite/pierceHit',2,['pierce','precision']],
     ['warhead','tungsten12','텅스텐 못뭉치 산탄두','e','full/pierce',2,['pierce','multishot'],[['projectiles',1]]],
     ['core','lancer','창기병 초관통 코어','l','full/pierce',3,['pierce','sweep'],[['range',.40]]],
 
@@ -81,22 +81,11 @@
     ['core','hydra12','히드라 다발 코어','l','crewHit/fan',.68,['multishot','crew'],[['projectiles',3]]],
     ['core','overclock','오버클럭 펌프 코어','l',[['rate',.38],['projectiles',2]],['barrage','multishot']],
 
-    // --- Elemental & Reaction Elite Line (16) ---
-    ['barrel','torch12','토치 가열 산탄 포신','c','always/burn',.38,['burn','sweep'],[['fan',.18]]],
-    ['magazineBase','lighter12','지포라이터 점화 펌프','r','always/burn',.46,['burn','barrage'],[['rate',.14]]],
-    ['propellant','napalm12','네이팜 겔 장약','e','fire/spreadFire',.82,['burn','sweep'],[['range',.28]]],
-    ['core','hellfire12','지옥불 용광로 코어','l','crowd/spreadFire',.96,['burn','reaction'],[['fan',.26]]],
-    ['barrel','frost12','냉매관 서리 포신','c','always/chill',.44,['chill','sweep'],[['range',.20]]],
-    ['grip','glaciergrip','빙하 흡인 그립','r','ice/pull',42,['chill','explosion']],
-    ['core','zero12','절대영도 쇄빙 코어','l','ice/spreadIce',.96,['chill','reaction'],[['range',.30]]],
-    ['muzzle','taserchoke','테이저 방전 초크','c','always/arc',.54,['shock','multishot'],[['projectiles',1]]],
-    ['magazine','voltmag','폐배터리 직결 약실','r','always/arc',.62,['shock','reaction']],
-    ['control','tesla12','고압 축전기 제어기','e','crowd/arc',.86,['shock','explosion']],
-    ['core','storm12','뇌전 폭풍 산탄 코어','l','crowd/spreadShock',.96,['shock','barrage'],[['rate',.22]]],
-    ['barrel','alchemy12','고물상 화학 혼합 포신','c','fire/spreadIce',.60,['reaction','chill']],
-    ['trigger','thermal12','열충격 융합 트리거','e','fire/arc',.82,['reaction','shock']],
-    ['primer','plasma12','과전압 점화 뇌관','e','shock/spreadFire',.84,['reaction','burn']],
-    ['core','singularity12','원소 특이점 산탄 코어','l','crowd/vortex',.98,['reaction','sweep'],[['fan',.32],['range',.34]]]
+    // --- Single Non-Overlapping Elemental Utility Attachments (1 per effect: Burn DoT / Flame Pool / Frost Slow / Chain Shock) ---
+    ['barrel','torch12','토치 화상 산탄 포신','r','always/burn',.45,['sweep'],[['fan',.18]]],
+    ['propellant','napalm12','네이팜 화염 장약','e','always/spreadFire',.72,['explosion'],[['range',.24]]],
+    ['barrel','frost12','냉매관 동상 포신','r','always/chill',.48,['sweep'],[['range',.20]]],
+    ['muzzle','taserchoke','테이저 연쇄 감전 초크','e','always/arc',.68,['multishot'],[['projectiles',1]]]
   ];
 
   const icons={magazine:'▥',magazineBase:'▰',trigger:'⊕',muzzle:'≋',barrel:'▬',stock:'◧',scope:'⌖',control:'◈',grip:'⟐',core:'✦',warhead:'▸',casing:'▯',propellant:'⚡',primer:'◎'};

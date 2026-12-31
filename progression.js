@@ -8,10 +8,10 @@
     {id:'bastion',name:'배스천 중장갑차',code:'HAC-12',materials:{plate_r:2,tac_core:1,armor_plate:2,ssd:2}}
   ];
   const UPGRADES={
-    hull:{name:'증설 장갑',icon:'▱',perTier:3,cost:30,value:n=>30+n*4.5,display:n=>`${30+n*4.5} HP`,desc:'최대 내구도 +4.5'},
-    engine:{name:'엔진 튜닝',icon:'»',perTier:2,cost:40,value:n=>450*(1+n*.06),display:n=>`${Math.round(450*(1+n*.06))} SPD`,desc:'기본 이동 속도의 6% 증가'},
+    hull:{name:'증설 장갑',icon:'▱',perTier:3,cost:30,value:n=>30+n*4.5,display:n=>`${Math.round(30+n*4.5)} HP`,desc:'최대 내구도 증가'},
+    engine:{name:'엔진 튜닝',icon:'»',perTier:2,cost:40,value:n=>340*(1+n*.06),display:n=>`${Math.round(340*(1+n*.06))} SPD`,desc:'기본 이동 속도의 6% 증가'},
     magnet:{name:'회수 장치',icon:'◎',perTier:2,cost:25,value:n=>110+n*20,display:n=>`${110+n*20} 범위`,desc:'크레딧 회수 반경 +20'},
-    boost:{name:'부스터 냉각',icon:'≋',perTier:2,cost:50,value:n=>2.6-n*.16,display:n=>`${(2.6-n*.16).toFixed(2)}초`,desc:'부스터 재사용 대기시간 −0.16초'},
+    boost:{name:'부스터 냉각',icon:'≋',perTier:2,cost:50,value:n=>2.6-n*.16,display:n=>`${Math.round(2.6-n*.16)}초`,desc:'부스터 재사용 대기시간 단축'},
     plating:{name:'충격 흡수 장갑',icon:'◇',perTier:2,cost:70,value:n=>n*.04,display:n=>`${n*4}% 감소`,desc:'받는 피해 감소율 +4%p'},
     cargo:{name:'짐칸 확장',icon:'▣',perTier:1,cost:65,value:n=>2+n,display:n=>`${2+n}명`,desc:'짐칸 구조 정원 +1명'}
   };

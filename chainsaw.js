@@ -162,21 +162,21 @@
     // Saw Chains (CS-CHAIN)
     ['muzzle','widechain','광각 확장 톱날','c',[['fan',.16],['range',.10]],['cleave']],
     ['muzzle','ripper','파편 톱니 체인','r','always/splinters',.42,['explosion','impact'],[['damage',.14]]],
-    ['muzzle','thermite','작열 용접 체인','r','always/burn',.45,['burn','cleave'],[['range',.14]]],
-    ['muzzle','cryoteeth','질소 빙결 체인','e','always/spreadIce',.68,['chill','cleave'],[['fan',.18]]],
-    ['muzzle','arcchain','고압 뇌격 체인','e','always/arc',.72,['shock','barrage'],[['rate',.12]]],
+    // Single Non-Overlapping Elemental Utility Attachments (1 each: Burn DoT / Frost Slow / Chain Shock / Flame Pool)
+    ['muzzle','thermite','작열 화상 체인','r','always/burn',.48,['cleave'],[['range',.14]]],
+    ['muzzle','cryoteeth','질소 동상 체인','r','always/chill',.52,['cleave'],[['fan',.18]]],
+    ['muzzle','arcchain','고압 연쇄 감전 체인','e','always/arc',.74,['barrage'],[['rate',.12]]],
     ['muzzle','eclipse','일식 대절단 체인','l','critical/echoBlast',.92,['cleave','explosion'],[['range',.30],['fan',.24]]],
     // Drive Motors (CS-MOTOR -> provides CS-GUARD)
     ['magazine','rpm','고회전 2행정 모터','c',[['rate',.14]],['barrage']],
     ['magazine','torque','고토크 산업 모터','r',[['damage',.18],['range',.14]],['impact','cleave']],
     ['magazine','v8','V8 과급 절단 모터','e',[['rate',.22],['damage',.14]],['barrage','impact']],
     ['magazine','gyro','자이로 확장 모터','e',[['range',.26],['fan',.22]],['cleave','barrage']],
-    ['magazine','reactor','아크 과부하 모터','l','crowd/arc',1.05,['shock','barrage'],[['rate',.24]]],
     // Engine Under-Guards (CS-GUARD)
     ['magazineBase','sweepguard','원심 확장 가드','c',[['fan',.16],['range',.12]],['cleave']],
-    ['magazineBase','flameguard','배기 화염 가드','r','near/spreadFire',.58,['burn','explosion'],[['damage',.10]]],
+    ['magazineBase','flameguard','배기 화염 장판 가드','e','near/spreadFire',.66,['explosion'],[['damage',.10]]],
     ['magazineBase','quakeguard','충격 와류 가드','e','crowd/vortex',.74,['explosion','chassis'],[['range',.16]]],
-    ['magazineBase','vortexguard','흡인 와류 가드','l','always/vortex',.82,['cleave','reaction'],[['fan',.22]]],
+    ['magazineBase','vortexguard','흡인 와류 가드','l','always/vortex',.82,['cleave','chassis'],[['fan',.22]]],
     // Throttle Levers (CS-THROTTLE)
     ['trigger','hair','급가속 스로틀 레버','c',[['rate',.12],['crit',.10]],['barrage','precision']],
     ['trigger','cleave','대스윙 광각 스로틀','r',[['range',.18],['fan',.18]],['cleave']],
@@ -192,7 +192,6 @@
     ['control','widener','광역 기어 증폭기','r',[['range',.20],['fan',.20]],['cleave']],
     ['control','stormgear','폭풍 회전 기어박스','e',[['rate',.22],['range',.16]],['barrage','cleave']],
     ['core','cleavecore','거대 참격 코어','e',[['range',.28],['fan',.24]],['cleave','impact']],
-    ['core','inferno','열폭주 절단 코어','l','kill/spreadFire',.95,['burn','explosion'],[['damage',.22],['range',.18]]],
 
     // === CURATED ELITE CHAINSAW ARSENAL (~104 iconic parts across all 11 synergies -> ~120 total!) ===
     // 1) impact (직격 +8)
@@ -255,47 +254,7 @@
     ['trigger','focuslever','집중 사격 스로틀','r','crewHit/critShot',.28,['crew','precision']],
     ['stock','commsbutt','분대 교신 핸들','r','critical/crew',.46,['crew']],
     ['scope','spotterrail','협동 관측 가이드','e','crewHit/nova',.82,['crew','explosion']],
-    ['core','warlordcore','전장 군주 지휘 코어','l','crowd/crew',.68,['crew','cleave'],[['range',.24],['damage',.20]]],
-
-    // 7) burn (화상 +8)
-    ['barrel','furnacebar','용광로 가열 톱대','r','near/spreadFire',.58,['burn','explosion']],
-    ['muzzle','napalmchain','네이팜 도포 체인','e','crowd/spreadFire',.78,['burn','explosion']],
-    ['magazine','magmamotor','용암 분사 모터','e','fire/nova',.82,['burn','explosion']],
-    ['magazineBase','stoveplate','연탄 화덕 가드','r','kill/spreadFire',.68,['burn','explosion']],
-    ['trigger','arsonlever','방화범 스로틀','r','fire/force',.36,['burn','impact']],
-    ['stock','grillhandle','바비큐 석쇠 핸들','r','near/spreadFire',.64,['burn','explosion']],
-    ['control','backdraft','역화 폭연 제어기','e','fire/echoBlast',.86,['burn','explosion']],
-    ['core','sunforge','태양로 절단 코어','l','fire/meteor',1.02,['burn','explosion'],[['damage',.24]]],
-
-    // 8) chill (냉기 +8)
-    ['barrel','glacierbar','빙하 쇄빙 톱대','r','near/spreadIce',.58,['chill','explosion']],
-    ['muzzle','iciclechain','고드름 절단 체인','e','ice/force',.42,['chill','impact']],
-    ['magazine','cryomotor','액체질소 구동 모터','e','crowd/spreadIce',.78,['chill','cleave'],[['fan',.18]]],
-    ['magazineBase','snowplow','제설기 서리 가드','r','kill/spreadIce',.68,['chill','chassis']],
-    ['trigger','shatterpull','쇄빙 강타 스로틀','r','ice/critShot',.28,['chill','precision']],
-    ['stock','polarhandle','극지 방한 핸들','r','near/spreadIce',.64,['chill']],
-    ['control','hailbox','우박 파쇄 제어기','e','ice/nova',.84,['chill','explosion']],
-    ['core','absolutezero','절대영도 대빙하 코어','l','crowd/spreadIce',.98,['chill','cleave'],[['range',.26],['fan',.24]]],
-
-    // 9) shock (감전 +8)
-    ['barrel','taserbar','고압 테이저 톱대','r','always/arc',.56,['shock']],
-    ['muzzle','voltchain','고전압 방전 체인','e','crowd/arc',.82,['shock','explosion']],
-    ['magazine','teslamotor','테슬라 코일 모터','e','shock/nova',.84,['shock','explosion']],
-    ['magazineBase','jumperpad','악어집게 점퍼 가드','c','near/spreadShock',.56,['shock']],
-    ['trigger','overvolt','과전압 방아쇠','r','shock/critShot',.28,['shock','precision']],
-    ['stock','carbattery','차량 배터리 핸들','c','always/arc',.52,['shock','chassis']],
-    ['control','empbox','EMP 펄스 제어기','e','shock/echoBlast',.88,['shock','explosion']],
-    ['core','zeuscore','제우스 뇌전 절단 코어','l','crowd/arc',1.08,['shock','cleave'],[['range',.26],['rate',.22]]],
-
-    // 10) reaction (상태 연계 +8)
-    ['barrel','chembar','폐화학 드럼 톱대','c','fire/spreadIce',.56,['reaction','chill']],
-    ['muzzle','fusionchain','융합 원소 체인','e','fire/arc',.80,['reaction','shock']],
-    ['magazine','reactormix','원소 반응로 모터','e','shock/spreadIce',.82,['reaction','chill']],
-    ['magazineBase','thermalpad','열충격 파쇄 가드','r','ice/nova',.72,['reaction','explosion']],
-    ['trigger','chainreact','연쇄 반응 트리거','r','fire/echoBlast',.78,['reaction','explosion']],
-    ['stock','alchembutt','연금술 혼합 핸들','r','shock/nova',.74,['reaction','explosion']],
-    ['control','meltdown','열폭주 융합 제어기','e','fire/vortex',.86,['reaction','explosion']],
-    ['core','singularity','원소 특이점 절단 코어','l','crowd/vortex',1.06,['reaction','explosion'],[['damage',.24],['range',.22]]]
+    ['core','warlordcore','전장 군주 지휘 코어','l','crowd/crew',.68,['crew','cleave'],[['range',.24],['damage',.20]]]
   ];
 
   const icons={

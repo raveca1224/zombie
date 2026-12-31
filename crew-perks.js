@@ -110,7 +110,7 @@
       if(id==='count')return label+' +'+value+'대';
       const percent=front?!frontFlat.has(id):rearPercent.has(id);
       const secondsValue=front?id==='grenadeStun':seconds.has(id);
-      const format=Number((Math.abs(value)*(percent?100:id==='halfAngle'?180/Math.PI:1)).toFixed(1));
+      const format=Math.round(Math.abs(value)*(percent?100:id==='halfAngle'?180/Math.PI:1));
       return label+' '+(!front&&value<0?'−':'+')+format+(percent?id==='crit'?'%p':'%':secondsValue?'초':id==='halfAngle'?'°':'');
     }).join(' · ');
   }

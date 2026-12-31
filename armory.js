@@ -25,7 +25,7 @@
     proximity:{name:'PF 근접 파편 뇌관',short:'근접 파편',code:'PF / PROXIMITY',kind:'core',mount:['CORE-DATA','FRAG-DATA'],tags:[],icon:'core',effect:'proximity',desc:'적 가까이에서 기폭해 범위 폭발과 함께 사방으로 파편을 사출합니다.'},
     burn:{name:'INC 소이 탄두',short:'소이 탄두',code:'INC / INCENDIARY',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'burn',desc:'명중한 적에게 3초 동안 지속 화상 피해를 줍니다. 재명중 시 지속 시간을 갱신합니다.'},
     frostburst:{name:'FB 서리 파열 탄두',short:'서리 파열',code:'FB / FROSTBURST',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'frostburst',desc:'직격 지점에 냉기가 퍼져 근처 적의 이동 속도를 낮춥니다.'},
-    stun:{name:'EMP 감전 탄두',short:'감전 탄두',code:'EMP / STUN',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'stun',desc:'1.8초 동안 0.6초 간격으로 적을 멈춥니다. 강화하면 정지 한 번의 길이가 늘어납니다.'},
+    stun:{name:'EMP 감전 탄두',short:'감전 탄두',code:'EMP / STUN',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'stun',desc:'2초 동안 짧은 간격으로 적을 멈춥니다. 강화하면 정지 효과가 늘어납니다.'},
     volley:{name:'V4 일제사격 제어기',short:'일제사격',code:'V4 / SALVO',kind:'control',mount:['PIC-R'],tags:[],icon:'control',effect:'volley',desc:'네 번째 공격마다 단계 수만큼 탄환을 추가 발사합니다. 확산 소염기와 함께 사용할 수 있습니다.'},
     shatter:{name:'SH 쇄빙 탄두',short:'쇄빙 탄두',code:'SH / SHATTER',kind:'payload',mount:['CORE-HEAD','FRAG-HEAD'],tags:[],icon:'payload',effect:'shatter',desc:'냉기에 걸린 적에게 단계당 40%의 추가 직격 피해를 줍니다. 다른 냉기 부품과 조합하세요.'}
   });
@@ -42,19 +42,19 @@
     mag_ram:{name:'IR 충격 실린더 탄창',short:'충격 실린더',code:'IR / RAM',kind:'magazine',color:'#e9a873',baseTag:'MAG-HEAVY',capacityStep:4,reloadStep:.06,feature:'ram',desc:'명중 시 적을 밀고 감전시킵니다.'},
     mag_dense:{name:'PD 압축 급탄 탄창',short:'압축 급탄',code:'PD / DENSE',kind:'magazine',color:'#adc9f2',baseTag:'MAG-COMPACT',capacityStep:-2,reloadStep:-.045,feature:'dense',desc:'탄환이 더 많은 적을 관통합니다.'},
     mag_return:{name:'RK 역급탄 탄창',short:'역급탄',code:'RK / RETURN',kind:'magazine',color:'#dbc992',baseTag:'MAG-BOX',capacityStep:2,reloadStep:.02,feature:'return',critStep:.15,demerit:{damage:-.08},desc:'치명타 시 탄약 +1발'},
-    mag_phase:{name:'PX 한랭 카세트 탄창',short:'한랭 카세트',code:'PX / PHASE',kind:'magazine',color:'#b3dceb',baseTag:'MAG-HEAVY',capacityStep:10,reloadStep:.04,desc:'잔탄 절반 이하 명중 시 주변 냉기'},
-    mag_base_pull:{name:'PL 회수고리',short:'회수고리',code:'PL / PULL LOOP',kind:'magazineBase',color:'#efc584',feature:'recovery',mount:['MAG-BOX','MAG-COMPACT'],capacityStep:0,reloadStep:-.10,reloadRule:'empty',desc:'기본 피해 증가 · 빈 탄창 장전 단축'},
-    mag_base_flip:{name:'FV 교대 래치',short:'교대 래치',code:'FV / FLIP LATCH',kind:'magazineBase',color:'#ecc88d',mount:['MAG-BOX','MAG-HEAVY'],capacityStep:0,reloadStep:-.11,reloadRule:'half',desc:'잔탄 절반 이상 재장전 단축'},
+    mag_phase:{name:'PX 한랭 카세트 탄창',short:'한랭 카세트',code:'PX / PHASE',kind:'magazine',color:'#b3dceb',baseTag:'MAG-HEAVY',capacityStep:10,reloadStep:.04,desc:'탄약 절반 이하일 때 명중 시 주변 냉기'},
+    mag_base_pull:{name:'PL 회수고리',short:'회수고리',code:'PL / PULL LOOP',kind:'magazineBase',color:'#efc584',feature:'recovery',mount:['MAG-BOX','MAG-COMPACT'],capacityStep:0,reloadStep:-.10,reloadRule:'empty',desc:'기본 피해 증가 · 빈 탄창 재장전 단축'},
+    mag_base_flip:{name:'FV 교대 래치',short:'교대 래치',code:'FV / FLIP LATCH',kind:'magazineBase',color:'#ecc88d',mount:['MAG-BOX','MAG-HEAVY'],capacityStep:0,reloadStep:-.11,reloadRule:'half',desc:'탄약 절반 이상일 때 재장전 단축'},
     mag_base_dash:{name:'MS 다발 사격 밑판',short:'다발 사격 밑판',code:'MS / MULTISHOT',kind:'magazineBase',color:'#91dad8',feature:'multishot',capacityStep:0,reloadStep:0,mount:['MAG-BOX','MAG-COMPACT'],desc:'탄환 추가 발사'},
-    mag_base_ram:{name:'BP 충격 완충판',short:'충격 완충판',code:'BP / SHOCK PAD',kind:'magazineBase',color:'#eac389',feature:'pulse',capacityStep:0,reloadStep:.06,mount:['MAG-BOX','MAG-HEAVY'],desc:'빈 탄창 장전 시 충격파'},
-    mag_base_weight:{name:'CW 평형 추 밑판',short:'평형 추',code:'CW / COUNTERWEIGHT',kind:'magazineBase',color:'#b1c7d9',feature:'weight',capacityStep:0,reloadStep:.035,mount:['MAG-BOX','MAG-HEAVY'],desc:'발열 퍼짐 감소'},
+    mag_base_ram:{name:'BP 충격 완충판',short:'충격 완충판',code:'BP / SHOCK PAD',kind:'magazineBase',color:'#eac389',feature:'pulse',capacityStep:0,reloadStep:.06,mount:['MAG-BOX','MAG-HEAVY'],desc:'빈 탄창 재장전 시 충격파'},
+    mag_base_weight:{name:'CW 평형 추 밑판',short:'평형 추',code:'CW / COUNTERWEIGHT',kind:'magazineBase',color:'#b1c7d9',feature:'weight',capacityStep:0,reloadStep:.035,mount:['MAG-BOX','MAG-HEAVY'],desc:'연사 시 탄 퍼짐 감소'},
     mag_base_tracer:{name:'LB 발화 급탄판',short:'발화 급탄판',code:'LB / EMBER BASE',kind:'magazineBase',color:'#f0ad83',feature:'ignition',capacityStep:0,reloadStep:0,mount:['MAG-BOX','MAG-COMPACT','MAG-HEAVY'],desc:'명중 시 화상'},
     trigger_assist:{name:'RA 재장전 보조 트리거',short:'보조 트리거',code:'RA / ASSIST',kind:'trigger',capacityStep:0,reloadStep:-.08,desc:'재장전 단축'},
     trigger_empty:{name:'EB 빈 탄창 연동 트리거',short:'빈 탄창 연동',code:'EB / EMPTY BOLT',kind:'trigger',capacityStep:0,reloadStep:-.16,reloadRule:'empty',desc:'빈 탄창 재장전 단축'},
-    trigger_tactical:{name:'TC 택티컬 트리거',short:'택티컬',code:'TC / TACTICAL',kind:'trigger',capacityStep:0,reloadStep:-.12,reloadRule:'partial',desc:'잔탄 남김 재장전 단축'},
+    trigger_tactical:{name:'TC 택티컬 트리거',short:'택티컬',code:'TC / TACTICAL',kind:'trigger',capacityStep:0,reloadStep:-.12,reloadRule:'partial',desc:'탄약이 남았을 때 재장전 단축'},
     trigger_servo:{name:'SV 서보 트리거',short:'서보 트리거',code:'SV / SERVO',kind:'trigger',capacityStep:-2,reloadStep:-.12,desc:'재장전 단축 · 장탄 감소'},
-    trigger_early:{name:'DR 니트로 대시 트리거',short:'대시 재장전',code:'DR / DASH RELOAD',kind:'trigger',capacityStep:0,reloadStep:0,dashReload:true,desc:'대시 시 즉시 장전'},
-    trigger_active:{name:'AR 퀵볼트 급속 트리거',short:'급속 재장전',code:'AR / ACTIVE RELOAD',kind:'trigger',capacityStep:0,reloadStep:0,activeReload:true,demerit:{reload:.12},desc:'R 구간 적중 시 즉시 장전 · 연사 폭주'}
+    trigger_early:{name:'DR 니트로 대시 트리거',short:'대시 재장전',code:'DR / DASH RELOAD',kind:'trigger',capacityStep:0,reloadStep:0,dashReload:true,desc:'대시 시 즉시 재장전'},
+    trigger_active:{name:'AR 퀵볼트 급속 트리거',short:'급속 재장전',code:'AR / ACTIVE RELOAD',kind:'trigger',capacityStep:0,reloadStep:0,activeReload:true,demerit:{reload:.12},desc:'재장전 타이밍(R) 적중 시 즉시 장전 · 연사 폭주'}
   };
   const BASE_MOUNTS=['MAG-BOX','MAG-COMPACT','MAG-HEAVY'];
   const BASE_BY_MAGAZINE={mag_casket:'MAG-HEAVY',mag_drum:'MAG-HEAVY',mag_surge:'MAG-HEAVY',mag_light:'MAG-COMPACT',mag_stub:'MAG-COMPACT'};
@@ -80,11 +80,11 @@
     return {window:.24+.045*(level-1),rate:.15+.06*(level-1),duration:2+.55*(level-1),cooldown:0};
   }
   const STAT_LABELS={
-    '장탄수':'장탄','집탄 회복':'집탄 회복',
-    '탄 퍼짐 누적':'발열 퍼짐','연사 중 탄 퍼짐 누적':'발열 퍼짐',
+    '장탄수':'장탄','집탄 회복':'탄 퍼짐 회복','집탄':'탄 퍼짐 회복',
+    '탄 퍼짐 누적':'연사 시 탄 퍼짐','연사 중 탄 퍼짐 누적':'연사 시 탄 퍼짐','발열 퍼짐':'연사 시 탄 퍼짐',
     '발사각 오차':'유탄 퍼짐','유탄 발사각 오차':'유탄 퍼짐','연사':'연사'
   };
-  const number=(value,places=2)=>String(Number(value.toFixed(places)));
+  const number=value=>String(Math.round(Number(value)||0)||0);
   const percent=value=>number(value*100)+'%';
   const EXTRA_PROJECTILE_DAMAGE=.55;
   const projectileText=count=>`탄환 +${count}발 (피해 ${percent(EXTRA_PROJECTILE_DAMAGE)})`;
@@ -106,13 +106,13 @@
     const p=MAGAZINE_PARTS[id];if(!p)return '';rank=Math.max(1,Math.min(5,rank));
     if(p.dashReload){
       const scale=dashReloadMultiplier(rank);
-      return `대시 시 즉시 장전 · 대시 쿨 ×${scale}`;
+      return `대시 시 즉시 장전 · 대시 쿨 ×${number(scale)}`;
     }
     if(p.activeReload){
       const timing=activeReloadStats(rank);
-      return `R 구간 적중 시 즉시 장전 · ${timing.duration}초간 연사 +${percent(timing.rate)} · ${demeritText(p.demerit)}`;
+      return `재장전 타이밍(R) 적중 시 즉시 장전 · ${number(timing.duration)}초간 연사 +${percent(timing.rate)} · ${demeritText(p.demerit)}`;
     }
-    const condition={empty:'빈 탄창',partial:'잔탄 남김',half:'잔탄 절반+'}[p.reloadRule];
+    const condition={empty:'빈 탄창',partial:'탄약 남김',half:'탄약 절반 이상'}[p.reloadRule];
     const handling=[
       p.capacityStep?`장탄 ${signed(p.capacityStep*rank,'발')}`:'',
       statText(condition?condition+' 재장전':'재장전',p.reloadStep*rank),
@@ -124,11 +124,11 @@
       dense:`관통 +${magazineEffect.dense(rank)}`,
       return:`치명타 시 탄약 +1발`,
       multishot:projectileText(rank),
-      pulse:`빈 탄창 장전 시 감전 폭발 (반경 ${55+15*rank})`,
-      weight:statText('발열 퍼짐',-.15*rank),
+      pulse:`빈 탄창 재장전 시 감전 폭발 (반경 ${55+15*rank})`,
+      weight:statText('연사 시 탄 퍼짐',-.15*rank),
       ignition:`화상 3초(${percent(magazineEffect.ignition(rank))})`,
       recovery:statText('피해',magazineEffect.recovery(rank)),
-      crewFeed:`장전 시 뒷좌석 장전 −${percent(.28+.14*rank)}`,
+      crewFeed:`재장전 시 승무원 재장전 −${percent(.28+.14*rank)}`,
       beltPierce:`연사 ${Math.max(4,14-2*rank)}발째부터 관통 +${1+Math.floor(rank/2)}`,
       magSplit:`${Math.max(2,5-rank)}발마다 사방 파편 ${2+rank}발 (40%) · ${statText('파편 피해',.18*rank)}`
     }[p.feature];
@@ -136,6 +136,11 @@
     return [effect,...handling,demeritText(p.demerit)].filter(Boolean).join(' · ');
   }
   // Four cartridge components. Stock pieces can be replaced once by a level-up reward.
+  const RETIRED_ELEMENTAL_DUPLICATES=new Set([
+    'frostburst','stun','shatter','mag_phase','mag_base_tracer',
+    'barrel_vented','barrel_fluted','barrel_lumen','scope_ember','scope_frost','scope_arc',
+    'barrel_railbore','muzzle_backdraft','warhead_ember','casing_hoarfrost','propellant_relay','primer_escape','grenadeFuse_trip','scope_halo'
+  ]);
   const AMMO_SLOTS=['ammoHead','ammoCase','ammoPowder','ammoPrimer'];
   const AMMO_PARTS={
     ammo_ball:{name:'FMJ 표준 탄두',short:'표준 탄두',code:'20MM / HEAD',kind:'warhead',mount:['20mm'],tags:[],icon:'payload',desc:'기본 금속 탄두. 레벨업에서 특수 탄두를 고르면 이번 작전 동안 고정됩니다.'},
@@ -151,10 +156,10 @@
     bounce:['RC 도탄 탄피','도탄 탄피','탄환이 명중 후 가까운 다른 적으로 궤도를 바꿉니다. 본탄과 파편에 적용됩니다.'],
     pierce:['AP 관통 탄두','관통 탄두','본탄과 파편에 추가 관통을 적용합니다.'],
     critical:['CRIT 정밀 탄두','정밀 탄두','단계당 15% 확률로 2배 피해를 주는 탄두입니다.'],
-    power:['HV 공명 장약','공명 장약','같은 적에게 1.8초 안에 세 번 직격하면 세 번째 명중에서 공명 충격파가 퍼집니다. 분열 파편도 직격 횟수에 포함됩니다.'],
+    power:['HV 공명 장약','공명 장약','같은 적에게 2초 안에 세 번 직격하면 세 번째 명중에서 공명 충격파가 퍼집니다. 분열 파편도 직격 횟수에 포함됩니다.'],
     range:['AC 가속 장약','가속 장약','본탄과 파편의 탄속과 피해가 증가합니다.'],
     knockback:['KB 충격 장약','충격 장약','명중한 적을 단계당 30만큼 밀어냅니다. 보스에게는 25%만 적용됩니다.'],
-    chain:['ARC 전격 뇌관','전격 뇌관','본탄과 파편 본탄과 파편이 명중하면 주변 적에게 전격이 연결되어 감전을 일으킵니다.'],
+    chain:['ARC 전격 뇌관','전격 뇌관','본탄과 파편이 명중하면 주변 적에게 전격이 연결되어 감전을 일으킵니다.'],
     proximity:['PF 근접 파편 뇌관','근접 파편 뇌관','적 가까이에서 반응해 폭발과 동시에 사방으로 파편을 사출합니다.']
   };
   for(const [id,[name,short,desc]] of Object.entries(descriptions))Object.assign(PARTS[id],{name,short,desc});
@@ -192,9 +197,11 @@
     return part.weapon!=='pistol'&&part.weapon!=='shotgun'&&part.weapon!=='chainsaw';
   }
   class Armory {
-    constructor(inventory,unlocks=[],weapon='rifle',exclusions=[]) {
+    constructor(inventory,unlocks=[],weapon='rifle',exclusions=[],blockedSlots=[]) {
       this.weapon=weapon==='pistol'&&globalThis.IronPistol?'pistol':weapon==='shotgun'&&globalThis.IronShotgun?'shotgun':weapon==='chainsaw'&&globalThis.IronChainsaw?'chainsaw':'rifle';
-      this.layout=layoutFor(this.weapon);
+      this.blockedSlots=new Set(blockedSlots||[]);
+      const rawLayout=layoutFor(this.weapon);
+      this.layout=Object.fromEntries(Object.entries(rawLayout).filter(([id])=>!this.blockedSlots.has(id)));
       this.defaults=this.weapon==='pistol'?IronPistol.defaults:this.weapon==='shotgun'?IronShotgun.defaults:this.weapon==='chainsaw'?IronChainsaw.defaults:DEFAULTS;
       this.exclusions=new Set(globalThis.IronSynergy?.exclusions(exclusions,this.weapon)||[]);
       this.inventory=inventory;this.unlocks=new Set(unlocks);this.ranks={};
@@ -274,6 +281,8 @@
     preferredSlots() {return Object.keys(this.layout);}
     canOffer(id) {
       const part=PARTS[id];
+      // Deduplicated elemental pool: keep 1 crisp attachment per elemental effect (burn, residue, cryo, chain)!
+      if(RETIRED_ELEMENTAL_DUPLICATES.has(id))return false;
       return supports(this.weapon,id)&&!!part.effect&&
         (!(part.quest||globalThis.IronMerchant?.has(id))||this.unlocks.has(id))&&
         !part.synergies?.some(tag=>this.exclusions.has(tag));

@@ -5,12 +5,12 @@
   const SPLIT_DELAY=.08, EXPAND_TIME=.13, RAMP_TIME=.14;
   const COLOSSUS_WIDTH=[0,4.5,11,20,32,46];
   const effects=[
-    ['echo','EC 잔향 사격 제어기','잔향 사격','control',['PIC-R'],'#a3cfee',r=>`0.18초 뒤 잔향탄 +1발 (${percent(.25*r)})`],
-    ['timerSplit','TS 시한 분열 탄피','시한 분열','casing',['20mm','20mm-S'],'#b9d0a2',r=>`명중·0.08초 후 파편 ${2+r}개 (35%)`],
-    ['residue','RF 잿불 탄두','잿불 지대','warhead',['20mm'],'#f5af80',r=>`불바닥 1.6초 (반경 ${38+7*r} · 초당 ${percent(.18*r)} 화상)`],
-    ['expanding','EX 팽창 탄두','팽창','warhead',['20mm'],'#d4b5e4',r=>`탄환 크기 +${percent(bulletWidth(.85,r))} → +${percent(5.5*r)} · 피해 최대 +${percent(.22*r)}`],
+    ['echo','EC 잔향 사격 제어기','잔향 사격','control',['PIC-R'],'#a3cfee',r=>`발사 직후 추가탄 +1발 (${percent(.25*r)})`],
+    ['timerSplit','TS 시한 분열 탄피','시한 분열','casing',['20mm','20mm-S'],'#b9d0a2',r=>`명중 직후 파편 ${2+r}개 (35%)`],
+    ['residue','RF 잿불 탄두','잿불 지대','warhead',['20mm'],'#f5af80',r=>`불바닥 2초 (반경 ${38+7*r} · 초당 ${percent(.18*r)} 화상)`],
+    ['expanding','EX 팽창 탄두','팽창','warhead',['20mm'],'#d4b5e4',r=>`멀리 날아갈수록 탄 크기 +${percent(bulletWidth(.85,r))}→+${percent(5.5*r)} · 피해 최대 +${percent(.22*r)}`],
     ['colossus','CL 40mm 초거대 탄두','초거대','warhead',['20mm'],'#ffd188',r=>`탄환 크기 +${percent(COLOSSUS_WIDTH[Math.min(5,r)])}`],
-    ['ramp','RA 점증 연소 장약','점증 연소','propellant',['20mm'],'#e0b58a',r=>`비행 가속 최대 +${percent(.35*r)} · 피해 +${percent(.08*r)}→+${percent(.24*r)}`],
+    ['ramp','RA 점증 연소 장약','점증 연소','propellant',['20mm'],'#e0b58a',r=>`멀리 날아갈수록 탄속 최대 +${percent(.35*r)} · 피해 +${percent(.08*r)}→+${percent(.24*r)}`],
     ['deathNova','DN 유폭 기폭 뇌관','사후 기폭','primer',['20mm'],'#e0a3b0',r=>`처치 시 폭발 (반경 ${50+12*r} · ${percent(.35*r)})`]
   ];
   for(const [id,name,short,kind,mount,color,detail] of effects){
@@ -32,12 +32,12 @@
   stocks.forEach(([id,name,short,stockData,color],variant)=>{
     const detail=(r,weapon)=>{
       const data=weapon==='pistol'&&pistolStocks[id]||stockData;
-      if(data.crewMark)return `치명타 시 뒷좌석 집중 표식 ${number(2+r*.75)}초 (+${percent(.16+.12*r)}) · ${statText('치확',data.crit*r)}`;
+      if(data.crewMark)return `치명타 시 승무원 집중 표식 ${number(2+r*.75)}초 (아군 피해 +${percent(.16+.12*r)}) · ${statText('치확',data.crit*r)}`;
       if(data.killRecovery)return `처치 시 탄 퍼짐 −${percent(.15*r)}p${data.crit?' · '+statText('치확',data.crit*r):''}`;
       return [
         statText('탄 퍼짐',(data.spread||1)**r-1),
-        statText('발열 퍼짐',(data.heat||1)**r-1),
-        statText('집탄',(data.recovery||0)*r),
+        statText('연사 시 탄 퍼짐',(data.heat||1)**r-1),
+        statText('탄 퍼짐 회복',(data.recovery||0)*r),
         statText('재장전',(data.reload||1)**r-1),
         statText('치확',(data.crit||0)*r),
         statText('탄 크기',bulletWidth(data.width||0,r))

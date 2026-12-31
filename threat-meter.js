@@ -153,7 +153,7 @@
             `<span class="threat-lv" data-th="lv">Lv.1</span>` +
             `<strong class="threat-name" data-th="name">안전</strong>` +
           `</div>` +
-          `<div class="threat-bonus" data-th="bonus">탈출 ×1.40</div>` +
+          `<div class="threat-bonus" data-th="bonus">탈출 ×1</div>` +
         `</div>` +
         `<div class="threat-viewport" aria-label="오른쪽에서 왼쪽으로 흐르는 실시간 위험도 테이프">` +
           `<div class="threat-tape" data-th="tape">${segs.join('')}</div>` +
@@ -164,8 +164,8 @@
           `<div class="threat-flow-arrows" data-th="arrows" aria-hidden="true">‹‹</div>` +
         `</div>` +
         `<div class="threat-telemetry">` +
-          `<span class="th-driver th-time" data-th="time" title="경과 시간에 따른 기본 위험도 상승">시간 1.00×</span>` +
-          `<span class="th-driver th-speed" data-th="speed" title="현재 이동 속도에 따른 추가 위험도 가속">이속 0 (+0.00×)</span>` +
+          `<span class="th-driver th-time" data-th="time" title="경과 시간에 따른 기본 위험도 상승">시간 1×</span>` +
+          `<span class="th-driver th-speed" data-th="speed" title="현재 이동 속도에 따른 추가 위험도 가속">이속 0 (+0×)</span>` +
         `</div>`;
 
       this.lvEl = this.el.querySelector('[data-th="lv"]');
@@ -205,8 +205,8 @@
       }
 
       const bonusText = onCity
-        ? `탈출 ×${extractBonus(meter).toFixed(2)}`
-        : `공세 ×${spawnPressure(meter).toFixed(2)}`;
+        ? `탈출 ×${Math.round(extractBonus(meter))}`
+        : `공세 ×${Math.round(spawnPressure(meter))}`;
       if (this.lastBonusText !== bonusText) {
         this.lastBonusText = bonusText;
         this.bonusEl.textContent = bonusText;
@@ -217,13 +217,13 @@
       const speedRel = (G.threatSpeedRate || 0) / BASE_TIME_RATE;
       const spdPx = Math.round(G.threatCurSpeed || 0);
 
-      const timeText = `시간 ${timeMult.toFixed(2)}×`;
+      const timeText = `시간 ${Math.round(timeMult)}×`;
       if (this.lastTimeText !== timeText) {
         this.lastTimeText = timeText;
         this.timeEl.textContent = timeText;
       }
 
-      const speedText = `이속 ${spdPx} (+${speedRel.toFixed(2)}×)`;
+      const speedText = `이속 ${spdPx} (+${Math.round(speedRel)}×)`;
       if (this.lastSpeedText !== speedText) {
         this.lastSpeedText = speedText;
         this.speedEl.textContent = speedText;

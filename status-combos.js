@@ -18,7 +18,7 @@
   };
   const descriptions={
     chillFan:r=>`냉기 적 명중 시 후방 파편 ${r+1}발 (${percent(fanDamage(r))}) · ${demeritText(coreDemerits.chillFan)}`,
-    heatBurst:r=>`화상 적 명중 시 화상 ${heatSeconds(r).toFixed(2)}초 소모 → 160% 즉시 폭쇄 · ${demeritText(coreDemerits.heatBurst)}`,
+    heatBurst:r=>`화상 적 명중 시 화상 ${Math.round(heatSeconds(r))}초 소모 → 160% 즉시 폭쇄 · ${demeritText(coreDemerits.heatBurst)}`,
     iceWave:r=>`냉기 적 처치 시 충격파 (반경 ${iceRadius(r)} · ${percent(iceDamage(r))})`,
     overload:r=>`화상+감전 적 명중 시 과부하 폭발 (반경 ${arcRadius(r)} · ${percent(arcDamage(r))}) · ${demeritText(coreDemerits.overload)}`,
     spreadBurn:r=>`근거리 화상 적 생존 시 주변 ${r}명 화상 전이 · ${demeritText(coreDemerits.spreadBurn)}`,

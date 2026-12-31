@@ -4,30 +4,26 @@
   const catalogs={
     rifle:{name:'소총',parts:[
       // rare
-      'barrel_howitzer', 'barrel_ceramic', 'barrel_lumen', 'barrel_match',
-      'burst', 'casing_thermite', 'contact_frost', 'control_overclock',
-      'core_rime', 'critical', 'echo', 'expanding',
-      'fuse_arc', 'fuse_ember', 'gl_he', 'gl_incendiary',
-      'grip_sleet', 'knockback', 'latch_arc', 'latch_heat',
-      'lens_arc', 'lens_ember', 'lens_frost', 'mag_return',
-      'muzzle_cone', 'pad_ember', 'pad_frost',
+      'barrel_howitzer', 'barrel_ceramic', 'barrel_match',
+      'burst', 'control_overclock',
+      'critical', 'echo', 'expanding',
+      'gl_he', 'gl_incendiary',
+      'knockback', 'mag_return',
+      'muzzle_cone',
       'pierce', 'proximity', 'scope_assault',
-      'stun',
       // epic
-      'barrel_cold', 'barrel_fluted', 'barrel_railbore', 'baseLatch_foundry', 'casing_cinderwake',
-      'chain', 'control_singularity', 'core_glacier',
-      'explosive', 'gl_chamber_punch', 'gl_liner_arc', 'gl_modular', 'gl_twin',
-      'grenadeFuse_cryoseed',
+      'barrel_cold', 'baseLatch_foundry',
+      'control_singularity',
+      'explosive', 'gl_chamber_punch', 'gl_modular', 'gl_twin',
       'mag_base_ram', 'mag_surge', 'multi', 'muzzle_splitfan', 'primer_supernova',
-      'scope_frost', 'scope_precision', 'shatter', 'stock_kite',
-      'trigger_staticguard', 'triggerContact_backdraft', 'volley',
+      'scope_precision', 'stock_kite',
+      'volley',
       'warhead_blackhole', 'warhead_planetoid',
       // legendary
       'colossus', 'core_overload',
       'deathNova', 'gl_chamber_boost',
       'mag_base_pull',
-      'muzzle_aurora', 'power', 'primer_tricolour',
-      'scope_halo'
+      'muzzle_aurora', 'power'
     ]},
     shotgun:{name:'샷건',parts:[]},
     chainsaw:{name:'전기톱',parts:[]}

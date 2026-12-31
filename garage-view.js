@@ -194,7 +194,7 @@
         return `<div class="trailer-slot-card${isSel?' is-selected':''}">
           <div class="trailer-slot-top"><span class="trailer-slot-num">BAY 0${i+1}</span>${isSel?'<span class="trailer-slot-pill equipped">★ 출격 장착</span>':`<span class="trailer-slot-pill" style="border-color:${rar.border};color:${rar.color};background:${rar.bg}">${rar.label}</span>`}</div>
           <div class="trailer-slot-name" style="color:${isSel?'#ffd98a':rar.color}">${spec.name}</div>
-          <div class="trailer-slot-meta">${spec.cols}×${spec.rows} · 적재 ${gs.count}개 (${gs.used}/${gs.total}칸) · ${gs.weight.toFixed(1)}kg</div>
+          <div class="trailer-slot-meta">${spec.cols}×${spec.rows} · 적재 ${gs.count}개 (${gs.used}/${gs.total}칸) · ${Math.round(gs.weight)}kg</div>
           <div class="trailer-slot-actions">
             <button type="button" class="${isSel?'select-off':'select-go'}" data-garage-trailer-select="${i}">${isSel?'장착 해제':'출격 선택'}</button>
             <button type="button" data-garage-trailer-open="${i}">내부 + 창고 열기</button>

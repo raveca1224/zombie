@@ -44,8 +44,8 @@
   const escape=text=>String(text??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const compact=n=>{
     const v=Math.max(0,Number(n)||0);
-    if(v>=1e6)return (v/1e6).toFixed(2)+'M';
-    if(v>=1e4)return (v/1e3).toFixed(1)+'K';
+    if(v>=1e6)return Math.round(v/1e6)+'M';
+    if(v>=1e4)return Math.round(v/1e3)+'K';
     if(v>=1e3)return Math.round(v).toLocaleString();
     return String(Math.round(v));
   };

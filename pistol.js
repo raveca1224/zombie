@@ -102,7 +102,9 @@
       ['anvil','모루 타격 탄두','e','elite/force',.31],
       ['bloom','꽃잎 산개 탄두','e','critical/splinters',.37],
       ['hammer','분쇄 철퇴 탄두','l','critical/nova',.88],
-      ['burst','충격 기폭 탄두','c','always/nova',.28]
+      ['burst','충격 기폭 탄두','c','always/nova',.28],
+      ['inc','소이 화상 탄두','r','always/burn',.42],
+      ['cryo','냉각 동상 탄두','r','always/chill',.46]
     ],
     casing:[
       ['smooth','매끈 대구경 탄피','c',[['rate',.10],['width',.65]]],
@@ -118,14 +120,16 @@
       ['primer','경량 순압 장약','r','reloadShot/velocityShot',.33],
       ['reserve','잔량 증압 장약','r','low/force',.17],
       ['spear','급속 분기 장약','e',[['projectiles',1],['velocity',.09]]],
-      ['coil','압축 파쇄 장약','l','emptyReload/nova',.92]
+      ['coil','압축 파쇄 장약','l','emptyReload/nova',.92],
+      ['napalm','네이팜 화염 장약','e','always/spreadFire',.58]
     ],
     primer:[
       ['clean','초치명 균일 뇌관','c',[['crit',.18]]],
       ['mark','인계 신호 뇌관','r','critical/mark',.25],
       ['surge','파괴 반향 뇌관','r','kill/nova',.28],
       ['break','이차 충격 뇌관','e','kill/echoBlast',.53],
-      ['breach','관문 돌파 뇌관','l','boss/echo',.65]
+      ['breach','관문 돌파 뇌관','l','boss/echo',.65],
+      ['arc','전격 연쇄 뇌관','e','always/arc',.62]
     ],
     core:[
       ['sync','분대 합주 코어','r','crewHit/force',.23],
@@ -347,15 +351,15 @@
 
   function enhancerDetail(e,rank=1){
     const r=Math.max(1,Math.min(5,rank)),lines=[];
-    if(e.twinPod)lines.push('전 피규어 드론 쌍열 강화 사격');
-    if(e.dmgBonus)lines.push(`전 드론 화력 +${percent(e.dmgBonus*r)}`);
-    if(e.rateBonus)lines.push(`전 드론 연사 +${percent(e.rateBonus*r)}`);
-    if(e.speedBonus)lines.push(`전 드론 비행속도 +${percent(e.speedBonus*r)}`);
-    if(e.rangeBonus)lines.push(`전 드론 작전 반경 +${percent(e.rangeBonus*r)}`);
-    if(e.critBonus)lines.push(`전 드론 치확 +${percent(e.critBonus*r)}p`);
-    if(e.focusBonus)lines.push(`표적 집중 피해 +${percent(e.focusBonus*r)}`);
-    if(e.splashBonus)lines.push(`전 드론 폭발·충격 반경 +${percent(e.splashBonus*r)}`);
-    if(e.pierceBonus)lines.push(`전 드론 관통 +${e.pierceBonus+Math.floor((r-1)/2)}`);
+    if(e.twinPod)lines.push('모든 드론 2연장 강화 사격');
+    if(e.dmgBonus)lines.push(`모든 드론 공격력 +${percent(e.dmgBonus*r)}`);
+    if(e.rateBonus)lines.push(`모든 드론 연사 +${percent(e.rateBonus*r)}`);
+    if(e.speedBonus)lines.push(`모든 드론 이동속도 +${percent(e.speedBonus*r)}`);
+    if(e.rangeBonus)lines.push(`모든 드론 공격 사거리 +${percent(e.rangeBonus*r)}`);
+    if(e.critBonus)lines.push(`모든 드론 치확 +${percent(e.critBonus*r)}p`);
+    if(e.focusBonus)lines.push(`집중 표적 피해 +${percent(e.focusBonus*r)}`);
+    if(e.splashBonus)lines.push(`모든 드론 폭발 범위 +${percent(e.splashBonus*r)}`);
+    if(e.pierceBonus)lines.push(`모든 드론 관통 +${e.pierceBonus+Math.floor((r-1)/2)}`);
     return lines.join(' · ');
   }
 

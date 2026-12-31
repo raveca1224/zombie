@@ -11,7 +11,7 @@
       branches:[
         {
           id:'thermal_vent',name:'열기 방출형',
-          summary:'과열 폭발 시 360° 화염 탄환 12발 + 소이 장판 생성, 폭발 피해 ×1.8.',
+          summary:'과열 폭발 시 360° 화염 탄환 12발 + 소이 장판 생성, 폭발 피해 ×2.',
           mods:{ventRing:12,ventField:true,ventDamage:3.8,ventRadius:155},
           finals:[
             {id:'solar_flare',name:'태양 플레어',summary:'과열 폭발 반경 2배 + 화면 내 화상 적 전원 즉시 점화 폭쇄!',mods:{ventRadius:240,ventDamage:5.4,solarDetonate:true}},
@@ -31,7 +31,7 @@
     },
     {
       id:'grenade_gun',name:'유탄포 개조',icon:'◉',color:'#f59c52',
-      summary:'총알 대신 폭발 유탄 발사 (피해 ×2.3 · 반경 80).',
+      summary:'총알 대신 폭발 유탄 발사 (피해 ×2).',
       tradeoff:'연사 속도 −60%',
       mods:{grenadeCannon:true,rateMult:.40,gcDamageMult:2.3,gcRadius:80,gcSpeed:.58,gcColor:'#f59c52'},
       branches:[
@@ -49,7 +49,7 @@
           summary:'연사 패널티 완화(−48%) · 탄속 +45% · 보스·강한 적 피해 +75% · 반경 +30%.',
           mods:{rateMult:.52,gcSpeed:.84,gcBossMult:1.75,gcRadius:104,gcDamageMult:2.7},
           finals:[
-            {id:'gg_nuke',name:'전술 핵포탄',summary:'연사 −75% · 대신 반경 210 · 피해 ×6.2 초대형 전술 폭발!',mods:{rateMult:.25,gcRadius:210,gcDamageMult:6.2,gcNuke:true,gcColor:'#ff6e54'}},
+            {id:'gg_nuke',name:'전술 핵포탄',summary:'연사 −75% · 대신 피해 ×6 초대형 전술 폭발!',mods:{rateMult:.25,gcRadius:210,gcDamageMult:6.2,gcNuke:true,gcColor:'#ff6e54'}},
             {id:'gg_autocannon',name:'기관유탄포',summary:'연사 −30% · 3발마다 고속 유탄 3연발 일제 발사!',mods:{rateMult:.70,gcBurstEvery:3,gcBurstCount:3,gcDamageMult:2.1,gcRadius:88}}
           ]
         }
@@ -63,7 +63,7 @@
       branches:[
         {
           id:'siege_plow',name:'공성 쇄도형',
-          summary:'대시 중 연쇄 지진 충격파 3회 발생 · 충돌 처치 시 체력 0.5 회복.',
+          summary:'대시 중 연쇄 지진 충격파 3회 발생 · 충돌 처치 시 체력 1 회복.',
           mods:{ramQuakes:true,ramHeal:.5,ramMult:5.5},
           finals:[
             {id:'titan_charge',name:'타이탄 쇄도',summary:'대시 중 완전 무적 + 이동 경로에 거대 화염 균열 폭발 · 보스 충돌 피해 ×3 추가!',mods:{dashFireTrail:true,bossRamMult:3,ramMult:7.5}},
@@ -83,7 +83,7 @@
     },
     {
       id:'elemental',name:'원소 융합로',icon:'✦',color:'#82e8c0',
-      summary:'상태이상·원소 반응 피해 ×1.8 · 매 3발마다 화상/냉기/감전 순환 부여.',
+      summary:'상태이상·원소 반응 피해 ×2 · 매 3발마다 화상/냉기/감전 순환 부여.',
       tradeoff:'본탄 직격 피해 −20%',
       mods:{statusMult:1.8,cycleElementEvery:3,damageMult:.80},
       branches:[
@@ -93,12 +93,12 @@
           mods:{fusionBlast:true,fusionDmg:2.2,fusionRadius:135,fusionCd:.75},
           finals:[
             {id:'supernova_core',name:'초신성 융합',summary:'3종 상태이상 동시 부여 시 화면을 흔드는 초신성 폭발(반경 225, 피해 450%) + 3중 전염!',mods:{supernova:true,fusionDmg:4.5,fusionRadius:225}},
-            {id:'chain_plague',name:'원소 역병 전파',summary:'원소 폭발 발생 시 주변 5명에게 모든 상태이상이 연쇄 전파 + 지속시간 ×1.6!',mods:{plagueSpread:5,ailmentDurMult:1.6,fusionCd:.45}}
+            {id:'chain_plague',name:'원소 역병 전파',summary:'원소 폭발 발생 시 주변 5명에게 모든 상태이상이 연쇄 전파 + 지속시간 ×2!',mods:{plagueSpread:5,ailmentDurMult:1.6,fusionCd:.45}}
           ]
         },
         {
           id:'storm_weaver',name:'폭풍 소환사',
-          summary:'주변 상태이상 적에게 1.2초마다 낙뢰·화염기둥·서리파동이 자동 낙하!',
+          summary:'주변 상태이상 적에게 1초마다 낙뢰·화염기둥·서리파동이 자동 낙하!',
           mods:{autoStormEvery:1.2,autoStormDmg:2.0},
           finals:[
             {id:'tempest_domain',name:'영구 폭풍 영역',summary:'차량 주위에 상시 회전하는 화염·냉기·전격 3원소 오라 전개!',mods:{tempestAura:true,tempestRadius:155,autoStormEvery:.85}},
@@ -109,13 +109,13 @@
     },
     {
       id:'commander',name:'지휘관 교향곡',icon:'♛',color:'#9fb8ff',
-      summary:'뒷좌석 승무원 공격속도 ×1.7 · 승무원 피해 ×1.45 · 자율 지원 드론 1기 상시 동행.',
+      summary:'뒷좌석 승무원 공격속도 ×2 · 승무원 피해 ×1 · 자율 지원 드론 1기 상시 동행.',
       tradeoff:'본탄 직격 피해 −25%',
       mods:{crewRateMult:1.7,crewDmgMult:1.45,escortDrones:1,damageMult:.75},
       branches:[
         {
           id:'tactical_squad',name:'화력 편대 지휘',
-          summary:'플레이어 명중 시 승무원 쿨타임 실시간 단축 + 지원 드론 화력 ×1.6.',
+          summary:'플레이어 명중 시 승무원 쿨타임 실시간 단축 + 지원 드론 화력 ×2.',
           mods:{hitCrewCd:.12,droneDmgMult:1.6,crewRateMult:2.0},
           finals:[
             {id:'grand_salvo',name:'총력 일제 사격',summary:'5초마다 모든 승무원과 드론이 3배 피해 과충전 일제 포화 동시 발사!',mods:{grandSalvoEvery:5,grandSalvoMult:3}},
@@ -124,18 +124,18 @@
         },
         {
           id:'vanguard_link',name:'선봉 공명 링크',
-          summary:'승무원이 맞힌 적을 플레이어가 쏘면 공명 2.8배 치명타 폭발!',
+          summary:'승무원이 맞힌 적을 플레이어가 쏘면 공명 3배 치명타 폭발!',
           mods:{vanguardCritMult:2.8,vanguardBlast:true},
           finals:[
             {id:'synchronized_beam',name:'공명 협동 광선',summary:'승무원/드론이 공격할 때마다 플레이어에서 같은 표적으로 협동 전격 광선 발사!',mods:{syncBeam:true,crewDmgMult:2.1}},
-            {id:'field_fortress',name:'이동 요새',summary:'최대 체력 +25 · 초당 체력 재생 +0.9 · 8초마다 자동 에너지 방벽 전개!',mods:{fortressHp:25,fortressRegen:.9,fortressShieldEvery:8}}
+            {id:'field_fortress',name:'이동 요새',summary:'최대 체력 +25 · 초당 체력 재생 +1 · 8초마다 자동 에너지 방벽 전개!',mods:{fortressHp:25,fortressRegen:.9,fortressShieldEvery:8}}
           ]
         }
       ]
     },
     {
       id:'vampire',name:'혈전 버서커',icon:'❖',color:'#f06c7a',
-      summary:'8처치마다 체력 1 회복 · 잃은 체력 1%당 피해 +1.2% · 근거리(230) 피해 +45%.',
+      summary:'8처치마다 체력 1 회복 · 잃은 체력 1%당 피해 +1% · 근거리(230) 피해 +45%.',
       tradeoff:'원거리(340+) 피해 −15%',
       mods:{leechKills:8,missingHpDmg:1.2,closeBonus:.45,farPenalty:.85},
       branches:[
@@ -202,7 +202,7 @@
         },
         {
           id:'mine_layer',name:'지뢰 매설가',
-          summary:'이동 시 0.7초마다 고폭 지뢰 자동 매설 · 기폭 시 주변 적을 끌어당겨 폭발!',
+          summary:'이동 시 1초마다 고폭 지뢰 자동 매설 · 기폭 시 주변 적을 끌어당겨 폭발!',
           mods:{mineEvery:.7,minePull:true,mineMax:12},
           finals:[
             {id:'gravity_mines',name:'블랙홀 지뢰',summary:'지뢰가 주변 적을 강력하게 블랙홀 흡인한 뒤 초대형 폭발(반경 165)!',mods:{blackHoleMines:true,mineRadius:165,blastMult:1.9}},
@@ -219,10 +219,10 @@
       branches:[
         {
           id:'time_echo',name:'잔상 메아리',
-          summary:'발사한 모든 공격이 0.45초 뒤 같은 궤적으로 시간 잔상 1회 추가 재현(피해 75%)!',
+          summary:'발사한 모든 공격이 직후 같은 궤적으로 시간 잔상 1회 추가 재현(피해 75%)!',
           mods:{echoCount:1,echoDelay:.45,echoPower:.75},
           finals:[
-            {id:'triple_echo',name:'삼중 시간 분신',summary:'시간 잔상이 2회 연속 재현(피해 85%) + 치명타 시 적 0.5초 시간 정지!',mods:{echoCount:2,echoDelay:.28,echoPower:.85,critFreeze:.5}},
+            {id:'triple_echo',name:'삼중 시간 분신',summary:'시간 잔상이 2회 연속 재현(피해 85%) + 치명타 시 적 1초 시간 정지!',mods:{echoCount:2,echoDelay:.28,echoPower:.85,critFreeze:.5}},
             {id:'echo_detonation',name:'시간 붕괴',summary:'잔상에 3회 맞은 적에게 그동안 받은 피해의 60%를 즉시 시공간 폭발!',mods:{echoCollapse:true,echoCollapseMult:.60}}
           ]
         },
@@ -242,13 +242,13 @@
   const SHOTGUN_TREE=[
     {
       id:'sg_slug',name:'철갑 대포 슬러그',icon:'◈',color:'#f2b866',
-      summary:'산탄을 1발 초대형 철갑 포탄으로 압축! 피해 ×9.0 · 탄 크기 +220% · 관통 +6 · 사거리 ×2.',
+      summary:'산탄을 1발 초대형 철갑 포탄으로 압축! 피해 ×9 · 탄 크기 +220% · 관통 +6 · 사거리 ×2.',
       tradeoff:'산탄 확산 제거 (단발 거포 특화)',
       mods:{sgSlug:true,damageMult:9.0,sgWidthBonus:2.2,sgPierce:6,sgRangeMult:2.0},
       branches:[
         {
           id:'sg_rail_slug',name:'레일 슬러그포',
-          summary:'탄속 ×1.8 · 매 격발마다 직선 관통 고출력 레일 빔 동시 발사!',
+          summary:'탄속 ×2 · 매 격발마다 직선 관통 고출력 레일 빔 동시 발사!',
           mods:{sgSpeedMult:1.8,sgRailEvery:1,sgRailDmg:2.0,sgRailWidth:30},
           finals:[
             {id:'sg_orbital_slug',name:'궤도 천공탄',summary:'2발마다 폭 52 초대형 오메가 레일 빔(피해 380%) + 경로 감전!',mods:{sgRailOmega:2,sgRailWidth:52,sgRailDmg:3.8}},
@@ -274,7 +274,7 @@
       branches:[
         {
           id:'sg_hellfire_cone',name:'지옥불 화염파',
-          summary:'전방 화염 폭발 반경 ×1.6 · 화상 적 직격 피해 +70%!',
+          summary:'전방 화염 폭발 반경 ×2 · 화상 적 직격 피해 +70%!',
           mods:{sgFireConeMult:1.6,sgBurnDirectMult:.70,blastMult:1.4},
           finals:[
             {id:'sg_solar_pump',name:'태양열 펌프포',summary:'화상 적 처치 시 화면 내 주변 화상 적 전원 연쇄 폭쇄!',mods:{solarDetonate:true,sgBurnDirectMult:1.0}},
@@ -309,7 +309,7 @@
         },
         {
           id:'sg_pointblank',name:'영거리 분쇄총',
-          summary:'사거리 −30% 대신 근거리(210) 피해 ×2.2 + 극강 넉백!',
+          summary:'사거리 −30% 대신 근거리(210) 피해 ×2 + 극강 넉백!',
           mods:{sgRangeMult:.70,closeBonus:1.20,sgKnockback:2.5},
           finals:[
             {id:'sg_shockwave_cone',name:'음속 충격 나팔',summary:'격발할 때마다 전방 반경 175 초대형 충격파 폭발 동시 발생!',mods:{sgFireShockwave:175,sgFireShockwaveDmg:2.2}},
@@ -320,7 +320,7 @@
     },
     {
       id:'sg_flak',name:'대공 집속 파편포',icon:'◉',color:'#f59c52',
-      summary:'모든 산탄이 명중 또는 사거리 끝에서 공중 폭발(반경 68)하는 대공 유탄탄으로 변형!',
+      summary:'모든 산탄이 명중 또는 사거리 끝에서 공중 폭발하는 대공 유탄탄으로 변형!',
       tradeoff:'탄속 −18%',
       mods:{sgFlak:true,sgFlakRadius:68,sgFlakDmg:.75,sgSpeedMult:.82},
       branches:[
@@ -330,7 +330,7 @@
           mods:{sgFlakCluster:2,sgFlakRadius:85,blastMult:1.35},
           finals:[
             {id:'sg_carpet_flak',name:'하늘 융단폭격',summary:'자탄 4발 + 반경 +45% + 착탄 지점 3초 소이 불바닥!',mods:{sgFlakCluster:4,sgFlakRadius:102,sgFlakNapalm:true}},
-            {id:'sg_nuke_shell',name:'전술 12G 핵산탄',summary:'산탄 3발로 압축 대신 각 발이 반경 185 · 피해 ×2.6 전술 핵폭발!',mods:{sgNukeShell:3,sgFlakRadius:185,damageMult:2.6,sgFlakDmg:1.0}}
+            {id:'sg_nuke_shell',name:'전술 12G 핵산탄',summary:'산탄 3발로 압축 대신 각 발이 반경 185 · 피해 ×3 전술 핵폭발!',mods:{sgNukeShell:3,sgFlakRadius:185,damageMult:2.6,sgFlakDmg:1.0}}
           ]
         },
         {
@@ -364,7 +364,7 @@
           summary:'산탄이 사거리 내 적을 자동 추적하는 유도 번개탄으로 진화!',
           mods:{sgArcHoming:true,sgTeslaChain:4,sgRangeMult:1.25},
           finals:[
-            {id:'sg_storm_pillar',name:'폭풍 피뢰침',summary:'감전 적 처치 시 주변 5명에게 벼락 연쇄 전파 + 지속시간 ×1.6!',mods:{plagueSpread:5,ailmentDurMult:1.6,autoStormEvery:.9,autoStormDmg:2.0}},
+            {id:'sg_storm_pillar',name:'폭풍 피뢰침',summary:'감전 적 처치 시 주변 5명에게 벼락 연쇄 전파 + 지속시간 ×2!',mods:{plagueSpread:5,ailmentDurMult:1.6,autoStormEvery:.9,autoStormDmg:2.0}},
             {id:'sg_rail_arc',name:'플라즈마 아크빔',summary:'매 격발마다 전방 3갈래 관통 번개 광선 동시 방출!',mods:{sgArcBeams:3,sgRailDmg:1.65}}
           ]
         }
@@ -398,13 +398,13 @@
     },
     {
       id:'sg_recoil',name:'반동 추진 로켓샷건',icon:'⟁',color:'#f08e5a',
-      summary:'부스터 쿨 −45% · 대시 충돌 피해 ×4.5 · 대시 종료 시 충격파 & 다음 산탄 피해 ×2!',
+      summary:'부스터 쿨 −45% · 대시 충돌 피해 ×5 · 대시 종료 시 충격파 & 다음 산탄 피해 ×2!',
       tradeoff:'초공격적 근접 돌진 특화',
       mods:{dashCdMult:.55,ramMult:4.5,dashEndNova:true,dashNovaRadius:145,dashNovaDmg:2.6,sgDashDoubleShot:2.0},
       branches:[
         {
           id:'sg_juggernaut',name:'돌격 파쇄 샷건',
-          summary:'대시 중 지진 충격파 3연쇄 · 충돌 처치 시 체력 0.6 회복!',
+          summary:'대시 중 지진 충격파 3연쇄 · 충돌 처치 시 체력 1 회복!',
           mods:{ramQuakes:true,ramHeal:.6,ramMult:6.0},
           finals:[
             {id:'sg_ram_reset',name:'무한 돌격 샷건',summary:'대시 1회에 3처치 시 부스터 즉시 초기화 + 반경 195 대폭발!',mods:{ramResetKills:3,dashNovaRadius:195,dashNovaDmg:4.0}},
@@ -424,7 +424,7 @@
     },
     {
       id:'sg_vampire',name:'도살자 혈전 샷건',icon:'❖',color:'#f06c7a',
-      summary:'6처치마다 체력 1 회복 · 잃은 체력 1%당 피해 +1.4% · 근거리(240) 피해 +55%!',
+      summary:'6처치마다 체력 1 회복 · 잃은 체력 1%당 피해 +1% · 근거리(240) 피해 +55%!',
       tradeoff:'원거리(320+) 피해 −15%',
       mods:{leechKills:6,missingHpDmg:1.4,closeBonus:.55,farPenalty:.85},
       branches:[
@@ -450,26 +450,26 @@
     },
     {
       id:'sg_squad',name:'분대 지원 브리처',icon:'♛',color:'#9fb8ff',
-      summary:'뒷좌석 승무원 공격속도 ×1.8 · 피해 ×1.5 · 자율 지원 드론 1기 상시 동행!',
+      summary:'뒷좌석 승무원 공격속도 ×2 · 피해 ×2 · 자율 지원 드론 1기 상시 동행!',
       tradeoff:'본탄 직격 피해 −20%',
       mods:{crewRateMult:1.8,crewDmgMult:1.5,escortDrones:1,damageMult:.80},
       branches:[
         {
           id:'sg_breach_squad',name:'돌입 분대 지휘',
-          summary:'산탄 명중마다 승무원 쿨타임 실시간 단축 + 지원 드론 화력 ×1.7!',
+          summary:'산탄 명중마다 승무원 쿨타임 실시간 단축 + 지원 드론 화력 ×2!',
           mods:{hitCrewCd:.14,droneDmgMult:1.7,crewRateMult:2.1},
           finals:[
-            {id:'sg_full_salvo',name:'전원 일제 브리칭',summary:'4.5초마다 모든 승무원·드론이 3배 피해 과충전 일제 포화!',mods:{grandSalvoEvery:4.5,grandSalvoMult:3}},
+            {id:'sg_full_salvo',name:'전원 일제 브리칭',summary:'5초마다 모든 승무원·드론이 3배 피해 과충전 일제 포화!',mods:{grandSalvoEvery:4.5,grandSalvoMult:3}},
             {id:'sg_drone_swarm',name:'샷건 드론 편대',summary:'차량 주위를 호위하며 자동 사격·폭격하는 전술 드론 3기 상시 전개!',mods:{escortDrones:3,droneDmgMult:2.2}}
           ]
         },
         {
           id:'sg_mark_breach',name:'협동 표적 파쇄',
-          summary:'승무원이 맞힌 적에게 샷건 명중 시 ×3.0 공명 치명타 폭발!',
+          summary:'승무원이 맞힌 적에게 샷건 명중 시 ×3 공명 치명타 폭발!',
           mods:{vanguardCritMult:3.0,vanguardBlast:true},
           finals:[
             {id:'sg_sync_arc',name:'협동 전격 링크',summary:'승무원/드론 사격마다 플레이어에서 협동 전격 광선 동시 발사!',mods:{syncBeam:true,crewDmgMult:2.2}},
-            {id:'sg_bunker_truck',name:'이동 벙커 장갑차',summary:'최대 체력 +30 · 초당 재생 +1.0 · 7초마다 자동 에너지 방벽 전개!',mods:{fortressHp:30,fortressRegen:1.0,fortressShieldEvery:7}}
+            {id:'sg_bunker_truck',name:'이동 벙커 장갑차',summary:'최대 체력 +30 · 초당 재생 +1 · 7초마다 자동 에너지 방벽 전개!',mods:{fortressHp:30,fortressRegen:1.0,fortressShieldEvery:7}}
           ]
         }
       ]
@@ -505,13 +505,13 @@
     },
     {
       id:'cs_vampire',name:'혈전 도살 전기톱',icon:'❖',color:'#f06c7a',
-      summary:'5처치마다 체력 1 흡혈 · 잃은 체력 1%당 피해 +1.4% · 공격 속도 +15%!',
+      summary:'5처치마다 체력 1 흡혈 · 잃은 체력 1%당 피해 +1% · 공격 속도 +15%!',
       tradeoff:'근접 혈전·흡혈 생존 특화',
       mods:{leechKills:5,missingHpDmg:1.4,rateMult:1.15},
       branches:[
         {
           id:'cs_butcher',name:'핏빛 광전사',
-          summary:'처치 시 4.5초간 광폭 스택(+4.5% 공속·피해, 최대 30중첩) + 처치 시 혈액 폭발!',
+          summary:'처치 시 5초간 광폭 스택(+5% 공속·피해, 최대 30중첩) + 처치 시 혈액 폭발!',
           mods:{frenzyCap:30,frenzyPerStack:.045,bloodNova:true},
           finals:[
             {id:'cs_blood_frenzy',name:'무한 혈광폭 톱',summary:'광폭 최대치 50중첩 + 18중첩 이상 시 차량 주변 혈류 톱날 상시 전개!',mods:{frenzyCap:50,bloodSaw:true}},
@@ -531,17 +531,17 @@
     },
     {
       id:'cs_rammer',name:'돌격 파쇄 전기톱',icon:'⟁',color:'#e8a85c',
-      summary:'부스터 쿨타임 −45% · 돌진 충돌 피해 ×4.5 · 돌진 중 완전 무적 + 종료 시 충격파!',
+      summary:'부스터 쿨타임 −45% · 돌진 충돌 피해 ×5 · 돌진 중 완전 무적 + 종료 시 충격파!',
       tradeoff:'차체 돌진 + 근접 절단 연계 특화',
       mods:{dashCdMult:.55,ramMult:4.5,dashFireTrail:true,dashEndNova:true,dashNovaRadius:150,dashNovaDmg:2.6},
       branches:[
         {
           id:'cs_juggernaut',name:'공성 흡혈 쇄도',
-          summary:'돌진 중 연쇄 지진 충격파 · 돌진 처치 시 체력 +0.8 흡혈 · 충돌 피해 ×6!',
+          summary:'돌진 중 연쇄 지진 충격파 · 돌진 처치 시 체력 +1 흡혈 · 충돌 피해 ×6!',
           mods:{ramQuakes:true,ramHeal:.8,ramMult:6.0},
           finals:[
-            {id:'cs_titan_charge',name:'타이탄 불멸 쇄도',summary:'돌진 1회에 3처치 시 부스터 즉시 초기화 + 보스 충돌 피해 ×3.5!',mods:{ramResetKills:3,bossRamMult:3.5,ramMult:8.0,dashNovaRadius:200,dashNovaDmg:4.0}},
-            {id:'cs_nitro_saw',name:'니트로 광속 절단',summary:'돌진 후 3.5초간 전기톱 공속 +90% · 공격 범위 +45% · 이동속도 +30%!',mods:{nitroSeconds:3.5,nitroRate:.90,csNitroReach:.45,moveBonus:.30}}
+            {id:'cs_titan_charge',name:'타이탄 불멸 쇄도',summary:'돌진 1회에 3처치 시 부스터 즉시 초기화 + 보스 충돌 피해 ×4!',mods:{ramResetKills:3,bossRamMult:3.5,ramMult:8.0,dashNovaRadius:200,dashNovaDmg:4.0}},
+            {id:'cs_nitro_saw',name:'니트로 광속 절단',summary:'돌진 후 4초간 전기톱 공속 +90% · 공격 범위 +45% · 이동속도 +30%!',mods:{nitroSeconds:3.5,nitroRate:.90,csNitroReach:.45,moveBonus:.30}}
           ]
         },
         {
@@ -550,7 +550,7 @@
           mods:{csDashSpin:true,dashMines:4},
           finals:[
             {id:'cs_carpet_saw',name:'폭파 드리프트',summary:'돌진 궤적에 시한 폭탄 6개 매설 + 폭발 피해 +90%!',mods:{dashMines:6,blastMult:1.90}},
-            {id:'cs_siphon_rush',name:'혈류 무한 돌진',summary:'돌진 처치마다 체력 +1.2 흡혈 + 돌진 쿨타임 −60%!',mods:{ramHeal:1.2,dashCdMult:.40,ramMult:7.0}}
+            {id:'cs_siphon_rush',name:'혈류 무한 돌진',summary:'돌진 처치마다 체력 +1 흡혈 + 돌진 쿨타임 −60%!',mods:{ramHeal:1.2,dashCdMult:.40,ramMult:7.0}}
           ]
         }
       ]
@@ -624,7 +624,7 @@
         },
         {
           id:'cs_storm_engine',name:'폭풍 피뢰 엔진',
-          summary:'주변 상태이상 적에게 1.0초마다 자동 낙뢰·원소 폭풍 낙하!',
+          summary:'주변 상태이상 적에게 1초마다 자동 낙뢰·원소 폭풍 낙하!',
           mods:{autoStormEvery:1.0,autoStormDmg:2.1,ailmentDurMult:1.4},
           finals:[
             {id:'cs_tempest_domain',name:'영구 뇌전 영역',summary:'차량 주위 상시 원소 오라 + 공격 범위 +35%!',mods:{tempestAura:true,tempestRadius:165,csReachMult:1.35}},
@@ -644,7 +644,7 @@
           summary:'차체 공전 톱날 8기 확장(반경 175 · 피해 175%) + 주행 중 바닥 회전 톱날 자동 투하!',
           mods:{hullOrbitSaws:8,hullOrbitRadius:175,hullOrbitDmg:1.75,mineEvery:.75,mineMax:12,mineRadius:110},
           finals:[
-            {id:'cs_buzzsaw_storm',name:'전기톱 폭풍 장갑차',summary:'2.4초마다 차체에서 8방향 대형 관통 원형 톱날 사출 + 공전 반경 210 확장!',mods:{hullSawThrowEvery:2.4,hullSawThrowCount:8,hullOrbitRadius:210}},
+            {id:'cs_buzzsaw_storm',name:'전기톱 폭풍 장갑차',summary:'2초마다 차체에서 8방향 대형 관통 원형 톱날 사출 + 공전 반경 210 확장!',mods:{hullSawThrowEvery:2.4,hullSawThrowCount:8,hullOrbitRadius:210}},
             {id:'cs_shredder_rig',name:'고철 파쇄 궤도전차',summary:'공전 톱날 명중 시 방어 파쇄 + 처치마다 반경 135 고철 파편 폭발!',mods:{hullSawShred:true,hullSawBurst:135,hullOrbitDmg:2.25}}
           ]
         },
@@ -654,24 +654,24 @@
           mods:{hullWreckBalls:2,hullWreckDmg:2.6,hullWreckRadius:135},
           finals:[
             {id:'cs_meteor_ball',name:'화염 철구 전차',summary:'초대형 철구 4개로 증설 + 타격마다 반경 145 화염 폭발 + 용암 불장판 생성!',mods:{hullWreckBalls:4,hullWreckFire:145,hullWreckDmg:3.2}},
-            {id:'cs_gravity_ball',name:'중력 철구 공성차',summary:'철구가 주변 적을 안쪽으로 끌어모아 압사 + 보스 철구·충돌 피해 ×2.5!',mods:{hullWreckPull:165,bossRamMult:2.5,hullWreckDmg:3.4}}
+            {id:'cs_gravity_ball',name:'중력 철구 공성차',summary:'철구가 주변 적을 안쪽으로 끌어모아 압사 + 보스 철구·충돌 피해 ×3!',mods:{hullWreckPull:165,bossRamMult:2.5,hullWreckDmg:3.4}}
           ]
         }
       ]
     },
     {
       id:'cs_rail_chassis',name:'[차체] 전자기 레일 장갑차',icon:'⌘',color:'#80d8ff',
-      summary:'차체 반경 230 전자기 감속장(−35%) + 0.55초마다 차체에서 적 3명에게 자동 고압 방전(145%)!',
+      summary:'차체 반경 230 전자기 감속장(−35%) + 1초마다 차체에서 적 3명에게 자동 고압 방전(145%)!',
       tradeoff:'차체 전자기장·자동 방전·워프 특화',
       mods:{chronoAuraRadius:230,chronoAuraSlow:.35,hullArcEvery:.55,hullArcCount:3,hullArcDmg:1.45},
       branches:[
         {
           id:'cs_magnet_chassis',name:'자기장 흡인 장갑차',
-          summary:'차체가 반경 250 내 적을 끌어당기며 2.2초마다 반경 200 자기장 EMP 폭발(240%)!',
+          summary:'차체가 반경 250 내 적을 끌어당기며 2초마다 반경 200 자기장 EMP 폭발(240%)!',
           mods:{hullMagnetRadius:250,hullEmpEvery:2.2,hullEmpRadius:200,hullEmpDmg:2.4},
           finals:[
             {id:'cs_blackhole_rig',name:'특이점 중력 장갑차',summary:'돌진 종료 시 3초간 적을 빨아들이고 대폭발하는 미니 블랙홀 차체 코어 투하!',mods:{hullBlackholeDash:true,hullEmpRadius:235,hullEmpDmg:3.1}},
-            {id:'cs_rail_emp_rig',name:'과부하 EMP 전차',summary:'EMP 반경 265 · 피해 360% + 범위 적 1.5초 완전 마비 + 돌진 쿨 −45%!',mods:{hullEmpRadius:265,hullEmpDmg:3.6,hullEmpStun:1.5,dashCdMult:.55}}
+            {id:'cs_rail_emp_rig',name:'과부하 EMP 전차',summary:'EMP 반경 265 · 피해 360% + 범위 적 2초 완전 마비 + 돌진 쿨 −45%!',mods:{hullEmpRadius:265,hullEmpDmg:3.6,hullEmpStun:1.5,dashCdMult:.55}}
           ]
         },
         {
@@ -679,7 +679,7 @@
           summary:'돌진 쿨 −45% · 돌진 출발지·도착지 양쪽에서 반경 175 시공 전격 폭발(260%)!',
           mods:{dashCdMult:.55,hullWarpBlast:175,hullWarpDmg:2.6},
           finals:[
-            {id:'cs_blink_rig',name:'연속 점멸 전차',summary:'돌진 후 2.8초간 차체 이속 +45% · 전기톱 공속 +55% · 4.2초마다 정지장 전개!',mods:{nitroSeconds:2.8,nitroRate:.55,moveBonus:.35,stasisEvery:4.2,stasisDur:2.0}},
+            {id:'cs_blink_rig',name:'연속 점멸 전차',summary:'돌진 후 3초간 차체 이속 +45% · 전기톱 공속 +55% · 4초마다 정지장 전개!',mods:{nitroSeconds:2.8,nitroRate:.55,moveBonus:.35,stasisEvery:4.2,stasisDur:2.0}},
             {id:'cs_prism_hull',name:'프리즘 방전 전차',summary:'차체 주변 4방향 회전 플라즈마 레이저 날개 상시 전개(접근 적 연속 관통 절단)!',mods:{hullLaserWings:4,hullLaserRadius:185,hullLaserDmg:1.75}}
           ]
         }
@@ -687,26 +687,26 @@
     },
     {
       id:'cs_squad',name:'선봉 지휘 전기톱',icon:'♛',color:'#9fb8ff',
-      summary:'뒷좌석 승무원 공속 ×1.9 · 피해 ×1.6 · 전기톱 명중 시 승무원 집중 화력 지원!',
+      summary:'뒷좌석 승무원 공속 ×2 · 피해 ×2 · 전기톱 명중 시 승무원 집중 화력 지원!',
       tradeoff:'근접 선봉 + 승무원 협공 극대화',
       mods:{crewRateMult:1.9,crewDmgMult:1.6,hitCrewCd:.08},
       branches:[
         {
           id:'cs_vanguard_squad',name:'돌입 편대 지휘',
-          summary:'전기톱 명중마다 승무원 쿨타임 대폭 단축 + 승무원 공속 ×2.3 · 피해 ×1.9!',
+          summary:'전기톱 명중마다 승무원 쿨타임 대폭 단축 + 승무원 공속 ×2 · 피해 ×2!',
           mods:{hitCrewCd:.16,crewRateMult:2.3,crewDmgMult:1.9},
           finals:[
-            {id:'cs_grand_salvo',name:'전원 일제 포화',summary:'4.2초마다 모든 승무원이 3.2배 피해 과충전 일제 포화 동시 발사!',mods:{grandSalvoEvery:4.2,grandSalvoMult:3.2}},
-            {id:'cs_warhorn_charge',name:'선봉 돌격 호령',summary:'승무원 공속 ×2.8 · 피해 ×2.4 · 6초마다 돌격 호령(3.5초간 전기톱 공속 +45% · 절단 범위 +35%)!',mods:{crewRateMult:2.8,crewDmgMult:2.4,warhornEvery:6.0,nitroRate:.45,csNitroReach:.35}}
+            {id:'cs_grand_salvo',name:'전원 일제 포화',summary:'4초마다 모든 승무원이 3배 피해 과충전 일제 포화 동시 발사!',mods:{grandSalvoEvery:4.2,grandSalvoMult:3.2}},
+            {id:'cs_warhorn_charge',name:'선봉 돌격 호령',summary:'승무원 공속 ×3 · 피해 ×2 · 6초마다 돌격 호령(4초간 전기톱 공속 +45% · 절단 범위 +35%)!',mods:{crewRateMult:2.8,crewDmgMult:2.4,warhornEvery:6.0,nitroRate:.45,csNitroReach:.35}}
           ]
         },
         {
           id:'cs_fortress_lead',name:'이동 요새 선봉',
-          summary:'승무원이 맞힌 적을 전기톱으로 베면 ×3.0 공명 치명타 폭발!',
+          summary:'승무원이 맞힌 적을 전기톱으로 베면 ×3 공명 치명타 폭발!',
           mods:{vanguardCritMult:3.0,vanguardBlast:true},
           finals:[
-            {id:'cs_sync_beam',name:'협동 전격 링크',summary:'승무원 사격마다 플레이어에서 협동 전격 광선 동시 발사 · 승무원 피해 ×2.3!',mods:{syncBeam:true,crewDmgMult:2.3}},
-            {id:'cs_mobile_fort',name:'불침 이동 요새',summary:'최대 체력 +35 · 초당 체력 재생 +1.2 · 7초마다 자동 에너지 방벽!',mods:{fortressHp:35,fortressRegen:1.2,fortressShieldEvery:7}}
+            {id:'cs_sync_beam',name:'협동 전격 링크',summary:'승무원 사격마다 플레이어에서 협동 전격 광선 동시 발사 · 승무원 피해 ×2!',mods:{syncBeam:true,crewDmgMult:2.3}},
+            {id:'cs_mobile_fort',name:'불침 이동 요새',summary:'최대 체력 +35 · 초당 체력 재생 +1 · 7초마다 자동 에너지 방벽!',mods:{fortressHp:35,fortressRegen:1.2,fortressShieldEvery:7}}
           ]
         }
       ]
@@ -722,7 +722,7 @@
           summary:'피격 시 반경 195 강철 가시 반격 폭발(260%) + 차체 자동 분쇄 범위 165 · 피해 220%!',
           mods:{thornBurstRadius:195,thornBurstDmg:2.6,hullGrindRadius:165,hullGrindDmg:2.2},
           finals:[
-            {id:'cs_iron_maiden',name:'강철 처녀 장갑차',summary:'받는 피해 −40% · 초당 체력 +2.0 재생 · 가시 분쇄/피격 시 체력 +0.8 역흡혈!',mods:{hullReduction:.40,fortressRegen:2.0,hullGrindLeech:.8,thornLeech:1.5}},
+            {id:'cs_iron_maiden',name:'강철 처녀 장갑차',summary:'받는 피해 −40% · 초당 체력 +2 재생 · 가시 분쇄/피격 시 체력 +1 역흡혈!',mods:{hullReduction:.40,fortressRegen:2.0,hullGrindLeech:.8,thornLeech:1.5}},
             {id:'cs_spike_nova',name:'전방위 강철 파쇄차',summary:'3초마다 차체에서 16방향 관통 강철 가시 발사 + 반경 210 차체 충격파!',mods:{hullSpikeEvery:3.0,hullSpikeCount:16,hullSpikeDmg:1.8}}
           ]
         },
@@ -732,7 +732,7 @@
           mods:{hullAegisEvery:6.0,hullAegisPct:.35,hullAegisMove:.25,chronoAuraRadius:205,chronoAuraSlow:.45},
           finals:[
             {id:'cs_juggernaut_citadel',name:'불침 중장갑 요새',summary:'최대 체력 +90 · 방벽 피격·재충전마다 반경 230 초대형 방어 폭발(380%)!',mods:{fortressHp:90,shieldBurst:true,shieldBurstRadius:230,shieldBurstDmg:3.8}},
-            {id:'cs_overdrive_hull',name:'과충전 장갑 전차',summary:'방벽 보유 중 전기톱 공속 +45% · 차체 충돌 피해 ×5.5!',mods:{shieldRateBonus:.45,ramMult:5.5,shieldDmgBonus:.45}}
+            {id:'cs_overdrive_hull',name:'과충전 장갑 전차',summary:'방벽 보유 중 전기톱 공속 +45% · 차체 충돌 피해 ×6!',mods:{shieldRateBonus:.45,ramMult:5.5,shieldDmgBonus:.45}}
           ]
         }
       ]
@@ -745,11 +745,11 @@
       branches:[
         {
           id:'cs_grinder_bumper',name:'전방 회전 분쇄 롤러',
-          summary:'차체 정면 강철 분쇄 롤러 장착! 주행 압사 피해 ×2.5 · 로드킬 처치 시 체력 +0.6 흡혈!',
+          summary:'차체 정면 강철 분쇄 롤러 장착! 주행 압사 피해 ×3 · 로드킬 처치 시 체력 +1 흡혈!',
           mods:{driveRoadkillDmg:3.6,driveRoadkillHeal:.6,ramMult:5.0},
           finals:[
             {id:'cs_meat_grinder',name:'도로 분쇄기 탱크',summary:'주행/돌진 로드킬마다 이속 가속(최대 +55%) + 반경 155 압사 충격파 연쇄!',mods:{roadkillSpeedCap:.55,driveRoadkillNova:155}},
-            {id:'cs_boss_crusher',name:'공성 파쇄 전차',summary:'보스·엘리트 차체 충돌 피해 ×4.5 + 돌진 종료 시 반경 225 초대형 지진 폭발(420%)!',mods:{bossRamMult:4.5,ramMult:7.5,dashEndNova:true,dashNovaRadius:225,dashNovaDmg:4.2}}
+            {id:'cs_boss_crusher',name:'공성 파쇄 전차',summary:'보스·엘리트 차체 충돌 피해 ×5 + 돌진 종료 시 반경 225 초대형 지진 폭발(420%)!',mods:{bossRamMult:4.5,ramMult:7.5,dashEndNova:true,dashNovaRadius:225,dashNovaDmg:4.2}}
           ]
         },
         {
@@ -774,11 +774,11 @@
       branches:[
         {
           id:'ps_armada_cmd',name:'아르마다 편대장',
-          summary:'전 드론 화력 +65% · 지휘선이 2.5초마다 황금 요격기 3기 자동 사출!',
+          summary:'전 드론 화력 +65% · 지휘선이 3초마다 황금 요격기 3기 자동 사출!',
           mods:{ksDroneDmg:.65,ksDroneRate:.40,ksAutoLaunchEvery:2.5,ksAutoLaunchCount:3},
           finals:[
             {id:'ps_gantrithor',name:'황금 모선 [간트리서]',summary:'초대형 황금 모선 각성 · 전 드론 트윈 플라즈마 광선화 · 3초마다 화면 전역 궤도 레이저 폭격!',mods:{ksMothershipMax:true,ksDroneTwin:true,ksDroneDmg:1.10,ksOrbitalBarrageEvery:3.0,ksOrbitalCount:5}},
-            {id:'ps_kamikaze_hive',name:'자폭 벌집 모선',summary:'1.8초마다 폭죽 자폭 드론 2기 무한 사출 + 모든 드론 폭발 반경 +65% · 처치 연쇄 폭발!',mods:{ksKamikazeEvery:1.8,ksKamikazeCount:2,ksDroneSplash:.65,ksDroneCritBlast:true}}
+            {id:'ps_kamikaze_hive',name:'자폭 벌집 모선',summary:'2초마다 폭죽 자폭 드론 2기 무한 사출 + 모든 드론 폭발 반경 +65% · 처치 연쇄 폭발!',mods:{ksKamikazeEvery:1.8,ksKamikazeCount:2,ksDroneSplash:.65,ksDroneCritBlast:true}}
           ]
         },
         {
@@ -786,7 +786,7 @@
           summary:'전 드론 치확 +25%p · 관통 +2 · 지휘선이 보스·엘리트에게 초장거리 레일 빔 연사!',
           mods:{ksDroneCrit:.25,ksDronePierce:2,ksCarrierSniper:true,ksDroneDmg:.55},
           finals:[
-            {id:'ps_ion_satellites',name:'이온 캐논 위성망',summary:'3.6초마다 하늘에서 거대 이온 캐논 광선 3줄기 낙하(피해 380%) + 전 드론 화력 ×1.8!',mods:{ksIonEvery:3.6,ksIonCount:3,ksIonDmg:3.8,ksDroneDmg:1.20}},
+            {id:'ps_ion_satellites',name:'이온 캐논 위성망',summary:'4초마다 하늘에서 거대 이온 캐논 광선 3줄기 낙하(피해 380%) + 전 드론 화력 ×2!',mods:{ksIonEvery:3.6,ksIonCount:3,ksIonDmg:3.8,ksDroneDmg:1.20}},
             {id:'ps_prism_relay',name:'프리즘 굴절 중계망',summary:'전 드론 명중 시 사방 관통 프리즘 파편 4발 사출 + 전 드론 공속 +65%!',mods:{ksDronePrism:4,ksDroneRate:.85,ksDroneCrit:.35}}
           ]
         }
@@ -795,7 +795,7 @@
     {
       id:'ps_drone_hive',name:'[드론] 마개조 벌집 드론차',icon:'⬢',color:'#ffd670',
       tradeoff:'차체 드론 발사탑 · 원소/폭주 드론 군단 특화',
-      summary:'차체 지붕에 회전 드론 발사탑 장착 · 3.5초마다 특수 전투 드론 2기 자동 출격 · 전 드론 비행속도 +35%!',
+      summary:'차체 지붕에 회전 드론 발사탑 장착 · 4초마다 특수 전투 드론 2기 자동 출격 · 모든 드론 이동속도 +35%!',
       mods:{ksHiveRoof:true,ksHiveSpawnEvery:3.5,ksHiveSpawnCount:2,ksDroneSpeed:.35,ksDroneDmg:.25},
       branches:[
         {
@@ -804,12 +804,12 @@
           mods:{ksDroneElemCycle:true,ksDroneElemBonus:.85,ksDroneRate:.35},
           finals:[
             {id:'ps_storm_legion',name:'폭풍 원소 드론 군단',summary:'전 드론 공격 시 35% 확률로 낙뢰·화염기둥·냉기폭발 동시 발동 + 드론 연사 +65%!',mods:{ksDroneStormChance:.35,ksDroneRate:.90,ksDroneDmg:.85}},
-            {id:'ps_singularity_hive',name:'중력 특이점 드론핵',summary:'4.5초마다 적 무리를 한 점으로 끌어모으는 블랙홀 생성 후 전 드론 집중 폭격!',mods:{ksDroneVortexEvery:4.5,ksDroneVortexRadius:185,ksDroneDmg:1.05}}
+            {id:'ps_singularity_hive',name:'중력 특이점 드론핵',summary:'5초마다 적 무리를 한 점으로 끌어모으는 블랙홀 생성 후 전 드론 집중 폭격!',mods:{ksDroneVortexEvery:4.5,ksDroneVortexRadius:185,ksDroneDmg:1.05}}
           ]
         },
         {
           id:'ps_turbo_hangar',name:'과부하 터보 격납고',
-          summary:'재장전·부스터 돌진 시 전 드론 3초간 공속 ×2.2 광폭화 + 임시 요격기 4기 즉시 출격!',
+          summary:'재장전·부스터 돌진 시 전 드론 3초간 공속 ×2 광폭화 + 임시 요격기 4기 즉시 출격!',
           mods:{ksDroneDashOverdrive:3.0,ksDroneDashSpawn:4,ksDroneRate:.45},
           finals:[
             {id:'ps_infinite_sortie',name:'무한 출격 오버드라이브',summary:'부스터 쿨 −45% · 돌진할 때마다 드론 전원 240% 자폭 충격파 투하 + 보호막 +25!',mods:{dashCdMult:.55,ksDroneDashBomb:2.4,ksDroneDashShield:25,ksDroneDmg:.95}},

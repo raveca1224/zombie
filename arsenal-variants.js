@@ -11,18 +11,18 @@
   originals.barrel=['barrel_service','barrel_match','barrel_short','barrel_cold','barrel_vented','barrel_long','barrel_ceramic','barrel_heavy','barrel_lumen','barrel_fluted'];
   originals.magazine=['mag_extension','mag_speed','mag_stub','mag_light','mag_twin','mag_casket','mag_split','mag_surge','mag_ram','mag_phase'];
   const labels={
-    damage:'피해',velocity:'탄속',rate:'연사',crit:'치확',spread:'탄 퍼짐',heat:'발열 퍼짐',
-    recovery:'집탄',reload:'재장전',width:'탄 크기',clip:'장탄',range:'사거리',fan:'확산각',gdmg:'유탄 피해',
+    damage:'피해',velocity:'탄속',rate:'연사',crit:'치확',spread:'탄 퍼짐',heat:'연사 시 탄 퍼짐',
+    recovery:'탄 퍼짐 회복',reload:'재장전',width:'탄 크기',clip:'장탄',range:'사거리',fan:'확산각',gdmg:'유탄 피해',
     gvelocity:'유탄 탄속',gspread:'유탄 퍼짐',grange:'유탄 사거리',cd:'유탄 쿨',radius:'유탄 범위'
   };
   const conditionText={
-    still:'정차 시',hot:'과열 시',
-    low:'잔탄 절반 이하',cycle:'5발마다',near:'근거리',far:'원거리',
-    elite:'강한 적',fire:'화상 적',ice:'냉기 적',shock:'감전 적',
-    crowd:'밀집 적',critical:'치명타 시',repeat:'3연타',
-    double:'2연타',boss:'보스',
-    crewHit:'아군 협공',
-    kill:'처치 시',direct:'유탄 직격',rim:'폭발 외곽'
+    still:'차량 정지 시',hot:'연사 과열 시',
+    low:'탄약 절반 이하일 때',cycle:'5발마다',near:'근거리 적에게',far:'원거리 적에게',
+    elite:'강한 적에게',fire:'화상 적에게',ice:'냉기 적에게',shock:'감전 적에게',
+    crowd:'적이 뭉쳐 있을 때',critical:'치명타 시',repeat:'같은 적 3연속 명중 시',
+    double:'같은 적 2연속 명중 시',boss:'보스에게',
+    crewHit:'승무원과 같은 적 공격 시',
+    kill:'처치 시',direct:'유탄 직격 시',rim:'폭발 가장자리 명중 시'
   };
   const allRounds=new Set(['full','last','opening','reloadShot','emptyReload']);
   const firingWindow=when=>allRounds.has(when)?'always':when==='lastKill'?'kill':when;
@@ -48,28 +48,29 @@
   function detail(part,rank){
     const f=part.forge,value=powerAt(f,rank),radius=61+rank*13,share=percent(value);
     const status=IronStatus.describe;
+    const rPre=r=>f.grenade?'':`반경 ${number(r)} · `;
     const words={
-      force:statText(f.grenade?'유탄 피해':'피해',value),pierce:`관통 +${value}`,
-      pierceHit:`관통 +${value}`,
+      force:statText(f.grenade?'유탄 피해':'피해',value),pierce:`관통 +${number(value)}`,
+      pierceHit:`관통 +${number(value)}`,
       burn:status('burn',3,value),chill:status('chill',2.4,Math.min(.74,value)),
-      shock:status('shock',Math.min(.92,value)),echo:`잔향탄 +1발 (${share})`,
+      shock:status('shock',Math.min(.92,value)),echo:`추가탄 +1발 (${share})`,
       splinters:`파편 ${2+rank}개 (${share})`,
       fan:`산탄 ${2+Math.floor((rank+1)/2)}발 (${share})`,
-      nova:`폭발 (반경 ${radius} · ${share})`,
-      echoBlast:`2차 폭발 (반경 ${number(radius*1.25)} · ${share})`,
-      meteor:`궤도 폭발 (반경 ${95+rank*18} · ${share})`,
-      vortex:`중력 폭발 (반경 ${105+rank*18} · ${share})`,
+      nova:`폭발 (${rPre(radius)}${share})`,
+      echoBlast:`2차 폭발 (${rPre(radius*1.25)}${share})`,
+      meteor:`궤도 폭발 (${rPre(95+rank*18)}${share})`,
+      vortex:`중력 폭발 (${rPre(105+rank*18)}${share})`,
       arc:`전격 연쇄 (${share})`,
-      refill:`탄약 +${value}발`,crew:`뒷좌석 쿨 −${number(value)}초`,
-      mark:`승무원 약점 표식 ${number(2.5+value*1.5)}초 (아군 피해 +${percent(.25+value*.75)})`,
-      feedCrew:`뒷좌석 장전 −${number(value)}초`,
+      refill:`탄약 +${number(value)}발`,crew:`승무원 공격 대기 −${number(value)}초`,
+      mark:`승무원 집중 표식 ${number(2.5+value*1.5)}초 (아군 피해 +${percent(.25+value*.75)})`,
+      feedCrew:`승무원 재장전 −${number(value)}초`,
       reloadNext:statText('다음 재장전',-Math.min(.52,value)),
       push:`밀치기 ${number(value)}`,
-      pull:`흡인 (반경 ${radius})`,
-      spreadFire:`화염 폭발 (반경 ${radius} · ${share})`,
-      spreadIce:`냉기 폭발 (반경 ${radius} · 감속 ${percent(Math.min(.76,value))})`,
-      spreadShock:`전격 폭발 (반경 ${radius})`,
-      rateShot:statText('연사',value),heatShot:statText('발열 퍼짐',-value),
+      pull:f.grenade?'적 끌어당김':`적 끌어당김 (반경 ${radius})`,
+      spreadFire:`화염 폭발 (${rPre(radius)}${share})`,
+      spreadIce:`냉기 폭발 (${rPre(radius)}감속 ${percent(Math.min(.76,value))})`,
+      spreadShock:f.grenade?'전격 폭발':`전격 폭발 (반경 ${radius})`,
+      rateShot:statText('연사',value),heatShot:statText('연사 시 탄 퍼짐',-value),
       critShot:statText('치확',value),spreadShot:statText('탄 퍼짐',-value),velocityShot:statText('탄속',value),
       widthShot:statText('탄 크기',value)
     };

@@ -204,47 +204,48 @@
     return rankedGear.get(key);
   }
   function upgradeStats(w){
-    const num=value=>Number(value.toFixed(1));
+    const num=value=>Math.round(Number(value)||0)||0;
     if(w.action==='gun')return [
       [w.pellets>1?'산탄 1발 피해':'탄환 피해',num(w.damage)],
-      [w.mode==='burst'?'점사 간격':'발사 간격',(1/w.rate).toFixed(2)+'초'],
-      ['재장전',w.reload.toFixed(2)+'초'],
+      [w.mode==='burst'?'점사 간격':'발사 간격',num(1/w.rate)+'초'],
+      ['재장전',num(w.reload)+'초'],
       ...(w.bossRole?[['보스 추가 피해',num(w.bossBonus*100)+'%']]:[])
     ];
     if(w.action==='drone')return [
-      ['순찰 드론',w.count+'대 / 최대 5대'],['폭격 피해',num(w.damage)],['폭격 범위',num(w.radius)],['폭격 간격',w.cadence.toFixed(2)+'초']
+      ['순찰 드론',w.count+'대 / 최대 5대'],['폭격 피해',num(w.damage)],['폭격 범위',num(w.radius)],['폭격 간격',num(w.cadence)+'초']
     ];
     if(w.action==='mine')return [
-      ['한 번에 매설',w.mines+'발 / 최대 5발'],['폭발 범위',num(w.radius)],['지뢰 피해',num(w.damage)],['매설 대기',w.cooldown.toFixed(2)+'초']
+      ['한 번에 매설',w.mines+'발 / 최대 5발'],['폭발 범위',num(w.radius)],['지뢰 피해',num(w.damage)],['매설 대기',num(w.cooldown)+'초']
     ];
-    const stats=[['재사용 대기',w.cooldown.toFixed(2)+'초']];
+    const stats=[['재사용 대기',num(w.cooldown)+'초']];
     if(w.heal)stats.push(['차량 수리',num(w.heal)+' HP']);
     else if(w.shield)stats.push(['방벽 흡수량',num(w.shield)]);
     else stats.push([w.cadence?'지원 사격 피해':'기본 피해',num(w.damage)]);
     if(w.burn)stats.push(['초당 화상 피해',num(w.burn)]);
-    if(w.stun)stats.push(['감전','1.8초 · 0.6초마다 정지']);
+    if(w.stun)stats.push(['감전','2초 · 짧은 간격 정지']);
     if(w.slow)stats.push(['서리 감속',num(w.slow*100)+'%']);
     return stats;
   }
 
   function specifications(w){
+    const num=value=>Math.round(Number(value)||0)||0;
     if(w.action==='gun')return [
-      ['탄환 피해',w.damage+(w.pellets>1?' × '+w.pellets+' 산탄':'')],
-      ['발사 방식',w.mode==='burst'?w.burst+'점사 · 점사 내 '+w.burstGap+'초 간격':modeLabel(w)],
-      ['탄창과 재장전',w.capacity+'발 · '+w.reload.toFixed(1)+'초'],
-      ['교전 거리',String(w.range)],
+      ['탄환 피해',num(w.damage)+(w.pellets>1?' × '+w.pellets+' 산탄':'')],
+      ['발사 방식',w.mode==='burst'?w.burst+'점사 · 점사 내 '+num(w.burstGap)+'초 간격':modeLabel(w)],
+      ['탄창과 재장전',w.capacity+'발 · '+num(w.reload)+'초'],
+      ['교전 거리',String(num(w.range))],
       ...(w.bossRole?[['강점','보스 단일 표적']]:[])
     ];
-    const specs=[['재사용 대기',w.cooldown+'초']];
-    if(w.heal)specs.push(['차량 수리',w.heal+' HP']);
-    if(w.shield)specs.push(['방벽',w.shield+' 피해 흡수 · '+w.duration+'초']);
-    if(w.damage&&!w.heal&&!w.shield)specs.push(['피해',w.damage+(w.cadence?' / 발':'')]);
-    if(w.action==='mine')specs.push(['작동 준비',w.arm+'초'],['한 번에 매설',w.mines+'발 / 최대 5발']);
-    if(w.cadence)specs.push(['작동 시간',w.duration+'초']);
-    if(w.slow)specs.push(['감속',Math.round(w.slow*100)+'%'+(w.duration?' · '+w.duration+'초 서리 지대':' · 2.4초')]);
-    if(w.stun)specs.push(['감전','1.8초 · 0.6초마다 정지']);
+    const specs=[['재사용 대기',num(w.cooldown)+'초']];
+    if(w.heal)specs.push(['차량 수리',num(w.heal)+' HP']);
+    if(w.shield)specs.push(['방벽',num(w.shield)+' 피해 흡수 · '+num(w.duration)+'초']);
+    if(w.damage&&!w.heal&&!w.shield)specs.push(['피해',num(w.damage)+(w.cadence?' / 발':'')]);
+    if(w.action==='mine')specs.push(['작동 준비',num(w.arm)+'초'],['한 번에 매설',w.mines+'발 / 최대 5발']);
+    if(w.cadence)specs.push(['작동 시간',num(w.duration)+'초']);
+    if(w.slow)specs.push(['감속',Math.round(w.slow*100)+'%'+(w.duration?' · '+num(w.duration)+'초 서리 지대':' · 2초')]);
+    if(w.stun)specs.push(['감전','2초 · 짧은 간격 정지']);
     if(w.count)specs.push(['편대 규모',w.count+'대 / 최대 5대']);
-    if(w.radius)specs.push(['효과 범위',String(w.radius)]);
+    if(w.radius)specs.push(['효과 범위',String(num(w.radius))]);
     return specs;
   }
 

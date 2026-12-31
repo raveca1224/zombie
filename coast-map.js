@@ -1615,7 +1615,7 @@
       if (ext.inv?.trailer) {
         const sp = ext.inv.trailer.spec;
         c.fillStyle = '#f5d27a';
-        c.fillText(`${sp.short} ${bagSt.used}/${bagSt.total} · ${pen.totalKg.toFixed(0)}kg (−${Math.round(pen.totalDrag * 100)}%)`, x0 + 6, pillY + 14);
+        c.fillText(`${sp.short} ${bagSt.used}/${bagSt.total} · ${Math.round(pen.totalKg)}kg (−${Math.round(pen.totalDrag * 100)}%)`, x0 + 6, pillY + 14);
       } else {
         c.fillStyle = '#ffb570';
         c.fillText(`트레일러 없음 [E] 연결 · ${totalVal}C`, x0 + 6, pillY + 14);
@@ -1970,18 +1970,20 @@
   }
 
   function pickDistrictContainer(districtId, rVal) {
+    if (rVal < 0.05) return 'weapon_crate';
+    const rScaled = (rVal - 0.05) / 0.95;
     const pool = globalThis.IronLoot?.DISTRICT_CONTAINERS?.[districtId] || globalThis.IronLoot?.DISTRICT_CONTAINERS?.coast_village;
     if (!pool?.length) return 'fish_icebox';
     let total = 0;
     for (const [, w] of pool) total += w;
-    let pick = rVal * total;
+    let pick = rScaled * total;
     for (const [id, w] of pool) { pick -= w; if (pick <= 0) return id; }
     return pool[pool.length - 1][0];
   }
 
   function starterContainers(spawnU = COAST_SPAWN.u, spawnV = COAST_SPAWN.v, rand = Math.random) {
     if (!globalThis.IronLoot) return [];
-    const presets = ['fish_icebox', 'fishing_shed', 'village_crate'];
+    const presets = ['fish_icebox', 'broken_car', 'broken_truck'];
     const spots = [[310, 150, Math.PI * 0.25], [240, -175, -Math.PI * 0.25], [-190, 290, Math.PI * 0.25]];
     const out = [];
     for (let i = 0; i < presets.length; i++) {
@@ -2021,8 +2023,10 @@
             ? cv + (rPos - 0.5) * 400
             : (rSide < 0.75 ? cv - CELL_V * 0.5 + roadV - 18 : cv + CELL_V * 0.5 - roadV + 18);
           if (!insidePerimeter(tu, tv, 220)) continue;
+          const spec = IronLoot.CONTAINER_TYPES[typeId];
+          const rad = Math.max(26, Math.min(48, ((spec?.w || 32) * 0.5) + 8));
           const w = world(tu, tv);
-          const pt = openPoint(w.x, w.y, 32);
+          const pt = openPoint(w.x, w.y, rad);
           worldContainers.push(IronLoot.createContainerObject(typeId, pt.x, pt.y, onVert ? Math.PI * 0.25 : -Math.PI * 0.25));
         }
       }

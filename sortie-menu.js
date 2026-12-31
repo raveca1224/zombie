@@ -188,7 +188,13 @@
     </details>`;
   }
   const canDeploy=(map,base)=>Object.hasOwn(IronBattleMaps.maps,map);
-  const canUseWeapon=(id,base)=>weapons.some(weapon=>weapon.id===id&&weapon.available)&&(id!=='rifle'||IronBaseCampaign.rifleUnlocked(base));
+  const canUseWeapon=(id,base)=>{
+    if(globalThis.IronGuns?.get?.(id)){
+      const m=IronGuns.get(id);
+      return IronGuns.owned(IronGuns.clean(base?.guns),m);
+    }
+    return weapons.some(weapon=>weapon.id===id&&weapon.available);
+  };
   function trailerPicker(base){
     if(!globalThis.IronLoot)return '';
     const bay=IronLoot.cleanTrailerBay(base?.trailerBay),st=IronLoot.trailerBayStats(bay);
@@ -223,19 +229,27 @@
           return `<button class="sortie-map ${id}" data-sortie-map="${id}" aria-pressed="${available&&id===selectedMap}"${available?'':' disabled'}><strong>${map.name} <span class="sortie-duration">${available?map.duration/60+'분':'잠김'}</span></strong>${detail}</button>`;
         }).join('')}
       </div></section>
-      <section class="sortie-section" aria-labelledby="sortieWeaponHeading"><h3 id="sortieWeaponHeading">무기</h3><div class="sortie-weapons">
-        ${weapons.map(weapon=>{
-          const spec=IronSortie.canUseWeapon(weapon.id,base)?(globalThis.IronGuns?.configure(weapon.id,base.guns)||IronFirearm.profile(weapon.id)):null;
-          const skin=globalThis.IronGuns?.get(spec?.skinId);
-          return `<button class="sortie-weapon" data-sortie-weapon="${weapon.id}" aria-pressed="${weapon.id===selectedWeapon}" ${spec?'':'disabled'}>
-            <strong>${spec?.title||weapon.name}</strong>
-            ${spec?`<small>${spec.melee?`근접 범위 · 무탄약 · 피해 ${spec.damage} · 범위 ${Math.round(spec.reach||spec.range)} · 초당 ${spec.rate.toFixed(1)}회`:`${spec.pellets>1?spec.pellets+'발 산탄':spec.burst>1?spec.burst+'점사':'단발'} · ${spec.capacity}발 · ${spec.pellets>1?`발당 ${spec.damage}(총 ${spec.damage*spec.pellets})`:`한 발 ${spec.damage}`} 피해`}</small>
-            ${skin&&skin.id!==spec.modelId?`<small>외형 · ${skin.code} ${skin.name}</small>`:''}`:weapon.id==='rifle'?'<small>잠김 · 메인 스토리 3장 완료 보고</small>':'<small>준비 중</small>'}
-          </button>`;
-        }).join('')}
+      <section class="sortie-section" aria-labelledby="sortieWeaponHeading"><h3 id="sortieWeaponHeading">출격 무기 · 마을 보유 무기고 (종류 무관)</h3><p class="sortie-trailer-note" style="margin:0 0 8px">⚠ 사망·탈출 실패 시 장착한 특수 무기(희귀/영웅/전설)는 트레일러와 함께 유실됩니다. (기본 일반 무기는 기지 예비품으로 재지급)</p><div class="sortie-weapons">
+        ${(()=>{
+          const famLabels={pistol:'권총',rifle:'소총',shotgun:'샷건',chainsaw:'전기톱'};
+          const guns=globalThis.IronGuns?IronGuns.clean(base.guns):null;
+          const ownedWeapons=guns?IronGuns.ownedList(guns):[];
+          const activeModelId=guns?(IronGuns.get(selectedWeapon)&&IronGuns.owned(guns,IronGuns.get(selectedWeapon))?selectedWeapon:guns.equippedModel):selectedWeapon;
+          return ownedWeapons.map(model=>{
+            const spec=IronGuns.spec(model.id);
+            const rar=IronGuns.RARITIES[spec.rarity]||IronGuns.RARITIES.common;
+            const trait=IronGuns.traitInfo(spec);
+            const pressed=model.id===activeModelId;
+            return `<button class="sortie-weapon" data-sortie-weapon="${model.id}" aria-pressed="${pressed}" style="border-color:${pressed?rar.color:rar.border}">
+              <strong><span style="color:${rar.color}">[${rar.label}]</span> ${spec.title} <em style="font-style:normal;opacity:.75;font-size:11px">· ${famLabels[model.family]||model.family}</em></strong>
+              <small>${spec.melee?`근접 범위 · 피해 ${Math.round(spec.damage)} · 범위 ${Math.round(spec.reach||spec.range)} · 초당 ${Number(spec.rate).toFixed(1)}회`:`${spec.pellets>1?spec.pellets+'발 산탄':spec.burst>1?spec.burst+'점사':'단발'} · ${spec.capacity}발 · ${spec.pellets>1?`발당 ${Math.round(spec.damage)}(총 ${Math.round(spec.damage*spec.pellets)})`:`한 발 ${Math.round(spec.damage)}`} 피해`}</small>
+              <small style="color:${trait?trait.color:'#a8bfb8'}">${trait?`${trait.base?.icon||'★'} ${trait.name} · ${spec.slotNote}`:`표준 프레임 · ${spec.slotNote}`}</small>
+            </button>`;
+          }).join('');
+        })()}
       </div></section>
-      <div id="sortieExclusions">${exclusionControls(selectedWeapon,excluded)}</div>
-      <section class="sortie-section sortie-crew" id="sortieCrew" aria-labelledby="sortieCrewHeading">${crewBoard(base,plan,selectedWeapon)}</section>
+      <div id="sortieExclusions">${exclusionControls((globalThis.IronGuns?.get?.(selectedWeapon)?.family)||selectedWeapon,excluded)}</div>
+      <section class="sortie-section sortie-crew" id="sortieCrew" aria-labelledby="sortieCrewHeading">${crewBoard(base,plan,(globalThis.IronGuns?.get?.(selectedWeapon)?.family)||selectedWeapon)}</section>
       <div class="action-row"><button class="primary-btn" id="confirmSortie">출격</button><button class="secondary-btn" id="practiceSortie">무적 연습</button><button class="secondary-btn" id="cancelSortieButton">기지로 돌아가기</button></div>`;
   }
   globalThis.IronSortie={slots,weapons,storageFor,record,recordKey,mark,slotStatus,erase,createUnlockedSave,createWeaponsOnlySave,title,settings,saves,deleteConfirmation,deployment,trailerPicker,crewBoard,exclusionControls,canDeploy,canUseWeapon};

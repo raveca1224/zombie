@@ -4,7 +4,7 @@
   const TYPES={
     burn:{name:'화상',color:'#ffae75',effect:'매초 최소 10 피해'},
     chill:{name:'냉기',color:'#a3e7fa',effect:'이동 속도 감소'},
-    shock:{name:'감전',color:'#c6afff',effect:'1.8초 동안 0.6초마다 잠시 정지'}
+    shock:{name:'감전',color:'#c6afff',effect:'2초 동안 짧은 간격으로 정지'}
   };
   const BASE_PARTS={
     burn:['burn','residue','grip_lamp','mag_base_tracer','gl_incendiary','gl_sight_thermal'],
@@ -19,7 +19,7 @@
     const {number,percent}=IronArmory;
     if(type==='burn')return `화상 ${number(seconds)}초(${percent(power)})`;
     if(type==='chill')return `냉기 ${number(seconds)}초(감속 ${percent(Math.min(.8,power))})`;
-    return `감전 ${SHOCK_DURATION}초(경직 ${number(shockPause(seconds),2)}s)`;
+    return `감전 ${Math.round(SHOCK_DURATION)}초(주기 정지)`;
   }
   const has=(enemy,type)=>(type==='chill'?enemy.slow:type==='shock'?enemy.shock:enemy.burn)>0;
   const stopped=enemy=>enemy.stun>0;

@@ -146,7 +146,7 @@
     if (state === 'active') return have(base, quest) >= quest.count ? 'ready' : 'active';
     return availability(base, quest) ? 'new' : 'locked';
   }
-  const minutes = n => Number((n / 60).toFixed(1)) + '분';
+  const minutes = n => Math.round(n / 60) + '분';
   function requirement(quest) {
     const { objective: o, count: n } = quest;
     if (!o) return `${quest.types ? quest.types.map(id => ITEMS[id]?.name || id).join(' / ') + ' 중' : '창고 보관 회수품'} ${n}개 납품`;

@@ -2166,7 +2166,7 @@
       if (ext.inv?.trailer) {
         const sp = ext.inv.trailer.spec;
         c.fillStyle = '#f5d27a';
-        c.fillText(`${sp.short} ${bagSt.used}/${bagSt.total} · ${pen.totalKg.toFixed(0)}kg (−${Math.round(pen.totalDrag * 100)}%)`, x0 + 6, pillY + 14);
+        c.fillText(`${sp.short} ${bagSt.used}/${bagSt.total} · ${Math.round(pen.totalKg)}kg (−${Math.round(pen.totalDrag * 100)}%)`, x0 + 6, pillY + 14);
       } else {
         c.fillStyle = '#ffb570';
         c.fillText(`트레일러 없음 [E] 연결 · ${totalVal}C`, x0 + 6, pillY + 14);
@@ -2304,6 +2304,7 @@
     // EXCEPT player's own emergency-detached trailer & defeated raider reward trailers so you can reclaim them!
     for (const tr of scene.worldTrailers || []) {
       if (!tr.playerDropped && !tr.fromRaider) continue;
+      if (tr.fromRaider && !tr.playerDropped && tr.seenOnScreen) continue;
       const tp = local(tr.x, tr.y);
       const dx = tp.u - gp.u, dy = tp.v - gp.v, d = Math.hypot(dx, dy);
       if (tr.fromRaider && !tr.playerDropped && d > span * 1.15 && (tr.raiderGrade || 1) < 4) continue;
@@ -2618,7 +2619,7 @@
       const trName = ext.inv?.trailer ? `${ext.inv.trailer.spec.short} ${bagSt.used}/${bagSt.total}칸` : '카고 트레일러 미장착';
       c.fillText(`${trName} · ${totalVal.toLocaleString()} C`, lx0, ly); ly += 16;
       c.fillStyle = pen.overloaded ? '#ff9e8c' : '#b7d4e8';
-      c.fillText(`적재 ${pen.totalKg.toFixed(1)}/${pen.freeKg}kg${pen.totalDrag > 0 ? ` · 속도 −${Math.round(pen.totalDrag * 100)}%` : ' (여유)'}`, lx0, ly); ly += 16;
+      c.fillText(`적재 ${Math.round(pen.totalKg)}/${Math.round(pen.freeKg)}kg${pen.totalDrag > 0 ? ` · 속도 −${Math.round(pen.totalDrag * 100)}%` : ' (여유)'}`, lx0, ly); ly += 16;
       c.fillStyle = '#7dffbe';
       c.fillText(`금고 ${safeSt.used}/${safeSt.total}칸 · 퀵벨트 ${beltSt.used}/${beltSt.total}칸`, lx0, ly);
     }
@@ -2676,13 +2677,15 @@
     }
   }
 
-  // Everyday district-themed world loot containers (Trash Cans, Post Boxes, Toolboxes, Dumpsters, Appliances, Trucks!)
+  // Everyday district-themed world loot containers (5% rare Weapon Crate + Cars, Trucks, Trailers, Boxes!)
   function pickDistrictContainer(districtId, rVal) {
+    if (rVal < 0.05) return 'weapon_crate';
+    const rScaled = (rVal - 0.05) / 0.95;
     const pool = globalThis.IronLoot?.DISTRICT_CONTAINERS?.[districtId] || globalThis.IronLoot?.DISTRICT_CONTAINERS?.commercial;
     if (!pool?.length) return 'dumpster';
     let total = 0;
     for (const [, w] of pool) total += w;
-    let pick = rVal * total;
+    let pick = rScaled * total;
     for (const [id, w] of pool) {
       pick -= w;
       if (pick <= 0) return id;
@@ -2694,10 +2697,10 @@
     if (!globalThis.IronLoot) return [];
     const dist = districtInfo(spawnU, spawnV);
     const presets = dist.id === 'industrial'
-      ? ['toolbox_crate', 'dumpster', 'cargo_truck']
+      ? ['toolbox_crate', 'broken_truck', 'abandoned_trailer']
       : dist.id === 'commercial'
-        ? ['post_box', 'appliance_crate', 'trash_can']
-        : ['trash_can', 'post_box', 'toolbox_crate'];
+        ? ['post_box', 'broken_car', 'appliance_crate']
+        : ['trash_can', 'broken_car', 'toolbox_crate'];
     // Place starter containers neatly along the outer road curbs of the spawn plaza!
     const curbSpots = [
       [368,  145,  Math.PI * 0.25],
@@ -2741,7 +2744,7 @@
           const rPos  = hash2(col * 83.9 + i * 61.3, row * 17.1 + i * 89.7);
           const typeId = pickDistrictContainer(dInfo.id, rType);
           const spec = IronLoot.CONTAINER_TYPES[typeId];
-          const rad = Math.max(24, Math.min(42, ((spec?.w || 30) * 0.5) + 8));
+          const rad = Math.max(24, Math.min(48, ((spec?.w || 30) * 0.5) + 8));
           // Strictly align along the outer road curb / sidewalk shoulder (away from center driving lanes & intersections!)
           const onVerticalStreet = rSide < 0.5;
           const tu = onVerticalStreet

@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const profiles={
-    boss:{range:440,minimum:0,overshoot:150,windup:.9,speed:690,impact:24,fall:.34,slide:46,hold:.78,rise:.48,reach:3.2,width:.77,slam:17,delay:0},
-    brute:{range:245,minimum:74,overshoot:72,windup:.71,speed:408,impact:17,fall:.31,slide:30,hold:.57,rise:.36,reach:3.65,width:.82,slam:11,delay:3.2}
+    boss:{range:440,minimum:0,overshoot:150,windup:1.15,speed:530,impact:24,fall:.34,slide:46,hold:.78,rise:.48,reach:3.2,width:.77,slam:17,delay:0},
+    brute:{range:245,minimum:74,overshoot:72,windup:.92,speed:315,impact:17,fall:.31,slide:30,hold:.57,rise:.36,reach:3.65,width:.82,slam:11,delay:3.2}
   };
   const clamp01=n=>Math.max(0,Math.min(1,n));
   const progress=attack=>clamp01(1-attack.left/attack.duration);

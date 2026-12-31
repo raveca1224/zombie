@@ -8,24 +8,24 @@
   const ammoDamage=(part,rank)=>part.damage*AMMO_DAMAGE[Math.max(1,Math.min(5,rank))-1];
   const groups={
     launcher:[
-      ['gl_service','GL-40 다목적 발사기','다목적','GL-40 / SERVICE',{damage:80,radius:85,speed:76*WORLD_UNITS_PER_METRE,range:720},'기본 80 피해 · 폭발 반경 85 · 재사용 3초.'],
-      ['gl_compact','GL-C 단축 발사기','단축형','GL-C / COMPACT',{damage:68,radius:75,speed:80*WORLD_UNITS_PER_METRE,range:620},'탄속 80m/s · 68 피해 · 폭발 반경 75.'],
+      ['gl_service','GL-40 다목적 발사기','다목적','GL-40 / SERVICE',{damage:80,radius:85,speed:76*WORLD_UNITS_PER_METRE,range:720},'균형 잡힌 다목적 유탄발사기 · 재사용 3초.'],
+      ['gl_compact','GL-C 단축 발사기','단축형','GL-C / COMPACT',{damage:68,radius:75,speed:80*WORLD_UNITS_PER_METRE,range:620},'빠른 탄속의 단축형 유탄발사기.'],
       ['gl_heavy','GL-H 중형 발사기','중형','GL-H / HEAVY',{damage:110,radius:105,speed:70*WORLD_UNITS_PER_METRE,range:680,heavy:true},'넓은 폭발 범위'],
-      ['gl_twin','GL-T 쌍열 발사기','쌍열','GL-T / TWIN',{damage:55,radius:70,speed:76*WORLD_UNITS_PER_METRE,range:650,shots:2},'한 번에 유탄 2발 · 발당 55 피해 · 반경 70.'],
+      ['gl_twin','GL-T 쌍열 발사기','쌍열','GL-T / TWIN',{damage:55,radius:70,speed:76*WORLD_UNITS_PER_METRE,range:650,shots:2},'한 번에 유탄 2발 동시 발사.'],
       ['gl_modular','GL-M 모듈 발사기','모듈형','GL-M / MODULAR',{damage:108,radius:88,speed:78*WORLD_UNITS_PER_METRE,range:720,heavy:true},'폭발 피해 증가']
     ],
     grenadeAmmo:[
       ['gl_he','40-HE 고폭 유탄','고폭','40-HE / FRAGMENT',{damage:1.25,radius:1.15},'유탄 피해 +25% · 폭발 반경 +15%.'],
       ['gl_hedp','40-HEDP 고압 성형 유탄','성형','40-HEDP / PRESSURE',{damage:1.6,radius:1,boss:1.35,heavy:true},'유탄 피해가 크게 늘고, 강한 적에게 추가 피해를 줍니다.'],
       ['gl_incendiary','40-INC 소이 유탄','소이','40-INC / INCENDIARY',{damage:.8,radius:1.1,burn:.25},'직격 피해 −20% · 3초간 초당 유탄 피해의 25% 화상.'],
-      ['gl_cryo','40-CR 냉기 유탄','냉기','40-CR / CRYOGENIC',{damage:.75,radius:1.1,slow:.45},'피해 −25% · 2.5초간 이동 속도 45% 감소.'],
-      ['gl_emp','40-EMP 감전 유탄','감전','40-EMP / PULSE',{damage:.9,radius:1,stun:.4},'피해 −10% · 범위 내 적 0.4초 감전. 보스 지속 시간 25%.']
+      ['gl_cryo','40-CR 냉기 유탄','냉기','40-CR / CRYOGENIC',{damage:.75,radius:1.1,slow:.45},'피해 −25% · 3초간 이동 속도 45% 감소.'],
+      ['gl_emp','40-EMP 감전 유탄','감전','40-EMP / PULSE',{damage:.9,radius:1,stun:.4},'피해 −10% · 범위 내 적 잠시 감전. 보스 지속 시간 25%.']
     ],
     grenadeBarrel:[
       ['gl_tube_short','UB-S 단축 총열','단축 총열','UB-S / SHORT',{speed:.25,range:-.12},'탄속 +25% · 사거리 −12%.'],
       ['gl_tube_long','UB-L 가압 총열','가압 총열','UB-L / PRESSURE',{speed:.15,damage:.30},'유탄 피해와 탄속이 증가합니다.'],
       ['gl_tube_wide','UB-W 파편 확산 총열','파편 총열','UB-W / WIDE',{radius:.14,shrapnel:4},'유탄 폭발 시 사방 파편 사출 · 폭발 반경 증가.'],
-      ['gl_tube_heavy','UB-H 공명 연쇄 총열','공명 총열','UB-H / REINFORCED',{damage:.12,aftershock:.52,heavy:true},'유탄 폭발 0.32초 후 2차 공명 폭발. 중형·모듈형 발사기 필요.'],
+      ['gl_tube_heavy','UB-H 공명 연쇄 총열','공명 총열','UB-H / REINFORCED',{damage:.12,aftershock:.52,heavy:true},'유탄 폭발 직후 2차 공명 폭발. 중형·모듈형 발사기 필요.'],
       ['gl_tube_vented','UB-V 냉각 총열','냉각 총열','UB-V / VENTED',{cooldown:-.15},'유탄 재사용 대기시간 −15%.']
     ],
     grenadeSight:[
@@ -101,8 +101,8 @@
     return {damage:part.damage*BLAST_DAMAGE*(1+.18*(rank-1)),radius:part.radius*BLAST_RADIUS*(1+.04*(rank-1))};
   }
   function launcherSpec(part,rank){
-    const {damage,radius}=launcherBase(part,rank);
-    return `유탄 ${part.shots||1}발 · 피해 ${number(damage)} · 반경 ${number(radius)} · 사거리 ${part.range}`;
+    const {damage}=launcherBase(part,rank);
+    return `유탄 ${part.shots||1}발 · 피해 ${number(damage)}`;
   }
   function detail(id,rank){
     const p=PARTS[id],d=p.launcherData,r=Math.max(1,Math.min(5,rank));
@@ -116,14 +116,14 @@
     }
     if(id==='gl_liner_arc')return `폭발 중심 · ${IronStatus.describe('shock',.36+.17*(r-1))}`;
     if(d.slowAddon)return `폭발 명중 · ${IronStatus.describe('chill',2.5,d.slowAddon*r)}`;
-    if(d.emberField)return `불바닥 2.5초 · ${IronStatus.describe('burn',2.4,d.emberField*r,'유탄')}`;
+    if(d.emberField)return `불바닥 3초 · ${IronStatus.describe('burn',2.4,d.emberField*r,'유탄')}`;
     const words={damage:'유탄 피해',radius:'폭발 반경',speed:'탄속',range:'사거리',cooldown:'유탄 장전'};
     const effects=Object.keys(words).filter(key=>d[key]).map(key=>statText(words[key],d[key]*r));
     if(d.directBonus)effects.unshift(statText('유탄 직격 피해',d.directBonus*r));
     if(d.shrapnel)effects.unshift(`폭발 시 사방 파편 ${d.shrapnel+r-1}발`);
-    if(d.aftershock)effects.unshift(`0.32초 후 2차 공명 폭발 (${percent(d.aftershock*(1+.25*(r-1)))})`);
+    if(d.aftershock)effects.unshift(`폭발 직후 2차 공명 폭발 (${percent(d.aftershock*(1+.25*(r-1)))})`);
     if(d.splitCluster)effects.unshift(`직격 시 분열 자탄 ${d.splitCluster+Math.floor((r-1)/2)}발 연쇄 폭발`);
-    if(d.pull)effects.push(`폭발 흡인 ${d.pull*r}`);
+    if(d.pull)effects.push(`폭발 시 적 끌어당김 ${d.pull*r}`);
     if(d.spread)effects.push(statText('유탄 퍼짐',d.spread**r-1));
     if(d.assist)effects.push(`조준 보정 ${number(d.assist*r*180/Math.PI)}°`);
     if(d.burnAddon)effects.push(IronStatus.describe('burn',3,d.burnAddon*r,'유탄'));

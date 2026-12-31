@@ -65,7 +65,6 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
     <div class="arena-coordinate" id="coordinates">SECTOR 07 / X 0000 · Y 0000</div>
     <div class="vignette-warning"></div>
     <div class="hud-bottom"><div class="vehicle-health"><div class="health-title"><span>HULL INTEGRITY</span><b id="healthText">30 / 30</b></div><div class="bar"><span id="healthBar"></span></div><div class="boost-row"><span>BOOST</span><div class="boost-bar"><span id="boostBar" style="width:100%"></span></div><span id="boostLabel">READY</span></div></div><div class="key-guide"><span id="grenadeKeyGuide" hidden></span><kbd>W A S D</kbd> 이동 <kbd>LMB</kbd> 발사 <kbd>R</kbd> 재장전 <kbd>SPACE</kbd> 부스터 <kbd>E</kbd> 수색/연결 <kbd>X</kbd> 트레일러 분리 <kbd>F</kbd> 가방/제작 <kbd>1~9</kbd> 퀵벨트 <kbd>M</kbd> 지도 <kbd>V</kbd> 배속</div></div>
-    <div class="ammo-hud" id="ammoHud" aria-label="세로 잔탄 표시"><svg class="ammo-definitions" width="0" height="0" aria-hidden="true"><defs><linearGradient id="hud-brass" x2="0" y2="100%"><stop stop-color="#f4d491"/><stop offset=".48" stop-color="#ba853d"/><stop offset="1" stop-color="#664324"/></linearGradient><linearGradient id="hud-copper" x2="0" y2="100%"><stop stop-color="#e7af86"/><stop offset="1" stop-color="#91553d"/></linearGradient></defs></svg><span class="ammo-heading">잔탄</span><div class="ammo-rounds" id="ammoRounds" role="img" aria-label="남은 탄약"></div><div class="ammo-count"><strong id="ammoCount">30</strong><span>/ <b id="ammoCapacity">30</b></span></div><button id="reloadWeapon" class="ammo-reload" title="재장전 / R" aria-label="총기 재장전"><kbd>R</kbd><span>재장전</span></button></div><div class="weapon-status" id="weaponStatus"><div class="spread-readout"><span id="spreadStatusName">탄환 크기</span><b id="spreadLabel">100%</b></div><div class="spread-track" id="spreadTrack"><span id="spreadBar"></span></div><div class="reload-track"><span id="reloadProgress"></span></div><div class="reload-spec" id="reloadSpec">재장전 1.80s</div><div class="ammo-status" id="ammoStatus" role="status">좌클릭을 누르면 발사</div><div id="weaponProcs" class="weapon-procs" hidden></div></div>
     <div class="active-reload-hud" id="activeReloadHud" aria-label="급속 재장전 타이밍" hidden>
       <div class="active-reload-caption"><strong>급속 재장전</strong><span id="activeReloadPrompt" role="status">표시 구간에서 R</span><kbd>R</kbd></div>
       <div class="active-reload-track" aria-hidden="true"><i id="activeReloadBand"></i><b id="activeReloadNeedle"></b></div>
@@ -76,9 +75,9 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
     <div class="companion-hud" id="companionHud" aria-label="승무원 및 짐칸 상태"></div>
     <div class="crew-greeting" id="crewGreeting" role="status" aria-live="polite" hidden></div>
     <div class="aim-reticle" id="aimReticle" aria-hidden="true" hidden></div>
+    <div class="cursor-ammo" id="cursorAmmo" role="img" aria-label="남은 잔탄" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="cursor-ammo-track" cx="32" cy="32" r="23"/><circle id="cursorAmmoArc" class="cursor-ammo-arc" cx="32" cy="32" r="23" pathLength="100"/></svg></div>
     <div class="cursor-reload" id="cursorReload" role="img" aria-label="재장전 진행" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="cursor-reload-track" cx="32" cy="32" r="23"/><circle id="cursorReloadArc" class="cursor-reload-arc" cx="32" cy="32" r="23" pathLength="100"/><g id="cursorReloadOrbit"><circle class="cursor-reload-orb" cx="32" cy="9" r="4"/></g><circle class="cursor-reload-center" cx="32" cy="32" r="1.5"/></svg><span id="cursorReloadTime"></span></div>
     <div class="floating-label" id="waveLabel" role="status"></div><div class="rambo-callout" id="ramboCallout" role="status" aria-live="polite" hidden></div><div class="combo-kill-hud" id="comboKillHud" role="status" aria-live="polite" hidden></div><div class="synergy-popup-stack" id="synergyPopupStack" role="status" aria-live="polite"></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div id="ammoDebris" class="ammo-debris" aria-hidden="true"></div>
     <div class="touch-controls"><div class="joystick-base" id="joyBase"><div class="joystick-thumb" id="joyThumb"></div></div><button class="touch-boost" id="touchBoost" aria-label="부스터 사용">BOOST</button></div>
     <section id="baseHud" class="base-hud" aria-label="기지 탐색" hidden>
       <button id="baseGateDeploy" class="base-gate-deploy" aria-label="출격문에서 출격 준비" hidden><span>출격문 · 출격 준비</span></button>
@@ -126,23 +125,23 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 </section>
 <script src="career.js"></script>
 <script src="career-view.js"></script>
-<script src="extraction-loot.js?v=23"></script>
+<script src="extraction-loot.js?v=29"></script>
 <script src="base-contacts.js"></script>
 <script src="contact-jobs.js"></script>
-<script src="base-campaign.js"></script>
+<script src="base-campaign.js?v=28"></script>
 <script src="field-quests.js"></script>
-<script src="progression.js"></script>
-<script src="garage-view.js"></script>
-<script src="armory.js"></script>
-<script src="status-effects.js"></script>
-<script src="status-combos.js"></script>
-<script src="launcher-parts.js"></script>
+<script src="progression.js?v=28"></script>
+<script src="garage-view.js?v=28"></script>
+<script src="armory.js?v=28"></script>
+<script src="status-effects.js?v=28"></script>
+<script src="status-combos.js?v=28"></script>
+<script src="launcher-parts.js?v=28"></script>
 <script src="combat-pack.js"></script>
-<script src="synthesis-parts.js"></script>
+<script src="synthesis-parts.js?v=28"></script>
 <script src="foregrips.js"></script>
 <script src="part-extensions.js"></script>
 <script src="arsenal-catalog.js"></script>
-<script src="arsenal-variants.js"></script>
+<script src="arsenal-variants.js?v=28"></script>
 <script src="status-loadouts.js"></script>
 <script src="pistol.js"></script><script src="shotgun.js"></script><script src="chainsaw.js"></script>
 <script src="veteran-combat.js"></script>
@@ -157,34 +156,34 @@ header{height:80px;padding:0 28px;display:flex;align-items:center;justify-conten
 <script src="charge-attack.js"></script>
 <script src="final-boss.js"></script>
 <script src="crew-tactics.js"></script>
-<script src="crew-perks.js"></script>
-<script src="crew-gear.js"></script>
-<script src="crew-system.js"></script>
+<script src="crew-perks.js?v=28"></script>
+<script src="crew-gear.js?v=28"></script>
+<script src="crew-system.js?v=28"></script>
 <script src="crew-support.js"></script>
 <script src="crew-banter.js"></script>
 <script src="pixel-shader.js?v=23"></script><script src="octopath-tiles.js?v=23"></script><script src="hd2d-engine.js?v=23"></script><script src="pixel-hd.js"></script><script src="pixel-art.js"></script><script src="weapon-art.js"></script>
 <script src="codex.js"></script>
-<script src="armory-view.js"></script>
+<script src="armory-view.js?v=28"></script>
 <script src="battle-maps.js?v=23"></script>
-<script src="city-map.js?v=23"></script>
-<script src="coast-map.js?v=23"></script>
+<script src="city-map.js?v=29"></script>
+<script src="coast-map.js?v=29"></script>
 <script src="quest-landmarks.js"></script>
-<script src="sortie-menu.js?v=23"></script>
-<script src="quarter-view.js?v=24"></script>
+<script src="sortie-menu.js?v=28"></script>
+<script src="quarter-view.js?v=29"></script>
 <script src="base-view.js?v=23"></script>
 <script src="contact-dialog.js"></script>
 <script src="base-interface.js"></script>
 <script src="weapon-handling.js"></script>
 <script src="gunsmith.js"></script>
-<script src="gunsmith-view.js"></script>
+<script src="gunsmith-view.js?v=28"></script>
 <script src="weapon-audio.js?v=67"></script>
 <script src="bgm-audio.js"></script>
 <script src="combat-sfx.js"></script>
-<script src="attachment-view.js"></script>
+<script src="attachment-view.js?v=28"></script>
 <script src="ammo-rack.js"></script>
-<script src="scoring.js"></script>
-<script src="threat-meter.js"></script>
-<script src="keystones.js"></script>
+<script src="scoring.js?v=28"></script>
+<script src="threat-meter.js?v=28"></script>
+<script src="keystones.js?v=28"></script>
 <script src="keystone-combat.js"></script>
 <script src="drone-swarm.js"></script>
 <script src="live2d-fx.js"></script>
@@ -196,14 +195,13 @@ const TAU=Math.PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rnd=(a,b)=>a+Math
 const BURST_INTERVAL=.075;
 const ELITE_CHANCE=.012;
 const ELITES={
- rush:{name:'돌격형',color:'#ffcd86',reach:380,windup:.62,damage:20,recovery:.95,cooldown:4.3,speed:640},
- pulse:{name:'폭발형',color:'#b8f06a',reach:124,windup:.82,damage:21,recovery:.75,cooldown:5,radius:138}
+ rush:{name:'돌격형',color:'#ffcd86',reach:380,windup:.80,damage:20,recovery:1.05,cooldown:4.6,speed:490},
+ pulse:{name:'폭발형',color:'#b8f06a',reach:124,windup:1.05,damage:21,recovery:.85,cooldown:5.2,radius:138}
 };
 const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||false;
 const PLAYER_RADIUS=30, FOREST_HULL_RADIUS=34, quarterScene=new IronQuarter.Scene(ctx);
 const baseScene=new IronBase.Settlement(ctx),battleControls=canvas.getAttribute?.('aria-label');
 const {statText,number,percent,magazineEffect}=IronArmory;
-const ammoRack=new IronAmmoRack.Rack($('ammoRounds'),$('ammoDebris'));
 const threatHud=new IronThreat.ThreatHud($('threatHud'));
 const MODULES={
  burst:{icon:'≋',color:'#e8c27c',detail:r=>`점사 +${r}발 (탄약 추가 소모)`},
@@ -249,10 +247,10 @@ let profileStorage=null;
 if(devMode)profileStorage=temporaryStorage();
 else try{profileStorage=localStorage}catch{}
 let saveSlot=null,deleteSlot=null,saveStorage=profileStorage,profile=new IronProgress.Profile(saveStorage);
-let selectedMap='city',selectedWeapon='pistol',battleMap='city',crewDraft={},synergyDraft=[];
+let selectedMap='city',selectedWeapon='p08',battleMap='city',crewDraft={},synergyDraft=[];
 let baseReturn='briefing',basePanel=null,baseNearby=null,baseNearbyAlert=null,codexReturn='briefing',selectedQuest=null,merchantReveal=null;
 let selectedCareerSkill='dash',careerResetPending=false;
-let gunsmithFamily='pistol';
+let gunsmithFamily='all';
 let shownBaseMarkers=null;
 let W=1000,H=700,DPR=1, keys=new Set(), pointer={x:0,y:0,active:false,down:false,altDown:false,id:null}, joy={active:false,id:null,x:0,y:0,originX:0,originY:0}, lastFrame=0, uiClock=0, idleTime=0;
 let inventory={}, armory=new IronArmory.Armory(inventory,[],'pistol'), workshopReturn='playing', pauseReturn='playing';
@@ -301,7 +299,7 @@ function dawnPhaseMeta(p){
  return {stage:0,cls:'phase-night',label:'🌙 심야 잠입',tip:'감염체는 낮에 시력이 예리해집니다 · 어둠이 걷히기 전에 탈출하세요!'};
 }
 let bossTimes=IronCampaign.BOSS_TIMES;
-function freshVehicle(weaponId='pistol'){const v=profile.vehicle(),career=IronCareer.sortie(profile.data.base.career,v.cargo),maxHp=v.maxHp+career.hull,weapon=IronGuns.configure(weaponId,profile.data.base.guns);return {career,weapon,keystone:IronKeystones.freshState(),pendingKeystones:[],keystoneRerolls:career.keystoneRerolls||0,nextReloadBonus:0,dashRebates:0,dashInvulUntil:0,postDashLeechUntil:0,swingDir:1,swingAnim:0,swingAnimAngle:-Math.PI/2,swingAnimDir:1,cleaveCount:0,meleeFlurryQueue:[],duelistStacks:0,duelistUntil:0,synergyVfx:[],emergencyHullUsed:false,upgrades:profile.data.levels,chassisTier:v.tier,skin:v.skin,rerolls:career.rerolls,veteranReady:{},veteranQueue:[],reserveRounds:0,variantReady:{},variantEchoes:[],variantRate:1,x:0,y:0,vx:0,vy:0,hull:-Math.PI/2,turret:-Math.PI/2,hp:maxHp,maxHp,damage:weapon.damage,rate:weapon.rate,bloom:0,feed:0,beltStreak:0,crewFocus:null,magazineProcAt:0,basePulseAt:0,cartridgesFired:0,shotsSinceReload:Infinity,coverReadyAt:0,comboReady:{},ailmentReady:{},gunKick:0,gripReadyAt:0,lastShot:-99,speed:v.speed,magnet:v.magnet+career.magnet,boostCooldown:v.boostCooldown,boostCycle:v.boostCooldown,reduction:Math.min(.75,v.reduction+(career.armorReduction||0)),velocity:1,earned:0,rescuedThisRun:new Set(),runLoot:{items:{},supplies:{}},salvos:0,time:0,kills:0,level:1,xp:0,xpNeed:32,pendingLevels:0,pendingEvents:[],seenEvents:new Set(),eventSpread:1,eventWidth:0,eventReload:1,eventCapacity:0,ammo:weapon.capacity,magazineSize:weapon.capacity,reload:0,reloadDuration:weapon.reload,reloadTiming:null,reloadBeganEmpty:false,activeReloadReadyAt:0,activeReloadUntil:0,activeReloadRate:0,fire:0,grenadeCd:0,grenadeCycle:3,grenadeMuzzle:0,boost:0,boostCd:0,boostHeading:0,boostTrail:[],hurt:0,burnTimer:0,burnDps:0,burnTick:0,finalBoss:null,healed:0,damageDealt:0,crewShield:0,crewShieldUntil:0,evolutionTier:0,dawnStage:0,threatMeter:0,threatTier:0,threatTimeRate:IronThreat.BASE_TIME_RATE,threatSpeedRate:0,threatTotalRate:IronThreat.BASE_TIME_RATE,threatCurSpeed:0,threatPulseUntil:0,deathTime:null,deathStage:0}}
+function freshVehicle(weaponId='p08'){const v=profile.vehicle(),career=IronCareer.sortie(profile.data.base.career,v.cargo),maxHp=v.maxHp+career.hull,weapon=IronGuns.configure(weaponId,profile.data.base.guns),keystone=IronKeystones.freshState();IronGuns.applyWeaponKeystone(keystone,weapon);return {career,weapon,keystone,pendingKeystones:[],keystoneRerolls:career.keystoneRerolls||0,nextReloadBonus:0,dashRebates:0,dashInvulUntil:0,postDashLeechUntil:0,swingDir:1,swingAnim:0,swingAnimAngle:-Math.PI/2,swingAnimDir:1,cleaveCount:0,meleeFlurryQueue:[],duelistStacks:0,duelistUntil:0,synergyVfx:[],emergencyHullUsed:false,upgrades:profile.data.levels,chassisTier:v.tier,skin:v.skin,rerolls:career.rerolls,veteranReady:{},veteranQueue:[],reserveRounds:0,variantReady:{},variantEchoes:[],variantRate:1,x:0,y:0,vx:0,vy:0,hull:-Math.PI/2,turret:-Math.PI/2,hp:maxHp,maxHp,damage:weapon.damage,rate:weapon.rate,bloom:0,feed:0,beltStreak:0,crewFocus:null,magazineProcAt:0,basePulseAt:0,cartridgesFired:0,shotsSinceReload:Infinity,coverReadyAt:0,comboReady:{},ailmentReady:{},gunKick:0,gripReadyAt:0,lastShot:-99,speed:v.speed,magnet:v.magnet+career.magnet,boostCooldown:v.boostCooldown,boostCycle:v.boostCooldown,reduction:Math.min(.75,v.reduction+(career.armorReduction||0)),velocity:1,earned:0,rescuedThisRun:new Set(),runLoot:{items:{},supplies:{}},salvos:0,time:0,kills:0,level:1,xp:0,xpNeed:32,pendingLevels:0,pendingEvents:[],seenEvents:new Set(),eventSpread:1,eventWidth:0,eventReload:1,eventCapacity:0,ammo:weapon.capacity,magazineSize:weapon.capacity,reload:0,reloadDuration:weapon.reload,reloadTiming:null,reloadBeganEmpty:false,activeReloadReadyAt:0,activeReloadUntil:0,activeReloadRate:0,fire:0,grenadeCd:0,grenadeCycle:3,grenadeMuzzle:0,boost:0,boostCd:0,boostHeading:0,boostTrail:[],hurt:0,burnTimer:0,burnDps:0,burnTick:0,finalBoss:null,healed:0,damageDealt:0,crewShield:0,crewShieldUntil:0,evolutionTier:0,dawnStage:0,threatMeter:0,threatTier:0,threatTimeRate:IronThreat.BASE_TIME_RATE,threatSpeedRate:0,threatTotalRate:IronThreat.BASE_TIME_RATE,threatCurSpeed:0,threatPulseUntil:0,deathTime:null,deathStage:0}}
 G=freshVehicle();
 let fieldQuests=new IronFieldQuests.FieldQuests(profile),questSites=[],questSolids=[];
 function saveRecord(){try{saveStorage?.setItem(IronSortie.recordKey,JSON.stringify(record))}catch{}}
@@ -466,7 +464,8 @@ function showDeployment(){
  }
  state='deployment';clearInput();$('baseHud').inert=true;
  if(!IronSortie.canDeploy(selectedMap,profile.data.base))selectedMap='city';
- if(!IronSortie.canUseWeapon(selectedWeapon,profile.data.base))selectedWeapon='pistol';
+ const eqGun=IronGuns.clean(profile.data.base.guns).equippedModel;
+ if(!IronSortie.canUseWeapon(selectedWeapon,profile.data.base)||!IronGuns.get(selectedWeapon))selectedWeapon=eqGun;
  displayModal(IronSortie.deployment(selectedMap,selectedWeapon,profile.data.base,crewDraft,synergyDraft,profile.vehicle()),'deployment');
  return true;
 }
@@ -478,12 +477,14 @@ function planCrewSeat(e){
  if(select.value&&!IronBaseCampaign.crewUnlocked(profile.data.base,select.value))return;
  if(select.value&&Object.entries(crewDraft).some(([place,id])=>place!==seat&&id===select.value))return;
  crewDraft=IronBaseCampaign.crewPlan(profile.data.base,picks);
- $('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft,selectedWeapon);
+ const selFam=IronGuns.get(selectedWeapon)?.family||selectedWeapon;
+ $('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft,selFam);
  $('sortieCrew').querySelector(`[data-plan-seat="${seat}"]`)?.focus({preventScroll:true});
 }
 function refreshSortieExclusions(focus=null){
  const panel=$('sortieExclusions'),open=panel.querySelector('details')?.open;
- panel.innerHTML=IronSortie.exclusionControls(selectedWeapon,synergyDraft,!!focus||open);
+ const selFam=IronGuns.get(selectedWeapon)?.family||selectedWeapon;
+ panel.innerHTML=IronSortie.exclusionControls(selFam,synergyDraft,!!focus||open);
  if(focus)panel.querySelector(focus)?.focus({preventScroll:true});
 }
 function deploy(sandbox){
@@ -579,7 +580,7 @@ function toggleFullscreen(){
 function showBriefing(){
  const vehicle=profile.vehicle(),chassis=IronProgress.CHASSIS.find(entry=>entry.id===vehicle.skin);
  const cargo=IronCareer.sortie(profile.data.base.career,vehicle.cargo).cargo;
- document.body.classList.remove('front-screen');state='briefing';mode='survival';$('timeGoal').textContent='/ 20:00';$('objective').textContent='20분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';updateBoard();updateHUD();$('sidebar').classList.remove('mobile-open');displayModal(`<div class="overline"><i></i> SECTOR 07 / DEPLOYMENT BRIEF</div><h1 class="hero-title" id="modalTitle">차체는 네가.<br><span>화력은 네 설계로.</span></h1><p class="hero-copy">처치 즉시 경험치 · 크레딧은 가까이 가서 회수하세요.<br>기지의 의뢰로 플레이어 레벨을 올리고 스킬을 습득하세요. 전투 중에는 부품 선택과 함께 승무원을 강화합니다.<br>보스가 떨어뜨린 이벤트 상자를 쏘아 열고 빌드 강화 선택<br>20분 후 최종 보스 격파 · 승무원 3석 · 짐칸 ${cargo}명</p><div class="briefing-line"><div class="vehicle-mini"><canvas id="briefVehicleArt" width="230" height="132" aria-hidden="true"></canvas></div><div><strong>${vehicle.tier}단계 차체 · ${chassis.name} 스킨</strong><small>레벨업당 부품 1개 · 일반부터 전설까지 4등급<br>마우스로 조준 · 좌클릭 발사 · R키 재장전<br>기본 권총 탄창 12발 / 재장전 1.35초<br>소총은 메인 스토리 3장 완료 보고 후 해금</small></div></div><div class="controls"><span><kbd>W A S D</kbd> 화면 방향 이동</span><span><kbd>마우스</kbd> 조준</span><span><kbd>좌클릭</kbd> 발사</span><span><kbd>R</kbd> 재장전</span><span><kbd>SPACE</kbd> 부스터</span><span><kbd>E</kbd> 빌드 보기</span><span><kbd>ESC</kbd> 일시정지</span></div><div class="action-row"><button class="primary-btn" id="startSurvival">작전 시작 </button><button class="secondary-btn" id="startSandbox">무적 연습</button></div><div class="briefing-links"><button class="secondary-btn" id="briefBase">기지 <b>${profile.data.credits.toLocaleString()} C</b></button><button class="secondary-btn codex-entry" id="openCodex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3ZM12 6v15M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span>NPC · 부착물 도감<small>${IronCrew.CHARACTERS.length}명 NPC · ${IronCodex.partEntries().length}종 부착물</small></span></button></div><div class="best-line"><span>연습: 무적 · 부품은 레벨업으로 획득</span><span>BEST ${record.kills} KILLS / ${formatTime(record.time)}</span></div>`);
+ document.body.classList.remove('front-screen');state='briefing';mode='survival';$('timeGoal').textContent='/ 20:00';$('objective').textContent='20분 후 최종 보스 등장 · 구조 신호를 따라 생존자 구출';updateBoard();updateHUD();$('sidebar').classList.remove('mobile-open');displayModal(`<div class="overline"><i></i> SECTOR 07 / DEPLOYMENT BRIEF</div><h1 class="hero-title" id="modalTitle">차체는 네가.<br><span>화력은 네 설계로.</span></h1><p class="hero-copy">처치 즉시 경험치 · 크레딧은 가까이 가서 회수하세요.<br>기지의 의뢰로 플레이어 레벨을 올리고 스킬을 습득하세요. 전투 중에는 부품 선택과 함께 승무원을 강화합니다.<br>보스가 떨어뜨린 이벤트 상자를 쏘아 열고 빌드 강화 선택<br>20분 후 최종 보스 격파 · 승무원 3석 · 짐칸 ${cargo}명</p><div class="briefing-line"><div class="vehicle-mini"><canvas id="briefVehicleArt" width="230" height="132" aria-hidden="true"></canvas></div><div><strong>${vehicle.tier}단계 차체 · ${chassis.name} 스킨</strong><small>레벨업당 부품 1개 · 일반부터 전설까지 4등급<br>마우스로 조준 · 좌클릭 발사 · R키 재장전<br>기본 권총 탄창 12발 / 재장전 1초<br>소총은 메인 스토리 3장 완료 보고 후 해금</small></div></div><div class="controls"><span><kbd>W A S D</kbd> 화면 방향 이동</span><span><kbd>마우스</kbd> 조준</span><span><kbd>좌클릭</kbd> 발사</span><span><kbd>R</kbd> 재장전</span><span><kbd>SPACE</kbd> 부스터</span><span><kbd>E</kbd> 빌드 보기</span><span><kbd>ESC</kbd> 일시정지</span></div><div class="action-row"><button class="primary-btn" id="startSurvival">작전 시작 </button><button class="secondary-btn" id="startSandbox">무적 연습</button></div><div class="briefing-links"><button class="secondary-btn" id="briefBase">기지 <b>${profile.data.credits.toLocaleString()} C</b></button><button class="secondary-btn codex-entry" id="openCodex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3ZM12 6v15M6 8h3m-3 4h3m6-4h3m-3 4h3"/></svg><span>NPC · 부착물 도감<small>${IronCrew.CHARACTERS.length}명 NPC · ${IronCodex.partEntries().length}종 부착물</small></span></button></div><div class="best-line"><span>연습: 무적 · 부품은 레벨업으로 획득</span><span>BEST ${record.kills} KILLS / ${formatTime(record.time)}</span></div>`);
  IronQuarter.paintVehiclePreview($('briefVehicleArt'),vehicle.skin,profile.data.levels);
 }
 function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon,exclusions=[]){
@@ -587,10 +588,9 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
  battleMap=IronSortie.canDeploy(map,base)?map:'city';
  pilot=null;
  if(devPanel&&aiAutoPlay&&onExtMap())pilot=new IronDevPilot(devPanel.strategy);
- if(!IronSortie.canUseWeapon(weaponId,base))weaponId='pistol';
+ if(!IronSortie.canUseWeapon(weaponId,base))weaponId=IronGuns.clean(base.guns).equippedModel;
  bossTimes=onCoast()?[240,480,720,960]:[240,480,720,960,1200,1500];cityFullMap=false;
  document.body.classList.remove('front-screen');
- ammoRack.clear();
  codexView.close();armoryView.close();
  setBaseVisible(false);
  mode=sandbox?'sandbox':'survival';state='playing';G=freshVehicle(weaponId);worldLoot=[];worldTrailers=[];worldContainers=[];lootUI?.hide();if(onExtMap()){const extApi=activeMap();const citySpawn=extApi.pickSpawn();const runExits=extApi.createRunExits(citySpawn);const beltSlots=4+(profile.data.base.quickBeltLevel||0);G.x=citySpawn.x;G.y=citySpawn.y;G.hull=citySpawn.hull;G.turret=citySpawn.hull;const inv=IronLoot.createInventory(G.chassisTier||1,false,beltSlots);const bay=IronLoot.cleanTrailerBay(profile.data.base.trailerBay);const selSlot=(bay.selectedSlot!==null&&bay.slots[bay.selectedSlot])?bay.selectedSlot:null;const rx=G.x-Math.cos(G.hull)*62,ry=G.y-Math.sin(G.hull)*62;if(selSlot!==null){inv.trailer=IronLoot.createTrailerFromSaved(bay.slots[selSlot],rx,ry,G.hull);}else{inv.trailer=IronLoot.createTrailerObject('micro',rx,ry,G.hull,false);}G.extraction={inv,exits:runExits,safeSlots:Math.max(1,G.chassisTier||1),spawnPoint:citySpawn,deployedTrailerSlot:selSlot,deployedTrailerName:inv.trailer?.spec?.name||'',credits:0,items:[],raided:new Set(),raiding:null,buffs:{regenUntil:0,dmgUntil:0,speedUntil:0,boostUntil:0,crewUntil:0,ignoreWeightUntil:0},flare:null,rescue:null,missedConvoy:null,megaphone:null,spawnedTrailerChunks:new Set(),spawnedContainerChunks:new Set(),extracted:false,exitName:'',settled:null};if(inv.trailer)snapTrailerBehind(inv.trailer);worldTrailers.push(...extApi.starterTrailers(citySpawn.u,citySpawn.v));worldContainers.push(...extApi.starterContainers(citySpawn.u,citySpawn.v));extApi.spawnTrailersNear(G.x,G.y,G.extraction.spawnedTrailerChunks,worldTrailers);extApi.spawnContainersNear(G.x,G.y,G.extraction.spawnedContainerChunks,worldContainers);}if(sandbox){G.keystoneRerolls=Math.max(G.keystoneRerolls,3);G.rerolls=Math.max(G.rerolls,3);}scoreTracker.reset();hitstopTimer=0;lastStreakTier=0;lastGradeIdx=-1;dashRoadkills=0;globalThis.IronRambo?.setup({containerEl:$('ramboCallout'),comboContainerEl:$('comboKillHud'),getAudio:()=>sound&&audio?audio:null});globalThis.IronRambo?.reset();globalThis.IronCrewBanter?.reset();lastRunSnapshot=null;lastHofResult=null;enemies=[];bullets=[];meleeSwings=[];grenades=[];hostile=[];supplies=[];supplyDrops=[];airstrikes=[];goldTrails=[];supplyClock=12;eventCrateClock=24;fieldBossClock=18;raiderThreatClock=40;creditDrops=[];particles=[];rings=[];tracks=[];bolts=[];texts=[];hazards=[];shotQueue=[];echoQueue=[];fields=[];enemyGrid.clear();camera={x:G.x,y:G.y};globalThis.IronHD2D?.updateCamera?.(camera.x,camera.y,W,H);spawnClock=.3;lastBoss=0;nextId=1;shake=0;effects=new IronEffects.Effects();hitFeedback=new IronFeedback.Impact();shotFeedback=new IronFeedback.Recoil();spentTracers=[];companions=[];rescues=[];cargoRescues.clear();rescueClock=IronCampaign.FIRST_RESCUE;pendingRescue=null;crewGreetingUntil=0;crewSupport.clear();crewTactics.clear();crewTechniqueNotice=null;clearInput();
@@ -601,7 +601,9 @@ function startGame(sandbox=false,map=selectedMap,crew={},weaponId=selectedWeapon
   const id=plan[seat.id];
   if(id&&!(G.weapon.id==='chainsaw'&&IronCrew.character(id)?.gear==='drone'))companions.push(makeCompanion(id,seat));
  }
- inventory={};armory=new IronArmory.Armory(inventory,IronBaseCampaign.unlocks(profile.data.base),G.weapon.id,exclusions);
+ inventory={};armory=new IronArmory.Armory(inventory,IronBaseCampaign.unlocks(profile.data.base),G.weapon.id,exclusions,G.weapon.blockedSlots||[]);
+ const startKs=IronKeystones.resolve(G.keystone);
+ if(startKs?.mods?.fortressHp){G.maxHp+=startKs.mods.fortressHp;G.hp+=startKs.mods.fortressHp;}
  G.synergyReady={};G.synergyImpacts=0;
  fieldQuests=new IronFieldQuests.FieldQuests(profile,sandbox?null:battleMap);
  for(const npc of companions)fieldQuests.record('crewRank',IronCrew.level(npc),npc.seat==='front'?'front':'rear');
@@ -752,7 +754,7 @@ function showBasePanel(kind,message='',event=null){
  if(!samePanel){
   selectedQuest=null;
   if(career){selectedCareerSkill='dash';careerResetPending=false;}
-   if(gunsmith)gunsmithFamily='pistol';
+  if(gunsmith)gunsmithFamily='all';
  }
  state='baseDialog';basePanel=kind;clearInput();$('baseHud').inert=true;
  const contact=Object.hasOwn(IronContacts.CONTACTS,kind);
@@ -772,14 +774,17 @@ function showBasePanel(kind,message='',event=null){
 function changeGun(family,action,id){
  if(state!=='baseDialog'||basePanel!=='gunsmith'||baseScene.nearby()?.id!=='gunsmith')return false;
  if(family){
-  if(!Object.hasOwn(IronGuns.models,family))return false;
+  if(family!=='all'&&!Object.hasOwn(IronGuns.models,family))return false;
   gunsmithFamily=family;
   return showBasePanel('gunsmith','',{focus:'[data-gun-family="'+family+'"]'});
  }
- if(IronGuns.get(id)?.family!==gunsmithFamily)return false;
+ if(!IronGuns.get(id))return false;
  const result=IronGuns.change(profile,action,id);
- if(result.ok)updateHUD();
- const focus=result.ok&&action==='buy'?'[data-gun-action="equip"][data-gun-id="'+id+'"]':'[data-gun-family="'+gunsmithFamily+'"]';
+ if(result.ok){
+  selectedWeapon=IronGuns.clean(profile.data.base.guns).equippedModel;
+  updateHUD();
+ }
+ const focus=result.ok&&(action==='buy'||action==='craft')?'[data-gun-card="'+id+'"]':'[data-gun-family="'+gunsmithFamily+'"]';
  return showBasePanel('gunsmith',result.message,{focus});
 }
 function closeBasePanel(){
@@ -940,14 +945,18 @@ function driveVehicle(dt,dx,dy,boosting){
  if(dt<=0)return;
  const km=IronKeystoneCombat.mods(G),synMove=(pilot?G.time-G.lastShot<1/weaponRate():pointer.down)?(armory.synergies().bonuses.fireMove||0):0;
  const weightMult=(onExtMap()&&G.extraction?.inv&&globalThis.IronLoot)?IronLoot.speedPenaltyInfo(G.extraction.inv,(G.extraction.buffs?.ignoreWeightUntil||0)>G.time,G.chassisTier||1).mult:1;
- const hullSpd=(km?.hullAegisMove&&G.keystone?.shield>0?km.hullAegisMove:0)+(G.keystone?.roadkillSpeed||0)+(armory.synergies().bonuses.hullMove||0)+((G.duelistStacks||0)*(armory.synergies().bonuses.duelist?.perMove||0))+(G.extraction?.buffs?.speedUntil>G.time?.18:0);const speed=G.speed*weightMult*(1+(km?.moveBonus||0)+hullSpd+synMove)*(boosting?2.35*G.career.dash*(1+crewStats().dashSpeed):1),smoothing=Math.min(1,dt*12);
+ const hullSpd=(km?.hullAegisMove&&G.keystone?.shield>0?km.hullAegisMove:0)+(G.keystone?.roadkillSpeed||0)+(armory.synergies().bonuses.hullMove||0)+((G.duelistStacks||0)*(armory.synergies().bonuses.duelist?.perMove||0))+(G.extraction?.buffs?.speedUntil>G.time?.18:0);
+ const speed=G.speed*weightMult*(1+(km?.moveBonus||0)+hullSpd+synMove)*(boosting?2.35*G.career.dash*(1+crewStats().dashSpeed):1);
+ // Heavy armored vehicle inertia: deliberate acceleration & smooth coasting momentum!
+ const hasInput=Math.hypot(dx,dy)>.04;
+ const smoothing=Math.min(1,dt*(boosting?9.5:hasInput?5.8:4.2));
  G.vx+=(dx*speed-G.vx)*smoothing;G.vy+=(dy*speed-G.vy)*smoothing;
  const x=G.x,y=G.y;
  if(onExtMap())activeMap().move(G,x+G.vx*dt,y+G.vy*dt,PLAYER_RADIUS+12,questSolids,true);
  else IronBattleMaps.moveForest(G,x+G.vx*dt,y+G.vy*dt,FOREST_HULL_RADIUS,questSolids);
  G.vx=(G.x-x)/dt;G.vy=(G.y-y)/dt;
  const actualSpeed=Math.hypot(G.vx,G.vy);
- if(actualSpeed>12)G.hull=angleLerp(G.hull,Math.atan2(G.vy,G.vx),dt*9);
+ if(actualSpeed>12)G.hull=angleLerp(G.hull,Math.atan2(G.vy,G.vx),dt*6.2);
  if(actualSpeed>0)ramAlongDrive(x,y,actualSpeed,boosting);
  updateTowedTrailer(dt);
 }
@@ -971,10 +980,25 @@ function updateTowedTrailer(dt){
  tr.odometer=(tr.odometer||0)+Math.hypot(nx-tr.x,ny-tr.y);
  tr.x=nx;tr.y=ny;tr.angle=angle;
 }
+function raiderScaleFactor(e){
+ const s=e?.raider?.gradeSpec?.sizeMult||1;
+ if(e?.kind==='raider_truck')return s*4.8;
+ if(e?.kind==='raider_tank')return s*3.0;
+ return s;
+}
+function raiderHitchDist(e){
+ const s=e?.raider?.gradeSpec?.sizeMult||1;
+ if(e?.kind==='raider_truck')return Math.round(38*4.8*s);
+ if(e?.kind==='raider_tank')return Math.round(44*3.0*s);
+ return Math.round(37*s);
+}
+function raiderNavR(e){
+ return Math.min(e?.r||28,42);
+}
 function snapRaiderTrailer(e){
  const tr=e?.raider?.trailer;
  if(!tr)return;
- const hitchDist=Math.round(37*(e.raider.gradeSpec?.sizeMult||1));
+ const hitchDist=raiderHitchDist(e);
  const distBack=hitchDist+(tr.spec?.drawLen||50);
  tr.angle=e.angle;
  tr.x=e.x-Math.cos(e.angle)*distBack;
@@ -983,7 +1007,7 @@ function snapRaiderTrailer(e){
 function updateRaiderTrailer(e){
  const tr=e?.raider?.trailer;
  if(!tr)return;
- const hitchDist=Math.round(37*(e.raider.gradeSpec?.sizeMult||1));
+ const hitchDist=raiderHitchDist(e);
  const hx=e.x-Math.cos(e.angle)*hitchDist,hy=e.y-Math.sin(e.angle)*hitchDist;
  const dx=hx-tr.x,dy=hy-tr.y;
  let angle=Math.hypot(dx,dy)>1?Math.atan2(dy,dx):e.angle;
@@ -1362,7 +1386,9 @@ function settleCityExtraction(won){
  const bagSt=IronLoot.gridStats(bagGrid),safeSt=IronLoot.gridStats(inv.safe),beltSt=IronLoot.beltStats(inv);
  const cashC=Math.max(0,Math.round(ext.credits||0));
  const depSlot=Number.isInteger(ext.deployedTrailerSlot)?ext.deployedTrailerSlot:null;
- const valOf=list=>list.reduce((sum,it)=>sum+(IronLoot.ITEMS[it.defId]?.price||0),0);
+ const qtyOf=it=>IronLoot.entryQty?IronLoot.entryQty(it):Math.max(1,Math.floor(it?.qty||1));
+ const valOf=list=>list.reduce((sum,it)=>sum+(IronLoot.ITEMS[it.defId]?.price||0)*qtyOf(it),0);
+ const expandIds=list=>{const out=[];for(const it of list){const q=qtyOf(it);for(let k=0;k<q;k++)out.push(it.defId);}return out;};
  if(won){
   const bonusMult=globalThis.IronThreat?IronThreat.extractBonus(G.threatMeter||0):1.4;
   const newBagItems=bagItems.filter(it=>!it.fromBase);
@@ -1380,12 +1406,12 @@ function settleCityExtraction(won){
     const keepUid=depSlot!==null?bay.slots[depSlot]?.uid:null;
     bay.slots[targetSlot]=IronLoot.serializeTrailerForBay(hitched,keepUid);
     bay.selectedSlot=targetSlot;
-    trailerNote={saved:true,slot:targetSlot,name:hitched.spec.name,itemCount:hitched.grid.items.length};
+    trailerNote={saved:true,slot:targetSlot,name:hitched.spec.name,itemCount:IronLoot.gridStats(hitched.grid).count};
    }else{
     toStash=[...toStash,...bagItems];
     const scrapC=hitched.spec.scrapValue||100;
     totalC+=scrapC;
-    trailerNote={saved:false,fullSold:true,scrapCredits:scrapC,name:hitched.spec.name,itemCount:hitched.grid.items.length};
+    trailerNote={saved:false,fullSold:true,scrapCredits:scrapC,name:hitched.spec.name,itemCount:IronLoot.gridStats(hitched.grid).count};
    }
   }else{
    toStash=[...toStash,...bagItems];
@@ -1397,19 +1423,19 @@ function settleCityExtraction(won){
    }
   }
   if(totalC>0)profile.collectCredits(totalC);
-  const dep=IronBaseCampaign.addManyToStash(profile,toStash.map(i=>i.defId),0);
+  const dep=IronBaseCampaign.addManyToStash(profile,expandIds(toStash),0);
   const dAfter=profile.data;
   profile.commit({...dAfter,base:{...dAfter.base,trailerBay:bay}});
   const allGrid=[...inv.safe.items,...beltItems,...bagItems];
-  for(const gi of allGrid){G.runLoot.items[gi.defId]=(G.runLoot.items[gi.defId]||0)+1;}
+  for(const gi of allGrid){G.runLoot.items[gi.defId]=(G.runLoot.items[gi.defId]||0)+qtyOf(gi);}
   for(const it of ext.items)IronBaseCampaign.addItem(profile,it.id,0,it.rescueMeta||null);
   G.earned=totalC+(dep.overflowCredits||0);
-  ext.settled={won:true,bonusMult,baseCredits:baseC,bonusCredits:bonusC,securedCredits:G.earned,lostCredits:0,securedItems:allGrid.map(i=>i.defId),lostItems:[],storedCount:dep.stored,overflowCount:dep.overflow,trailerNote};
+  ext.settled={won:true,bonusMult,baseCredits:baseC,bonusCredits:bonusC,securedCredits:G.earned,lostCredits:0,securedItems:expandIds(allGrid),lostItems:[],storedCount:dep.stored,overflowCount:dep.overflow,trailerNote};
  }else{
   const safeCash=Math.round(cashC*.2),lostCash=cashC-safeCash;
   const safeC=safeCash+safeSt.value,lostC=lostCash+bagSt.value+beltSt.value;
   if(safeC>0)profile.collectCredits(safeC);
-  const dep=IronBaseCampaign.addManyToStash(profile,inv.safe.items.map(i=>i.defId),0);
+  const dep=IronBaseCampaign.addManyToStash(profile,expandIds(inv.safe.items),0);
   let trailerNote=null;
   if(depSlot!==null){
    const bay=IronLoot.cloneTrailerBay(profile.data.base.trailerBay);
@@ -1420,11 +1446,11 @@ function settleCityExtraction(won){
    profile.commit({...dAfter,base:{...dAfter.base,trailerBay:bay}});
    trailerNote={saved:false,lost:true,lostName};
   }
-  for(const gi of inv.safe.items){G.runLoot.items[gi.defId]=(G.runLoot.items[gi.defId]||0)+1;}
+  for(const gi of inv.safe.items){G.runLoot.items[gi.defId]=(G.runLoot.items[gi.defId]||0)+qtyOf(gi);}
   const securedR=ext.items.slice(0,ext.safeSlots);
   for(const it of securedR)IronBaseCampaign.addItem(profile,it.id,0,it.rescueMeta||null);
   G.earned=safeC+(dep.overflowCredits||0);
-  ext.settled={won:false,baseCredits:cashC+bagSt.value+safeSt.value+beltSt.value,bonusCredits:0,securedCredits:G.earned,lostCredits:lostC,securedItems:inv.safe.items.map(i=>i.defId),lostItems:[...bagItems,...beltItems].map(i=>i.defId),lostTrailer:inv.trailer?.spec?.name||trailerNote?.lostName||'',storedCount:dep.stored,overflowCount:dep.overflow,trailerNote};
+  ext.settled={won:false,baseCredits:cashC+bagSt.value+safeSt.value+beltSt.value,bonusCredits:0,securedCredits:G.earned,lostCredits:lostC,securedItems:expandIds(inv.safe.items),lostItems:expandIds([...bagItems,...beltItems]),lostTrailer:inv.trailer?.spec?.name||trailerNote?.lostName||'',storedCount:dep.stored,overflowCount:dep.overflow,trailerNote};
  }
  return ext.settled;
 }
@@ -1433,6 +1459,10 @@ function showEnd(won=false,repeat=false,aborted=false){
  cityFullMap=false;
  if(!repeat){
   settleCityExtraction(won);
+  if(!won&&mode!=='sandbox'&&globalThis.IronGuns?.loseWeapon){
+   G.weaponLoss=IronGuns.loseWeapon(profile,G.weapon?.modelId);
+   selectedWeapon=IronGuns.clean(profile.data.base.guns).equippedModel;
+  }
   if(won){
    fieldQuests.record('win');
    record.wins++;
@@ -1474,12 +1504,19 @@ function showEnd(won=false,repeat=false,aborted=false){
   :extSet.trailerNote.lost
   ?`<br><span style="color:#ff9494">⚠ ${isTimeout?'제한 시간 초과(탈출 실패)':'트레일러 미견인/사망'} · 차고지 출격 트레일러(${extSet.trailerNote.lostName}) 유실</span>`
   :''):'';
+ const wLoss=G.weaponLoss;
+ const wLossRar=wLoss?(IronGuns.RARITIES[wLoss.rarity]?.label||'일반'):'';
+ const wLossLine=wLoss?.lost
+  ?`<br><span style="color:#ff8484">🔫 장착 무기 분실 · <b>[${wLossRar}] ${wLoss.title}</b> 유실 (기지 복귀 시 기본 무기 <b>${wLoss.fallbackTitle}</b> 장착)</span>`
+  :wLoss?.starterProtected
+  ?`<br><span style="color:#ffd29e">🔫 기본 무기(${wLoss.title}) 파손 · 기지 예비 기본 무기로 재지급</span>`
+  :'';
  const extBanner=extSet?(extSet.won
-  ?`<div style="margin:10px 0;padding:10px 12px;border:1px solid #52ffa8;background:rgba(20,56,42,.55);border-radius:4px;font-size:12.5px;color:#c9ffe2"><strong>▶ 생환 탈출 성공 · ${G.extraction.exitName||'외곽 탈출구'}</strong><br>기본 회수 +${extSet.baseCredits.toLocaleString()} C + <b style="color:#ffe182">생환 보너스 ×${(extSet.bonusMult||1.4).toFixed(2)} (+${extSet.bonusCredits.toLocaleString()} C)</b> · 창고 보관 <b>${extSet.storedCount??extSet.securedItems.length}개</b>${extSet.overflowCount?` (창고 가득 참 ${extSet.overflowCount}개 자동 환전)`:''}${trLine}</div>`
-  :`<div style="margin:10px 0;padding:10px 12px;border:1px solid #e06a6a;background:rgba(62,24,28,.55);border-radius:4px;font-size:12.5px;color:#ffd0d0"><strong>⚠ ${isTimeout?'제한 시간 초과 · 탈출 실패':'탈출 실패'} · ${extSet.lostTrailer?extSet.lostTrailer+' 및 화물 전량 유실':'미확보 전리품 상실'}</strong><br>트레일러 화물 유실: <b style="color:#ff8a8a">-${extSet.lostCredits.toLocaleString()} C · 아이템 ${extSet.lostItems.length}개</b> / <span style="color:#9effca">안전 금고 보존: +${extSet.securedCredits.toLocaleString()} C · 금고 아이템 ${extSet.securedItems.length}개</span>${trLine}</div>`
- ):'';
+  ?`<div style="margin:10px 0;padding:10px 12px;border:1px solid #52ffa8;background:rgba(20,56,42,.55);border-radius:4px;font-size:12.5px;color:#c9ffe2"><strong>▶ 생환 탈출 성공 · ${G.extraction.exitName||'외곽 탈출구'}</strong><br>기본 회수 +${extSet.baseCredits.toLocaleString()} C + <b style="color:#ffe182">생환 보너스 ×${Math.round(extSet.bonusMult||1.4)} (+${extSet.bonusCredits.toLocaleString()} C)</b> · 창고 보관 <b>${extSet.storedCount??extSet.securedItems.length}개</b>${extSet.overflowCount?` (창고 가득 참 ${extSet.overflowCount}개 자동 환전)`:''}${trLine}</div>`
+  :`<div style="margin:10px 0;padding:10px 12px;border:1px solid #e06a6a;background:rgba(62,24,28,.55);border-radius:4px;font-size:12.5px;color:#ffd0d0"><strong>⚠ ${isTimeout?'제한 시간 초과 · 탈출 실패':'탈출 실패'} · ${extSet.lostTrailer?extSet.lostTrailer+' 및 화물 전량 유실':'미확보 전리품 상실'}</strong><br>트레일러 화물 유실: <b style="color:#ff8a8a">-${extSet.lostCredits.toLocaleString()} C · 아이템 ${extSet.lostItems.length}개</b> / <span style="color:#9effca">안전 금고 보존: +${extSet.securedCredits.toLocaleString()} C · 금고 아이템 ${extSet.securedItems.length}개</span>${trLine}${wLossLine}</div>`
+ ):(wLossLine?`<div style="margin:10px 0;padding:10px 12px;border:1px solid #e06a6a;background:rgba(62,24,28,.55);border-radius:4px;font-size:12.5px;color:#ffd0d0"><strong>⚠ 작전 실패 · 장비 손실</strong>${wLossLine}</div>`:'');
  const mapClearTitle=onCoast()?'해안 접경마을을 무사히 돌파했습니다.':'도심 봉쇄구역을 무사히 돌파했습니다.';
- displayModal(`<div class="overline">${G.extraction?.extracted?'탈출 성공 · EXTRACTION COMPLETE':G.won?'작전 완료':G.aborted?'작전 종료':isTimeout?'GAME OVER / 제한 시간 초과 · 탈출 실패':'GAME OVER / 차량 신호 두절'}</div><h2 class="modal-title" id="modalTitle">${G.extraction?.extracted?mapClearTitle:G.won?'돌파에 성공했습니다.':isTimeout?'제한 시간 내에 탈출하지 못했습니다.':'다음 출격은 더 강하게.'}</h2><p class="modal-copy">${mode==='sandbox'?'무적 연습에서 얻은 구조 회수품은 기지에서 사용할 수 있습니다.':extSet?(extSet.won?'탈출에 성공해 미확보 전리품 전량과 생환 보너스를 확보했습니다.':isTimeout?'작전 제한 시간이 종료되어 구역에 고립되었습니다. 미확보 적재품과 트레일러는 유실되었으나, 안전 금고 보관품과 경험치는 유지됩니다.':'사망으로 미확보 적재품은 유실되었으나, 안전 금고 보관품과 경험치는 유지됩니다.'):'회수한 크레딧과 구조품은 계속 보관됩니다. 기지에서 납품하거나 차량을 강화하세요.'}</p>${extBanner}${endScoreHtml}<div class="results"><div><small>작전 시간</small><strong>${formatTime(G.time)}</strong></div><div><small>격파 수</small><strong>${G.kills}</strong></div><div><small>이번 확보</small><strong class="accent">+${G.earned} C</strong></div></div><div class="end-wallet">사용 가능한 크레딧 <strong>${profile.data.credits.toLocaleString()} C</strong><span>${extSet?'기지 보유 크레딧은 안전하게 유지됩니다':'사망해도 유지 · 다음 출격에도 강화 적용'}</span></div>${resultsLoot()}${IronBaseInterface.fieldResults(fieldQuests.changed())}<div class="action-row"><button class="primary-btn" id="endBase">기지로 귀환</button><button class="secondary-btn" id="restart">출격 준비</button></div><button class="briefing-modding" id="home">타이틀로</button><div class="best-line"><span>BEST ${Math.max(record.score||0,hallOfFame.bestScore()).toLocaleString()} PTS · ${record.kills} KILLS</span><span>COMPLETED ${record.wins} OPERATIONS</span></div>`,repeat?'endRepeat':'end')
+ displayModal(`<div class="overline">${G.extraction?.extracted?'탈출 성공 · EXTRACTION COMPLETE':G.won?'작전 완료':G.aborted?'작전 종료':isTimeout?'GAME OVER / 제한 시간 초과 · 탈출 실패':'GAME OVER / 차량 신호 두절'}</div><h2 class="modal-title" id="modalTitle">${G.extraction?.extracted?mapClearTitle:G.won?'돌파에 성공했습니다.':isTimeout?'제한 시간 내에 탈출하지 못했습니다.':'다음 출격은 더 강하게.'}</h2><p class="modal-copy">${mode==='sandbox'?'무적 연습에서 얻은 구조 회수품은 기지에서 사용할 수 있습니다.':extSet?(extSet.won?'탈출에 성공해 미확보 전리품 전량과 생환 보너스를 확보했습니다. 기지로 돌아가 창고·트레일러·무기를 정비하세요.':isTimeout?'작전 제한 시간이 종료되어 구역에 고립되었습니다. 장착 무기·트레일러·미확보 적재품은 유실되었으나, 안전 금고 보관품과 경험치는 유지됩니다.':'사망으로 장착 무기·트레일러·미확보 적재품은 유실되었으나, 안전 금고 보관품과 경험치는 유지됩니다. 기지로 돌아가 재정비하세요.'):'회수한 크레딧과 구조품은 계속 보관됩니다. 기지에서 창고와 무기를 재정비하세요.'}</p>${extBanner}${endScoreHtml}<div class="results"><div><small>작전 시간</small><strong>${formatTime(G.time)}</strong></div><div><small>격파 수</small><strong>${G.kills}</strong></div><div><small>이번 확보</small><strong class="accent">+${G.earned} C</strong></div></div><div class="end-wallet">사용 가능한 크레딧 <strong>${profile.data.credits.toLocaleString()} C</strong><span>${extSet?'기지 보유 크레딧은 안전하게 유지됩니다':'사망해도 유지 · 다음 출격에도 강화 적용'}</span></div>${resultsLoot()}${IronBaseInterface.fieldResults(fieldQuests.changed())}<div class="action-row"><button class="primary-btn" id="endBase">기지로 돌아가 재정비</button></div><button class="briefing-modding" id="home">타이틀로</button><div class="best-line"><span>BEST ${Math.max(record.score||0,hallOfFame.bestScore()).toLocaleString()} PTS · ${record.kills} KILLS</span><span>COMPLETED ${record.wins} OPERATIONS</span></div>`,repeat?'endRepeat':'end')
 }
 document.addEventListener('change',planCrewSeat);
 document.addEventListener('fullscreenchange',()=>{if(state==='settings')showFront('settings');});
@@ -1508,20 +1545,23 @@ document.addEventListener('click',e=>{
  if(b.dataset.sortieWeapon!==undefined){
   if(state==='deployment'&&IronSortie.canUseWeapon(b.dataset.sortieWeapon,profile.data.base)){
    selectedWeapon=b.dataset.sortieWeapon;
-   synergyDraft=IronSynergy.exclusions(synergyDraft,selectedWeapon);
+   if(IronGuns.get(selectedWeapon))IronGuns.change(profile,'equip',selectedWeapon);
+   const selFam=IronGuns.get(selectedWeapon)?.family||selectedWeapon;
+   synergyDraft=IronSynergy.exclusions(synergyDraft,selFam);
    for(const button of $('modal').querySelectorAll('[data-sortie-weapon]'))button.setAttribute('aria-pressed',String(button===b));
    refreshSortieExclusions();
-   if($('sortieCrew'))$('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft,selectedWeapon);
+   if($('sortieCrew'))$('sortieCrew').innerHTML=IronSortie.crewBoard(profile.data.base,crewDraft,selFam);
   }
   return;
  }
  if(b.dataset.sortieExclude!==undefined||b.id==='clearSortieTags'){
   if(state!=='deployment')return;
   const tag=b.dataset.sortieExclude;
+  const selFam=IronGuns.get(selectedWeapon)?.family||selectedWeapon;
   if(b.id==='clearSortieTags'){
    synergyDraft=[];refreshSortieExclusions('summary');
   }else if(Object.hasOwn(IronSynergy.TAGS,tag)){
-   synergyDraft=IronSynergy.exclusions(synergyDraft.includes(tag)?synergyDraft.filter(id=>id!==tag):[...synergyDraft,tag],selectedWeapon);
+   synergyDraft=IronSynergy.exclusions(synergyDraft.includes(tag)?synergyDraft.filter(id=>id!==tag):[...synergyDraft,tag],selFam);
    refreshSortieExclusions('[data-sortie-exclude="'+tag+'"]');
   }
   return;
@@ -1556,7 +1596,7 @@ document.addEventListener('click',e=>{
   if(b.id==='sandboxKeystone'){if(mode==='sandbox'&&state==='playing'){let offer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);if(!offer){G.keystone=IronKeystones.freshState();offer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);}if(offer){G.pendingKeystones.push(offer);showPendingChoice();}}return;}
   if(b.id==='sandboxBanter'){if(mode==='sandbox'&&state==='playing'){globalThis.IronCrewBanter?.triggerPreview(companions,G.time);}return;}
   if(b.id==='sandboxEvent'){if(mode==='sandbox'&&state==='playing'){G.pendingEvents.push({event:IronBossEvents.draw(G.seenEvents)});showPendingChoice();}return;}
-  if(b.id==='sandboxLoot'){if(mode==='sandbox'&&state==='playing'){const types=['toolbox_crate','dumpster','appliance_crate','cargo_truck','post_box','fridge_unit','police_locker','trash_can'];const typeId=types[sandboxLootIdx++%types.length];const pt=mapPoint(G.x+Math.cos(G.hull)*86,G.y+Math.sin(G.hull)*86,38);const box=IronLoot.createContainerObject(typeId,pt.x,pt.y,G.hull);worldContainers.push(box);ring(pt.x,pt.y,68,box.spec.accent||'#f2c464',.45);toast(`${box.spec.name} (${box.spec.cols}×${box.spec.rows} · 물품 ${box.grid.items.length}개) 스폰 · [E] 수색`);}return;}
+  if(b.id==='sandboxLoot'){if(mode==='sandbox'&&state==='playing'){const types=['weapon_crate','broken_car','broken_suv','broken_truck','abandoned_trailer','toolbox_crate','dumpster','appliance_crate','cargo_truck','post_box','fridge_unit','police_locker','trash_can'];const typeId=types[sandboxLootIdx++%types.length];const pt=mapPoint(G.x+Math.cos(G.hull)*96,G.y+Math.sin(G.hull)*96,42);const box=IronLoot.createContainerObject(typeId,pt.x,pt.y,G.hull);worldContainers.push(box);ring(pt.x,pt.y,68,box.spec.accent||'#f2c464',.45);toast(box.spec.isWeaponCrate?`${box.spec.name} 스폰 (대량 경험치 50~80%) · [E] 개봉`:`${box.spec.name} (${box.spec.cols}×${box.spec.rows} · 물품 ${box.grid.items.length}개) 스폰 · [E] 수색`);}return;}
   if(b.id==='sandboxTrailer'){if(mode==='sandbox'&&state==='playing'){const order=IronLoot.TRAILER_ORDER;const typeId=order[sandboxTrailerIdx++%order.length];const a=G.hull+1.2,pt=mapPoint(G.x+Math.cos(a)*115,G.y+Math.sin(a)*115,44);const tr=IronLoot.createTrailerObject(typeId,pt.x,pt.y,G.hull,true);worldTrailers.push(tr);ring(pt.x,pt.y,75,IronLoot.RARITIES[tr.spec.rarity].color,.45);toast(`${tr.spec.name} (${tr.spec.cols}×${tr.spec.rows}) 스폰 · [E] 연결/교체`);}return;}
   if(b.dataset.gameSpeed!==undefined){setGameSpeed(Number(b.dataset.gameSpeed),true);b.blur();canvas.focus({preventScroll:true});return;}if(b.id==='aiToggleBtn'){toggleAiAutoPlay(!aiAutoPlay,true);b.blur();canvas.focus({preventScroll:true});return;}
  if(b.dataset.hofSelect!==undefined){hofSelectedId=b.dataset.hofSelect;hofRenamingId=null;renderHallOfFameModal();return;}
@@ -1588,7 +1628,7 @@ document.addEventListener('click',e=>{
   }
   case 'cancelSortie':case 'cancelSortieButton':cancelDeployment();break;
   case 'confirmSortie':case 'practiceSortie':deploy(b.id==='practiceSortie');break;
-  case 'baseCodex':case 'openCodex':case 'openCodexHeader':openCodex();break;case 'baseHof':case 'openHofHeader':openHallOfFame();break;case 'closeHof':closeHallOfFame();break;case 'openBase':case 'briefBase':case 'endBase':openBase();break;case 'baseReturn':leaveBase();break;case 'baseInteract':interactBase();break;case 'closeBasePanel':closeBasePanel();break;case 'rerollReward':rerollRewards();break;case 'rerollKeystone':rerollKeystone();break;case 'baseSkills':if(state==='base')showBasePanel('skills');break;case 'baseTrailers':if(state==='base')openBaseStash('trailers');break;case 'baseInventory':if(state==='base')showBasePanel('inventory');break;case 'startSurvival':startGame(false);break;case 'startSandbox':startGame(true);break;case 'pause':if(state==='playing'||state==='levelup')pause();else if(state==='paused')resume();break;case 'resume':case 'resumeWorkshop':resume();break;case 'inspectTurret':case 'workshop':case 'pauseWorkshop':if(state==='workshop')resume();else openWorkshop();break;case 'mobileBoard':if(state==='workshop')resume();else openWorkshop();break;case 'help':showHelp();break;case 'dismissHelp':case 'closeHelp':closeHelp();break;case 'quit':showEnd(false,false,true);break;case 'restart':if(openBase())showDeployment();break;case 'home':showFront('title');break;case 'sound':toggleSound();break;case 'fullscreen':toggleFullscreen();break;case 'touchBoost':boost();break;case 'reloadWeapon':reloadWeapon();break;case 'launchGrenade':fireGrenade();break;}
+  case 'baseCodex':case 'openCodex':case 'openCodexHeader':openCodex();break;case 'baseHof':case 'openHofHeader':openHallOfFame();break;case 'closeHof':closeHallOfFame();break;case 'openBase':case 'briefBase':case 'endBase':openBase();break;case 'baseReturn':leaveBase();break;case 'baseInteract':interactBase();break;case 'closeBasePanel':closeBasePanel();break;case 'rerollReward':rerollRewards();break;case 'rerollKeystone':rerollKeystone();break;case 'baseSkills':if(state==='base')showBasePanel('skills');break;case 'baseTrailers':if(state==='base')openBaseStash('trailers');break;case 'baseInventory':if(state==='base')showBasePanel('inventory');break;case 'startSurvival':startGame(false);break;case 'startSandbox':startGame(true);break;case 'pause':if(state==='playing'||state==='levelup')pause();else if(state==='paused')resume();break;case 'resume':case 'resumeWorkshop':resume();break;case 'inspectTurret':case 'workshop':case 'pauseWorkshop':if(state==='workshop')resume();else openWorkshop();break;case 'mobileBoard':if(state==='workshop')resume();else openWorkshop();break;case 'help':showHelp();break;case 'dismissHelp':case 'closeHelp':closeHelp();break;case 'quit':showEnd(false,false,true);break;case 'restart':openBase();break;case 'home':showFront('title');break;case 'sound':toggleSound();break;case 'fullscreen':toggleFullscreen();break;case 'touchBoost':boost();break;case 'reloadWeapon':reloadWeapon();break;case 'launchGrenade':fireGrenade();break;}
 });
 document.addEventListener('submit',e=>{
  const form=e.target.closest?.('#hofRenameForm');
@@ -1630,7 +1670,7 @@ function releaseControls(){
 }
 window.addEventListener('blur',releaseControls);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseControls()});
-let canvasRect={left:0,top:0,width:1000,height:700};function syncCursorTransform(){const tx=`translate3d(${(pointer.x-11.5).toFixed(1)}px,${(pointer.y-11.5).toFixed(1)}px,0)`;const rNode=$('aimReticle'),cNode=$('cursorReload');if(rNode&&!rNode.hidden)rNode.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;if(cNode&&!cNode.hidden)cNode.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;}function setPointerAim(e){const r=canvasRect;pointer.x=(e.clientX-r.left)*W/(r.width||1);pointer.y=(e.clientY-r.top)*H/(r.height||1);pointer.active=true;syncCursorTransform();}
+let canvasRect={left:0,top:0,width:1000,height:700};function syncCursorTransform(){const tf=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;for(const id of ['aimReticle','cursorAmmo','cursorReload']){const node=$(id);if(node&&!node.hidden)node.style.transform=tf;}}function setPointerAim(e){const r=canvasRect;pointer.x=(e.clientX-r.left)*W/(r.width||1);pointer.y=(e.clientY-r.top)*H/(r.height||1);pointer.active=true;syncCursorTransform();}
 function pointerAim(){return IronQuarter.screenAim(pointer.x,pointer.y,camera,W,H,G,armory)}
 function triggerWeapon(){
  if(state!=='playing'||G.reload>0||!armory.ready())return false;
@@ -1885,7 +1925,7 @@ function updatePlayerBurn(dt){
     G.hp=Math.max(0,G.hp-dmg);
     hitFeedback.hit(dmg*.5);
     spawnParticle(G.x,G.y,'#ff7a2e',6,110);
-    texts.push({x:G.x,y:G.y-28,z:52,label:`🔥 -${dmg.toFixed(1)}`,color:'#ff8e42',life:.75});
+    texts.push({x:G.x,y:G.y-28,z:52,label:`🔥 -${Math.round(dmg)}`,color:'#ff8e42',life:.75});
     if(texts.length>50)texts.shift();
     if(G.hp<=0&&!IronKeystoneCombat.tryRevive({api:keystoneApi,G}))beginGameOver();
    }
@@ -1897,19 +1937,19 @@ function emitMonsterTruckFireTrail(e,moved){
  const rd=e.raider;if(!rd)return;
  rd.fireTrailDist=(rd.fireTrailDist||0)+moved;
  const charging=rd.phase==='charge';
- const step=charging?24:36;
+ const step=charging?56:74;
  if(rd.fireTrailDist<step)return;
  rd.fireTrailDist=0;
- const s=(rd.gradeSpec?.sizeMult||1)*1.36;
+ const s=(rd.gradeSpec?.sizeMult||1)*4.8;
  const ca=Math.cos(e.angle),sa=Math.sin(e.angle);
- const backX=-26*s,wheelY=24*s;
+ const backX=-24*s,wheelY=24*s;
  const life=charging?5.2:4.2;
  const dmgMult=rd.dmgMult||1;
- const baseR=charging?30:24;
+ const baseR=charging?68:54;
  // Cap active truck_fire patches cleanly for rock-solid 60 FPS
  let truckFireCount=0;
  for(let i=0;i<fields.length;i++)if(fields[i].kind==='truck_fire')truckFireCount++;
- if(truckFireCount>=56){
+ if(truckFireCount>=48){
   let removed=0;
   for(let i=0;i<fields.length&&removed<2;i++){
    if(fields[i].kind==='truck_fire'){fields[i].life=0;removed++;}
@@ -1928,7 +1968,7 @@ function emitMonsterTruckFireTrail(e,moved){
    fromTruck:true,color:'#ff5a18'
   });
  }
- if(Math.random()<.55)spawnParticle(e.x+backX*ca,e.y+backX*sa,'#ff8c2c',2,95);
+ if(Math.random()<.55)spawnParticle(e.x+backX*ca,e.y+backX*sa,'#ff8c2c',3,125);
 }
 function addEnemy(kind,angle,point=null,opts={}){
  const realKind=kind==='raider'?'raider_hunter':kind;
@@ -1970,6 +2010,14 @@ function addEnemy(kind,angle,point=null,opts={}){
    e.r=Math.round(e.r*gradeSpec.sizeMult*10)/10;
    e.speed*=gradeSpec.speedMult;
   }
+  // Colossal 5x Monster Truck & 3x Heavy Tank physical hitboxes and reinforced boss-class armor!
+  if(realKind==='raider_truck'){
+   e.r=Math.round(132*(gradeSpec?.sizeMult||1));
+   e.hp=e.maxHp=Math.round(e.maxHp*1.45);
+  }else if(realKind==='raider_tank'){
+   e.r=Math.round(90*(gradeSpec?.sizeMult||1));
+   e.hp=e.maxHp=Math.round(e.maxHp*1.35);
+  }
   const weightMult=realKind==='raider_hunter'?Math.max(.56,1-cargo.totalKg*.0038):realKind==='raider_mule'?Math.max(.76,1-cargo.totalKg*.0014):1;
   e.speed*=weightMult;
   e.raider={
@@ -1978,12 +2026,15 @@ function addEnemy(kind,angle,point=null,opts={}){
    dmgMult:gradeSpec?.dmgMult||1,rateMult:gradeSpec?.rateMult||1,
    trailer:built?.trailer||null,
    cargo:cargo.items,cargoKg:cargo.totalKg,cargoValue:cargo.totalValue,weightMult,
-   provokedUntil:0,fireTrailDist:0,
+   provokedUntil:0,fireTrailDist:0,coaxCd:rnd(.3,.9),
    phase:realKind==='raider_truck'?'chase':realKind==='raider_tank'?'move':'roam',
    turret:e.angle,fireCd:rnd(.9,1.8),burstLeft:0,burstCd:0,
    chargeCd:rnd(1.2,2.4),chargeAngle:e.angle,timer:0,hitPlayer:false,
    aimAngle:e.angle,aimLength:700,lock:false,progress:0,recoil:0,
-   boostCd:rnd(2.4,4.5),boostLeft:0,flankSign:Math.random()<.5?1:-1,trackCd:0,muzzle:0,odometer:0,curSpeed:e.speed*.8
+   boostCd:rnd(2.4,4.5),boostLeft:0,flankSign:Math.random()<.5?1:-1,flankFlipAt:0,
+   stuckTime:0,checkX:e.x,checkY:e.y,detourUntil:0,detourAngle:e.angle,
+   lootState:null,lootTargetTr:null,lootTargetItem:null,lootTargetPos:null,lootProg:0,lootedCount:0,lootResumeAt:0,
+   trackCd:0,muzzle:0,odometer:0,curSpeed:e.speed*.8
   };
   if(e.raider.trailer)snapRaiderTrailer(e);
  }
@@ -2463,7 +2514,7 @@ function dashSiphonHeal(amount,overShield=false,sourcePt=G){
   if(sourcePt&&sourcePt!==G)spawnParticle(sourcePt.x,sourcePt.y,'#f06c7a',4,90);
   if(G.time>=(G.lastSiphonTextAt||0)){
    G.lastSiphonTextAt=G.time+.22;
-   texts.push({x:G.x,y:G.y-26,label:`+${(Math.round(amount*10)/10)} HP`,color:'#f58895',life:.72});
+   texts.push({x:G.x,y:G.y-26,label:`+${Math.round(amount)} HP`,color:'#f58895',life:.72});
    if(texts.length>50)texts.shift();
   }
  }
@@ -3123,7 +3174,7 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
  if(source==='player'&&ailment==='burn')n*=1+(armory.synergies().bonuses.burnDps||0);
  const kmDmg=IronKeystoneCombat.mods(G);
  if(kmDmg){if(source==='helper'&&kmDmg.crewDmgMult)n*=kmDmg.crewDmgMult;if((channel==='status'||ailment)&&kmDmg.statusMult)n*=kmDmg.statusMult;}
- e.hp-=n;e.hit=.09;if(e.leash&&source!=='rescue'&&n>0)triggerLeashAggro(e,true);if(e.kind==='flesh_wall'&&e.wall&&n>0){e.wall.lastDamagedAt=G.time;e.wall.regenerating=false;}if(e.raider&&source!=='rescue')e.raider.provokedUntil=Math.max(e.raider.provokedUntil||0,G.time+6.5);if(source!=='rescue'){G.damageDealt+=n;scoreTracker.recordDamage(G.time,n,source==='helper'?'crew':(channel||(source==='ram'?'vehicle':ailment?'status':'direct')));globalThis.IronSfx?.zombieHit(audio,sound,e.kind,{critical,ailment,melee:!!G.weapon?.melee&&source==='player'});}
+ e.hp-=n;e.hit=.09;if(e.leash&&source!=='rescue'&&n>0)triggerLeashAggro(e,true);if(e.kind==='flesh_wall'&&e.wall&&n>0){e.wall.lastDamagedAt=G.time;e.wall.regenerating=false;}if(e.raider&&n>0){if(source!=='rescue')e.raider.provokedUntil=Math.max(e.raider.provokedUntil||0,G.time+6.5);if(e.raider.lootState){e.raider.lootState=null;e.raider.lootTargetTr=null;e.raider.lootTargetItem=null;e.raider.lootTargetPos=null;e.raider.lootProg=0;e.raider.lootResumeAt=G.time+5.5;}}if(source!=='rescue'){G.damageDealt+=n;scoreTracker.recordDamage(G.time,n,source==='helper'?'crew':(channel||(source==='ram'?'vehicle':ailment?'status':'direct')));globalThis.IronSfx?.zombieHit(audio,sound,e.kind,{critical,ailment,melee:!!G.weapon?.melee&&source==='player'});}
  showDamage(e,n,source,ailment,critical);
  if(e.hp>0)return;
  if(e.kind==='splitter'){effects.dismember(e,true);const form=IronCampaign.enemyForm('crawler',G.time),hp=Math.max(1,Math.round(35*form.hp*mapDiffScale()));Object.assign(e,{kind:'crawler',r:11*form.size,tier:form.tier,hp,maxHp:hp,speed:108*form.speed,stun:0});IronStatus.apply(e,'shock',.15);spawnParticle(e.x,e.y,'#b32940',10,110);return;}
@@ -3139,15 +3190,46 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
   const towedTr=e.raider?.trailer;
   if(towedTr){
    const pt=mapPoint(towedTr.x,towedTr.y,44);
-   towedTr.x=pt.x;towedTr.y=pt.y;towedTr.inspected=false;
+   towedTr.x=pt.x;towedTr.y=pt.y;towedTr.inspected=false;towedTr.fromRaider=true;towedTr.droppedAt=G.time;
    worldTrailers.push(towedTr);
    e.raider.trailer=null;
    ring(pt.x,pt.y,96,gCol,.65);spawnParticle(pt.x,pt.y,gCol,16,185);
    const xpGain=Math.round((IronProgress.XP_REWARDS[e.kind]||55)*(gs?.xpMult||1));
-   toast(`${gs?`[${gs.stars} ${gs.label}] `:''}${meta.name} 격파! (+${xpGain} XP · ${towedTr.spec.name} ${towedTr.grid.items.length}개 적재 [E] 연결/획득)`);
+   // Raider weapon drop (very low chance) OR guaranteed grade-matched gun crafting parts!
+   let gunDropNote='';
+   if(globalThis.IronGuns?.rollRaiderWeaponDrop&&globalThis.IronLoot){
+    const rDrop=IronGuns.rollRaiderWeaponDrop(gs,profile.data.base.guns);
+    if(rDrop.kind==='weapon'&&rDrop.model){
+     const wPt=mapPoint(e.x+rnd(-26,26),e.y+rnd(-26,26),28);
+     const wRar=IronGuns.RARITIES[rDrop.model.rarity]||IronGuns.RARITIES.rare;
+     worldLoot.push({id:'wdrop_'+nextId++,defId:'rifle_case',weaponDropId:rDrop.weaponId,x:wPt.x,y:wPt.y,phase:rnd(0,TAU),dead:false});
+     ring(wPt.x,wPt.y,130,wRar.color,.85);spawnParticle(wPt.x,wPt.y,wRar.color,24,230);
+     gunDropNote=` · ★ 완제품 [${rDrop.model.code} ${rDrop.model.name}] 드랍!`;
+    }else if(rDrop.kind==='parts'&&rDrop.parts?.length){
+     for(const pId of rDrop.parts){
+      const placed=IronLoot.autoPlace(towedTr.grid,{uid:Date.now()%900000+nextId++,defId:pId,rot:0,rotated:false});
+      if(!placed){
+       const pPt=mapPoint(e.x+rnd(-32,32),e.y+rnd(-32,32),24);
+       worldLoot.push({id:'gpart_'+nextId++,defId:pId,x:pPt.x,y:pPt.y,phase:rnd(0,TAU),dead:false});
+      }
+     }
+     const pNames=rDrop.parts.map(pId=>IronLoot.ITEMS[pId]?.short||pId).join('+');
+     gunDropNote=` · 총기부품(${pNames})`;
+    }
+   }
+   toast(`${gs?`[${gs.stars} ${gs.label}] `:''}${meta.name} 격파! (+${xpGain} XP · ${towedTr.spec.name}${gunDropNote} [E])`);
   }else if(globalThis.IronLoot&&e.raider?.cargo?.length){
    const pt=mapPoint(e.x,e.y,38);
    const wreck=IronLoot.createRaiderWreckContainer(pt.x,pt.y,e.angle,e.raider.cargo,`${meta.name} 잔해`);
+   if(globalThis.IronGuns?.rollRaiderWeaponDrop){
+    const rDrop=IronGuns.rollRaiderWeaponDrop(gs,profile.data.base.guns);
+    if(rDrop.kind==='weapon'&&rDrop.model){
+     const wPt=mapPoint(e.x+rnd(-26,26),e.y+rnd(-26,26),28);
+     worldLoot.push({id:'wdrop_'+nextId++,defId:'rifle_case',weaponDropId:rDrop.weaponId,x:wPt.x,y:wPt.y,phase:rnd(0,TAU),dead:false});
+    }else if(rDrop.kind==='parts'){
+     for(const pId of rDrop.parts||[])IronLoot.autoPlace(wreck.grid,{uid:Date.now()%900000+nextId++,defId:pId,rot:0,rotated:false});
+    }
+   }
    worldContainers.push(wreck);
    ring(pt.x,pt.y,86,gCol,.55);
    toast(`${meta.name} 격파! (+55 XP · 잔해 물품 ${wreck.grid.items.length}개 [E] 수색)`);
@@ -3177,8 +3259,6 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
   shake=Math.max(shake,24);triggerHitstop(.11);globalThis.IronRambo?.boom('boss');ramboCall('finalBoss',true);
   scoreTracker.bossScore+=6000;
   if(mode==='survival')dropCredits(e.x,e.y,85);
-  const ksOffer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);
-  if(ksOffer)G.pendingKeystones.push(ksOffer);
   banner('🏆 심해 군체 상어 토벌! (+260 XP · +21,000 PTS · 전설 심해 전리품 투하 [E])');
   toast('심해 군체 상어를 격파했습니다! 8×5 전설 전리품 금고와 대량 경험치 획득!');
  }
@@ -3192,10 +3272,8 @@ function damageEnemy(e,n,source='player',ailment=null,critical=false,channel=nul
   toast(`🎸 록페스티벌 무대 보스 격파! 확정 영웅~전설 VIP 장비함 투하 (${box.grid.items.length}개) · [E]`);
  }else if(onExtMap()){const pt=mapPoint(e.x,e.y,36);const box=IronLoot.createContainerObject(onCoast()?'wreck_locker':'depot_crate',pt.x,pt.y,0,onCoast()?'coast_shipwreck':'boss');worldContainers.push(box);ring(pt.x,pt.y,90,'#ffc64a',.55);toast(`보스 전리품 상자 투하 (${box.grid.items.length}개) · [E] 수색`);}
   ring(e.x,e.y,180,'#f2c575',.8);shake=Math.max(shake,18);triggerHitstop(.085);globalThis.IronRambo?.boom('boss');ramboCall('boss',true);
-  const ksOffer=IronKeystones.offer(G.keystone,Math.random,[],G.weapon.id);
-  if(ksOffer)G.pendingKeystones.push(ksOffer);
-  else{scoreTracker.bossScore+=2500;}
-  toast(ksOffer?'변이체 격파 · 키 파츠 진화 선택!':'변이체 격파 · 오버클럭 보너스 +2,500 PTS');
+  scoreTracker.bossScore+=2500;
+  toast('변이체 보스 격파 · 보너스 +2,500 PTS');
  }
  if(source!=='rescue'){
   fieldQuests.recordKill(e);
@@ -3252,7 +3330,7 @@ function spawnMonsterDrop(e){
  tone(720,.09,'triangle',.04);setTimeout(()=>tone(960,.12,'sine',.035),65);
  texts.push({x:pt.x,y:pt.y-26,z:64,label:`★ [${rar.label}] ${def.name}`,color:rar.color,life:1.6});
  if(texts.length>50)texts.shift();
- toast(`행운 드롭(0.1%) · [${rar.label}] ${def.name}! [E] 줍기`);
+ toast(`행운 드롭 · [${rar.label}] ${def.name}! [E] 줍기`);
  return entry;
 }
 function spawnGroundLoot(tableType,cx,cy){
@@ -3288,6 +3366,7 @@ function ensureLootInventory(){
 function nearestContainer(maxDist=175){
  let best=null,bestD=maxDist;
  for(const box of worldContainers){
+  if((box.spec?.isWeaponCrate||box.isWeaponCrate)&&(box.opened||box.inspected))continue;
   const d=Math.hypot(box.x-G.x,box.y-G.y);
   if(d<bestD){bestD=d;best=box;}
  }
@@ -3365,14 +3444,14 @@ function useQuickConsumable(slotIndex){
  if(!entry){toast(`[${slotIndex+1}] 퀵 벨트가 비어 있습니다 · [F]에서 소모품을 장착하세요`);return false;}
  const def=IronLoot.ITEMS[entry.defId];
  if(!def?.use){belt.slots[slotIndex]=null;return false;}
- IronLoot.removeBelt(inv,slotIndex);
+ IronLoot.consumeBeltOne(inv,slotIndex);
  consumeLootItem(def);
  updateHUD();
  return true;
 }
 function useStoredItem(grid,uid){
  const def=IronLoot.ITEMS[grid?.items.find(item=>item.uid===uid)?.defId];
- if(!def?.use||!IronLoot.removeItem(grid,uid))return false;
+ if(!def?.use||!IronLoot.consumeOne(grid,uid))return false;
  consumeLootItem(def);
  updateHUD();
  return true;
@@ -3405,8 +3484,32 @@ function tryPickupNearestLoot(){
   return true;
  }
  if(box&&boxD<=itD+24){
+  if(box.spec?.isWeaponCrate||box.isWeaponCrate){
+   if(box.opened||box.inspected)return false;
+   box.opened=true;box.inspected=true;box.xpClaimed=true;
+   const frac=.50+Math.random()*.30,pct=Math.round(frac*100),xpGain=Math.max(1,G.xpNeed*frac);
+   ring(box.x,box.y,118,'#ffe066',.6);spawnParticle(box.x,box.y,'#ffd866',24,195);
+   tone(520,.11,'triangle',.048);setTimeout(()=>tone(780,.18,'triangle',.052),80);
+   texts.push({x:box.x,y:box.y-24,z:48,label:`무기 상자 +${pct}% XP`,color:'#ffe178',life:1.45});
+   if(texts.length>50)texts.shift();
+   toast(`📦 ${box.spec.name} 개봉! 대량 경험치 +${pct}% (+${Math.round(xpGain)} XP)`);
+   addXP(xpGain);
+   updateHUD();
+   return true;
+  }
   state='loot';clearInput();cityFullMap=false;updateDpsHUD();
+  if(!box.inspected&&!box.xpClaimed){
+   box.inspected=true;box.opened=true;box.xpClaimed=true;
+   const frac=.10+Math.random()*.10,pct=Math.round(frac*100),xpGain=Math.max(1,G.xpNeed*frac);
+   ring(box.x,box.y,74,'#9ee8ff',.4);spawnParticle(box.x,box.y,'#a8ecff',12,130);
+   tone(560,.08,'triangle',.032);
+   texts.push({x:box.x,y:box.y-22,z:42,label:`+${pct}% XP`,color:'#9ee8ff',life:1.2});
+   if(texts.length>50)texts.shift();
+   toast(`${box.spec.name} 최초 수색 · 경험치 +${pct}% (+${Math.round(xpGain)} XP)`);
+   addXP(xpGain);
+  }
   lootUI.show('container',box);
+  updateHUD();
   return true;
  }
  if(!item){toast('주변에 수색할 상자나 트레일러가 없습니다 · [F] 무기/가방/퀵벨트');return false;}
@@ -3416,6 +3519,24 @@ function tryPickupNearestLoot(){
  return false;
 }
 function takeGroundLoot(inv,item){
+ if(item?.weaponDropId&&globalThis.IronGuns){
+  const unlocked=IronGuns.unlockWeapon(profile,item.weaponDropId);
+  item.dead=true;compact(worldLoot,it=>!it.dead);
+  const m=unlocked.model,rar=IronGuns.RARITIES[m?.rarity||'rare'];
+  tone(780,.14,'triangle',.055);ring(item.x,item.y,110,rar.color,.65);spawnParticle(item.x,item.y,rar.color,20,210);
+  if(unlocked.already){
+   const bonus=Math.round((m?.price||400)*.35);
+   addExtractionCredits(bonus);
+   texts.push({x:G.x,y:G.y-28,label:`★ 중복 무기 분해 +${bonus} C`,color:rar.color,life:1.5});
+   toast(`이미 보유한 무기(${m?.code} ${m?.name}) 분해 보상 +${bonus} C!`);
+  }else if(m){
+   texts.push({x:G.x,y:G.y-30,label:`★ [${rar.label}] ${m.code} ${m.name} 해금!`,color:rar.color,life:2.0});
+   toast(`🎉 완제품 무기 획득! [${rar.label}] ${m.code} ${m.name} — 기지 무기고에 영구 등록!`);
+  }
+  if(texts.length>50)texts.shift();
+  updateHUD();
+  return true;
+ }
  const where=IronLoot.tryAutoLoot(inv,item);
  const def=IronLoot.ITEMS[item.defId],rar=IronLoot.RARITIES[def.rarity];
  if(where){
@@ -3623,7 +3744,7 @@ function consumeLootItem(def){
   damageWallSiege(pt,u.molotov,.18,0,'화염 특효');
   effects.blast(pt.x,pt.y,u.molotov*.75,'#ff7a2e');ring(pt.x,pt.y,u.molotov,'#ff8e3c',.55);
   spawnParticle(pt.x,pt.y,'#ffbe42',24,200);tone(160,.2,'sawtooth',.045);
-  toast(`${def.name} 투척 · ${dur}초 대형 화염 지대 생성!`);
+  toast(`${def.name} 투척 · ${Math.round(dur)}초 대형 화염 지대 생성!`);
   return;
  }
  if(u.empRadius){
@@ -3638,7 +3759,7 @@ function consumeLootItem(def){
   }
   damageWallSiege(G,rad,.20,6.0,'EMP 마비');
   shake=Math.max(shake,9);tone(280,.22,'sawtooth',.05);
-  toast(`${def.name} 방전 · 반경 ${rad} 전원 ${stun}초 기절!`);
+  toast(`${def.name} 방전 · 반경 ${rad} 전원 ${Math.round(stun)}초 기절!`);
   return;
  }
  if(u.maxHp){G.maxHp+=u.maxHp;}
@@ -3668,7 +3789,7 @@ function buildWeaponSummaryForLoot(){
  const synergies=(armory.synergies().active||[]).map(s=>({name:s.tag?.name||s.name||'시너지',count:s.count,color:s.tag?.color||s.color||'#9bb0c8'}));
  return {
   title:w.title||w.name,code:w.code||'WEAPON',melee,
-  damage:Math.round(weaponDamage()),rate:weaponRate().toFixed(1),
+  damage:Math.round(weaponDamage()),rate:String(Math.round(weaponRate())),
   extra:melee?`${Math.round(chainsawReach())}`:`${G.ammo}/${G.magazineSize}`,crit,
   artHtml:IronWeaponArt.assembly(armory,{prefix:'loot-weapon',skin:w.skinId}),
   parts,synergies
@@ -4563,8 +4684,8 @@ function updateGrenadeHUD(){
   $('foregripProgress').style.width=(fraction*100)+'%';
  }
  const s=IronLauncher.stats(armory),ready=s.ready&&G.grenadeCd===0;$('launcherHud').classList.toggle('installed',s.ready);$('launcherHud').classList.toggle('cooling',G.grenadeCd>0);$('launchGrenade').disabled=state!=='playing'||!ready;if($('launcherHud').offsetParent===null)return;
- const count=s.ready&&ready?s.shots:0;$('grenadeRounds').innerHTML=IronFirearm.grenades(count);$('grenadeRounds').setAttribute('aria-label',`남은 유탄 ${count}발`);$('grenadeCount').textContent=s.ready?String(count):'—';$('grenadeStatus').textContent=!s.ready?'미장착':ready?'RMB 발사':`${G.grenadeCd.toFixed(1)}초 장전`;
- $('grenadeProgress').style.width=!s.ready?'0%':(ready?100:(1-G.grenadeCd/G.grenadeCycle)*100)+'%';$('grenadeSpec').textContent=s.ready?`${Math.round(s.damage)} 피해 · ${Math.round(s.velocityMps*(G.velocity||1))}m/s · 충돌 폭발 · ${(s.cooldown*crewStats().grenadeReload).toFixed(1)}s`:'레벨업에서 발사기 획득';
+ const count=s.ready&&ready?s.shots:0;$('grenadeRounds').innerHTML=IronFirearm.grenades(count);$('grenadeRounds').setAttribute('aria-label',`남은 유탄 ${count}발`);$('grenadeCount').textContent=s.ready?String(count):'—';$('grenadeStatus').textContent=!s.ready?'미장착':ready?'RMB 발사':`${Math.round(G.grenadeCd)}초 장전`;
+ $('grenadeProgress').style.width=!s.ready?'0%':(ready?100:(1-G.grenadeCd/G.grenadeCycle)*100)+'%';$('grenadeSpec').textContent=s.ready?`${Math.round(s.damage)} 피해 · ${Math.round(s.velocityMps*(G.velocity||1))}m/s · 충돌 폭발 · ${Math.round(s.cooldown*crewStats().grenadeReload)}s`:'레벨업에서 발사기 획득';
 }
 // Field supplies and boss event crates share player-only attack collision.
 // Event crates (boss:true) perform an overhead aerial sky-drop right onto the player's visible viewport!
@@ -4845,7 +4966,7 @@ function advanceRoller(e,dt,despawnDist,kmTick){
   e.angle=angleLerp(e.angle,a,dt*7);
   rl.dir=e.angle;rl.spin+=dt*9*slowMult;
   moveOnMap(e,e.x+Math.cos(a)*spd*dt,e.y+Math.sin(a)*spd*dt,e.r);
-  if(d<470){rl.phase='windup';rl.timer=.52;rl.dir=Math.atan2(dy,dx);e.angle=rl.dir;}
+  if(d<470){rl.phase='windup';rl.timer=.68;rl.dir=Math.atan2(dy,dx);e.angle=rl.dir;}
  }else if(rl.phase==='windup'){
   rl.timer-=dt*slowMult;
   rl.dir=angleLerp(rl.dir,Math.atan2(dy,dx),dt*6.5);
@@ -4936,6 +5057,180 @@ function advanceSniper(e,dt,despawnDist,kmTick){
  }
  return true;
 }
+// Unified anti-spin, wall-sliding steering for all Raider vehicles!
+function steerRaider(e,targetPos,spd,dt,turnRate=4.6){
+ const rd=e.raider,navR=raiderNavR(e);
+ const mapApi=onCity()?IronBattleMaps.city:onCoast()?IronBattleMaps.coast:null;
+ let desiredA=approachOnMap(e,targetPos,navR);
+ if((rd.detourUntil||0)>G.time){
+  desiredA=rd.detourAngle;
+ }
+ // Smooth turn without instant snapping; cap angular change cleanly
+ e.angle=angleLerp(e.angle,desiredA,Math.min(1,dt*turnRate));
+ const ex=e.x,ey=e.y;
+ const blocked=moveOnMap(e,e.x+Math.cos(e.angle)*spd*dt,e.y+Math.sin(e.angle)*spd*dt,navR);
+ const moved=Math.hypot(e.x-ex,e.y-ey);
+
+ // Stuck & obstacle detour detector (prevents frame-by-frame flankSign ping-pong & wall-grinding spins!)
+ rd.stuckTime=(rd.stuckTime||0)+dt;
+ if(rd.stuckTime>=.42||blocked){
+  const progDist=Math.hypot(e.x-(rd.checkX??e.x),e.y-(rd.checkY??e.y));
+  const needsDetour=blocked||(rd.stuckTime>=.42&&spd>25&&progDist<Math.max(14,spd*.16));
+  if(needsDetour&&(rd.detourUntil||0)<=G.time+.15){
+   const baseA=Math.atan2(targetPos.y-e.y,targetPos.x-e.x);
+   const probes=[.75,-.75,1.45,-1.45,2.25,-2.25,Math.PI];
+   let bestA=baseA+(rd.flankSign||1)*1.35,bestScore=-1;
+   for(const off of probes){
+    const ca=baseA+off;
+    let clearDist=190;
+    if(mapApi?.rayClip){
+     const rc=mapApi.rayClip(e.x,e.y,e.x+Math.cos(ca)*220,e.y+Math.sin(ca)*220,navR*.65);
+     clearDist=rc.hit?Math.hypot(rc.x-e.x,rc.y-e.y):220;
+    }
+    const alignBonus=Math.cos(ca-e.angle)*24;
+    const score=clearDist+alignBonus;
+    if(score>bestScore){bestScore=score;bestA=ca;}
+   }
+   rd.detourAngle=bestA;
+   rd.detourUntil=G.time+1.15;
+   if(G.time>(rd.flankFlipAt||0)){rd.flankSign=-(rd.flankSign||1);rd.flankFlipAt=G.time+2.2;}
+  }
+  if(rd.stuckTime>=.42){rd.stuckTime=0;rd.checkX=e.x;rd.checkY=e.y;}
+ }
+ return {blocked,moved};
+}
+
+// Find nearest fallen raider trailer or valuable ground loot for surviving raiders to actually scavenge!
+function findRaiderLootTarget(e){
+ if(!globalThis.IronLoot)return null;
+ const rd=e.raider;
+ if(!rd||(rd.lootResumeAt||0)>G.time||(rd.lootedCount||0)>=5)return null;
+ // Don't start looting if an enemy rival or player is dangerously close (<230px)
+ const threat=pickRaiderTarget(e,250);
+ if(threat&&threat.dist<230)return null;
+ let bestTr=null,bestTrD=640;
+ for(let i=0;i<worldTrailers.length;i++){
+  const tr=worldTrailers[i];
+  if(!tr||!tr.fromRaider||tr.playerDropped||!(tr.grid?.items?.length>0))continue;
+  // Skip if another living raider is already actively looting this exact trailer
+  let claimed=false;
+  for(let j=0;j<enemies.length;j++){
+   const o=enemies[j];
+   if(o!==e&&!o.dead&&o.raider?.lootTargetTr===tr&&o.raider?.lootState==='looting'){claimed=true;break;}
+  }
+  if(claimed)continue;
+  const distTr=Math.hypot(tr.x-e.x,tr.y-e.y);
+  if(distTr<bestTrD){bestTrD=distTr;bestTr=tr;}
+ }
+ if(bestTr)return {kind:'trailer',tr:bestTr,x:bestTr.x,y:bestTr.y,dist:bestTrD};
+ let bestIt=null,bestItD=420;
+ for(let i=0;i<worldLoot.length;i++){
+  const it=worldLoot[i];
+  if(!it||it.dead)continue;
+  const distIt=Math.hypot(it.x-e.x,it.y-e.y);
+  if(distIt<bestItD){bestItD=distIt;bestIt=it;}
+ }
+ if(bestIt)return {kind:'item',item:bestIt,x:bestIt.x,y:bestIt.y,dist:bestItD};
+ return null;
+}
+
+// Execute actual scavenging approach + mechanical crane/tether looting transfer into the raider's own trailer!
+function tryRaiderLootBehavior(e,dt,slowMult,leaveTrack){
+ const rd=e.raider;
+ if(!rd||!globalThis.IronLoot)return false;
+ if((rd.lootResumeAt||0)>G.time){rd.lootState=null;rd.lootTargetTr=null;rd.lootTargetItem=null;rd.lootTargetPos=null;return false;}
+ // Abort if lethal threat rushes right up (<200px)
+ const threat=pickRaiderTarget(e,220);
+ if(threat&&threat.dist<195){
+  if(rd.lootState){rd.lootState=null;rd.lootTargetTr=null;rd.lootTargetItem=null;rd.lootTargetPos=null;rd.lootProg=0;rd.lootResumeAt=G.time+3.5;}
+  return false;
+ }
+ // Validate existing target or acquire new one
+ let targetTr=rd.lootTargetTr,targetIt=rd.lootTargetItem;
+ if(targetTr&&(!worldTrailers.includes(targetTr)||!(targetTr.grid?.items?.length>0))){targetTr=null;rd.lootTargetTr=null;}
+ if(targetIt&&(targetIt.dead||!worldLoot.includes(targetIt))){targetIt=null;rd.lootTargetItem=null;}
+ if(!targetTr&&!targetIt){
+  const found=findRaiderLootTarget(e);
+  if(!found){rd.lootState=null;rd.lootTargetPos=null;rd.lootProg=0;return false;}
+  if(found.kind==='trailer'){targetTr=found.tr;rd.lootTargetTr=targetTr;}
+  else{targetIt=found.item;rd.lootTargetItem=targetIt;}
+  rd.lootState='approach';rd.lootProg=0;
+ }
+ const tx=targetTr?targetTr.x:targetIt.x,ty=targetTr?targetTr.y:targetIt.y;
+ rd.lootTargetPos={x:tx,y:ty};
+ const distT=Math.hypot(tx-e.x,ty-e.y);
+ const parkRange=Math.max(76,Math.min(e.r+62,155));
+ if(distT>parkRange){
+  rd.lootState='approach';rd.lootProg=0;
+  const ex=e.x,ey=e.y;
+  const spd=e.speed*.95*slowMult;
+  steerRaider(e,{x:tx,y:ty},spd,dt,5.0);
+  rd.turret=angleLerp(rd.turret??e.angle,Math.atan2(ty-e.y,tx-e.x),dt*6);
+  leaveTrack(Math.hypot(e.x-ex,e.y-ey));
+  updateRaiderTrailer(e);
+  e.vx=(e.x-ex)/(dt||1);e.vy=(e.y-ey)/(dt||1);
+  return true;
+ }
+ // Parked right next to the fallen raider's trailer/item -> perform visible mechanical looting!
+ rd.lootState='looting';
+ const aimLoot=Math.atan2(ty-e.y,tx-e.x);
+ rd.turret=angleLerp(rd.turret??e.angle,aimLoot,dt*8);
+ e.vx=e.vy=0;
+ const lootDuration=targetTr?1.75:1.05;
+ rd.lootProg=(rd.lootProg||0)+dt/lootDuration;
+ if(Math.random()<dt*12){
+  const p=Math.random();
+  spawnParticle(tx+(e.x-tx)*p,ty+(e.y-ty)*p,'#ffd25c',1,75);
+ }
+ if(rd.lootProg>=1){
+  rd.lootProg=0;
+  // Ensure looting raider has a trailer grid to store stolen items into!
+  if(!rd.trailer){
+   rd.trailer=IronLoot.createTrailerObject('utility',e.x,e.y,e.angle,false);
+   rd.trailer.fromRaider=true;rd.trailer.raiderGrade=rd.grade||1;
+   snapRaiderTrailer(e);
+  }
+  let stolenDef=null;
+  if(targetTr&&targetTr.grid?.items?.length){
+   // Steal the highest-value item from the fallen raider's trailer!
+   const sorted=[...targetTr.grid.items].sort((a,b)=>(IronLoot.ITEMS[b.defId]?.price||0)-(IronLoot.ITEMS[a.defId]?.price||0));
+   const pick=sorted[0];
+   if(pick){
+    const removed=IronLoot.removeItem(targetTr.grid,pick.uid);
+    if(removed){
+     stolenDef=IronLoot.ITEMS[removed.defId];
+     const placed=IronLoot.autoPlace(rd.trailer.grid,{uid:removed.uid,defId:removed.defId,rot:0,rotated:false});
+     if(placed){
+      rd.cargo.push(removed);
+      rd.cargoKg=(rd.cargoKg||0)+(stolenDef?.weight||0);
+      rd.cargoValue=(rd.cargoValue||0)+(stolenDef?.price||0);
+     }
+    }
+   }
+   rd.lootedCount=(rd.lootedCount||0)+1;
+   if(!targetTr.grid.items.length||(rd.lootedCount||0)>=4){
+    rd.lootState=null;rd.lootTargetTr=null;rd.lootTargetPos=null;rd.lootResumeAt=G.time+8;
+   }
+  }else if(targetIt&&!targetIt.dead){
+   stolenDef=IronLoot.ITEMS[targetIt.defId];
+   targetIt.dead=true;
+   if(stolenDef){
+    const placed=IronLoot.autoPlace(rd.trailer.grid,{uid:Date.now()%999999+Math.floor(Math.random()*9999),defId:stolenDef.id,rot:0,rotated:false});
+    if(placed){rd.cargoValue=(rd.cargoValue||0)+(stolenDef.price||0);}
+   }
+   rd.lootedCount=(rd.lootedCount||0)+1;
+   rd.lootState=null;rd.lootTargetItem=null;rd.lootTargetPos=null;rd.lootResumeAt=G.time+4;
+  }
+  if(stolenDef){
+   ring(tx,ty,48,'#ffd25c',.35);
+   spawnParticle(e.x,e.y,'#ffe484',10,145);
+   texts.push({x:e.x,y:e.y-36,z:68,label:`📦 ${stolenDef.short} 약탈!`,color:'#ffd86b',life:1.45});
+   if(texts.length>50)texts.shift();
+  }
+ }
+ return true;
+}
+
 function advanceRaider(e,dt,despawnDist,kmTick){
  if(!IronCombat.isRaider(e.kind))return false;
  const rd=e.raider??={archetype:e.kind,tier:3,grade:1,dmgMult:1,rateMult:1,cargo:[],cargoKg:20,phase:'roam',turret:e.angle,fireCd:1.4,burstLeft:0,burstCd:0,chargeCd:2,timer:0,aimAngle:e.angle,aimLength:700,lock:false,progress:0,recoil:0,boostCd:3,boostLeft:0,flankSign:1,trackCd:0,muzzle:0,odometer:0,curSpeed:e.speed*.8};
@@ -4953,12 +5248,40 @@ function advanceRaider(e,dt,despawnDist,kmTick){
   const mapApi=onCity()?IronBattleMaps.city:onCoast()?IronBattleMaps.coast:null;
   return !mapApi?.clearLine||mapApi.clearLine(e.x,e.y,tx,ty,pad);
  };
+ const findNearestZombie=(range=540)=>{
+  let bestZ=null,bestZD=range;
+  const pool=enemyGrid.size?nearby(e.x,e.y,range):enemies;
+  for(const z of pool){
+   if(z===e||z.dead||z.kind==='boss'||z.finale||IronCombat.isRaider(z.kind))continue;
+   const zd=Math.hypot(z.x-e.x,z.y-e.y);
+   if(zd<bestZD){bestZD=zd;bestZ=z;}
+  }
+  return bestZ?{z:bestZ,dist:bestZD}:null;
+ };
+ const crushZombiesUnder=(dmgBase,withBurn=false)=>{
+  for(const z of nearby(e.x,e.y,e.r+26)){
+   if(z===e||z.dead||z.kind==='boss'||IronCombat.isRaider(z.kind))continue;
+   if(dist(e,z)<=e.r+z.r){
+    damageEnemy(z,dmgBase*dmgMult,'rescue',null,false,'vehicle');
+    if(withBurn)IronStatus.apply(z,'burn',2.5,12*dmgMult,'rescue');
+    if(!z.dead){const ka=Math.atan2(z.y-e.y,z.x-e.x);moveOnMap(z,z.x+Math.cos(ka)*28,z.y+Math.sin(ka)*28,z.r);}
+   }
+  }
+ };
 
- // PATTERN 1: Armored Loot Mule — slow, tanky, loaded with top-tier loot, FLEES from nearest threat (player OR rival raider)!
+ // All surviving raiders can scavenge fallen raiders' dropped trailers & loot when safe!
+ if(rd.phase!=='charge'&&rd.phase!=='windup'&&rd.phase!=='aim'){
+  if(tryRaiderLootBehavior(e,dt,slowMult,leaveTrack)){
+   if(segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS)ramEnemy(e,Math.hypot(G.vx,G.vy));
+   return true;
+  }
+ }
+
+ // PATTERN 1: Armored Loot Mule — tanky loot convoy, FLEES threats, crushes blocking zombies & fires defensive MG at zombies/pursuers!
  if(e.kind==='raider_mule'){
   const cfg=IronCombat.RAIDER_TYPES.raider_mule;
   if(d>despawnDist*1.45){
-   Object.assign(e,battlefieldEntry(rnd(0,TAU),90,e.r));
+   Object.assign(e,battlefieldEntry(rnd(0,TAU),90,raiderNavR(e)));
    snapRaiderTrailer(e);
    e.vx=e.vy=0;return true;
   }
@@ -4969,18 +5292,16 @@ function advanceRaider(e,dt,despawnDist,kmTick){
    rd.boostCd-=dt*rateMult;
    if(rd.boostCd<=0&&cd<290){rd.boostLeft=cfg.panicDur*(1+(gLvl-1)*.10);rd.boostCd=cfg.panicCooldown/rateMult;ring(e.x,e.y,55+gLvl*6,rd.gradeSpec?.color||'#ffd24c',.35);spawnParticle(e.x,e.y,rd.gradeSpec?.color||'#ffe680',10,140);globalThis.IronSfx?.raiderHorn(audio,sound,'raider_mule');}
   }
-  const awayA=Math.atan2(e.y-chaser.y,e.x-chaser.x)+(d>despawnDist*.85?rd.flankSign*1.1:0);
-  const fleeTarget={x:e.x+Math.cos(awayA)*380,y:e.y+Math.sin(awayA)*380};
-  const desiredA=approachOnMap(e,fleeTarget,e.r);
-  e.angle=angleLerp(e.angle,desiredA,dt*3.8);
+  const awayA=Math.atan2(e.y-chaser.y,e.x-chaser.x)+(d>despawnDist*.85?(rd.flankSign||1)*.9:0);
+  const fleeTarget={x:e.x+Math.cos(awayA)*360,y:e.y+Math.sin(awayA)*360};
   const spd=e.speed*(rd.boostLeft>0?cfg.panicMult*(1+(gLvl-1)*.06):1)*slowMult;
-  const blocked=moveOnMap(e,e.x+Math.cos(e.angle)*spd*dt,e.y+Math.sin(e.angle)*spd*dt,e.r);
-  if(blocked){rd.flankSign*=-1;e.angle=angleLerp(e.angle,awayA+rd.flankSign*1.2,dt*9);}
+  steerRaider(e,fleeTarget,spd,dt,4.2);
+  crushZombiesUnder(42,false);
   leaveTrack(Math.hypot(e.x-ex,e.y-ey));
   updateRaiderTrailer(e);
-  // High-grade T4/T5 Armored Loot Convoy Mule fires defensive roof turret bursts when chased!
+  // Roof defense turret: T4/T5 shoot pursuers; ALL grades shoot nearby zombies!
+  rd.fireCd=Math.max(0,(rd.fireCd||0)-dt*rateMult*slowMult);
   if(gLvl>=4&&cd<460&&(chaser!==G||!G.extraction?.rescue)){
-   rd.fireCd=Math.max(0,(rd.fireCd||0)-dt*rateMult*slowMult);
    if(rd.fireCd<=0&&hasClearLine(chaser.x,chaser.y,6)){
     rd.fireCd=(gLvl>=5?1.35:1.9)/rateMult;rd.muzzle=.12;
     const shotA=Math.atan2(chaser.y-e.y,chaser.x-e.x)+rnd(-.06,.06);
@@ -4988,76 +5309,86 @@ function advanceRaider(e,dt,despawnDist,kmTick){
     hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(shotA)*580,vy:Math.sin(shotA)*580,angle:shotA,r:6.5+gLvl*.6,damage:9*dmgMult,life:1.15,tier:gLvl,raiderShot:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
     spawnParticle(mx,my,rd.gradeSpec?.color||'#ffc64a',6,140);
    }
+  }else if(rd.fireCd<=0){
+   const nz=findNearestZombie(360);
+   if(nz&&hasClearLine(nz.z.x,nz.z.y,5)){
+    rd.fireCd=1.05/rateMult;rd.muzzle=.10;
+    const shotA=Math.atan2(nz.z.y-e.y,nz.z.x-e.x)+rnd(-.05,.05);
+    const mx=e.x+Math.cos(shotA)*24,my=e.y+Math.sin(shotA)*24;
+    hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(shotA)*600,vy:Math.sin(shotA)*600,angle:shotA,r:5.5,damage:7*dmgMult,life:.85,tier:gLvl,raiderShot:true,zombieOnly:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
+    spawnParticle(mx,my,'#ffd86b',4,110);
+   }
   }
   e.vx=(e.x-ex)/(dt||1);e.vy=(e.y-ey)/(dt||1);
   if(segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS){
    ramEnemy(e,Math.hypot(G.vx,G.vy));
-   if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*26,e.y+Math.sin(pa)*26,e.r);}
+   if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*26,e.y+Math.sin(pa)*26,raiderNavR(e));}
   }
   return true;
  }
 
- // PATTERN 2a: Heavy Monster Truck — PURE BODY-SLAM / RAMMING ONLY + BLAZING TIRE FIRE TRAILS! (Attacks Player & Rival Raiders!)
+ // PATTERN 2a: COLOSSAL 5x Hellfire Monster Truck — crushes zombies constantly, body-slams Player, Rival Raiders & Zombie Hordes!
  if(e.kind==='raider_truck'){
   const cfg=IronCombat.RAIDER_TYPES.raider_truck;
-  if(d>despawnDist*1.3){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,e.r));snapRaiderTrailer(e);rd.phase='chase';e.vx=e.vy=0;return true;}
-  const pickT=pickRaiderTarget(e,820);
-  const tgt=pickT?.target||G,tdx=tgt.x-e.x,tdy=tgt.y-e.y,td=pickT?.dist??d;
+  if(d>despawnDist*1.35){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,raiderNavR(e)));snapRaiderTrailer(e);rd.phase='chase';e.vx=e.vy=0;return true;}
+  const pickT=pickRaiderTarget(e,860);
+  const nz=(!pickT||pickT.dist>540)?findNearestZombie(560):null;
+  const tgt=pickT?.target||nz?.z||G,tdx=tgt.x-e.x,tdy=tgt.y-e.y,td=Math.hypot(tdx,tdy);
   const los=hasClearLine(tgt.x,tgt.y,8);
+  const navR=raiderNavR(e);
   if(rd.phase==='windup'){
    rd.timer-=dt*slowMult*rateMult;
    const leadA=Math.atan2(tgt.y+(tgt.vy||0)*.22-e.y,tgt.x+(tgt.vx||0)*.22-e.x);
-   rd.chargeAngle=angleLerp(rd.chargeAngle??leadA,leadA,dt*5.5);
+   rd.chargeAngle=angleLerp(rd.chargeAngle??leadA,leadA,dt*4.5);
    e.angle=rd.chargeAngle;
-   if(Math.random()<dt*26)spawnParticle(e.x-Math.cos(e.angle)*36,e.y-Math.sin(e.angle)*36,rd.gradeSpec?.color||'#ff6e38',1,135);
+   if(Math.random()<dt*26)spawnParticle(e.x-Math.cos(e.angle)*140,e.y-Math.sin(e.angle)*140,rd.gradeSpec?.color||'#ff6e38',2,165);
    if(rd.timer<=0){
     rd.phase='charge';rd.timer=cfg.chargeDur*(1+(gLvl-1)*.06);rd.hitPlayer=false;rd.rammedRivals=new Set();
-    ring(e.x,e.y,84+gLvl*8,rd.gradeSpec?.color||'#ff5842',.42);tone(85,.24,'sawtooth',.048);
+    ring(e.x,e.y,150+gLvl*14,rd.gradeSpec?.color||'#ff5842',.45);tone(72,.28,'sawtooth',.052);
    }
   }else if(rd.phase==='charge'){
    rd.timer-=dt;
    const spd=e.speed*cfg.chargeMult*(1+(gLvl-1)*.05)*slowMult;
-   const blocked=moveOnMap(e,e.x+Math.cos(rd.chargeAngle)*spd*dt,e.y+Math.sin(rd.chargeAngle)*spd*dt,e.r);
-   if(Math.random()<dt*34)spawnParticle(e.x-Math.cos(rd.chargeAngle)*40,e.y-Math.sin(rd.chargeAngle)*40,'#ff7a28',1,145);
-   // Crush zombies AND body-slam rival raiders directly in the Monster Truck's ram path!
-   for(const z of nearby(e.x,e.y,e.r+46)){
+   const blocked=moveOnMap(e,e.x+Math.cos(rd.chargeAngle)*spd*dt,e.y+Math.sin(rd.chargeAngle)*spd*dt,navR);
+   if(Math.random()<dt*34)spawnParticle(e.x-Math.cos(rd.chargeAngle)*150,e.y-Math.sin(rd.chargeAngle)*150,'#ff7a28',2,175);
+   // Crush zombies AND body-slam rival raiders directly in the colossal 5x Monster Truck's path!
+   for(const z of nearby(e.x,e.y,e.r+60)){
     if(z===e||z.dead||z.kind==='boss')continue;
     if(dist(e,z)>e.r+z.r)continue;
     if(IronCombat.isRaider(z.kind)){
      if(!isRivalRaider(e,z)||rd.rammedRivals?.has(z.id))continue;
      rd.rammedRivals?.add(z.id);
-     const ramDmg=cfg.ramDamage*4.2*dmgMult;
+     const ramDmg=cfg.ramDamage*4.8*dmgMult;
      damageEnemy(z,ramDmg,'rescue',null,true,'vehicle');
      IronStatus.apply(z,'burn',3.5,14*dmgMult,'rescue');
-     ring(z.x,z.y,78,'#ff6a28',.4);spawnParticle(z.x,z.y,'#ffaa48',14,210);
-     if(!z.dead){const ka=Math.atan2(z.y-e.y,z.x-e.x);moveOnMap(z,z.x+Math.cos(ka)*42,z.y+Math.sin(ka)*42,z.r);}
+     ring(z.x,z.y,98,'#ff6a28',.44);spawnParticle(z.x,z.y,'#ffaa48',16,230);
+     if(!z.dead){const ka=Math.atan2(z.y-e.y,z.x-e.x);moveOnMap(z,z.x+Math.cos(ka)*58,z.y+Math.sin(ka)*58,raiderNavR(z));}
     }else{
-     damageEnemy(z,115*dmgMult,'rescue',null,false,'vehicle');
-     IronStatus.apply(z,'burn',2.5,12*dmgMult,'rescue');
+     damageEnemy(z,160*dmgMult,'rescue',null,false,'vehicle');
+     IronStatus.apply(z,'burn',2.8,14*dmgMult,'rescue');
     }
    }
-   if(!rd.hitPlayer&&segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS+6){
+   if(!rd.hitPlayer&&segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS+8){
     rd.hitPlayer=true;
     hurtPlayer(cfg.ramDamage*dmgMult*(1+G.time/1200),{source:e,cause:'raider_truck'});
     applyPlayerBurn(3.5,5.5*dmgMult);
-    ring(G.x,G.y,96+gLvl*8,rd.gradeSpec?.color||'#ff5842',.46);spawnParticle(G.x,G.y,'#ffaa55',18,230);shake=Math.max(shake,10+gLvl);tone(52,.22,'sawtooth',.05);
+    ring(G.x,G.y,118+gLvl*10,rd.gradeSpec?.color||'#ff5842',.48);spawnParticle(G.x,G.y,'#ffaa55',20,245);shake=Math.max(shake,12+gLvl);tone(48,.24,'sawtooth',.055);
     rd.phase='recover';rd.timer=cfg.recover/rateMult;rd.chargeCd=cfg.cooldown/rateMult;
    }else if(blocked||rd.timer<=0){
-    if(blocked){ring(e.x,e.y,62,'#ff8c42',.32);shake=Math.max(shake,4.5);}
+    if(blocked){ring(e.x,e.y,88,'#ff8c42',.35);shake=Math.max(shake,5.5);rd.detourUntil=0;}
     rd.phase='recover';rd.timer=cfg.recover/rateMult;rd.chargeCd=cfg.cooldown/rateMult;
    }
   }else if(rd.phase==='recover'){
    rd.timer-=dt;
-   const desired=approachOnMap(e,tgt,e.r);
-   e.angle=angleLerp(e.angle,desired,dt*4);
-   moveOnMap(e,e.x+Math.cos(e.angle)*e.speed*.35*slowMult*dt,e.y+Math.sin(e.angle)*e.speed*.35*slowMult*dt,e.r);
+   steerRaider(e,tgt,e.speed*.42*slowMult,dt,3.6);
+   crushZombiesUnder(75,true);
    if(rd.timer<=0)rd.phase='chase';
   }else{
    rd.chargeCd=Math.max(0,(rd.chargeCd||0)-dt*rateMult);
-   const desired=approachOnMap(e,{x:tgt.x+(tgt.vx||0)*.3,y:tgt.y+(tgt.vy||0)*.3},e.r);
-   e.angle=angleLerp(e.angle,desired,dt*5.2);
-   moveOnMap(e,e.x+Math.cos(e.angle)*e.speed*slowMult*dt,e.y+Math.sin(e.angle)*e.speed*slowMult*dt,e.r);
-   if(rd.chargeCd<=0&&td<=cfg.chargeRange+gLvl*22&&td>=95&&los&&IronQuarter.visible(e.x,e.y,camera,W,H,190)){
+   steerRaider(e,{x:tgt.x+(tgt.vx||0)*.25,y:tgt.y+(tgt.vy||0)*.25},e.speed*slowMult,dt,4.4);
+   // Even when cruising, the 5x Monster Truck rolls over and crushes zombies underfoot!
+   crushZombiesUnder(85,true);
+   if(rd.chargeCd<=0&&td<=cfg.chargeRange+140+gLvl*25&&td>=150&&los&&IronQuarter.visible(e.x,e.y,camera,W,H,320)){
     rd.phase='windup';rd.timer=cfg.windup;rd.chargeAngle=Math.atan2(tdy,tdx);e.angle=rd.chargeAngle;globalThis.IronSfx?.raiderHorn(audio,sound,'raider_truck');
    }
   }
@@ -5068,20 +5399,32 @@ function advanceRaider(e,dt,despawnDist,kmTick){
   e.vx=(e.x-ex)/(dt||1);e.vy=(e.y-ey)/(dt||1);
   if(rd.phase!=='charge'&&segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS){
    ramEnemy(e,Math.hypot(G.vx,G.vy));
-   if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*22,e.y+Math.sin(pa)*22,e.r);}
+   if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*22,e.y+Math.sin(pa)*22,navR);}
   }
   return true;
  }
 
- // PATTERN 2b: Heavy Battle Tank — slow, imposing, long-range STRAIGHT-LINE 120mm cannon (targets Player & Rival Raiders)!
+ // PATTERN 2b: COLOSSAL 3x Heavy Battle Tank — 120mm Cannon (Player, Rivals & Zombie Packs) + Coaxial MG vs Zombies!
  if(e.kind==='raider_tank'){
   const cfg=IronCombat.RAIDER_TYPES.raider_tank;
-  if(d>despawnDist*1.3){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,e.r));snapRaiderTrailer(e);rd.phase='move';rd.lock=false;e.vx=e.vy=0;return true;}
-  const pickT=pickRaiderTarget(e,cfg.range+180);
-  const tgt=pickT?.target||G,tdx=tgt.x-e.x,tdy=tgt.y-e.y,td=pickT?.dist??d;
+  if(d>despawnDist*1.35){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,raiderNavR(e)));snapRaiderTrailer(e);rd.phase='move';rd.lock=false;e.vx=e.vy=0;return true;}
+  const pickT=pickRaiderTarget(e,cfg.range+200);
+  const nz=findNearestZombie(460);
+  const tgt=pickT?.target||nz?.z||G,tdx=tgt.x-e.x,tdy=tgt.y-e.y,td=Math.hypot(tdx,tdy);
   const toTgt=Math.atan2(tdy,tdx);
   const los=hasClearLine(tgt.x,tgt.y,6);
   const mapApi=onCity()?IronBattleMaps.city:onCoast()?IronBattleMaps.coast:null;
+  const sScale=(rd.gradeSpec?.sizeMult||1)*3.0;
+  const muzzleOff=68*sScale;
+  // Coaxial heavy machine gun continuously guns down nearby zombies while cruising!
+  rd.coaxCd=Math.max(0,(rd.coaxCd||0)-dt*rateMult*slowMult);
+  if(nz&&rd.coaxCd<=0&&rd.phase!=='aim'&&hasClearLine(nz.z.x,nz.z.y,5)){
+   rd.coaxCd=.42/rateMult;
+   const ca2=Math.atan2(nz.z.y-e.y,nz.z.x-e.x)+rnd(-.06,.06);
+   const cmx=e.x+Math.cos(ca2)*(38*sScale),cmy=e.y+Math.sin(ca2)*(38*sScale);
+   hostile.push({x:cmx,y:cmy,px:cmx,py:cmy,vx:Math.cos(ca2)*720,vy:Math.sin(ca2)*720,angle:ca2,r:6,damage:14*dmgMult,life:.72,tier:gLvl,raiderShot:true,zombieOnly:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
+   spawnParticle(cmx,cmy,'#ffd266',4,140);
+  }
   if(rd.phase==='aim'){
    rd.timer+=dt*slowMult*rateMult;
    const totalAim=cfg.aimTime+cfg.lockTime;
@@ -5093,18 +5436,17 @@ function advanceRaider(e,dt,despawnDist,kmTick){
     if(!rd.lock)globalThis.IronSfx?.raiderHorn(audio,sound,'raider_tank_lock');
     rd.lock=true;rd.turret=rd.aimAngle;
    }
-   const muzzleOff=68*(rd.gradeSpec?.sizeMult||1);
    const mx=e.x+Math.cos(rd.aimAngle)*muzzleOff,my=e.y+Math.sin(rd.aimAngle)*muzzleOff;
-   const rayEndX=mx+Math.cos(rd.aimAngle)*780,rayEndY=my+Math.sin(rd.aimAngle)*780;
+   const rayEndX=mx+Math.cos(rd.aimAngle)*820,rayEndY=my+Math.sin(rd.aimAngle)*820;
    const clip=mapApi?.rayClip?mapApi.rayClip(mx,my,rayEndX,rayEndY,2):null;
-   rd.aimLength=clip?.hit?Math.max(40,Math.hypot(clip.x-mx,clip.y-my)):780;
+   rd.aimLength=clip?.hit?Math.max(40,Math.hypot(clip.x-mx,clip.y-my)):820;
    if(rd.timer>=totalAim){
     if(tgt!==G||!G.extraction?.rescue){
-     rd.muzzle=.22;rd.recoil=1.15;
+     rd.muzzle=.24;rd.recoil=1.25;
      const sSpd=cfg.projSpeed*(1+(gLvl-1)*.06);
-     hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(rd.aimAngle)*sSpd,vy:Math.sin(rd.aimAngle)*sSpd,angle:rd.aimAngle,r:cfg.projRadius+(gLvl-1)*1.4,damage:cfg.damage*dmgMult*(1+G.time/900),life:1.12,tier:Math.max(3,gLvl),tankShell:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
-     effects.blast(mx,my,44+gLvl*5,rd.gradeSpec?.color||'#ff9238');ring(mx,my,58+gLvl*6,rd.gradeSpec?.color||'#ffb84d',.36);spawnParticle(mx,my,'#ffae4c',16,220);
-     shake=Math.max(shake,6.5+gLvl*.8);tone(58,.26,'sawtooth',.052);globalThis.IronSfx?.raiderHorn(audio,sound,'raider_tank_fire');
+     hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(rd.aimAngle)*sSpd,vy:Math.sin(rd.aimAngle)*sSpd,angle:rd.aimAngle,r:(cfg.projRadius*1.45)+(gLvl-1)*1.4,damage:cfg.damage*dmgMult*(1+G.time/900),life:1.18,tier:Math.max(3,gLvl),tankShell:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
+     effects.blast(mx,my,68+gLvl*6,rd.gradeSpec?.color||'#ff9238');ring(mx,my,86+gLvl*8,rd.gradeSpec?.color||'#ffb84d',.38);spawnParticle(mx,my,'#ffae4c',20,250);
+     shake=Math.max(shake,8+gLvl*.9);tone(52,.28,'sawtooth',.056);globalThis.IronSfx?.raiderHorn(audio,sound,'raider_tank_fire');
     }
     rd.phase='recover';rd.timer=.65/rateMult;rd.lock=false;rd.progress=0;
    }
@@ -5114,13 +5456,17 @@ function advanceRaider(e,dt,despawnDist,kmTick){
    if(rd.timer<=0){rd.phase='move';rd.fireCd=(cfg.cooldown+rnd(-.3,.4))/rateMult;}
   }else{
    rd.fireCd=Math.max(0,(rd.fireCd||0)-dt*rateMult);
-   const a=approachOnMap(e,tgt,e.r);
-   e.angle=angleLerp(e.angle,a,dt*2.4);
    rd.turret=angleLerp(rd.turret??e.angle,toTgt,dt*3.8);
    const spd=e.speed*slowMult;
-   if(td>cfg.range*.72)moveOnMap(e,e.x+Math.cos(e.angle)*spd*dt,e.y+Math.sin(e.angle)*spd*dt,e.r);
-   else if(td<cfg.minRange)moveOnMap(e,e.x-Math.cos(e.angle)*spd*.45*dt,e.y-Math.sin(e.angle)*spd*.45*dt,e.r);
-   if(rd.fireCd<=0&&td<=cfg.range&&td>=120&&los&&IronQuarter.visible(e.x,e.y,camera,W,H,210)){
+   // Drive cleanly only when out of ideal firing band (no standing in place spinning!)
+   if(td>cfg.range*.68){
+    steerRaider(e,tgt,spd,dt,2.6);
+   }else if(td<cfg.minRange){
+    const awayPos={x:e.x-Math.cos(toTgt)*260,y:e.y-Math.sin(toTgt)*260};
+    steerRaider(e,awayPos,spd*.65,dt,2.6);
+   }
+   crushZombiesUnder(65,false);
+   if(rd.fireCd<=0&&td<=cfg.range+90&&td>=145&&los&&IronQuarter.visible(e.x,e.y,camera,W,H,300)){
     rd.phase='aim';rd.timer=0;rd.lock=false;rd.progress=0;rd.aimAngle=toTgt;rd.turret=toTgt;
    }
    leaveTrack(Math.hypot(e.x-ex,e.y-ey));
@@ -5133,11 +5479,10 @@ function advanceRaider(e,dt,despawnDist,kmTick){
   return true;
  }
 
- // PATTERN 4: Raider Squad (3-Vehicle Allied Team) — sticks in V-formation & fights Player, Rival Raiders & Rival Squads!
+ // PATTERN 4: Raider Squad (3-Vehicle Allied Team) — sticks in V-formation & fights Player, Rival Raiders & Zombies!
  if(e.kind==='raider_squad'){
   const cfg=IronCombat.RAIDER_TYPES.raider_squad;
-  if(d>despawnDist*1.4){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,e.r));snapRaiderTrailer(e);rd.burstLeft=0;e.vx=e.vy=0;return true;}
-  // Find living squad leader to coordinate loose flanking formation
+  if(d>despawnDist*1.4){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,raiderNavR(e)));snapRaiderTrailer(e);rd.burstLeft=0;e.vx=e.vy=0;return true;}
   let leader=null;
   if(rd.squadId&&rd.squadRole!=='leader'){
    for(let i=0;i<enemies.length;i++){
@@ -5146,35 +5491,29 @@ function advanceRaider(e,dt,despawnDist,kmTick){
    }
   }
   const pickT=pickRaiderTarget(e,680);
+  const nz=findNearestZombie(520);
   let target=pickT?.target||null,td=pickT?.dist??Infinity,isZombiePrey=false;
-  if(!target){
-   const scanPool=enemyGrid.size?nearby(e.x,e.y,520):enemies;
-   let bestZ=520;
-   for(const z of scanPool){
-    if(z===e||z.dead||z.kind==='boss'||z.finale||IronCombat.isRaider(z.kind))continue;
-    const zd=Math.hypot(z.x-e.x,z.y-e.y);
-    if(zd<bestZ){bestZ=zd;target=z;td=zd;isZombiePrey=true;}
-   }
-  }
+  if(!target&&nz){target=nz.z;td=nz.dist;isZombiePrey=true;}
+  else if(nz&&nz.dist<130&&td>280){target=nz.z;td=nz.dist;isZombiePrey=true;}
+
   let moveGoal=target;
-  if(leader&&(!target||Math.hypot(leader.x-e.x,leader.y-e.y)>270)){
+  if(leader&&(!target||Math.hypot(leader.x-e.x,leader.y-e.y)>280)){
    const perp=leader.angle+Math.PI*.5;
    const slot=rd.squadSlot||1;
    moveGoal={x:leader.x+Math.cos(perp)*slot*95-Math.cos(leader.angle)*55,y:leader.y+Math.sin(perp)*slot*95-Math.sin(leader.angle)*55};
   }
-  let desiredA=e.angle;
-  if(moveGoal){
-   const toG=approachOnMap(e,moveGoal,e.r);
-   const gDist=Math.hypot(moveGoal.x-e.x,moveGoal.y-e.y);
-   desiredA=(target&&moveGoal===target&&gDist<230)?toG+(rd.squadSlot||rd.flankSign)*.85:toG;
-  }else{
-   const patrol={x:G.x+Math.cos(G.time*.32+e.phase)*390,y:G.y+Math.sin(G.time*.32+e.phase)*390};
-   desiredA=approachOnMap(e,patrol,e.r);
+  if(!moveGoal){
+   const patrolPt=mapPoint(G.x+Math.cos(G.time*.22+e.phase)*390,G.y+Math.sin(G.time*.22+e.phase)*390,34);
+   moveGoal=patrolPt;
   }
-  e.angle=angleLerp(e.angle,desiredA,dt*5.2);
-  const spd=e.speed*slowMult;
-  const blocked=moveOnMap(e,e.x+Math.cos(e.angle)*spd*dt,e.y+Math.sin(e.angle)*spd*dt,e.r);
-  if(blocked){rd.flankSign*=-1;e.angle=angleLerp(e.angle,e.angle+rd.flankSign*1.15,dt*8);}
+  const gDist=Math.hypot(moveGoal.x-e.x,moveGoal.y-e.y);
+  // Hold firing distance smoothly instead of orbiting in tight circles!
+  if(target&&moveGoal===target&&gDist<175){
+   const holdPos={x:e.x-Math.cos(Math.atan2(target.y-e.y,target.x-e.x))*160,y:e.y-Math.sin(Math.atan2(target.y-e.y,target.x-e.x))*160};
+   steerRaider(e,holdPos,e.speed*.45*slowMult,dt,4.2);
+  }else if(gDist>55){
+   steerRaider(e,moveGoal,e.speed*slowMult,dt,4.8);
+  }
   leaveTrack(Math.hypot(e.x-ex,e.y-ey));
   updateRaiderTrailer(e);
   if(target&&td<=cfg.range+65){
@@ -5189,12 +5528,7 @@ function advanceRaider(e,dt,despawnDist,kmTick){
       const shotA=aimA+rnd(-.055,.055);
       rd.turret=shotA;rd.muzzle=.10;
       const mx=e.x+Math.cos(shotA)*24,my=e.y+Math.sin(shotA)*24;
-      if(isZombiePrey){
-       const zDmg=(cfg.zombieDmg*IronCampaign.enemyHpScale(G.time)*.35+cfg.zombieDmg)*dmgMult;
-       spawnBullet(mx,my,shotA,zDmg,{pierce:0,magGlow:'#ff5e7e'},false,{x:mx,y:my,z:36,target,owner:'rescue',speed:cfg.projSpeed,life:.85,radius:5,exclude:[e.id]});
-      }else{
-       hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(shotA)*cfg.projSpeed,vy:Math.sin(shotA)*cfg.projSpeed,angle:shotA,r:6+gLvl*.45,damage:cfg.damage*dmgMult,life:1.15,tier:gLvl,raiderShot:true,squadShot:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
-      }
+      hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(shotA)*cfg.projSpeed,vy:Math.sin(shotA)*cfg.projSpeed,angle:shotA,r:6+gLvl*.45,damage:cfg.damage*dmgMult,life:1.15,tier:gLvl,raiderShot:true,squadShot:true,zombieOnly:isZombiePrey,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
       spawnParticle(mx,my,'#ff6685',4,125);
      }
     }
@@ -5208,55 +5542,57 @@ function advanceRaider(e,dt,despawnDist,kmTick){
   e.vx=(e.x-ex)/(dt||1);e.vy=(e.y-ey)/(dt||1);
   if(segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS){
    ramEnemy(e,Math.hypot(G.vx,G.vy));
-   if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*22,e.y+Math.sin(pa)*22,e.r);}
+   if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*22,e.y+Math.sin(pa)*22,raiderNavR(e));}
   }
   return true;
  }
 
- // PATTERN 3: Zombie-Hunting Scavenger Raider — hunts zombies AND skirmishes with rival raiders (FFA)!
+ // PATTERN 3: Zombie-Hunting Scavenger Raider — hunts zombies, skirmishes rival raiders & scavenges dropped loot!
  const cfg=IronCombat.RAIDER_TYPES.raider_hunter;
- if(d>despawnDist*1.35){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,e.r));snapRaiderTrailer(e);rd.burstLeft=0;e.vx=e.vy=0;return true;}
+ if(d>despawnDist*1.35){Object.assign(e,battlefieldEntry(rnd(0,TAU),90,raiderNavR(e)));snapRaiderTrailer(e);rd.burstLeft=0;e.vx=e.vy=0;return true;}
  const provoked=gLvl>=3&&(rd.provokedUntil||0)>G.time&&d<=cfg.range+90&&!G.extraction?.rescue;
- // Check for nearby rival raider first (Raider FFA!), otherwise nearest zombie to hunt!
- let rival=null,rivalD=540;
+ let rival=null,rivalD=560;
  for(let i=0;i<enemies.length;i++){
   const other=enemies[i];
   if(!isRivalRaider(e,other))continue;
   const rd2=Math.hypot(other.x-e.x,other.y-e.y);
   if(rd2<rivalD){rivalD=rd2;rival=other;}
  }
- let prey=null,bestD=680;
- if(!rival){
-  const scanPool=enemyGrid.size?nearby(e.x,e.y,680):enemies;
-  for(const z of scanPool){
-   if(z===e||z.dead||z.kind==='boss'||z.finale||IronCombat.isRaider(z.kind))continue;
-   const zd=Math.hypot(z.x-e.x,z.y-e.y);
-   if(zd<bestD){bestD=zd;prey=z;}
+ const nz=findNearestZombie(640);
+ const prey=nz?.z||null,bestD=nz?.dist??Infinity;
+
+ // Clean movement without tight-circle spinning!
+ let moveDest=null,moveDist=Infinity;
+ if(provoked){moveDest=G;moveDist=d;}
+ else if(rival){moveDest=rival;moveDist=rivalD;}
+ else if(prey){moveDest=prey;moveDist=bestD;}
+ else{
+  if(!rd.patrolPt||Math.hypot(rd.patrolPt.x-e.x,rd.patrolPt.y-e.y)<80||(rd.patrolUntil||0)<G.time){
+   rd.patrolPt=mapPoint(G.x+Math.cos(rnd(0,TAU))*rnd(260,520),G.y+Math.sin(rnd(0,TAU))*rnd(260,520),34);
+   rd.patrolUntil=G.time+6.5;
   }
+  moveDest=rd.patrolPt;moveDist=Math.hypot(moveDest.x-e.x,moveDest.y-e.y);
  }
- let desiredA=e.angle;
- if(provoked){
-  const toP=approachOnMap(e,G,e.r);
-  desiredA=d<220?toP+rd.flankSign*.85:toP;
- }else if(rival){
-  const toR=approachOnMap(e,rival,e.r);
-  desiredA=rivalD<210?toR+rd.flankSign*.82:toR;
- }else if(prey){
-  const toPrey=approachOnMap(e,prey,e.r);
-  desiredA=bestD<170?toPrey+rd.flankSign*.65:toPrey;
- }else{
-  const patrolTarget={x:G.x+Math.cos(G.time*.25+e.phase)*420,y:G.y+Math.sin(G.time*.25+e.phase)*420};
-  desiredA=approachOnMap(e,patrolTarget,e.r);
- }
- e.angle=angleLerp(e.angle,desiredA,dt*4.5);
  const targetSpd=e.speed*slowMult;
  rd.curSpeed=(rd.curSpeed||targetSpd)+(targetSpd-(rd.curSpeed||targetSpd))*Math.min(1,dt*4);
- const blocked=moveOnMap(e,e.x+Math.cos(e.angle)*rd.curSpeed*dt,e.y+Math.sin(e.angle)*rd.curSpeed*dt,e.r);
- if(blocked){rd.flankSign*=-1;e.angle=angleLerp(e.angle,e.angle+rd.flankSign*1.1,dt*8);}
+ if((provoked||rival||prey)&&moveDist<185){
+  // Smoothly maintain optimal firing standoff instead of spinning in place!
+  const awayA=Math.atan2(e.y-moveDest.y,e.x-moveDest.x);
+  if(moveDist<125){
+   steerRaider(e,{x:e.x+Math.cos(awayA)*180,y:e.y+Math.sin(awayA)*180},rd.curSpeed*.65,dt,4.2);
+  }else{
+   // Gentle cruise brake while firing accurately
+   const slowSpd=rd.curSpeed*.32;
+   steerRaider(e,{x:e.x+Math.cos(awayA+(rd.flankSign||1)*1.1)*180,y:e.y+Math.sin(awayA+(rd.flankSign||1)*1.1)*180},slowSpd,dt,3.2);
+  }
+ }else{
+  steerRaider(e,moveDest,rd.curSpeed,dt,4.5);
+ }
  leaveTrack(Math.hypot(e.x-ex,e.y-ey));
  updateRaiderTrailer(e);
- const shootTarget=provoked?G:rival;
- const shootDist=provoked?d:rivalD;
+ const shootTarget=provoked?G:(rival||prey);
+ const shootDist=provoked?d:(rival?rivalD:bestD);
+ const isZombieTarget=!provoked&&!rival&&!!prey;
  if(shootTarget){
   const aimA=Math.atan2(shootTarget.y-e.y,shootTarget.x-e.x);
   rd.turret=angleLerp(rd.turret??e.angle,aimA,dt*9);
@@ -5265,39 +5601,17 @@ function advanceRaider(e,dt,despawnDist,kmTick){
    rd.burstCd-=dt*rateMult;
    if(rd.burstCd<=0){
     rd.burstLeft--;rd.burstCd=cfg.burstGap;
-    if(pLos&&shootDist<=cfg.range+90){
-     const shotA=aimA+rnd(-.06,.06);
+    if(pLos&&!shootTarget.dead&&shootDist<=cfg.range+90){
+     const shotA=aimA+rnd(-.055,.055);
      rd.turret=shotA;rd.muzzle=.09;
      const mx=e.x+Math.cos(shotA)*24,my=e.y+Math.sin(shotA)*24;
-     hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(shotA)*cfg.projSpeed,vy:Math.sin(shotA)*cfg.projSpeed,angle:shotA,r:6+gLvl*.5,damage:7.5*dmgMult,life:1.1,tier:gLvl,raiderShot:true,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
-     spawnParticle(mx,my,rd.gradeSpec?.color||'#ff9838',4,125);
+     hostile.push({x:mx,y:my,px:mx,py:my,vx:Math.cos(shotA)*cfg.projSpeed,vy:Math.sin(shotA)*cfg.projSpeed,angle:shotA,r:6+gLvl*.45,damage:(isZombieTarget?12:7.5)*dmgMult,life:1.05,tier:gLvl,raiderShot:true,zombieOnly:isZombieTarget,sourceId:e.id,sourceSquadId:rd.squadId||null,dead:false});
+     spawnParticle(mx,my,rd.gradeSpec?.color||'#7ef5d8',4,120);
     }
    }
   }else{
    rd.fireCd-=dt*slowMult*rateMult;
-   if(rd.fireCd<=0&&pLos){rd.burstLeft=cfg.burstCount+(gLvl>=5?2:gLvl>=4?1:0);rd.burstCd=0;rd.fireCd=(cfg.fireCooldown+rnd(-.15,.25))/rateMult;}
-  }
- }else if(prey){
-  const aimA=Math.atan2(prey.y-e.y,prey.x-e.x);
-  rd.turret=angleLerp(rd.turret??e.angle,aimA,dt*9);
-  const zLos=hasClearLine(prey.x,prey.y,5);
-  if(rd.burstLeft>0){
-   rd.burstCd-=dt*rateMult;
-   if(rd.burstCd<=0){
-    rd.burstLeft--;rd.burstCd=cfg.burstGap;
-    if(zLos&&!prey.dead&&bestD<=cfg.range+60){
-     const shotA=aimA+rnd(-.05,.05);
-     rd.turret=shotA;rd.muzzle=.09;
-     const mx=e.x+Math.cos(shotA)*24,my=e.y+Math.sin(shotA)*24;
-     const zDmg=(cfg.zombieDmg*IronCampaign.enemyHpScale(G.time)*.35+cfg.zombieDmg)*dmgMult;
-     spawnBullet(mx,my,shotA,zDmg,{pierce:0,magGlow:rd.gradeSpec?.color||'#58d6b8'},false,{x:mx,y:my,z:36,target:prey,owner:'rescue',speed:cfg.projSpeed,life:.85,radius:5,exclude:[e.id]});
-     const lastB=bullets.at(-1);if(lastB)lastB.hunterShot=true;
-     spawnParticle(mx,my,rd.gradeSpec?.color||'#7ef5d8',3,105);
-    }
-   }
-  }else{
-   rd.fireCd-=dt*slowMult*rateMult;
-   if(rd.fireCd<=0&&bestD<=cfg.range&&zLos){rd.burstLeft=cfg.burstCount+(gLvl>=4?1:0);rd.burstCd=0;rd.fireCd=(cfg.fireCooldown+rnd(-.2,.35))/rateMult;}
+   if(rd.fireCd<=0&&pLos&&shootDist<=cfg.range+40){rd.burstLeft=cfg.burstCount+(gLvl>=5?2:gLvl>=4?1:0);rd.burstCd=0;rd.fireCd=(cfg.fireCooldown+rnd(-.15,.25))/rateMult;}
   }
  }else{
   rd.turret=angleLerp(rd.turret??e.angle,e.angle,dt*4);
@@ -5305,7 +5619,7 @@ function advanceRaider(e,dt,despawnDist,kmTick){
  e.vx=(e.x-ex)/(dt||1);e.vy=(e.y-ey)/(dt||1);
  if(segmentDistance(G.x,G.y,ex,ey,e.x,e.y)<=e.r+PLAYER_RADIUS){
   ramEnemy(e,Math.hypot(G.vx,G.vy));
-  if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*24,e.y+Math.sin(pa)*24,e.r);}
+  if(!e.dead){const pa=Math.atan2(e.y-G.y,e.x-G.x);moveOnMap(e,e.x+Math.cos(pa)*24,e.y+Math.sin(pa)*24,raiderNavR(e));}
  }
  return true;
 }
@@ -5318,26 +5632,29 @@ function updateHostile(dt){
   h.x+=h.vx*dt;h.y+=h.vy*dt;h.life-=dt;
   if(h.life<=0||Math.hypot(h.x-G.x,h.y-G.y)>2400){h.dead=true;continue;}
   const hitCol=h.tankShell?'#ff7e24':h.squadShot?'#ff4c70':h.raiderShot?'#ff9838':'#ff1845';
-  if(mapApi?.rayClip){const wc=mapApi.rayClip(h.px,h.py,h.x,h.y,1);if(wc.hit){h.dead=true;if(h.tankShell){effects.blast(wc.x,wc.y,78,'#ff7e24');ring(wc.x,wc.y,88,'#ffae42',.42);shake=Math.max(shake,6.5);tone(52,.22,'sawtooth',.04);}else{spawnParticle(wc.x,wc.y,hitCol,8,150);ring(wc.x,wc.y,20+h.tier*3,hitCol,.2);}continue;}}
-  // Raider-vs-Raider FFA hit detection! (Hostile raider shots & tank shells hurt rival raiders & skip same-squad teammates!)
+  if(mapApi?.rayClip){const wc=mapApi.rayClip(h.px,h.py,h.x,h.y,1);if(wc.hit){h.dead=true;if(h.tankShell){effects.blast(wc.x,wc.y,118,'#ff7e24');ring(wc.x,wc.y,130,'#ffae42',.44);shake=Math.max(shake,7.5);tone(52,.22,'sawtooth',.04);}else{spawnParticle(wc.x,wc.y,hitCol,8,150);ring(wc.x,wc.y,20+h.tier*3,hitCol,.2);}continue;}}
+  // Raider-vs-Raider FFA AND Raider-vs-Zombie hit detection!
   if(h.raiderShot||h.tankShell){
-   let hitRival=null;
-   for(let j=0;j<enemies.length;j++){
-    const target=enemies[j];
-    if(target.dead||!IronCombat.isRaider(target.kind))continue;
+   let hitEnemy=null;
+   const cand=enemyGrid.size?nearby(h.x,h.y,110):enemies;
+   for(let j=0;j<cand.length;j++){
+    const target=cand[j];
+    if(target.dead)continue;
     if(h.sourceId&&target.id===h.sourceId)continue;
     if(h.sourceSquadId&&target.raider?.squadId===h.sourceSquadId)continue;
-    if(segmentDistance(target.x,target.y,h.px,h.py,h.x,h.y)<=h.r+target.r){hitRival=target;break;}
+    if(segmentDistance(target.x,target.y,h.px,h.py,h.x,h.y)<=h.r+target.r){hitEnemy=target;break;}
    }
-   if(hitRival){
+   if(hitEnemy){
     h.dead=true;
-    const ffaDmg=h.tankShell?h.damage*4.6:h.damage*2.5;
-    damageEnemy(hitRival,ffaDmg,'rescue',null,!!h.tankShell,'blast');
+    const isRival=IronCombat.isRaider(hitEnemy.kind);
+    const dmgScale=h.tankShell?(isRival?5.2:8.5):(isRival?2.6:4.2);
+    const ffaDmg=h.damage*dmgScale;
+    damageEnemy(hitEnemy,ffaDmg,'rescue',null,!!h.tankShell,h.tankShell?'blast':'direct');
     if(h.tankShell){
-     effects.blast(h.x,h.y,82,'#ff7e24');ring(h.x,h.y,92,'#ffae42',.44);
-     for(const z of nearby(h.x,h.y,92)){
-      if(z.dead||z===hitRival||(h.sourceId&&z.id===h.sourceId)||(h.sourceSquadId&&z.raider?.squadId===h.sourceSquadId))continue;
-      if(dist(z,h)<=82+z.r)damageEnemy(z,ffaDmg*.55,'rescue',null,false,'blast');
+     effects.blast(h.x,h.y,118,'#ff7e24');ring(h.x,h.y,132,'#ffae42',.46);
+     for(const z of nearby(h.x,h.y,132)){
+      if(z.dead||z===hitEnemy||(h.sourceId&&z.id===h.sourceId)||(h.sourceSquadId&&z.raider?.squadId===h.sourceSquadId))continue;
+      if(dist(z,h)<=118+z.r)damageEnemy(z,ffaDmg*.62,'rescue',null,false,'blast');
      }
     }else{
      spawnParticle(h.x,h.y,hitCol,8,160);ring(h.x,h.y,24,hitCol,.22);
@@ -5345,10 +5662,10 @@ function updateHostile(dt){
     continue;
    }
   }
-  if(segmentDistance(G.x,G.y,h.px,h.py,h.x,h.y)<=h.r+PLAYER_RADIUS*.86){
+  if(!h.zombieOnly&&segmentDistance(G.x,G.y,h.px,h.py,h.x,h.y)<=h.r+PLAYER_RADIUS*.86){
    h.dead=true;
    const hit=hurtPlayer(h.damage,{source:h,cause:h.tankShell?'raider_tank':h.squadShot?'raider_squad':h.raiderShot?'raider':''});
-   if(h.tankShell){effects.blast(h.x,h.y,82,'#ff7e24');ring(h.x,h.y,92,'#ffae42',.46);shake=Math.max(shake,9.5);tone(48,.25,'sawtooth',.05);}
+   if(h.tankShell){effects.blast(h.x,h.y,118,'#ff7e24');ring(h.x,h.y,132,'#ffae42',.46);shake=Math.max(shake,10.5);tone(48,.25,'sawtooth',.05);}
    else{spawnParticle(h.x,h.y,hit?hitCol:'#8ef5ff',10,180);ring(h.x,h.y,26+h.tier*4,hit?hitCol:'#8ef5ff',.24);}
    if(state!=='playing')return;
   }
@@ -5396,7 +5713,7 @@ function update(dt){
  if(state!=='playing')return;
  const threatTick=IronThreat.advance(G,dt*mapDiffScale());
  if(threatTick.steppedUp){
-  toast(`⚠ 위험도 상승 · Lv.${threatTick.level} [${threatTick.tier.name}]${onExtMap()?` · 탈출 보너스 ×${threatTick.bonusMult.toFixed(2)}`:` · 공세 ×${threatTick.spawnMult.toFixed(2)}`}`);
+  toast(`⚠ 위험도 상승 · Lv.${threatTick.level} [${threatTick.tier.name}]${onExtMap()?` · 탈출 보너스 ×${Math.round(threatTick.bonusMult)}`:` · 공세 ×${Math.round(threatTick.spawnMult)}`}`);
   if(threatTick.level>=6)globalThis.IronSfx?.sirenAlarm(audio,sound);
   else if(threatTick.level>=4)tone(520,.16,'triangle',.045);
   else tone(420,.11,'triangle',.032);
@@ -5418,8 +5735,33 @@ function update(dt){
    else if(timeLeft<=30&&(G.timeWarnLevel||0)<3){G.timeWarnLevel=3;banner('🚨 30초 남음 · 구역 완전 봉쇄 임박!');globalThis.IronSfx?.sirenAlarm(audio,sound,3);}
   }
   {
+   // Wave Breathing Rhythm: 25s active combat -> 13s breathing lull (80% fewer spawns for looting & repositioning!)
+   const cyclePos=G.time%38;
+   const inLull=G.time>=25&&cyclePos>=25;
+   if(inLull&&!G.waveLull){
+    G.waveLull=true;
+    if(!G.lastLullNoticeAt||G.time-G.lastLullNoticeAt>=110){
+     G.lastLullNoticeAt=G.time;
+     toast('🌿 소강 상태 · 주변 파밍 및 재정비 기회');
+    }
+   }else if(!inLull&&G.waveLull){
+    G.waveLull=false;
+   }
    spawnClock-=dt;
-   if(spawnClock<=0){const diff=mapDiffScale();const mega=G.extraction?.megaphone&&G.extraction.megaphone.until>G.time?G.extraction.megaphone.mult:1;const threatSpawn=IronThreat.spawnPressure(G.threatMeter||0);const baseWaves=Math.max(1,Math.round(stage.waves*diff));const totalWaves=Math.max(1,Math.round(stage.waves*mega*diff));for(let i=0;i<totalWaves;i++){if(i>=baseWaves){const reg=['walker','runner','shambler','crawler','roller'][Math.floor(Math.random()*5)];addEnemy(reg,rnd(0,TAU));}else spawnEnemy();}spawnClock=stage.interval/(Math.max(1,mega*.82)*threatSpawn*diff);}
+   if(spawnClock<=0){
+    const diff=mapDiffScale();
+    const mega=G.extraction?.megaphone&&G.extraction.megaphone.until>G.time?G.extraction.megaphone.mult:1;
+    const threatSpawn=IronThreat.spawnPressure(G.threatMeter||0);
+    const lullMult=(inLull&&mega<=1)?4.2:1.25;
+    const waveScale=(inLull&&mega<=1)?.45:.72;
+    const baseWaves=Math.max(1,Math.round(stage.waves*waveScale*diff));
+    const totalWaves=Math.max(1,Math.round(stage.waves*waveScale*mega*diff));
+    for(let i=0;i<totalWaves;i++){
+     if(i>=baseWaves){const reg=['walker','runner','shambler','crawler','roller'][Math.floor(Math.random()*5)];addEnemy(reg,rnd(0,TAU));}
+     else spawnEnemy();
+    }
+    spawnClock=(stage.interval*lullMult)/(Math.max(1,mega*.82)*threatSpawn*diff);
+   }
    const nextBoss=bossTimes.find(time=>time>lastBoss);
    if(nextBoss&&G.time>=nextBoss){lastBoss=nextBoss;spawnEnemy('boss',true,{timedBoss:true});}
    // Starting at 6 minutes (360s), Boss monsters occasionally spawn as rare field encounters (sight-aggro + leash)!
@@ -5538,68 +5880,12 @@ function update(dt){
  if(mode==='survival'&&!G.finalBoss&&limit-G.time<=180&&limit-G.time>0)$('objective').textContent='⚠ 구역 봉쇄 임박 · '+formatTime(Math.ceil(limit-G.time))+' 내 탈출 실패 시 게임오버!';
  }finally{combatStep=false;if(state==='playing')showPendingChoice();}
 }
-let ammoLayoutKey='',ammoHudDirty=false;
-function updateAmmoHUD(reload=false){ammoHudDirty=false;
- const stats=syncMagazine();
- const layoutKey=`${W}x${H}/${G.weapon.id}/${G.magazineSize}`;
- if(ammoLayoutKey!==layoutKey){
-  const layout=IronFirearm.cartridgeGrid(G.magazineSize,W||1000,H||700,G.weapon.id);
-  $('combat').setAttribute('data-weapon',G.weapon.id);
-  $('combat').style.setProperty?.('--ammo-width',layout.width+'px');
-  $('ammoRounds').style.gridTemplateRows=`repeat(${layout.rows},minmax(0,${layout.rowMax?layout.rowMax+'px':'1fr'}))`;
-  $('ammoRounds').style.gridTemplateColumns=`repeat(${layout.columns},minmax(0,1fr))`;
-  ammoLayoutKey=layoutKey;
- }
- const melee=!!G.weapon.melee;
- $('ammoRounds').hidden=melee;$('reloadWeapon').hidden=melee;
- if(melee){
-  const rVal=Math.round(chainsawReach()),aVal=Math.round(chainsawArc()*180/Math.PI);
-  $('spreadStatusName').textContent='절단 범위 · 각도';
-  $('spreadLabel').textContent=`${rVal} · ${aVal}°`;
-  $('spreadTrack').hidden=true;
-  $('ammoCount').textContent='∞';$('ammoCapacity').textContent='근접';
-  $('reloadSpec').textContent=`공속 ${weaponRate().toFixed(1)}회/s · 무탄약`;
-  for(const id of ['ammoHud','weaponStatus']){$(id).classList.remove('empty','reloading');}
-  $('ammoHud').classList.remove('low-ammo');
-  $('reloadProgress').style.width='0%';
-  $('ammoStatus').textContent='좌클릭을 누르면 전기톱 범위 절단';
-  updateActiveReloadHUD();
-  const procs=[];
-  if(G.time<(G.dashInvulUntil||0))procs.push('돌진 무적 '+(G.dashInvulUntil-G.time).toFixed(1)+'s');
-  if(G.time<(G.postDashLeechUntil||0))procs.push('돌진 흡혈 '+(G.postDashLeechUntil-G.time).toFixed(1)+'s');
-  if(G.feed>0)procs.push('가속 회전 '+Math.round(100*G.feed/IronFirearm.FEED_CAP)+'%');
-  const procStatus=$('weaponProcs'),procLabel=procs.join(' · ');
-  procStatus.hidden=!procLabel;if(procStatus.textContent!==procLabel)procStatus.textContent=procLabel;
-  return;
- }
- const ammoKey=`${G.weapon.id}|${armory.slots.ammoHead||''}|${armory.slots.ammoCase||''}|${armory.slots.ammoPowder||''}|${armory.slots.ammoPrimer||''}`;ammoRack.update(G.ammo,G.magazineSize,{reload,motion:!reducedMotion,ammoSlots:armory.slots,weapon:G.weapon.id,ammoKey});
- const pistol=G.weapon.id==='pistol';
- $('spreadStatusName').textContent=pistol?'탄환 크기':'탄 퍼짐';
- $('spreadLabel').textContent=pistol?Math.round((1+projectileWidthBonus(armory.modifiers()))*100)+'%':G.bloom>.66?'크게 퍼짐':G.bloom>.2?'분산 증가':'안정';
- $('spreadTrack').hidden=pistol;$('spreadBar').style.width=(G.bloom*100)+'%';
- $('ammoCount').textContent=String(G.ammo).padStart(2,'0');$('ammoCapacity').textContent=G.magazineSize;$('reloadSpec').textContent=(G.reload>0?'이번':'현재 잔탄 기준')+' 재장전 '+(G.reload>0?G.reloadDuration:stats.reloadDuration).toFixed(2)+'s';
- for(const id of ['ammoHud','weaponStatus']){$(id).classList.toggle('empty',G.ammo===0);$(id).classList.toggle('reloading',G.reload>0);}
- $('ammoHud').classList.toggle('low-ammo',G.ammo>0&&G.ammo<=G.magazineSize*.2);
- $('reloadProgress').style.width=(G.reload>0?(1-G.reload/G.reloadDuration)*100:0)+'%';
- const timing=G.reloadTiming;
- const status=G.reload>0?'재장전 중 · '+G.reload.toFixed(1)+'s':G.ammo===0?'탄창 비었음 · 좌클릭 / R 재장전':'좌클릭을 누르면 발사';
- if($('ammoStatus').textContent!==status)$('ammoStatus').textContent=status;
+let ammoHudDirty=false;
+function updateAmmoHUD(){ammoHudDirty=false;
+ syncMagazine();
+ $('combat')?.setAttribute('data-weapon',G.weapon.id);
+ updateCursorAmmo();
  updateActiveReloadHUD();
- const procs=[];
- if(G.reserveRounds>0)procs.push('예비 급탄 '+G.reserveRounds+'발');
- if(G.feed>0)procs.push('점증 급탄 '+Math.round(100*G.feed/IronFirearm.FEED_CAP)+'%');
- if(armory.slots.barrel==='barrel_vented'&&G.bloom<=.32)procs.push('냉기탄 활성');
- if(G.time<G.activeReloadUntil)procs.push('급속 연사 '+(G.activeReloadUntil-G.time).toFixed(1)+'초');
- const opening=G.career.opening,pulse=G.career.pulseRound;
- if(opening&&G.shotsSinceReload<opening.rounds)procs.push('초탄 제압 '+(opening.rounds-G.shotsSinceReload)+'회');
- if(pulse&&G.cartridgesFired%pulse.interval===pulse.interval-1)procs.push('공명탄 준비');
- if(G.nextReloadBonus)procs.push('다음 재장전 가속');
- if(G.time<(G.dashInvulUntil||0))procs.push('돌진 무적 '+(G.dashInvulUntil-G.time).toFixed(1)+'s');
- if(G.time<(G.postDashLeechUntil||0))procs.push('돌진 흡혈 '+(G.postDashLeechUntil-G.time).toFixed(1)+'s');
- const procStatus=$('weaponProcs'),procLabel=procs.join(' · ');
- procStatus.hidden=!procLabel;
- if(procStatus.textContent!==procLabel)procStatus.textContent=procLabel;
- $('reloadWeapon').disabled=state!=='playing'||(G.reload>0?(!timing||timing.attempted):G.ammo===G.magazineSize);
 }
 let lastDpsHtml='',lastKsHtml='',frozenSceneKey='';
 function updateDpsHUD(){
@@ -5610,12 +5896,29 @@ function updateDpsHUD(){
  const ksNode=$('keystoneHud');if(ksNode){ksNode.hidden=state!=='playing'||!G.keystone?.baseId;if(!ksNode.hidden){const html=IronKeystones.renderHudBadge(G.keystone);if(html!==lastKsHtml){ksNode.innerHTML=html;lastKsHtml=html;}}}
  const sbNode=$('sandboxTools');if(sbNode){sbNode.hidden=mode!=='sandbox'||state!=='playing'||cityFullMap;const ksBtn=$('sandboxKeystone');if(ksBtn&&!sbNode.hidden){const tier=IronKeystones.resolve(G.keystone)?.tier||0;ksBtn.textContent=tier===0?'키 파츠 선택 (T1)':tier<3?`키 파츠 진화 (T${tier+1})`:'키 파츠 재선택';}}
 }
-function updateHUD(){$('openCodexHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('openHofHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('walletBalance').textContent=profile.data.credits.toLocaleString()+' C';$('openBase').disabled=!['briefing','ended'].includes(state);updateFieldQuestHUD();updateDpsHUD();if(inBase())return;updateAmmoHUD();updateGrenadeHUD();updateCompanionHUD();const sb=scoreTracker.breakdown(G.time,G.level,G.won);$('scoreValue').textContent=sb.total.toLocaleString();if(state==='playing'){const gi=['S','SS','SSS'].indexOf(sb.grade.id);if(gi>lastGradeIdx){lastGradeIdx=gi;ramboCall('grade'+sb.grade.id,gi===2);}}$('runCredits').textContent=G.earned.toLocaleString()+' C';$('timer').textContent=formatTime(G.time);$('timer').style.color=(mode==='survival'&&state==='playing'&&operation().duration-G.time<=60)?'#ff6868':'';const dpNode=$('dawnPhase');if(dpNode){const dm=dawnPhaseMeta(currentDawnProgress());if(dpNode.textContent!==dm.label)dpNode.textContent=dm.label;const cls='dawn-phase '+dm.cls;if(dpNode.className!==cls)dpNode.className=cls;if(dpNode.title!==dm.tip)dpNode.title=dm.tip;}$('level').textContent=String(G.level).padStart(2,'0');$('kills').textContent=String(G.kills).padStart(3,'0');$('healthText').textContent=mode==='sandbox'?'무적 / TEST RANGE':`${Math.ceil(G.hp*10)/10} / ${G.maxHp}`;$('healthBar').style.width=`${G.hp/G.maxHp*100}%`;$('healthBar').style.background=G.hp/G.maxHp<.3?'#e58570':'#9cdaa7';$('xpBar').style.width=`${G.xp/G.xpNeed*100}%`;$('boostBar').style.width=`${IronQuarter.boostReadiness(G)*100}%`;$('boostLabel').textContent=G.boostCd>0?G.boostCd.toFixed(1)+'s':'READY';const locTag=onExtMap()?activeMap().districtAt(G.x,G.y):'SECTOR';$('coordinates').textContent=`${locTag} / X ${(G.x<0?'-':'+')+String(Math.round(Math.abs(G.x))).padStart(4,'0')} · Y ${(G.y<0?'-':'+')+String(Math.round(Math.abs(G.y))).padStart(4,'0')}`;document.body.classList.toggle('low-health',G.hp/G.maxHp<.3&&state==='playing')}
+function updateHUD(){$('openCodexHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('openHofHeader').hidden=!['briefing','ended','codex','hof'].includes(state);$('walletBalance').textContent=profile.data.credits.toLocaleString()+' C';$('openBase').disabled=!['briefing','ended'].includes(state);updateFieldQuestHUD();updateDpsHUD();if(inBase())return;updateAmmoHUD();updateGrenadeHUD();updateCompanionHUD();const sb=scoreTracker.breakdown(G.time,G.level,G.won);$('scoreValue').textContent=sb.total.toLocaleString();if(state==='playing'){const gi=['S','SS','SSS'].indexOf(sb.grade.id);if(gi>lastGradeIdx){lastGradeIdx=gi;ramboCall('grade'+sb.grade.id,gi===2);}}$('runCredits').textContent=G.earned.toLocaleString()+' C';$('timer').textContent=formatTime(G.time);$('timer').style.color=(mode==='survival'&&state==='playing'&&operation().duration-G.time<=60)?'#ff6868':'';const dpNode=$('dawnPhase');if(dpNode){const dm=dawnPhaseMeta(currentDawnProgress());if(dpNode.textContent!==dm.label)dpNode.textContent=dm.label;const cls='dawn-phase '+dm.cls;if(dpNode.className!==cls)dpNode.className=cls;if(dpNode.title!==dm.tip)dpNode.title=dm.tip;}$('level').textContent=String(G.level).padStart(2,'0');$('kills').textContent=String(G.kills).padStart(3,'0');$('healthText').textContent=mode==='sandbox'?'무적 / TEST RANGE':`${Math.round(G.hp)} / ${Math.round(G.maxHp)}`;$('healthBar').style.width=`${G.hp/G.maxHp*100}%`;$('healthBar').style.background=G.hp/G.maxHp<.3?'#e58570':'#9cdaa7';$('xpBar').style.width=`${G.xp/G.xpNeed*100}%`;$('boostBar').style.width=`${IronQuarter.boostReadiness(G)*100}%`;$('boostLabel').textContent=G.boostCd>0?Math.round(G.boostCd)+'s':'READY';const locTag=onExtMap()?activeMap().districtAt(G.x,G.y):'SECTOR';$('coordinates').textContent=`${locTag} / X ${(G.x<0?'-':'+')+String(Math.round(Math.abs(G.x))).padStart(4,'0')} · Y ${(G.y<0?'-':'+')+String(Math.round(Math.abs(G.y))).padStart(4,'0')}`;document.body.classList.toggle('low-health',G.hp/G.maxHp<.3&&state==='playing')}
 function resize(){const r=canvas.getBoundingClientRect();canvasRect={left:r.left,top:r.top,width:r.width||1,height:r.height||1};W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=1;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);frozenSceneKey='';}
 new ResizeObserver(resize).observe(canvas);
+function updateCursorAmmo(){
+ const node=$('cursorAmmo');
+ if(!node)return;
+ const show=state==='playing'&&!cityFullMap&&pointer.active&&!G.weapon?.melee&&G.reload<=0;
+ node.hidden=!show;
+ if(!show)return;
+ node.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;
+ const cap=Math.max(1,G.magazineSize||1);
+ const cur=Math.max(0,Math.min(cap,G.ammo||0));
+ const pct=(cur/cap)*100;
+ const arc=$('cursorAmmoArc');
+ const dash=pct<=0?'0 100':`${pct.toFixed(3)} 100`;
+ if(arc._dash!==dash){arc._dash=dash;arc.setAttribute('stroke-dasharray',dash);}
+ node.classList.toggle('is-empty',cur===0);
+ node.classList.toggle('is-low',cur>0&&cur<=cap*.2);
+ node.setAttribute('aria-label',`잔탄 ${cur}/${cap}`);
+}
 function updateCursorReload(){
  const visual=IronFirearm.reloadVisual(G.reload,G.reloadDuration),node=$('cursorReload');
- node.hidden=state!=='playing'||!pointer.active||!visual.active;
+ node.hidden=state!=='playing'||cityFullMap||!pointer.active||!visual.active;
  if(node.hidden)return;
  node.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;
  $('cursorReloadArc').setAttribute('stroke-dasharray',visual.dash+' 100');
@@ -5636,37 +5939,112 @@ function updateActiveReloadHUD(){
  band.style.width=pct(timing.close-timing.open);
  $('activeReloadNeedle').style.left=pct(elapsed);
 }
-function draw(){if(ammoHudDirty&&state==='playing')updateAmmoHUD();updateRewardPointer();if(inBase()){globalThis.IronHD2D?.setActive?.(false);globalThis.IronHD2D?.instance?.().hideUnderlay();threatHud.update(G,false,false);const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}threatHud.update(G,state==='playing'&&!cityFullMap,onExtMap());updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||cityFullMap||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',!G.weapon.melee&&G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const escortLive=state==='ended'&&G?.extraction?.rescue?.phase==='escort';const frozenModal=!escortLive&&['levelup','paused','keystone','bossEvent','rescue','workshop','ended','loot'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'city':battleMap,dawnProgress:currentDawnProgress(),cityFullMap:onExtMap()&&cityFullMap,worldLoot:menuState()?[]:worldLoot,worldTrailers:menuState()?[]:worldTrailers,worldContainers:menuState()?[]:worldContainers,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,meleeSwings,meleeAim:G.weapon.melee?{reach:chainsawReach(),arc:chainsawArc(),angle:G.turret}:null,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
+function draw(){if(ammoHudDirty&&state==='playing')updateAmmoHUD();updateRewardPointer();if(inBase()){globalThis.IronHD2D?.setActive?.(false);globalThis.IronHD2D?.instance?.().hideUnderlay();threatHud.update(G,false,false);const baseFrozen=['baseDialog','garage','deployment'].includes(state);if(baseFrozen){const bk=`base|${state}|${W}|${H}|${basePanel||''}`;if(bk===frozenSceneKey)return;frozenSceneKey=bk;}else frozenSceneKey='';baseScene.draw(W,H,DPR,reducedMotion,profile.data.base,profile.data.levels,profile.data.garage.skin);return;}threatHud.update(G,state==='playing'&&!cityFullMap,onExtMap());updateCursorAmmo();updateCursorReload();updateActiveReloadHUD();updateCrewTechniqueNotice();$('crewGreeting').hidden=state!=='playing'||G.time>=crewGreetingUntil;const reticle=$('aimReticle');reticle.hidden=state!=='playing'||cityFullMap||!pointer.active||G.reload>0;if(!reticle.hidden){reticle.style.transform=`translate3d(${pointer.x.toFixed(1)}px,${pointer.y.toFixed(1)}px,0) translate(-50%,-50%)`;const diameter=Math.round(22+(G.weapon.spread?G.bloom*54:0));if(reticle._d!==diameter){reticle._d=diameter;reticle.style.width=diameter+'px';reticle.style.height=diameter+'px';}reticle.classList.toggle('unstable',G.weapon.spread>0&&G.bloom>.66);reticle.classList.toggle('empty',!G.weapon.melee&&G.ammo===0);reticle.classList.toggle('reloading',G.reload>0);}const escortLive=state==='ended'&&G?.extraction?.rescue?.phase==='escort';const frozenModal=!escortLive&&['levelup','paused','keystone','bossEvent','rescue','workshop','ended','loot'].includes(state);if(frozenModal){const key=`${state}|${W}|${H}|${G?.time||0}`;if(key===frozenSceneKey)return;frozenSceneKey=key;}else frozenSceneKey='';quarterScene.draw({width:W,height:H,dpr:DPR,camera:menuState()?{x:0,y:0}:camera,shake,state:menuState()?'briefing':state,battleMap:menuState()?'city':battleMap,dawnProgress:currentDawnProgress(),cityFullMap:onExtMap()&&cityFullMap,worldLoot:menuState()?[]:worldLoot,worldTrailers:menuState()?[]:worldTrailers,worldContainers:menuState()?[]:worldContainers,idleTime,hitFeedback:hitFeedback.sample(reducedMotion),reducedMotion,vehicleState:G,armory,grenadeAim:pointer.active?pointerAim():null,recoilFeedback:shotFeedback.sample(reducedMotion||state!=='playing'),enemies,bullets,meleeSwings,meleeAim:G.weapon.melee?{reach:chainsawReach(),arc:chainsawArc(),angle:G.turret}:null,spentTracers,grenades,hostile,supplies,supplyDrops,airstrikes,goldTrails,fields,companions,rescues,questSites:menuState()?[]:questSites,questSolids:menuState()?[]:questSolids,questTargets:fieldQuests.navigation(),crewItems:crewSupport.items,crewTech:crewTactics.effects,effects,creditDrops,particles,rings,tracks,bolts,texts,hazards})}
 function frame(now){
  if(devPanel)devPanel.frame(now,state,G,pilot);
  const dt=Math.min(.25,(now-lastFrame)/1000||.016);lastFrame=now;idleTime+=dt;if(state==='playing'&&!cityFullMap){if(hitstopTimer>0){hitstopTimer=Math.max(0,hitstopTimer-dt);}else{const totalDt=Math.min(.05,dt)*gameSpeed,maxSteps=gameSpeed>=3?4:gameSpeed>=2?3:2,steps=Math.min(maxSteps,Math.max(1,Math.ceil(totalDt*60))),step=totalDt/steps;for(let i=0;i<steps&&state==='playing'&&!cityFullMap;i++)update(step);}}else if(state==='dying')updateGameOver(dt);else if(state==='base')updateBase(dt);else if(state==='ended'&&G?.extraction?.rescue?.phase==='escort')updateFlareRescueEscort(Math.min(.05,dt));if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}if(waveTimer>0){waveTimer-=dt;if(waveTimer<=0)$('waveLabel').classList.remove('show')}uiClock+=dt;if(uiClock>.12){uiClock=0;updateHUD();syncBgm();}draw();requestAnimationFrame(frame)}
 const garageView=new GarageView({getProfile:()=>profile,onClose:closeGarage,onDeploy:showDeployment,onPurchase:()=>{renderBaseHUD();updateHUD();},onOpenTrailerBay:(slotIdx=null)=>openBaseStash('trailers',slotIdx)});
 const armoryView=new ArmoryView({getModel:()=>armory,getModules:()=>MODULES,getVehicle:()=>G,getHandling:()=>syncMagazine(),getMode:()=>mode,onOpen:openWorkshop,onClose:resume,onEquip:equipAt});
 const codexView=new IronCodex.View({getModules:()=>MODULES,getUnlocked:()=>IronBaseCampaign.unlocks(profile.data.base),onClose:closeCodex,returnLabel:()=>codexReturn==='ended'?'결과 화면으로':codexReturn==='base'?'기지로':'메인 화면으로'});
+function getItemNeedReasons(defId){
+ if(!defId||!globalThis.IronLoot?.ITEMS?.[defId])return [];
+ const base=profile?.data?.base||{};
+ const stashCounts=IronLoot.countsInGrid(base.stash||IronLoot.createStash(1));
+ const inField=(state==='playing'||state==='loot')&&G?.extraction?.inv;
+ const fieldCounts=inField?IronLoot.inventoryCounts(G.extraction.inv):{};
+ const totalOf=id=>(stashCounts[id]||0)+(fieldCounts[id]||0);
+ const own=totalOf(defId);
+ const out=[];
+ // 1) Active Story, Side & Personal NPC Quests
+ const quests=base.quests||{};
+ const allQ=[...(IronBaseCampaign?.MAIN||[]),...(IronBaseCampaign?.SIDE||[]),...(IronBaseCampaign?.PERSONAL||[])];
+ const crewNames=Object.fromEntries((globalThis.IronCrew?.CHARACTERS||[]).map(c=>[c.id,c.name]));
+ for(const q of allQ){
+  if(quests[q.id]!=='active')continue;
+  if(!q.objective&&Array.isArray(q.types)&&q.types.includes(defId)){
+   const qOwn=q.types.reduce((s,id)=>s+totalOf(id),0);
+   const who=q.contact?(crewNames[q.contact]||q.contact)+' 의뢰':'기지 임무';
+   out.push({category:who,title:q.title,own:qOwn,need:q.count||1});
+  }else if(q.objective?.type==='recover'&&q.objective.target===defId){
+   const prog=Math.floor(base.questProgress?.[q.id]||0);
+   const who=q.contact?(crewNames[q.contact]||q.contact)+' 현장 임무':'현장 임무';
+   out.push({category:who,title:q.title,own:prog+(fieldCounts[defId]||0),need:q.count||1});
+  }
+ }
+ // 2) Next Vehicle Chassis Upgrade
+ const tier=profile?.data?.garage?.tier||1;
+ const nextCh=IronProgress?.CHASSIS?.[tier];
+ if(nextCh?.materials?.[defId]){
+  out.push({category:'차량 교체',title:nextCh.name,own,need:nextCh.materials[defId]});
+ }
+ // 3) Next Stash Expansion
+ const stashLv=base.stash?.level||1;
+ const nextStash=IronLoot.STASH_LEVELS?.[stashLv];
+ if(nextStash?.materials?.[defId]){
+  out.push({category:'창고 확장',title:`${nextStash.name} (Lv.${nextStash.level})`,own,need:nextStash.materials[defId]});
+ }
+ // 4) Next Quick Belt Expansion
+ const beltLv=base.quickBeltLevel||0;
+ const nextBelt=IronLoot.BELT_LEVELS?.[beltLv+1];
+ if(nextBelt?.materials?.[defId]){
+  out.push({category:'벨트 확장',title:`${nextBelt.name} (${nextBelt.slots}칸)`,own,need:nextBelt.materials[defId]});
+ }
+ // 5) Unowned Craftable Weapons (up to 3 closest recipes)
+ if(globalThis.IronGuns?.all){
+  const gunHits=[];
+  for(const m of IronGuns.all()){
+   if(!m?.craft?.[defId])continue;
+   if(IronGuns.owned(base.guns,m.id))continue;
+   const need=m.craft[defId];
+   gunHits.push({category:'총기 제작',title:m.name,own,need,gap:Math.max(0,need-own)});
+  }
+  gunHits.sort((a,b)=>a.gap-b.gap||a.need-b.need);
+  for(const g of gunHits.slice(0,3))out.push({category:g.category,title:g.title,own:g.own,need:g.need});
+ }
+ return out;
+}
+function playSearchStepSfx(rarity){
+ if(!sound)return;
+ if(rarity==='legendary'){tone(520,.09,'triangle',.032);setTimeout(()=>tone(780,.12,'sine',.03),90);}
+ else if(rarity==='epic'){tone(420,.08,'triangle',.026);}
+ else if(rarity==='rare'){tone(340,.06,'sine',.02);}
+ else{tone(240,.04,'sine',.014);}
+}
+function playSearchRevealSfx(rarity){
+ if(!sound)return;
+ if(rarity==='legendary'){tone(587,.12,'triangle',.048);setTimeout(()=>tone(880,.15,'triangle',.048),85);setTimeout(()=>tone(1175,.24,'sine',.052),170);}
+ else if(rarity==='epic'){tone(494,.11,'triangle',.04);setTimeout(()=>tone(740,.18,'sine',.042),80);}
+ else if(rarity==='rare'){tone(440,.09,'triangle',.032);setTimeout(()=>tone(620,.12,'sine',.028),65);}
+ else{tone(310,.05,'triangle',.02);}
+}
 lootUI=new IronLoot.LootUI({
  getInventory:()=>ensureLootInventory(),
  getNearbyGround:()=>worldLoot.filter(it=>!it.dead&&Math.hypot(it.x-G.x,it.y-G.y)<=360),
  getCashCredits:()=>G?.extraction?.credits||0,
  getExtractMult:()=>globalThis.IronThreat?IronThreat.extractBonus(G?.threatMeter||0):1.4,
  removeGround:uid=>{const it=worldLoot.find(x=>x.uid===uid);if(it)it.dead=true;compact(worldLoot,x=>!x.dead);},
- dropToGround:entry=>{const a=rnd(0,TAU),pt=mapPoint(G.x+Math.cos(a)*54,G.y+Math.sin(a)*54,18);worldLoot.push({uid:entry.uid,defId:entry.defId,rot:IronLoot.entryRot(entry),rotated:!!entry.rotated,x:pt.x,y:pt.y,phase:rnd(0,TAU),born:G.time,dead:false});},
+ dropToGround:entry=>{const a=rnd(0,TAU),pt=mapPoint(G.x+Math.cos(a)*54,G.y+Math.sin(a)*54,18);worldLoot.push({uid:entry.uid,defId:entry.defId,qty:IronLoot.entryQty(entry),rot:0,rotated:false,x:pt.x,y:pt.y,phase:rnd(0,TAU),born:G.time,dead:false});},
  consumeItem:def=>consumeLootItem(def),
+ getItemNeeds:defId=>getItemNeedReasons(defId),
  getWeaponSummary:()=>buildWeaponSummaryForLoot(),
  openWorkshop:()=>openWorkshop(),
  toast:msg=>toast(msg),
  unhitchTrailer:()=>unhitchTrailer(),
  swapTrailer:other=>swapTrailer(other),
  isWeightIgnored:()=>(G?.extraction?.buffs?.ignoreWeightUntil||0)>(G?.time||0),
+ onSearchStep:rar=>playSearchStepSfx(rar),
+ onSearchReveal:rar=>playSearchRevealSfx(rar),
  onDismantle:()=>globalThis.IronSfx?.dismantleSfx(audio,sound),
  onCraft:()=>globalThis.IronSfx?.craftSfx(audio,sound),
  onChanged:()=>updateHUD(),
- onClose:()=>{if(state==='loot'){state='playing';clearInput();updateHUD();}}
+ onClose:()=>{if(state==='loot'){state='playing';clearInput();updateHUD();showPendingChoice();}}
 });
 stashUI=new IronLoot.StashUI({
  getStash:()=>profile.data.base.stash||IronLoot.createStash(1),
  getTrailerBay:()=>IronLoot.cleanTrailerBay(profile.data.base.trailerBay),
  getCredits:()=>profile.data.credits||0,
  getBeltLevel:()=>profile.data.base.quickBeltLevel||0,
+ getItemNeeds:defId=>getItemNeedReasons(defId),
  commitBaseStorage:(nextStash,nextBay,creditsDelta=0,notice='',beltLevel=null)=>{
   const d=profile.data;
   const nextCredits=Math.max(0,Math.min(1e9,(d.credits||0)+creditsDelta));

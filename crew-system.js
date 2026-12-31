@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const CHARACTERS=[
-    {id:'mira',name:'미라',role:'덕테이프 야전 간호사',color:'#93d9da',gear:'repair',passive:'빨간약 응급처치',effect:'초당 체력 1.0 회복 · 처치 시 0.3 회복',stats:{regen:1.0,killRepair:.3},
+    {id:'mira',name:'미라',role:'덕테이프 야전 간호사',color:'#93d9da',gear:'repair',passive:'빨간약 응급처치',effect:'초당 체력 1 회복 · 처치 시 소량 회복',stats:{regen:1.0,killRepair:.3},
       quote:'어머, 긁혔네요? 가만 계세요, 빨간약 한 통 붓고 덕테이프로 감아드릴게요!',thanks:'구해줘서 고마워요! 고무장갑 꼈으니 이제 차든 사람이든 다 고쳐줄게요!'},
     {id:'leon',name:'레온',role:'동네 카센터 사장님',color:'#e7b76f',gear:'breacher',passive:'스패너 충격 정비',effect:'대시 대기 −25% · 근거리 피해 +14%',stats:{dash:.75,nearDamage:.14},
       quote:'어이, 엔진에서 잡소리 나네? 일단 파이프렌치로 세 대 때려보자고!',thanks:'딱 맞게 왔군! 공임비는 무료로 해줄 테니 좀비나 실컷 밟고 다니자고!'},
@@ -38,7 +38,7 @@
       quote:'하암… 이불 밖은 너무 시끄럽네요. 다 얼려버리면 조용히 잘 수 있겠죠…?',thanks:'태워주셔서 감사해요… 에어컨 틀어드릴 테니까 좀 덜 흔들리게 운전해 주세요…'},
     {id:'jin',name:'진',role:'사탕 무는 느와르 탐정',color:'#dbc791',gear:'mark',passive:'범인은 이 안에 있다',effect:'치명타 확률 +14%p · 탄 퍼짐 −12% · 원거리 피해 +16%',stats:{crit:.14,spread:.88,farDamage:.16},
       quote:'흠… 이 비린내, 이 발자국… 틀림없어. 범인은 좀비다. (딸기맛 사탕을 굴리며)',thanks:'운명의 의뢰인이 나타났군. 보수는 딸기맛 막대사탕 한 봉지면 충분하다.'},
-    {id:'yuna',name:'유나',role:'STOP 표지판 도로 성기사',color:'#efd18c',gear:'barrier',passive:'일시정지(STOP)의 성물',effect:'받는 피해 −15% · 근거리 피해 +20% · 저체력 회복 +1.2',stats:{armor:.85,nearDamage:.20,lowRegen:1.2},
+    {id:'yuna',name:'유나',role:'STOP 표지판 도로 성기사',color:'#efd18c',gear:'barrier',passive:'일시정지(STOP)의 성물',effect:'받는 피해 −15% · 근거리 피해 +20% · 저체력 회복 +1',stats:{armor:.85,nearDamage:.20,lowRegen:1.2},
       quote:'물러서라 사악한 망자들이여! 이 신성한 [STOP] 표지판 앞에서 멈추어라!!',thanks:'그대의 용기에 경의를 표하노라! 내 안전모와 방패로 그대의 등 뒤를 수호하리라!'},
     {id:'rowan',name:'로언',role:'TV 리모컨 자동포 영감',color:'#b5cf9e',gear:'turret',passive:'채널 돌리기 자동사격',effect:'재장전 −14% · 연사 +12% · 뒷좌석 속도 +14%',stats:{reload:.86,fireRate:1.12,allyRate:1.14},
       quote:'요즘 것들은 총도 직접 쏘더구먼. 난 TV 만능 리모컨 음소거 버튼으로 끝내네!',thanks:'어이구 다리 아파 죽겠네. 자, 리모컨 건전지 새 거로 갈았으니 밟아 보게!'}
@@ -106,7 +106,7 @@
     return passenger?passiveAt(passenger.characterId,level(passenger)):basePassives;
   }
   const passiveLabels={regen:'초당 체력 회복',killRepair:'처치 시 회복',lowRegen:'저체력 초당 회복',capacity:'탄창 증가',dash:'대시 대기 감소',dashSpeed:'대시 속도 증가',crit:'치명타 확률 증가',reload:'재장전 단축',fireRate:'연사 증가',spread:'탄 퍼짐 감소',velocity:'탄속 증가',damage:'주무기 피해 증가',nearDamage:'근거리 피해 증가',farDamage:'원거리 피해 증가',armor:'받는 피해 감소',magnet:'회수 반경 증가',eliteDamage:'강한 적 피해 증가',statusDamage:'상태이상 적 피해 증가',grenadeRadius:'유탄 범위 증가',grenadeDamage:'유탄 피해 증가',allyRate:'뒷좌석 속도 증가',recovery:'집탄 회복 증가',grenadeReload:'유탄 재장전 단축',bossDamage:'보스 피해 증가',bossRate:'보스전 연사 증가'};
-  const compact=value=>Number(value.toFixed(1));
+  const compact=value=>Math.round(Number(value)||0)||0;
   function passiveStats(id,rank){
     const stats=passiveAt(id,rank);
     return Object.keys(character(id).stats).map(name=>{

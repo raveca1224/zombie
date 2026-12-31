@@ -7,10 +7,10 @@
     ['barrel_short','CQB 돌격 단축 총열','돌격 총열',{rate:.20,crit:.12},'연사와 치확이 크게 오릅니다.'],
     ['barrel_long','LR 저격 장총열','저격 총열',{damage:.16,velocity:.30},'피해와 탄속이 크게 오릅니다.'],
     ['barrel_match','MT 정밀 총열','정밀 총열',{spread:.84,crit:.18},'탄 퍼짐 감소 · 치확 대폭 증가'],
-    ['barrel_vented','VT 방열 총열','방열 총열',{recovery:.20,vent:true},'저열 사격 시 냉기 · 집탄 +20%'],
-    ['barrel_fluted','FL 전도 엄호 총열','전도 엄호',{crewCover:true,demerit:{damage:-.10}},'감전 적 명중 시 뒷좌석 강화'],
+    ['barrel_vented','VT 방열 총열','방열 총열',{recovery:.20,vent:true},'과열되지 않았을 때 사격 시 냉기 · 탄 퍼짐 회복 +20%'],
+    ['barrel_fluted','FL 전도 엄호 총열','전도 엄호',{crewCover:true,demerit:{damage:-.10}},'감전 적 명중 시 승무원 강화'],
     ['barrel_braked','CB 반동 제동 총열','반동 제동',{spread:.84,crit:.12},'탄 퍼짐 감소 · 치확 증가'],
-    ['barrel_ceramic','HT 세라믹 총열','세라믹 총열',{hotDamage:.16},'과열 시 피해 크게 증가'],
+    ['barrel_ceramic','HT 세라믹 총열','세라믹 총열',{hotDamage:.16},'연사 과열 시 피해 크게 증가'],
     ['barrel_cold','CBR 냉간 관통 총열','냉간 관통',{coldPierce:1,crit:.16},'관통과 치확이 증가합니다.'],
     ['barrel_lumen','LMN 전도 총열','전도 총열',{conduction:true,velocity:.12},'일정 간격마다 감전탄 발사']
   ];
@@ -35,18 +35,18 @@
     if(d.element&&PARTS[id].kind==='scope'){
       return globalThis.IronStatusLoadouts?.MODULES[id]?.detail(r)||`${PARTS[id].desc} ${statText('상태이상 효과',.1*r)}`;
     }
-    if(d.crewCover)return `감전 적 명중 시 뒷좌석 위력 +${percent(.23*r)} · 범위 +${percent(.15*r)} · ${IronArmory.demeritText(d.demerit)}`;
+    if(d.crewCover)return `감전 적 명중 시 승무원 위력 +${percent(.23*r)} · 범위 +${percent(.15*r)} · ${IronArmory.demeritText(d.demerit)}`;
     if(d.damage){
       const label=d.near&&d.far?'근·원거리 피해':d.near?'근거리 피해':d.far?'원거리 피해':'피해';
       values.push(statText(label,d.damage*r));
     }
-    for(const [key,label] of [['rate','연사'],['velocity','탄속'],['crit','치확'],['recovery','집탄'],['width','탄 크기']]){
+    for(const [key,label] of [['rate','연사'],['velocity','탄속'],['crit','치확'],['recovery','탄 퍼짐 회복'],['width','탄 크기']]){
       if(d[key])values.push(statText(label,key==='width'?IronArmory.bulletWidth(d[key],r):d[key]*r));
     }
     if(d.spread)values.push(statText('탄 퍼짐',d.spread**r-1));
-    if(d.vent)values.unshift(`저열 사격 시 ${IronStatus.describe('chill',.8+.35*r,.42)}`);
+    if(d.vent)values.unshift(`과열되지 않았을 때 사격 시 ${IronStatus.describe('chill',.8+.35*r,.42)}`);
     if(d.recoil)values.push(statText('반동',-d.recoil*r));
-    if(d.hotDamage)values.push(statText('과열 시 피해',d.hotDamage*r));
+    if(d.hotDamage)values.push(statText('연사 과열 시 피해',d.hotDamage*r));
     if(d.coldPierce)values.push(`관통 +${d.coldPierce*r}`);
     if(d.conduction)values.push(`${Math.max(2,7-r)}발마다 ${IronStatus.describe('shock',.28+.12*r)}`);
     return values.join(' · ');
@@ -69,39 +69,39 @@
   }
   const hitMultiplier=(scope,distance)=>1+(scope&&((scope.near&&distance<=scope.near)||(scope.far&&distance>=scope.far))?scope.damage:0);
   const ENEMIES={
-    walker:[12,24,73],runner:[9.7,14,145],roller:[11.5,1,228],brute:[18,145,43],shambler:[13.2,48,66],beast:[14,38,155],splitter:[14,82,64],crawler:[11,35,108],bomber:[13,36,96],
-    raider:[24,220,235],
-    raider_mule:[27,440,128],
-    raider_truck:[36,480,248],
-    raider_tank:[42,640,94],
-    raider_hunter:[24,220,235],
-    raider_squad:[25,245,226],
-    sniper:[12.5,36,50],sniper2:[14,72,44],sniper3:[15.5,135,38],sniper4:[17.2,230,32]
+    walker:[12,24,55],runner:[9.7,14,109],roller:[11.5,1,172],brute:[18,145,33],shambler:[13.2,48,50],beast:[14,38,116],splitter:[14,82,48],crawler:[11,35,81],bomber:[13,36,72],
+    raider:[24,220,176],
+    raider_mule:[27,440,98],
+    raider_truck:[36,480,186],
+    raider_tank:[42,640,72],
+    raider_hunter:[24,220,176],
+    raider_squad:[25,245,170],
+    sniper:[12.5,36,38],sniper2:[14,72,33],sniper3:[15.5,135,29],sniper4:[17.2,230,24]
   };
   const RAIDER={
     name:'레이더',range:460,fireCooldown:2.1,burstCount:3,burstGap:.13,
-    projSpeed:560,projRadius:6.2,damage:10,boostCooldown:5.2,boostDur:1.35,boostMult:1.52,maxActive:5
+    projSpeed:460,projRadius:6.2,damage:10,boostCooldown:5.2,boostDur:1.35,boostMult:1.45,maxActive:5
   };
   const RAIDER_TYPES={
     raider_mule:{
       id:'raider_mule',tier:1,name:'수송 레이더',badge:'💰 수송 레이더',color:'#ffd24c',
-      role:'flee',maxActive:1,panicCooldown:6.5,panicDur:.95,panicMult:1.38
+      role:'flee',maxActive:1,panicCooldown:6.5,panicDur:.95,panicMult:1.32
     },
     raider_truck:{
       id:'raider_truck',tier:2,name:'몬스터 트럭',badge:'🔥 몬스터 트럭',color:'#ff5842',
-      role:'ram',maxActive:1,chargeRange:460,windup:.55,chargeDur:1.0,chargeMult:1.88,recover:.75,cooldown:3.1,ramDamage:28
+      role:'ram',maxActive:1,chargeRange:460,windup:.72,chargeDur:1.0,chargeMult:1.72,recover:.85,cooldown:3.4,ramDamage:28
     },
     raider_tank:{
       id:'raider_tank',tier:2,name:'레이더 탱크',badge:'🎯 레이더 탱크',color:'#ff9238',
-      role:'cannon',maxActive:1,range:740,minRange:220,aimTime:1.55,lockTime:.35,cooldown:2.9,projSpeed:980,projRadius:14,damage:32
+      role:'cannon',maxActive:1,range:740,minRange:220,aimTime:1.95,lockTime:.44,cooldown:3.2,projSpeed:790,projRadius:14,damage:32
     },
     raider_hunter:{
       id:'raider_hunter',tier:3,name:'사냥 레이더',badge:'🔫 사냥 레이더',color:'#58d6b8',
-      role:'hunt',maxActive:2,range:440,fireCooldown:1.35,burstCount:3,burstGap:.12,projSpeed:620,zombieDmg:48
+      role:'hunt',maxActive:2,range:440,fireCooldown:1.45,burstCount:3,burstGap:.12,projSpeed:500,zombieDmg:48
     },
     raider_squad:{
       id:'raider_squad',tier:2,name:'레이더 스쿼드',badge:'⚔ 레이더 스쿼드',color:'#ff4c70',
-      role:'squad',maxActive:3,squadSize:3,range:470,fireCooldown:1.55,burstCount:3,burstGap:.11,projSpeed:620,damage:8.5,zombieDmg:44
+      role:'squad',maxActive:3,squadSize:3,range:470,fireCooldown:1.65,burstCount:3,burstGap:.11,projSpeed:500,damage:8.5,zombieDmg:44
     }
   };
   const isRaider=kind=>kind==='raider'||Object.hasOwn(RAIDER_TYPES,kind);
@@ -119,10 +119,10 @@
     return 'raider_hunter';
   }
   const SNIPERS={
-    sniper:{tier:1,name:'스포어 저격수',aimTime:2.25,lockTime:.28,cooldown:2.3,damage:10,projSpeed:740,range:560,projRadius:7.2},
-    sniper2:{tier:2,name:'장갑 사수',aimTime:1.80,lockTime:.24,cooldown:2.0,damage:15,projSpeed:830,range:620,projRadius:8.4},
-    sniper3:{tier:3,name:'광학 포병',aimTime:1.40,lockTime:.21,cooldown:1.75,damage:21,projSpeed:930,range:680,projRadius:9.6},
-    sniper4:{tier:4,name:'심연의 선고자',aimTime:1.05,lockTime:.18,cooldown:1.50,damage:28,projSpeed:1040,range:750,projRadius:11.0}
+    sniper:{tier:1,name:'스포어 저격수',aimTime:2.80,lockTime:.35,cooldown:2.5,damage:10,projSpeed:600,range:560,projRadius:7.2},
+    sniper2:{tier:2,name:'장갑 사수',aimTime:2.25,lockTime:.30,cooldown:2.2,damage:15,projSpeed:680,range:620,projRadius:8.4},
+    sniper3:{tier:3,name:'광학 포병',aimTime:1.75,lockTime:.26,cooldown:1.95,damage:21,projSpeed:760,range:680,projRadius:9.6},
+    sniper4:{tier:4,name:'심연의 선고자',aimTime:1.32,lockTime:.23,cooldown:1.68,damage:28,projSpeed:840,range:750,projRadius:11.0}
   };
   function chooseSniperTier(time,roll){
     const t=Math.max(0,time),r=Math.max(0,Math.min(.9999,roll));

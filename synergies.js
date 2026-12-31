@@ -28,7 +28,7 @@
     railBeam:p=>`${p.prism?'✦ 프리즘 [오메가 레일캐논]: ':''}${p.every}발마다 직선 에메랄드 레일 빔${p.tri?' 3갈래':''}(${percent(p.damage)})${p.wall?' + 잔류 레이저 장벽':''}${p.omega?' + 경로 감전·폭발':''}`,
     // 6) 탄도 — TFT 중력자 / 행성탄
     velocity:n=>`탄속 +${percent(n)}`,
-    wakePull:n=>`비행 궤적 주변 적을 안쪽으로 흡인(반경 ${n})`,
+    wakePull:n=>`탄환 경로 주변 적을 끌어당김 (반경 ${n})`,
     sonicBoom:p=>`${p.prism?'✦ 프리즘 [행성 붕괴탄]: ':''}${p.every}발마다 ${p.blackhole?'블랙홀 ':''}음속 폭발 (반경 ${p.radius} · ${percent(p.damage)})`,
     // 7) 동시 사격 — TFT 탄막 지옥 / 유도 미사일
     projectiles:IronArmory.projectileText,
@@ -59,9 +59,9 @@
     clusterBombs:p=>`폭발 시 연쇄 집속 자탄 ${p.count}발 2차 기폭 (${percent(p.damage)})`,
     nukeStrike:p=>`✦ 프리즘 [핵연쇄 초토화]: ${number(p.cooldown)}초마다 적 밀집지에 대형 핵미사일 낙하!`,
     // 13) 협공 — TFT 빌지워터 / 총사령관
-    crewFocusMark:()=>'직격 적에 청색 지휘 표식 · 뒷좌석 집중 사격',
-    crewTempo:n=>`치명타·처치 시 뒷좌석 쿨타임 ${number(n)}초 단축`,
-    crewBarrage:p=>`${p.prism?'✦ 프리즘 [총사령관 일제 폭격]: ':''}${number(p.cooldown)}초마다 뒷좌석 전원 과충전 일제 포화(피해 +${percent(p.bonus)})${p.airstrike?` + 지원 포격 ${p.airstrike}연발 낙하!`:''}`,
+    crewFocusMark:()=>'직격 적에 청색 지휘 표식 · 승무원 집중 사격',
+    crewTempo:n=>`치명타·처치 시 승무원 공격 대기 ${number(n)}초 단축`,
+    crewBarrage:p=>`${p.prism?'✦ 프리즘 [총사령관 일제 폭격]: ':''}${number(p.cooldown)}초마다 승무원 전원 과충전 일제 포화(피해 +${percent(p.bonus)})${p.airstrike?` + 지원 포격 ${p.airstrike}연발 낙하!`:''}`,
     // 14) 유탄 — TFT 융단폭격 포병
     grenadeRadius:n=>`유탄 반경 +${percent(n)}`,
     grenadeNapalm:n=>`유탄 착탄 시 ${number(n)}초 불타는 네이팜 지대 생성`,
@@ -153,29 +153,9 @@
       {grenadeRadius:.26,grenadeNapalm:2.8},
       {grenadeRadius:.42,grenadeNapalm:3.5,extraGrenades:1},
       {grenadeRadius:.56,grenadeNapalm:4.2,extraGrenades:2,autoBarrage:{cooldown:4.8,count:2,damage:2.2}},
-      {grenadeRadius:.72,grenadeNapalm:5.2,extraGrenades:4,autoBarrage:{cooldown:3.0,count:4,damage:3.0,prism:true}}],
-    ['burn','화상','#ff8647','TFT 지옥불 컨셉: 화염 기둥, 주행 화염 궤적, 하늘에서 쏟아지는 거대 화염 유성과 태양 오라!',
-      {infernoPillar:{radius:105,damage:1.35,cooldown:.85}},
-      {infernoPillar:{radius:130,damage:1.85,cooldown:.65},fireTrail:{radius:54,dps:.75}},
-      {infernoPillar:{radius:155,damage:2.40,cooldown:.48},fireTrail:{radius:68,dps:1.05},fireMeteor:{cooldown:3.4,count:1,radius:125,damage:3.2}},
-      {infernoPillar:{radius:185,damage:3.10,cooldown:.35},fireTrail:{radius:82,dps:1.40},fireMeteor:{cooldown:1.9,count:3,radius:145,damage:4.0,sunAura:true,prism:true}}],
-    ['chill','냉기','#82ebff','TFT 서리 군주 컨셉: 빙결 확산 파편, 차량 주위 눈보라 영역, 광역 석화 빙하기!',
-      {frost:{radius:115,targets:4,duration:2.4,slow:.45,cooldown:1.1,shards:5,shardDmg:.90}},
-      {frost:{radius:135,targets:5,duration:2.7,slow:.52,cooldown:.85,shards:7,shardDmg:1.15},frostAura:{radius:145,slow:.48}},
-      {frost:{radius:155,targets:6,duration:3.0,slow:.58,cooldown:.65,shards:10,shardDmg:1.45},frostAura:{radius:175,slow:.55},deepFreeze:{cooldown:4.2,radius:230,duration:1.7,shatterDmg:1.8}},
-      {frost:{radius:185,targets:8,duration:3.4,slow:.65,cooldown:.45,shards:14,shardDmg:1.85},frostAura:{radius:215,slow:.64},deepFreeze:{cooldown:2.8,radius:295,duration:2.3,shatterDmg:2.6,prism:true}}],
-    ['shock','감전','#caa6ff','TFT 폭풍술사 컨셉: 연쇄 번개, 차량 고압 테슬라 코일 오라, 화면 전역 수직 뇌우 낙뢰!',
-      {arc:{radius:150,targets:3,damage:.58,cooldown:.95},thunderDrop:{count:1,radius:72,damage:1.40,cooldown:1.3}},
-      {arc:{radius:172,targets:4,damage:.75,cooldown:.75},thunderDrop:{count:2,radius:86,damage:1.85,cooldown:1.0},teslaAura:{cooldown:1.8,targets:3,damage:1.35}},
-      {arc:{radius:195,targets:5,damage:.95,cooldown:.58},thunderDrop:{count:4,radius:100,damage:2.35,cooldown:.80},teslaAura:{cooldown:1.2,targets:4,damage:1.85}},
-      {arc:{radius:225,targets:6,damage:1.20,cooldown:.42},thunderDrop:{count:6,radius:118,damage:3.00,cooldown:.55},teslaAura:{cooldown:.85,targets:5,damage:2.45,storm:true,prism:true}}],
-    ['reaction','상태 연계','#e39eff','TFT 공허 특이점 컨셉: 원소 전염, 흡인 블랙홀, 차량 주위 회전 3원소 오브와 초신성 붕괴!',
-      {relay:{radius:140,targets:3,cooldown:1.1,waveDmg:.85}},
-      {relay:{radius:165,targets:4,cooldown:.85,waveDmg:1.15},singularity:{radius:140,damage:1.80,cooldown:1.45,tri:false}},
-      {relay:{radius:190,targets:5,cooldown:.65,waveDmg:1.50},singularity:{radius:168,damage:2.35,cooldown:1.10,tri:false},elementOrbs:{count:3,radius:118,damage:1.10}},
-      {relay:{radius:220,targets:6,cooldown:.48,waveDmg:1.95},singularity:{radius:210,damage:3.30,cooldown:.78,tri:true,prism:true},elementOrbs:{count:6,radius:138,damage:1.65}}]
+      {grenadeRadius:.72,grenadeNapalm:5.2,extraGrenades:4,autoBarrage:{cooldown:3.0,count:4,damage:3.0,prism:true}}]
   ];
-  const APEX_KEYS=['guillotine','heavySlam','orbitalSniper','critSeeker','bulletStorm','reloadNova','railBeam','sonicBoom','shatterBurst','homingVolley','sweepWave','cleaveWave','cleaveSpin','chassisCharge','droneOverdrive','droneReinforce','droneArmada','meleeFlurry','clusterBombs','nukeStrike','crewBarrage','extraGrenades','autoBarrage','infernoPillar','fireMeteor','deepFreeze','thunderDrop','teslaAura','singularity','elementOrbs'];
+  const APEX_KEYS=['guillotine','heavySlam','orbitalSniper','critSeeker','bulletStorm','reloadNova','railBeam','sonicBoom','shatterBurst','homingVolley','sweepWave','cleaveWave','cleaveSpin','chassisCharge','droneOverdrive','droneReinforce','droneArmada','meleeFlurry','clusterBombs','nukeStrike','crewBarrage','extraGrenades','autoBarrage'];
   function compileSteps(upgrades,thresholds=THRESHOLDS){
     let bonus={};
     return upgrades.map((upgrade,index)=>{
@@ -415,8 +395,12 @@
     return tags.slice(0,2);
   }
 
+  const REMOVED_TAGS=new Set(['burn','chill','shock','reaction']);
   for(const [id,part] of Object.entries(PARTS)){
-    if(part.effect)part.synergies??=classify(id,part);
+    if(part.effect){
+      const raw=part.synergies??classify(id,part);
+      part.synergies=raw.filter(tag=>!REMOVED_TAGS.has(tag)&&Object.hasOwn(TAGS,tag));
+    }
   }
   const of=id=>PARTS[id]?.synergies||[];
   const available=weapon=>Object.values(tagsForWeapon(weapon)).filter(({id})=>
